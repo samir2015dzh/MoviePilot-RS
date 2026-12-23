@@ -210,13 +210,22 @@ pub fn is_recycle_or_hidden(path: &str) -> bool {
         .any(|marker| path.contains(marker))
 }
 
+/// 编译一条整理屏蔽词（忽略大小写）。
+///
+/// # Errors
+///
+/// 不是有效的正则。
+pub fn compile_exclude_word(keyword: &str) -> fancy_regex::Result<fancy_regex::Regex> {
+    fancy_regex::Regex::new(&format!("(?i){keyword}"))
+}
+
 /// `_is_blocked_by_exclude_words`：任一非空屏蔽词作为正则（忽略大小写）在路径中命中。
 ///
 /// 屏蔽词是正则无法编译时，Python 抛出 `re.error`；这里按未命中处理并记录告警。
 #[must_use]
 pub fn is_blocked_by_exclude_words(path: &str, exclude_words: &[String]) -> bool {
     for keyword in exclude_words.iter().filter(|k| !k.is_empty()) {
-        match fancy_regex::Regex::new(&format!("(?i){keyword}")) {
+        match compile_exclude_word(keyword) {
             Ok(re) => {
                 if re.is_match(path).unwrap_or(false) {
                     tracing::warn!("{path} 命中屏蔽词 {keyword}");

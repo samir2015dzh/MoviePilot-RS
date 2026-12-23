@@ -145,7 +145,8 @@ async fn run(options: Options, settings: Settings) -> Result<(String, u8), Strin
     Ok((output, report.exit_code()))
 }
 
-async fn interrupted() {
+/// 等到中断或结束信号。
+pub async fn interrupted() {
     use tokio::signal::unix::{SignalKind, signal};
     let Ok(mut terminate) = signal(SignalKind::terminate()) else {
         let _ = tokio::signal::ctrl_c().await;

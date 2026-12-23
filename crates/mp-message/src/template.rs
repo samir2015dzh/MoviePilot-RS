@@ -237,7 +237,8 @@ pub fn render_template(
 }
 
 /// `_get_template`：当前配置中该模板类型的模板；未配置或为空字典时为 `None`。
-fn template_for<'a>(templates: &'a Value, ctype: &str) -> Option<&'a str> {
+#[must_use]
+pub fn template_for<'a>(templates: &'a Value, ctype: &str) -> Option<&'a str> {
     let template = templates.get(ctype)?.as_str()?;
     (!matches!(py::strip(template), "" | "{}" | "{ }")).then_some(template)
 }

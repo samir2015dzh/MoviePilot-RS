@@ -28,8 +28,16 @@ pub fn normalize_customization(items: &[String]) -> Vec<String> {
 }
 
 /// 将自定义占位符列表编译为合并捕获正则。
+///
+/// 任一项写错都会让整组失效，这里返回 `None`；错误说明见 [`try_compile_customization_regex`]。
 #[must_use]
 pub fn compile_customization_regex(patterns: &[String]) -> Option<Regex> {
+    try_compile_customization_regex(patterns)?.ok()
+}
+
+/// 同 [`compile_customization_regex`]，保留编译错误；没有任何规则时为 `None`。
+#[must_use]
+pub fn try_compile_customization_regex(patterns: &[String]) -> Option<fancy_regex::Result<Regex>> {
     let normalized = normalize_customization(patterns);
     if normalized.is_empty() {
         return None;
@@ -39,7 +47,7 @@ pub fn compile_customization_regex(patterns: &[String]) -> Option<Regex> {
         .map(|item| format!("({item})"))
         .collect::<Vec<_>>()
         .join("|");
-    Regex::new(&combined).ok()
+    Some(Regex::new(&combined))
 }
 
 /// 使用已编译正则匹配标题中的自定义占位符，按配置顺序去重并用指定分隔符拼接。

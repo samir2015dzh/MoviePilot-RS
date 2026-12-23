@@ -522,14 +522,18 @@ pub(crate) fn parse_size_range(size_range: &str) -> FilterResult<SizeRange> {
     Ok(SizeRange::Unknown)
 }
 
+fn parse_publish_time(publish_time: &str) -> FilterResult<Vec<f64>> {
+    publish_time
+        .split('-')
+        .map(|item| parse_f64(item, "发布时间规则"))
+        .collect()
+}
+
 fn match_publish_time_event(
     pub_minutes: f64,
     publish_time: &str,
 ) -> FilterResult<Option<TraceEvent>> {
-    let values = publish_time
-        .split('-')
-        .map(|item| parse_f64(item, "发布时间规则"))
-        .collect::<FilterResult<Vec<_>>>()?;
+    let values = parse_publish_time(publish_time)?;
     match values.as_slice() {
         [] => Ok(None),
         [min_minutes] => {
@@ -554,6 +558,33 @@ fn match_publish_time_event(
     }
 }
 
+/// 编译过滤规则与订阅附加条件里的正则（忽略大小写），不经缓存。
+///
+/// # Errors
+///
+/// 正则无效。优先级规则里有一条无效时整次过滤失败；订阅附加条件无效时按未命中处理。
+pub fn compile_rule_pattern(pattern: &str) -> FilterResult<FancyRegex> {
+    FancyRegex::new(&format!("(?i){pattern}")).map_err(|error| FilterError::new(error.to_string()))
+}
+
+/// 检查大小范围的写法；返回是否是认识的写法（`a-b`、`>a`、`<a`），不认识的写法匹配时一律不通过。
+///
+/// # Errors
+///
+/// 边界不是数字。
+pub fn check_size_range(size_range: &str) -> FilterResult<bool> {
+    parse_size_range(size_range).map(|range| !matches!(range, SizeRange::Unknown))
+}
+
+/// 检查发布时间条件的写法。
+///
+/// # Errors
+///
+/// 某一段不是数字。
+pub fn check_publish_time(publish_time: &str) -> FilterResult<()> {
+    parse_publish_time(publish_time).map(|_| ())
+}
+
 /// 执行带缓存的忽略大小写正则搜索（支持前后行断言）。
 pub(crate) fn regex_search_ignorecase(pattern: &str, content: &str) -> FilterResult<bool> {
     let cache_key = format!("(?i){pattern}");
@@ -565,7 +596,7 @@ pub(crate) fn regex_search_ignorecase(pattern: &str, content: &str) -> FilterRes
             .is_match(content)
             .map_err(|error| FilterError::new(error.to_string()));
     }
-    let regex = FancyRegex::new(&cache_key).map_err(|error| FilterError::new(error.to_string()))?;
+    let regex = compile_rule_pattern(pattern)?;
     let matched = regex
         .is_match(content)
         .map_err(|error| FilterError::new(error.to_string()))?;

@@ -15,6 +15,7 @@ mod maintenance;
 mod media_query;
 mod mediaserver;
 mod messages;
+mod precheck_cli;
 mod restart;
 mod search_sites;
 mod site_data;
@@ -260,6 +261,9 @@ fn main() -> ExitCode {
     }
     if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("doctor")) {
         return doctor_cli::main(std::env::args_os().skip(2));
+    }
+    if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("precheck")) {
+        return precheck_cli::main(std::env::args_os().skip(2));
     }
     let _log = mp_log::init();
     let runtime = match tokio::runtime::Builder::new_multi_thread()

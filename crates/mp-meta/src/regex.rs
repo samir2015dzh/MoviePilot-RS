@@ -26,6 +26,15 @@ impl Regex {
         InnerRegex::new(pattern).map(|inner| Self { inner })
     }
 
+    /// 各捕获组的名称，第 0 项是整个匹配；没有命名的组为 `None`。
+    #[must_use]
+    pub fn capture_names(&self) -> Vec<Option<String>> {
+        self.inner
+            .capture_names()
+            .map(|name| name.map(str::to_owned))
+            .collect()
+    }
+
     /// 判断文本是否匹配；运行时回溯超限按未匹配处理。
     #[must_use]
     pub fn is_match(&self, text: &str) -> bool {

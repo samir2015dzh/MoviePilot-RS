@@ -312,6 +312,16 @@ impl MediaRecognizer for ChainRecognizer {
     }
 }
 
+fn string_items(value: &Value) -> Vec<String> {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect()
+}
+
 /// 识别选项的原始配置（系统配置 `CustomIdentifiers`、`CustomReleaseGroups`、`Customization`、
 /// `ContentVariantRules` 的值）。
 #[derive(Debug, Clone, Default)]
@@ -337,37 +347,37 @@ impl ParseConfig {
         })
     }
 
-    /// 按 Python `_rust_default_parse_options` 的口径组装识别选项；媒体扩展名为
-    /// `RMT_MEDIAEXT + RMT_SUBEXT + RMT_AUDIOEXT`。
+    /// 全局自定义识别词，逐行一项。
     #[must_use]
-    pub fn parse_options(&self, settings: &mp_config::Settings) -> Arc<ParseOptions> {
-        let strings = |value: &Value| -> Vec<String> {
-            value
-                .as_array()
-                .map(|items| {
-                    items
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .map(str::to_owned)
-                        .collect()
-                })
-                .unwrap_or_default()
-        };
-        // 制作组：列表去掉空项；历史文本值按一条规则处理。
-        let release_groups = match &self.custom_release_groups {
+    pub fn identifier_items(&self) -> Vec<String> {
+        string_items(&self.custom_identifiers)
+    }
+
+    /// 自定义制作组：列表去掉空项；历史文本值按一条规则处理。
+    #[must_use]
+    pub fn release_group_items(&self) -> Vec<String> {
+        match &self.custom_release_groups {
             Value::String(text) if !text.is_empty() => vec![text.clone()],
-            other => strings(other)
+            other => string_items(other)
                 .into_iter()
                 .filter(|s| !s.is_empty())
                 .collect(),
-        };
-        // 自定义占位符：历史文本值按换行、`|`、`;` 拆分。
-        let customization = match &self.customization {
+        }
+    }
+
+    /// 自定义占位符：历史文本值按换行、`|`、`;` 拆分。
+    #[must_use]
+    pub fn customization_items(&self) -> Vec<String> {
+        match &self.customization {
             Value::String(text) => mp_meta::normalize_customization_str(text),
-            other => strings(other),
-        };
-        // 内容变体：历史文本值按换行、`;` 拆分；去空白、跳过空行与 `#` 注释。
-        let variant_items: Vec<String> = match &self.content_variant_rules {
+            other => string_items(other),
+        }
+    }
+
+    /// 内容变体：历史文本值按换行、`;` 拆分；去空白、跳过空行与 `#` 注释。
+    #[must_use]
+    pub fn content_variant_items(&self) -> Vec<String> {
+        let items: Vec<String> = match &self.content_variant_rules {
             Value::String(text) => text
                 .replace('\n', ";")
                 .split(';')
@@ -385,11 +395,17 @@ impl ParseConfig {
                 .collect(),
             _ => Vec::new(),
         };
-        let content_variant_rules = variant_items
+        items
             .into_iter()
             .map(|item| item.trim().to_owned())
             .filter(|item| !item.is_empty() && !item.starts_with('#'))
-            .collect();
+            .collect()
+    }
+
+    /// 按 Python `_rust_default_parse_options` 的口径组装识别选项；媒体扩展名为
+    /// `RMT_MEDIAEXT + RMT_SUBEXT + RMT_AUDIOEXT`。
+    #[must_use]
+    pub fn parse_options(&self, settings: &mp_config::Settings) -> Arc<ParseOptions> {
         let media_exts = settings
             .rmt_mediaext
             .iter()
@@ -398,12 +414,12 @@ impl ParseConfig {
             .cloned()
             .collect();
         ParseOptions::from_input(ParseOptionsInput {
-            global_custom_words: strings(&self.custom_identifiers),
+            global_custom_words: self.identifier_items(),
             media_exts: Some(media_exts),
             video_exts: Some(settings.rmt_mediaext.clone()),
-            custom_release_groups: release_groups,
-            customization_patterns: customization,
-            content_variant_rules,
+            custom_release_groups: self.release_group_items(),
+            customization_patterns: self.customization_items(),
+            content_variant_rules: self.content_variant_items(),
             streaming_platforms: None,
         })
     }

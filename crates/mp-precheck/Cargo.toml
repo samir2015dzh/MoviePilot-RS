@@ -1,0 +1,34 @@
+[package]
+name = "mp-precheck"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "从 Python 版切换前的只读检查"
+
+[dependencies]
+jiff = "1.0.3"
+mp-api = { version = "0.1.0", path = "../mp-api" }
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-diagnosis = { version = "0.1.0", path = "../mp-diagnosis" }
+mp-filter = { version = "0.1.0", path = "../mp-filter" }
+mp-message = { version = "0.1.0", path = "../mp-message" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-naming = { version = "0.1.0", path = "../mp-naming" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-search = { version = "0.1.0", path = "../mp-search" }
+mp-transfer-flow = { version = "0.1.0", path = "../mp-transfer-flow" }
+regex = "1.13.2"
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["time"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

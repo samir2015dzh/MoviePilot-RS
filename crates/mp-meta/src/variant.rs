@@ -142,6 +142,38 @@ struct CompiledCustomVariantRule {
     label: Option<String>,
 }
 
+/// 拆出一条内容变体规则的正则与标签；空行、注释与没有正则的规则为 `None`。
+#[must_use]
+pub fn split_variant_rule(raw: &str) -> Option<(&str, Option<&str>)> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.starts_with('#') {
+        return None;
+    }
+    let (pattern, label) = match trimmed.split_once(" => ") {
+        Some((left, right)) => (left.trim(), Some(right.trim())),
+        None => (trimmed, None),
+    };
+    (!pattern.is_empty()).then_some((pattern, label.filter(|label| !label.is_empty())))
+}
+
+fn compile_variant_pattern(pattern: &str) -> fancy_regex::Result<CustomRuleRegex> {
+    if let Ok(linear) = LinearRegexBuilder::new(pattern)
+        .case_insensitive(true)
+        .build()
+    {
+        return Ok(CustomRuleRegex::Linear(linear));
+    }
+    FancyRegex::new(&format!("(?i){pattern}")).map(CustomRuleRegex::Fancy)
+}
+
+/// 试编译一条内容变体规则的正则（[`split_variant_rule`] 拆出的部分），返回错误说明。
+#[must_use]
+pub fn variant_pattern_error(pattern: &str) -> Option<String> {
+    compile_variant_pattern(pattern)
+        .err()
+        .map(|error| error.to_string())
+}
+
 /// 预编译的自定义内容变体规则集，纯只读、线程安全。
 #[derive(Default)]
 pub struct PreparedVariantRules {
@@ -154,33 +186,16 @@ impl PreparedVariantRules {
     pub fn new(raw_rules: &[String]) -> Self {
         let mut rules = Vec::new();
         for raw in raw_rules {
-            let trimmed = raw.trim();
-            if trimmed.is_empty() || trimmed.starts_with('#') {
-                continue;
-            }
-            let (pattern_text, label) = if let Some((left, right)) = trimmed.split_once(" => ") {
-                let mapped = right.trim();
-                (
-                    left.trim(),
-                    (!mapped.is_empty()).then(|| mapped.to_string()),
-                )
-            } else {
-                (trimmed, None)
-            };
-            if pattern_text.is_empty() {
-                continue;
-            }
-            let regex = if let Ok(linear) = LinearRegexBuilder::new(pattern_text)
-                .case_insensitive(true)
-                .build()
-            {
-                CustomRuleRegex::Linear(linear)
-            } else if let Ok(fancy) = FancyRegex::new(&format!("(?i){pattern_text}")) {
-                CustomRuleRegex::Fancy(fancy)
-            } else {
+            let Some((pattern_text, label)) = split_variant_rule(raw) else {
                 continue;
             };
-            rules.push(CompiledCustomVariantRule { regex, label });
+            let Ok(regex) = compile_variant_pattern(pattern_text) else {
+                continue;
+            };
+            rules.push(CompiledCustomVariantRule {
+                regex,
+                label: label.map(str::to_owned),
+            });
         }
         Self { rules }
     }
