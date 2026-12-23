@@ -842,6 +842,16 @@ impl QbApi {
         .await
     }
 
+    /// `sync_maindata`：相对上次应答编号 `rid` 的变化，0 为完整数据。
+    pub async fn sync_maindata(&self, rid: &Value) -> Result<Map<String, Value>, ApiError> {
+        self.dict(Call::post(
+            "sync",
+            "maindata",
+            vec![encode::field("rid", rid)],
+        ))
+        .await
+    }
+
     /// `torrents_recheck`。
     pub async fn torrents_recheck(&self, hashes: &Value) -> Result<(), ApiError> {
         self.hashes_command("recheck", hashes).await
@@ -892,6 +902,12 @@ impl QbApi {
     /// `torrents_delete_tags`（Web API 2.3.0 起）。
     pub async fn torrents_delete_tags(&self, tags: &Value) -> Result<(), ApiError> {
         self.tags_command("deleteTags", None, tags).await
+    }
+
+    /// `torrents_tags`（Web API 2.3.0 起）：全部标签定义，不论是否有任务在用。
+    pub async fn torrents_tags(&self) -> Result<Vec<Value>, ApiError> {
+        self.list(Call::get("torrents", "tags").since("2.3.0"))
+            .await
     }
 
     /// `torrents_set_force_start`。
@@ -1027,6 +1043,16 @@ impl QbApi {
             )
             .since("2.7"),
         )
+        .await
+    }
+
+    /// `torrents_create_category`：新建分类，不指定保存路径。
+    pub async fn torrents_create_category(&self, name: &str) -> Result<(), ApiError> {
+        self.none(Call::post(
+            "torrents",
+            "createCategory",
+            vec![encode::text("category", name)],
+        ))
         .await
     }
 

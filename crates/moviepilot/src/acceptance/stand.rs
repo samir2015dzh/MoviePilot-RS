@@ -307,6 +307,12 @@ impl Stand {
         self.inner.lock().unwrap().added.clone()
     }
 
+    /// 各任务的标签
+    pub fn tags(&self) -> Vec<Vec<String>> {
+        let inner = self.inner.lock().unwrap();
+        inner.tasks.iter().map(|task| task.tags.clone()).collect()
+    }
+
     /// 下载器里的任务数。
     pub fn tasks(&self) -> usize {
         self.inner.lock().unwrap().tasks.len()

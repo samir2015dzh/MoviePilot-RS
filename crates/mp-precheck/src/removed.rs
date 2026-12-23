@@ -34,11 +34,14 @@ const SERVICES: [(&str, &str, &[&str], &str); 4] = [
 const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 
 /// 已经做成内置功能的插件，切换后直接可用。
-const BUILTIN_PLUGINS: [&str; 2] = ["RemoteIdentifiers", "USyncIdentifiers"];
+const BUILTIN_PLUGINS: &[&str] = &[
+    "DownloadSiteTag",   // #99
+    "RemoteIdentifiers", // #101
+    "USyncIdentifiers",  // #101
+];
 /// 计划做成内置功能的插件（#99 到 #105）。做好以后移到 [`BUILTIN_PLUGINS`]。
-const PLANNED_PLUGINS: [&str; 7] = [
+const PLANNED_PLUGINS: &[&str] = &[
     "AutoSignIn",
-    "DownloadSiteTag",
     "DownloaderHelper",
     "EpisodeGroupMeta",
     "SiteRefresh",
@@ -110,9 +113,9 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
     };
     let known = |ids: &[&str], id: &String| ids.contains(&id.as_str());
     let (planned, rest): (Vec<_>, Vec<_>) =
-        installed.iter().partition(|id| known(&PLANNED_PLUGINS, id));
+        installed.iter().partition(|id| known(PLANNED_PLUGINS, id));
     let (builtin, rest): (Vec<_>, Vec<_>) =
-        rest.into_iter().partition(|id| known(&BUILTIN_PLUGINS, id));
+        rest.into_iter().partition(|id| known(BUILTIN_PLUGINS, id));
     let (later, gone): (Vec<_>, Vec<_>) =
         rest.into_iter().partition(|id| known(&LATER_PLUGINS, id));
     if !gone.is_empty() {

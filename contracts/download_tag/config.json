@@ -1,0 +1,1435 @@
+{
+ "meta": {
+  "generator": "scripts/export_download_tag_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugin": {
+   "repo": "jxxghp/MoviePilot-Plugins",
+   "sha": "234c794bb95e9f07ec3094792b936eb786bf9af2",
+   "path": "plugins.v3/downloadsitetag",
+   "version": "3.3.1"
+  }
+ },
+ "attributes": {
+  "plugin_name": "下载任务分类与标签",
+  "plugin_desc": "自动给下载任务分类与打站点标签、剧集名称标签",
+  "plugin_icon": "Youtube-dl_B.png",
+  "plugin_version": "3.3.1",
+  "plugin_author": "叮叮当",
+  "author_url": "https://github.com/cikezhu",
+  "plugin_order": 2,
+  "auth_level": 1
+ },
+ "configs": [
+  {
+   "name": "没有配置",
+   "config": {},
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": null,
+    "category_tv": null,
+    "category_anime": null
+   },
+   "flags": {
+    "enabled": false,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": true,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [],
+   "saved": {}
+  },
+  {
+   "name": "缺省",
+   "config": {
+    "enabled": true,
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "cron[month='*', day='*', day_of_week='*', hour='4', minute='5']",
+     "kwargs": {}
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "禁用定时",
+   "config": {
+    "enabled": true,
+    "interval": "禁用",
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "禁用",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [],
+   "saved": {
+    "enabled": true,
+    "interval": "禁用",
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "停用",
+   "config": {
+    "enabled": false,
+    "enabled_del_tags": true,
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": false,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": true
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [],
+   "saved": {
+    "enabled": false,
+    "enabled_del_tags": true,
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "空文字",
+   "config": {
+    "enabled": 1,
+    "interval": "",
+    "interval_cron": null,
+    "interval_time": "",
+    "interval_unit": "",
+    "category_movie": "",
+    "site_prefix": null,
+    "media_prefix": null,
+    "tracker_mappings_str": null,
+    "downloaders": null
+   },
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "cron[month='*', day='*', day_of_week='*', hour='4', minute='5']",
+     "kwargs": {}
+    }
+   ],
+   "saved": {
+    "enabled": 1,
+    "interval": "",
+    "interval_cron": null,
+    "interval_time": "",
+    "interval_unit": "",
+    "category_movie": "",
+    "site_prefix": null,
+    "media_prefix": null,
+    "tracker_mappings_str": null,
+    "downloaders": null
+   }
+  },
+  {
+   "name": "清理加计划",
+   "config": {
+    "enabled": true,
+    "enabled_del_tags": true,
+    "interval_cron": "*/30 1-5 * * mon",
+    "tracker_mappings_str": "a -> b"
+   },
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "*/30 1-5 * * mon",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": true
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ],
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DeleteUnusedTags",
+     "name": "删除下载器中未被使用的标签",
+     "trigger": "interval",
+     "kwargs": {
+      "minutes": 5
+     }
+    },
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "cron[month='*', day='*', day_of_week='mon', hour='1-5', minute='*/30']",
+     "kwargs": {}
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "enabled_del_tags": true,
+    "interval_cron": "*/30 1-5 * * mon",
+    "tracker_mappings_str": "a -> b"
+   }
+  },
+  {
+   "name": "间隔小时",
+   "config": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": "12",
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "固定间隔",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 12,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "interval",
+     "kwargs": {
+      "hours": 12
+     }
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": "12",
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "间隔小时数字",
+   "config": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": 2.9,
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "固定间隔",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 2,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "interval",
+     "kwargs": {
+      "hours": 2
+     }
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": 2.9,
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "间隔写错",
+   "config": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": "六",
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "固定间隔",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "interval",
+     "kwargs": {
+      "hours": 6
+     }
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": "六",
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "间隔分钟",
+   "config": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": " 45 ",
+    "interval_unit": "分钟",
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "固定间隔",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 45,
+    "interval_unit": "分钟",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "interval",
+     "kwargs": {
+      "minutes": 45
+     }
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": " 45 ",
+    "interval_unit": "分钟",
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "间隔分钟太短",
+   "config": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": 1,
+    "interval_unit": "分钟",
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "固定间隔",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 1,
+    "interval_unit": "分钟",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "interval",
+     "kwargs": {
+      "minutes": 5
+     }
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "interval": "固定间隔",
+    "interval_time": 1,
+    "interval_unit": "分钟",
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "真假写成文字",
+   "config": {
+    "enabled": "false",
+    "enabled_tag": 0,
+    "enabled_media_tag": "x",
+    "enabled_category": [],
+    "tracker_mappings_str": ""
+   },
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": true,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "ptchdbits.co"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "cron[month='*', day='*', day_of_week='*', hour='4', minute='5']",
+     "kwargs": {}
+    }
+   ],
+   "saved": {
+    "enabled": "false",
+    "enabled_tag": 0,
+    "enabled_media_tag": "x",
+    "enabled_category": [],
+    "tracker_mappings_str": ""
+   }
+  },
+  {
+   "name": "覆盖默认映射",
+   "config": {
+    "enabled": true,
+    "site_prefix": "站点/",
+    "tracker_mappings_str": "new.example -> x.example\nchdbits.xyz -> y.example"
+   },
+   "fields": {
+    "interval": "计划任务",
+    "interval_cron": "5 4 * * *",
+    "interval_time": 6,
+    "interval_unit": "小时",
+    "category_movie": "电影",
+    "category_tv": "电视",
+    "category_anime": "动漫"
+   },
+   "flags": {
+    "enabled": true,
+    "enabled_media_tag": false,
+    "enabled_media_recognize": false,
+    "enabled_tag": false,
+    "enabled_category": false,
+    "enabled_del_tags": false
+   },
+   "prefixes": [
+    "站点/",
+    ""
+   ],
+   "trackers": [
+    [
+     "chdbits.xyz",
+     "y.example"
+    ],
+    [
+     "agsvpt.trackers.work",
+     "agsvpt.com"
+    ],
+    [
+     "tracker.cinefiles.info",
+     "audiences.me"
+    ],
+    [
+     "new.example",
+     "x.example"
+    ]
+   ],
+   "services": [
+    {
+     "id": "DownloadSiteTag",
+     "name": "补全下载历史的标签与分类",
+     "trigger": "cron[month='*', day='*', day_of_week='*', hour='4', minute='5']",
+     "kwargs": {}
+    }
+   ],
+   "saved": {
+    "enabled": true,
+    "site_prefix": "站点/",
+    "tracker_mappings_str": "new.example -> x.example\nchdbits.xyz -> y.example"
+   }
+  }
+ ],
+ "mappings": [
+  {
+   "text": "",
+   "result": []
+  },
+  {
+   "text": "   \n\n",
+   "result": []
+  },
+  {
+   "text": "# 只有注释",
+   "result": []
+  },
+  {
+   "text": "a.example -> b.example",
+   "result": [
+    [
+     "a.example",
+     "b.example"
+    ]
+   ]
+  },
+  {
+   "text": "a.example->b.example\r\n  c.example  →  d.example  ",
+   "result": [
+    [
+     "a.example",
+     "b.example"
+    ],
+    [
+     "c.example",
+     "d.example"
+    ]
+   ]
+  },
+  {
+   "text": "a.example : b.example",
+   "result": [
+    [
+     "a.example",
+     "b.example"
+    ]
+   ]
+  },
+  {
+   "text": "a.example：b.example",
+   "result": [
+    [
+     "a.example",
+     "b.example"
+    ]
+   ]
+  },
+  {
+   "text": "a.example b.example c.example",
+   "result": [
+    [
+     "a.example",
+     "b.example"
+    ]
+   ]
+  },
+  {
+   "text": "a.example",
+   "result": []
+  },
+  {
+   "text": "-> b.example",
+   "result": []
+  },
+  {
+   "text": "a.example ->",
+   "result": []
+  },
+  {
+   "text": "a -> b -> c",
+   "result": [
+    [
+     "a",
+     "b -> c"
+    ]
+   ]
+  },
+  {
+   "text": "a:1 -> b",
+   "result": [
+    [
+     "a:1",
+     "b"
+    ]
+   ]
+  },
+  {
+   "text": "a → b : c",
+   "result": [
+    [
+     "a",
+     "b : c"
+    ]
+   ]
+  },
+  {
+   "text": "a -> 1\nb -> 2\na -> 3",
+   "result": [
+    [
+     "a",
+     "3"
+    ],
+    [
+     "b",
+     "2"
+    ]
+   ]
+  },
+  {
+   "text": "https://a.example -> b.example",
+   "result": [
+    [
+     "https://a.example",
+     "b.example"
+    ]
+   ]
+  },
+  {
+   "text": "a.example\tb.example",
+   "result": [
+    [
+     "a.example",
+     "b.example"
+    ]
+   ]
+  }
+ ],
+ "cache_keys": [
+  {
+   "name": "Night.Train.S01.2021.1080p.WEB-DL",
+   "keys": [
+    "[\"Night Train\", \"2021\", \"MediaType.TV\"]"
+   ]
+  },
+  {
+   "name": "长夜列车.Night.Train.2021.S01E02.1080p",
+   "keys": [
+    "[\"长夜列车\", \"2021\", \"MediaType.TV\"]"
+   ]
+  },
+  {
+   "name": "[合成字幕组] 合成动画 [01][1080p]",
+   "keys": [
+    "[\"合成动画\", \"\", \"MediaType.TV\"]"
+   ]
+  },
+  {
+   "name": "合成电影 2020 1080p BluRay",
+   "keys": [
+    "[\"合成电影\", \"2020\", \"MediaType.UNKNOWN\"]"
+   ]
+  },
+  {
+   "name": "Movie \"Quoted\" 2019",
+   "keys": [
+    "[\"Movie \\\"Quoted\\\"\", \"2019\", \"MediaType.UNKNOWN\"]"
+   ]
+  },
+  {
+   "name": "1080p",
+   "keys": []
+  },
+  {
+   "name": "",
+   "keys": []
+  },
+  {
+   "name": "合成.纪录片.全8集.2018.4K",
+   "keys": [
+    "[\"合成 纪录片\", \"2018\", \"MediaType.TV\"]"
+   ]
+  }
+ ],
+ "form": {
+  "conf": [
+   {
+    "component": "VForm",
+    "content": [
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSwitch",
+          "props": {
+           "model": "enabled",
+           "label": "启用插件"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "enabled_tag",
+           "label": "自动站点标签"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "enabled_media_tag",
+           "label": "自动剧名标签"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "enabled_category",
+           "label": "自动设置分类"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 6
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "onlyonce",
+           "label": "补全下载历史的标签与分类(一次性任务)"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "enabled_del_tags",
+           "label": "自动删除未使用标签"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "enabled_media_recognize",
+           "label": "无历史种子识别剧名"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "无历史种子识别剧名：对下载历史中查不到的种子(辅种/外部添加)，从种子资源名识别媒体标题并打剧名标签。首次会对未识别的资源名调用TMDB识别并持久缓存结果，之后不再重复识别。"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 6
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "site_prefix",
+           "label": "站点标签前缀",
+           "placeholder": "留空表示不使用前缀，自动识别历史标签并更新"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 6
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "media_prefix",
+           "label": "剧名标签前缀",
+           "placeholder": "留空表示不使用前缀，自动识别历史标签并更新"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VSelect",
+          "props": {
+           "multiple": true,
+           "chips": true,
+           "clearable": true,
+           "model": "downloaders",
+           "label": "下载器",
+           "items": [
+            {
+             "title": "下载器一",
+             "value": "下载器一"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSelect",
+          "props": {
+           "model": "interval",
+           "label": "定时任务",
+           "items": [
+            {
+             "title": "禁用",
+             "value": "禁用"
+            },
+            {
+             "title": "计划任务",
+             "value": "计划任务"
+            },
+            {
+             "title": "固定间隔",
+             "value": "固定间隔"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "interval_cron",
+           "label": "计划任务设置",
+           "placeholder": "5 4 * * *"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 6,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "interval_time",
+           "label": "固定间隔设置, 间隔每",
+           "placeholder": "6"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 6,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSelect",
+          "props": {
+           "model": "interval_unit",
+           "label": "单位",
+           "items": [
+            {
+             "title": "小时",
+             "value": "小时"
+            },
+            {
+             "title": "分钟",
+             "value": "分钟"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "定时任务：支持两种定时方式，主要针对辅种刷流等种子补全站点信息。如没有对应的需求建议切换为禁用。"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "category_movie",
+           "label": "电影分类名称(默认: 电影)",
+           "placeholder": "电影",
+           "hint": "请填写下载器里已创建的电影分类名称"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "category_tv",
+           "label": "电视分类名称(默认: 电视)",
+           "placeholder": "电视",
+           "hint": "请填写下载器里已创建的电视分类名称"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "category_anime",
+           "label": "动漫分类名称(默认: 动漫)",
+           "placeholder": "动漫",
+           "hint": "请填写下载器里已创建的动漫分类名称"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "以下为tracker映射规则，您可以根据需要修改或添加新的规则。"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextarea",
+          "props": {
+           "model": "tracker_mappings_str",
+           "label": "Tracker域名映射规则",
+           "rows": 8,
+           "placeholder": "每行一个映射，格式：tracker域名 -> 映射域名\n例如：chdbits.xyz -> ptchdbits.co",
+           "hint": "支持的分隔符：->, →, :, ：，空格"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "model": {
+   "enabled": false,
+   "onlyonce": false,
+   "enabled_tag": true,
+   "enabled_media_tag": false,
+   "enabled_media_recognize": false,
+   "enabled_category": false,
+   "enabled_del_tags": false,
+   "category_movie": "电影",
+   "category_tv": "电视",
+   "category_anime": "动漫",
+   "interval": "计划任务",
+   "interval_cron": "5 4 * * *",
+   "interval_time": "6",
+   "interval_unit": "小时",
+   "tracker_mappings_str": "chdbits.xyz -> ptchdbits.co\nagsvpt.trackers.work -> agsvpt.com\ntracker.cinefiles.info -> audiences.me\n# 格式说明：tracker域名 -> 映射域名\n# 使用 -> 作为分隔符\n# 每行一个映射规则，空行和以#开头的行会被忽略\n# 站点管理中必须存在对应的域名才能生效",
+   "site_prefix": "",
+   "media_prefix": ""
+  }
+ }
+}
