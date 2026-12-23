@@ -77,14 +77,15 @@ impl Host for AppHost {
     }
 }
 
-/// 创建插件运行时并接到定时服务与接口，在定时服务初始化之前调用；插件由 [`start`] 加载。
+/// 创建插件运行时并接到定时服务与接口，在定时服务初始化之前调用；插件由 [`start`] 加载。`level` 是站点认证等级，
+/// 没有站点资源时为空，按 1 级。
 pub fn assemble(
     state: &AppState,
     auth: &Arc<AuthService>,
     bus: &EventBus,
     messages: &MessageService,
     scheduler: &Scheduler,
-    resources: Option<&SiteResources>,
+    level: Option<watch::Receiver<i64>>,
     registrations: Vec<Registration>,
 ) -> PluginRuntime {
     let runtime = PluginRuntime::new(RuntimeParts {
@@ -94,7 +95,7 @@ pub fn assemble(
         host: Arc::new(AppHost {
             auth: Arc::clone(auth),
             messages: messages.clone(),
-            level: resources.map(SiteResources::level_changes),
+            level,
         }),
         log: mp_log::handle().cloned(),
     });
@@ -110,13 +111,12 @@ pub fn start(
     runtime: &PluginRuntime,
     interaction: &Interaction,
     messages: &MessageService,
-    resources: Option<&SiteResources>,
+    level: Option<watch::Receiver<i64>>,
 ) {
     let (commands, messages) = (interaction.clone(), messages.clone());
     runtime.on_commands_changed(Arc::new(move || commands.register_menu(&messages)));
     let runtime = runtime.clone();
-    // 先订阅再加载，加载期间的变化也不会漏掉；站点资源服务停止后结束。
-    let level = resources.map(SiteResources::level_changes);
+    // `level` 在加载之前就已订阅，加载期间的变化也不会漏掉；站点资源服务停止后结束。
     tokio::spawn(async move {
         runtime.start().await;
         let Some(mut level) = level else {

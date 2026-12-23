@@ -58,10 +58,11 @@ impl SiteHost for Sites {
             let Some(data) = done else {
                 return Ok(Refreshed::Failed(String::new()));
             };
-            let text = |key: &str| data.get(key).and_then(Value::as_str).unwrap_or_default();
             // 没有用户标识就是没有登录成功，数据没有保存。
-            if matches!(data.get("userid"), None | Some(Value::Null)) || data["userid"] == "" {
-                return Ok(Refreshed::Failed(text("err_msg").to_owned()));
+            let user = data.get("userid").unwrap_or(&Value::Null);
+            if user.is_null() || user == "" || user == 0 {
+                let reason = data.get("err_msg").and_then(Value::as_str);
+                return Ok(Refreshed::Failed(reason.unwrap_or_default().to_owned()));
             }
             Ok(Refreshed::Done(data))
         })

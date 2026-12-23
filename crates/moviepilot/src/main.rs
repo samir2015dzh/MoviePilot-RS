@@ -459,13 +459,14 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let scrapes = state.scrape_control().clone();
     state.set_search(search);
     // 内置插件（#98）：定时任务随定时服务一起登记，插件在各项业务就绪后加载。
+    let level = || resources.as_ref().map(mp_resource::SiteResources::level_changes);
     let plugins = plugins::assemble(
         &state,
         &auth,
         &bus,
         messenger.service(),
         &scheduler,
-        resources.as_ref(),
+        level(),
         builtin,
     );
     scheduler.init().await?;
@@ -479,7 +480,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         restart: Arc::clone(&restart) as _,
         ..mp_api::operations::OperationsRuntime::default()
     });
-    site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
+    site_resources::schedule_first_check(level(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
     let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);

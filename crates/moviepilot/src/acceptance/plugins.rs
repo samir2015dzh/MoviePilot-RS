@@ -5,6 +5,7 @@
 
 mod downloadtag;
 mod identifiers;
+mod sitestatistic;
 
 use mp_download::DownloaderRuntime;
 use mp_message::Message;
