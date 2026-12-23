@@ -5,11 +5,13 @@
 
 mod downloaderhelper;
 mod downloadtag;
+mod episodegroup;
 mod identifiers;
 mod sitestatistic;
 mod subscribegroup;
 
 use mp_download::DownloaderRuntime;
+use mp_library::MediaServerRuntime;
 use mp_message::Message;
 use mp_plugin::{
     Form, Manifest, Plugin, PluginContext, PluginResult, Registration, Service, ServiceTrigger,
@@ -36,6 +38,7 @@ pub fn registrations(
     state: &AppState,
     auth: &Arc<AuthService>,
     downloader: &DownloaderRuntime,
+    mediaserver: &MediaServerRuntime,
     chain: &ChainHandle,
 ) -> Vec<Registration> {
     let create = async |ctx, config: Map<String, Value>| {
@@ -49,6 +52,7 @@ pub fn registrations(
         state,
         auth,
         downloader,
+        mediaserver,
         chain,
         resources: None,
     }));

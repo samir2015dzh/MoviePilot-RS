@@ -37,13 +37,14 @@ const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 const BUILTIN_PLUGINS: &[&str] = &[
     "DownloadSiteTag",   // #99
     "DownloaderHelper",  // #102
+    "EpisodeGroupMeta",  // #103
     "RemoteIdentifiers", // #101
     "SiteStatistic",     // #104
     "SubscribeGroup",    // #100
     "USyncIdentifiers",  // #101
 ];
 /// 计划做成内置功能的插件（#99 到 #105）。做好以后移到 [`BUILTIN_PLUGINS`]。
-const PLANNED_PLUGINS: &[&str] = &["AutoSignIn", "EpisodeGroupMeta", "SiteRefresh"];
+const PLANNED_PLUGINS: &[&str] = &["AutoSignIn", "SiteRefresh"];
 /// 切换稳定后才做的插件（#107）。
 const LATER_PLUGINS: [&str; 1] = ["AIRecognizerEnhancer"];
 

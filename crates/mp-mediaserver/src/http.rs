@@ -39,6 +39,26 @@ pub fn quote_plus(text: &str) -> String {
     out
 }
 
+/// 可以写进日志的地址：去掉查询参数、片段与账号（密钥在查询参数里）。解析不了的只留问号之前的部分，带 `@` 的整个不写。
+#[must_use]
+pub fn loggable(url: &str) -> String {
+    if let Ok(mut parsed) = Url::parse(url) {
+        parsed.set_query(None);
+        parsed.set_fragment(None);
+        // 没有主机的地址设不了账号，也就没有账号。
+        let _ = parsed.set_username("");
+        let _ = parsed.set_password(None);
+        return parsed.to_string();
+    }
+    let end = url.find(['?', '#']).unwrap_or(url.len());
+    let bare = &url[..end];
+    if bare.contains('@') {
+        "<无效地址>".to_owned()
+    } else {
+        bare.to_owned()
+    }
+}
+
 /// 有序查询参数（Python `dict`：同名键原位替换，值为 `None` 时编码时丢弃）。
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Params(Vec<(String, Option<String>)>);
@@ -190,7 +210,7 @@ impl Request {
                     },
                 )
                 .await
-                .inspect_err(|e| tracing::debug!("请求 {url} 失败：{e}"))
+                .inspect_err(|e| tracing::debug!("请求 {} 失败：{e}", loggable(&url)))
                 .ok()?;
             let status = response.status().as_u16();
             let location = response
@@ -228,7 +248,7 @@ impl Request {
             }
             url = next.to_string();
         }
-        tracing::debug!("请求 {} 重定向次数过多", self.url);
+        tracing::debug!("请求 {} 重定向次数过多", loggable(&self.url));
         None
     }
 }
@@ -248,6 +268,23 @@ pub fn json(response: &Response) -> PyResult<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn logged_addresses_have_no_secrets() {
+        for (url, wanted) in [
+            (
+                "http://h:8096/emby/Items?api_key=k#f",
+                "http://h:8096/emby/Items",
+            ),
+            ("https://u:p@h/a?b", "https://h/a"),
+            ("h:x/emby?api_key=k", "h:x/emby"),
+            ("//h/emby?api_key=k", "//h/emby"),
+            ("http://[bad/emby#k", "http://[bad/emby"),
+            ("//u:p@h/emby?api_key=k", "<无效地址>"),
+        ] {
+            assert_eq!(loggable(url), wanted);
+        }
+    }
 
     #[test]
     fn encodes_like_requests() {

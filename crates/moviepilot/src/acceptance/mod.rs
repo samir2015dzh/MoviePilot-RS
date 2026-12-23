@@ -469,7 +469,7 @@ fn register_jobs(
     scheduler: &Scheduler,
 ) {
     let jobs = vec![
-        outbox.catalog_entry(),
+        outbox.catalog_entry(crate::event_delivery::ready(state)),
         crate::transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
     ];
     scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
@@ -546,11 +546,11 @@ impl App {
         let scheduler = Scheduler::new(config, shared.clone(), ProgressStore::new());
         let outbox = OutboxRecovery::new(OutboxDispatcher::new(
             OutboxStore::new(pool.clone()),
-            crate::outbox_handlers(&pool, &bus, &settings, &shared, &messenger),
+            crate::outbox_handlers(&state, &pool, &bus, &settings, &shared, &messenger),
             shared.clone(),
         ));
         register_jobs(&state, &auth, &bus, &outbox, &scheduler);
-        let builtin = plugins::registrations(&state, &auth, &downloader, &chain);
+        let builtin = plugins::registrations(&state, &auth, &downloader, &mediaserver, &chain);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),

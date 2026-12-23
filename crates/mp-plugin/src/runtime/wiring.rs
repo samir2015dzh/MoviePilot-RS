@@ -8,7 +8,7 @@ use mp_runtime::event::{Event, EventHandler, HandlerError};
 use mp_runtime::scheduler::{CatalogEntry, JobFailure, JobFn, JobSpec, Scheduler};
 use tracing::{Instrument, error, warn};
 
-use super::{PluginRuntime, Running, class_id, upgrade};
+use super::{PluginRuntime, Running, class_id, handler_id, upgrade};
 use crate::manifest::Manifest;
 use crate::plugin::{PluginResult, Service};
 use crate::scope::{lock, plugin_span};
@@ -23,14 +23,14 @@ impl PluginRuntime {
         if !lock(&self.inner.listening).insert(id.to_owned()) {
             return;
         }
+        lock(&self.inner.known).insert(id.to_owned(), manifest);
         let class = class_id(id);
         self.inner.bus.disable_class(&class);
         for subscription in manifest.events {
             let runtime = Arc::downgrade(&self.inner);
             let owner = id.to_owned();
-            let handler = EventHandler::asynchronous(
-                format!("{class}.{}", subscription.method),
-                move |event| {
+            let handler =
+                EventHandler::asynchronous(handler_id(id, subscription.method), move |event| {
                     let (runtime, owner, event) = (runtime.clone(), owner.clone(), event.clone());
                     Box::pin(async move {
                         let Some(this) = upgrade(&runtime) else {
@@ -38,10 +38,9 @@ impl PluginRuntime {
                         };
                         this.deliver(&owner, event).await.map_err(HandlerError::new)
                     })
-                },
-            )
-            .with_class(class.clone())
-            .with_owner(manifest.name);
+                })
+                .with_class(class.clone())
+                .with_owner(manifest.name);
             self.inner
                 .bus
                 .add_listener(subscription.event, handler, None);

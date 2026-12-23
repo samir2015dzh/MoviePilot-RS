@@ -11,6 +11,7 @@ mod config_reload;
 mod cookiecloud;
 mod database_cli;
 mod doctor_cli;
+mod event_delivery;
 mod maintenance;
 mod media_query;
 mod mediaserver;
@@ -55,6 +56,7 @@ use mp_runtime::progress::ProgressStore;
 use mp_runtime::scheduler::{
     CatalogEntry, JobFn, JobSchedule, JobSpec, Scheduler, SchedulerConfig,
 };
+use mp_transfer_followup::outbox::HandlerIdSource as _;
 use tokio::net::TcpListener;
 use tracing::{error, info};
 
@@ -197,36 +199,52 @@ fn register_download_file_deleted(bus: &EventBus, downloader: mp_download::Downl
 
 /// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）、订阅主题（#72）与订阅入库进度（#80）。
 fn outbox_handlers(
+    state: &mp_api::AppState,
     db: &mp_db::PgPool,
     bus: &EventBus,
     settings_handle: &Arc<RwLock<mp_config::Settings>>,
     clock: &Arc<dyn Clock>,
     messenger: &Messenger,
 ) -> HandlerRegistry {
+    let targets = event_delivery::Targets {
+        bus: bus.clone(),
+        state: state.clone(),
+    };
+    let known = targets.clone();
+    let handler_ids: mp_download::submission::outbox::HandlerIds =
+        Arc::new(move |event| known.broadcast_handler_ids(event));
     let transfer_outbox = mp_transfer_followup::TransferOutboxHandlers::new(
         Arc::new(OutboxStore::new(db.clone())),
-        Arc::new(bus.clone()),
+        Arc::new(targets.clone()),
         mp_transfer_followup::outbox::webhook_config_from(Arc::clone(settings_handle)),
         Arc::new(mp_outbox::HttpWebhookTransport),
         clock.clone(),
     );
     let download_outbox = mp_download::submission::DownloadOutboxHandlers::new(
         Arc::new(OutboxStore::new(db.clone())),
-        mp_download::submission::outbox::bus_handler_ids(bus.clone()),
+        Arc::clone(&handler_ids),
         Arc::new(messenger.clone()),
         clock.clone(),
     );
     // 订阅事件与完成通知（#72）
     let subscribe_outbox = mp_subscribe::outbox::SubscribeOutboxHandlers::new(
         Arc::new(OutboxStore::new(db.clone())),
-        mp_download::submission::outbox::bus_handler_ids(bus.clone()),
+        Arc::clone(&handler_ids),
         Arc::new(messenger.clone()),
         clock.clone(),
     );
     let registry = transfer_outbox.register(HandlerRegistry::new());
     let registry = subscribe_outbox.register(download_outbox.register(registry));
     // 整理完成后的订阅入库进度（#80）
-    subscribe_events::outbox(registry, bus)
+    let registry = subscribe_events::outbox(registry, bus);
+    // 留给内置插件的子投递（#103）
+    event_delivery::plugins(
+        registry,
+        state,
+        bus,
+        OutboxStore::new(db.clone()),
+        clock.clone(),
+    )
 }
 
 /// 组合单个下载提交链并注入接口状态。
@@ -392,7 +410,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
     // 和下载添加三主题（`download.added*`，#56：展开事件处理器、发送通知、校验下载后处理快照），
-    // 以及整理完成事件中订阅入库进度的子投递（#80），其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
+    // 以及整理完成事件中订阅入库进度（#80）与各内置插件（#103，见 `event_delivery`）的子投递，其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let bus = EventBus::new();
     bus.start();
@@ -405,7 +423,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     subscribe_events::register(&state, &auth, &bus);
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
-        outbox_handlers(&db, &bus, &settings_handle, &clock, &messenger),
+        outbox_handlers(&state, &db, &bus, &settings_handle, &clock, &messenger),
         clock.clone(),
     ));
     // 单个下载提交链（#56）：`DownloadAdded` 提交后立即投递到事件总线。
@@ -414,7 +432,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     scheduler.set_event_bus(Some(bus.clone()));
     messages::attach(&messenger, &scheduler, &bus);
     let jobs = vec![
-        outbox.catalog_entry(),
+        outbox.catalog_entry(event_delivery::ready(&state)),
         transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
         scheduler_job_entry(downloader.clone(), mediaserver.clone(), chain.clone()),
     ];
@@ -438,7 +456,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let site_data = site_data::SiteDataJob::new(state.clone(), Arc::clone(&auth));
     site_data.register(&scheduler, &bus);
     // 媒体服务器同步（#76）：手动任务与按服务器登记的周期任务。
-    let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver, Arc::clone(&auth));
+    let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver.clone(), Arc::clone(&auth));
     mediaserver_job.register(&scheduler, &bus);
     // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
     let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
@@ -456,6 +474,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         state: &state,
         auth: &auth,
         downloader: &downloader,
+        mediaserver: &mediaserver,
         chain: &chain,
         resources: resources.as_ref(),
     });

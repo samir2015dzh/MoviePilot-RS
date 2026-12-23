@@ -212,12 +212,15 @@ pub async fn compose(
     let publish: PublishFn = match (options.publish, options.bus) {
         (Some(publish), _) => publish,
         (None, Some(bus)) => Arc::new(move |payload: Map<String, Value>| {
-            bus.post(
-                mp_runtime::event::EventType::DownloadAdded,
-                Some(Value::Object(payload)),
-                None,
-            );
-            Box::pin(async { Ok(true) })
+            let kind = mp_runtime::event::EventType::DownloadAdded;
+            let accepted = bus.try_post(kind, Some(Value::Object(payload)), None);
+            Box::pin(async move {
+                if accepted {
+                    Ok(true)
+                } else {
+                    Err("事件总线已经停下".to_owned())
+                }
+            })
         }),
         (None, None) => Arc::new(|_payload: Map<String, Value>| Box::pin(async { Ok(true) })),
     };

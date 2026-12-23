@@ -575,3 +575,56 @@ async fn logs_go_to_the_plugin_file() {
     log.shutdown();
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// 给 Outbox 用的名单：加载完成前不就绪；停用的照样收（收到时跳过），等级不够的留着等，分身按自己的标识。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn outbox_deliveries_follow_the_loaded_instances() {
+    let harness = Harness::new("plugin_outbox", Control::default()).await;
+    let runtime = harness.runtime.clone();
+    let (own, copy) = (
+        "app.plugins.probe.Probe.on_site",
+        "app.plugins.probecopy.ProbeCopy.on_site",
+    );
+    let ready = || {
+        let mut handlers = runtime.deliverable_handlers();
+        handlers.sort();
+        handlers
+    };
+    let waiting = || {
+        let mut handlers = runtime.waiting_handlers(EventType::SiteRefreshed);
+        handlers.sort();
+        handlers
+    };
+    harness.install("Probe", json!({})).await;
+    let store = runtime.store();
+    for id in ["ProbeCopy", "ProbeIdle"] {
+        let saved = store.save_config(id, "Probe", &Map::new()).await;
+        saved.expect("分身");
+    }
+    store.enable("ProbeCopy").await.expect("启用分身");
+    assert!(!runtime.settled(Duration::from_millis(50)).await);
+    assert!(ready().is_empty());
+
+    // 停用的分身不等。
+    harness.host.set_level(0);
+    runtime.start().await;
+    assert!(runtime.settled(LIMIT).await);
+    let idle = "app.plugins.probeidle.ProbeIdle.on_site";
+    assert_eq!(ready(), [idle]);
+    assert_eq!(waiting(), [own, copy]);
+    assert!(runtime.waiting_handlers(EventType::UserMessage).is_empty());
+
+    // 等着的时候停用，也不再等。
+    runtime.set_enabled("ProbeCopy", false).await.expect("停用");
+    assert_eq!(ready(), [copy, idle]);
+    assert_eq!(waiting(), [own]);
+
+    harness.host.set_level(2);
+    runtime.auth_changed().await;
+    assert_eq!(ready(), [own, copy, idle]);
+    assert!(waiting().is_empty());
+
+    runtime.set_enabled("Probe", false).await.expect("停用");
+    assert_eq!(ready(), [own, copy, idle]);
+    harness.finish().await;
+}

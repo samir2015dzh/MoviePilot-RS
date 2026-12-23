@@ -1855,6 +1855,7 @@ dependencies = [
  "mp-plugin",
  "mp-plugin-downloaderhelper",
  "mp-plugin-downloadtag",
+ "mp-plugin-episodegroup",
  "mp-plugin-identifiers",
  "mp-plugin-sitestatistic",
  "mp-plugin-subscribegroup",
@@ -1862,6 +1863,7 @@ dependencies = [
  "mp-recognize",
  "mp-resource",
  "mp-runtime",
+ "mp-scrape",
  "mp-search",
  "mp-site",
  "mp-site-access",
@@ -2433,6 +2435,7 @@ name = "mp-mediaserver"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "hex",
  "mp-config",
  "mp-core",
@@ -2443,6 +2446,7 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -2625,6 +2629,36 @@ dependencies = [
  "mp-runtime",
  "mp-site",
  "rcgen",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-episodegroup"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "jiff",
+ "mp-config",
+ "mp-db",
+ "mp-downloader",
+ "mp-fsworker",
+ "mp-http",
+ "mp-mediaserver",
+ "mp-message",
+ "mp-meta",
+ "mp-plugin",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-scrape",
+ "mp-storage",
+ "rcgen",
+ "regex",
  "rustls",
  "serde_json",
  "sqlx",
