@@ -77,6 +77,7 @@ def prepare():
     save(SECRET / "pg.env", f"POSTGRES_USER={user}\nPOSTGRES_DB={name}\nPOSTGRES_PASSWORD={password}\n")
     save(SECRET / "copy-db.env", f"PGHOST=mpdrill-pg\nPGPORT=5432\nPGUSER={user}\nPGDATABASE={name}\nPGPASSWORD={password}\n")
     save(SECRET / "admin.txt", f"mpdrill-admin\n{secrets.token_hex(12)}\n")
+    save(SECRET / "own.env", "".join(f"{key}={value}\n" for key, value in own.items()))
     fixed = {"DB_POSTGRESQL_HOST": "mpdrill-pg", "DB_POSTGRESQL_PORT": "5432", "DB_POSTGRESQL_DATABASE": name,
              "DB_POSTGRESQL_USERNAME": user, "DB_POSTGRESQL_PASSWORD": password, "NGINX_PORT": "3000", "PORT": "3001",
              "ENABLE_SSL": "false", "MOVIEPILOT_BROWSER_DOWNLOAD": "false"}

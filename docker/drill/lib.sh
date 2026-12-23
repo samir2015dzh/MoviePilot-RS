@@ -19,14 +19,14 @@ quiet() { "$@" > /dev/null; }
 
 now() { date +%s; }
 
-# timed <名称> <命令…>：运行命令并把秒数记到 report/times.txt
+# timed <名称> <命令…>：运行命令，把秒数记到 report/times.txt 并显示（走标准错误，不混进命令的输出）
 timed() {
     timed_name=$1
     shift
     timed_from=$(now)
     "$@"
     timed_code=$?
-    printf '%s\t%s\t%s 秒\t退出码 %s\n' "$ROUND" "$timed_name" "$(($(now) - timed_from))" "$timed_code" | tee -a "$D/report/times.txt"
+    printf '%s\t%s\t%s 秒\t退出码 %s\n' "$ROUND" "$timed_name" "$(($(now) - timed_from))" "$timed_code" | tee -a "$D/report/times.txt" >&2
     return $timed_code
 }
 

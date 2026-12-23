@@ -6,7 +6,7 @@
 ## 开始之前
 
 - **在哪做**：全部在运行正式 MoviePilot 的那台机器上（下称宿主机）的命令行里，用 root。不是 root 就先运行 `sudo -i`。
-- **要多久**：@@TOTAL@@
+- **要多久**：机器跑两遍一共约 10 分钟（合成数据，库 76 MB；你的库大，导出、还原会更久）。加上看结果、填表和等所有者确认，留出半天。
 - **怎样做**：从上到下，一次复制一个命令框。每步都有「通过」标准；不符合就停在那一步，把屏幕上的内容发给所有者，不要跳过，不要自己想办法绕过去。
 - **谁拍板**：所有者。标了「**先问所有者**」的步骤，得到明确同意才能做。
 - 换了一个命令行窗口，或断线重连后，先重新运行第 1 步的第一个命令框（三个变量），再运行 `. "$D/drill.env"`。
@@ -71,7 +71,16 @@ cat "$D/drill.env"
 
 预期输出（路径和名字是你自己的）：
 
-@@OUT:env@@
+```text
+D='/volume1/docker/mpdrill'
+PROD_APP='moviepilot-v3'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-abcdef0'
+PROD_CONFIG='/volume1/docker/moviepilot/config'
+PROD_NET='prodnet'
+RUN_AS='1000:1000'
+PG_MAJOR=''
+（下面几行与上面的命令相同，略）
+```
 
 | 变量 | 含义 | 查不出来或不对时 |
 |---|---|---|
@@ -99,7 +108,19 @@ echo "Docker：$(docker version -f '{{.Server.Version}}')，$(uname -m)"
 
 预期输出：
 
-@@OUT:info@@
+```text
+旧版镜像：<用户名>/moviepilot-v3:v3.3.0
+旧版镜像编号：sha256:ab935311c729…
+端口：3000/tcp -> 0.0.0.0:13300
+重启策略：unless-stopped
+停止时限：<nil>
+compose 文件（空的就不是 compose 启动的）：
+挂载：
+   /volume1/My Media -> /media
+   /volume1/docker/moviepilot/config -> /config
+   /var/run/docker.sock -> /var/run/docker.sock
+Docker：29.10.1，x86_64
+```
 
 - **通过**：`PROD_CONFIG`、`PROD_NET`、`RUN_AS` 都有值；`PROD_CONFIG` 目录里看得到 `app.env`（`ls "$PROD_CONFIG"`）。
 - **停下问所有者**：挂载里有 `/run/secrets`（口令放在 Docker Secrets 里，本文没有覆盖）；没有 `/config` 这个挂载。
@@ -140,7 +161,16 @@ ls -l "$D/secret"
 
 预期输出：
 
-@@OUT:prepare@@
+```text
+正式库：postgres:5432，库名 moviepilot，用户 moviepilot
+运行用户：PUID=1000 PGID=1000
+容器里设置过的变量（只列名字）：DB_POSTGRESQL_PORT PGID PROXY_HOST PUID UMASK
+固定了 SECRET_KEY：是
+total 32
+-rw------- 1 root root  39 Dec 23 17:43 admin.txt
+-rw------- 1 root root 318 Dec 23 17:43 app.env
+…（每个文件都是 -rw-------）
+```
 
 它生成了给副本用的 `secret/app.env`：正式容器里自己设置过的变量原样带上，但**数据库地址固定指向副本库**，口令是新生成的；页面端口固定为 3000，
 HTTPS 关掉（申请证书要联网，不在演练范围），新版启动时不下载浏览器内核。
@@ -166,12 +196,20 @@ df -h "$D"
 
 预期输出：
 
-@@OUT:size@@
+```text
+PostgreSQL 版本：18.7 (Debian 18.7-1.pgdg13+5)
+数据库结构版本：29ece6065139
+数据库大小：76 MB
+扩展：plpgsql
+要复制的配置：1 MB
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda        252G   30G   40G  43% /
+```
 
 - **通过**：
   - 数据库结构版本正好是 `29ece6065139`；
   - 扩展只有 `plpgsql`；
-  - `$D` 所在磁盘的剩余空间大于「10 倍数据库大小 + 6 倍配置大小 + 5 GB」（两遍各一份库、两份备份、两份配置，外加镜像）。
+  - `$D` 所在磁盘的剩余空间大于「6 倍数据库大小 + 8 倍配置大小 + 8 GB」（两遍各两份库、一份备份、三份配置，外加数据库自己的日志和镜像）。
 - **停下问所有者**：结构版本不同（旧版要先升级）；还有别的扩展；空间不够；主版本不是 16 或 18（新版只在这两个版本上测试过）。
 
 ## 第 3 步　制作副本（**先问所有者**）
@@ -184,7 +222,6 @@ df -h "$D"
 ```bash
 umask 077
 timed "导出正式库" proddb pg_dump -Fc --no-owner --no-acl > "$D/seed/db.dump"
-cat "$D/report/times.txt"
 docker run --rm -i --network none --entrypoint pg_restore "postgres:$PG_MAJOR" -l < "$D/seed/db.dump" | grep -c 'TABLE DATA'
 docker run --rm --network none --entrypoint tar -v "$PROD_CONFIG:/from:ro" -v "$D/seed:/seed" "$NEW_IMAGE" -C /from \
     --exclude=./logs --exclude=./.browser --exclude=./.cache --exclude=./cache --exclude=./temp --exclude=./database_backup \
@@ -199,9 +236,16 @@ ls -lh "$D/seed"
 
 预期输出：
 
-@@OUT:seed@@
+```text
+r1	导出正式库	1 秒	退出码 0
+35
+tar 退出码 0
+total 2.2M
+-rw------- 1 root root  364 Dec 23 17:43 config.tar.gz
+-rw------- 1 root root 2.2M Dec 23 17:43 db.dump
+```
 
-- **通过**：`TABLE DATA` 的条数是 @@TABLES@@ 左右；`tar` 退出码是 0 或 1（1 表示复制时有文件正好在变，不要紧）；两个文件都不是 0 字节。
+- **通过**：`TABLE DATA` 的条数是 35 左右；`tar` 退出码是 0 或 1（1 表示复制时有文件正好在变，不要紧）；两个文件都不是 0 字节。
 
 列出要用空目录代替的挂载：
 
@@ -230,7 +274,8 @@ timed "还原副本库" copydb pg_restore --exit-on-error --no-owner --no-acl -d
 restore_config
 make_admin
 snap 0-seed
-head -5 "$D/report/$ROUND-db-0-seed.txt"
+head -3 "$D/report/$ROUND-db-0-seed.txt"
+copydb psql -XAtc "SELECT '副本库大小：' || pg_size_pretty(pg_database_size(current_database()))"
 du -sh "$R/pg"
 ```
 
@@ -239,9 +284,20 @@ du -sh "$R/pg"
 
 预期输出：
 
-@@OUT:restore@@
+```text
+副本库已就绪
+r1	还原副本库	3 秒	退出码 0
+配置副本与空的媒体目录已就绪
+已在副本库里建立临时管理员
+已记录 report/r1-db-0-seed.txt
+库版本 29ece6065139
+表 alembic_version 1 b5789ee4857c
+表 downloadfiles 1 …
+副本库大小：69 MB
+174M	/volume1/docker/mpdrill/r1/pg
+```
 
-- **通过**：没有报错，四条「已…」都出现。
+- **通过**：没有报错，「副本库已就绪」「配置副本与空的媒体目录已就绪」「已在副本库里建立临时管理员」「已记录」四条都出现，还原副本库的退出码是 0。
 
 ## 第 4 步　隔离确认（硬关口）
 
@@ -262,9 +318,42 @@ docker network inspect -f 'internal={{.Internal}} 容器：{{range .Containers}}
 
 预期输出：
 
-@@OUT:isolation@@
+```text
+目标清单 6 项：
+  外网  www.baidu.com  www.baidu.com  443
+  外网  github.com  github.com  443
+  正式库  正式库  postgres  5432
+  代理  代理  10.77.0.1  7890
+  下载器  qb  qbittorrent  8080
+  媒体服务器  家里  10.77.0.1  18096
+宿主机有 3 个地址、4 个对外监听的端口，共 12 项
+对照（在宿主机上）：
+  外网  www.baidu.com  443  通
+  外网  github.com  443  通
+对照（在正式网络里）：
+  正式库  正式库  5432  通
+  代理  代理  7890  不通（Connection refused）
+  下载器  qb  8080  通
+  媒体服务器  家里  18096  通
+对照通过：这些地址平时连得上
+在演练网络里：
+  外网：试了 4 项，连得上 0 项，原因 不通（Network is unreachable）、不通（Temporary failure in name resolution）
+  正式库：试了 2 项，连得上 0 项，原因 不通（Network is unreachable）、不通（Temporary failure in name resolution）
+  代理：试了 1 项，连得上 0 项，原因 不通（Network is unreachable）
+  下载器：试了 2 项，连得上 0 项，原因 不通（Network is unreachable）、不通（Temporary failure in name resolution）
+  媒体服务器：试了 1 项，连得上 0 项，原因 不通（Network is unreachable）
+  宿主机：试了 12 项，连得上 0 项，原因 不通（Network is unreachable）
+  网关：试了 9 项，连得上 0 项，原因 不通（TimeoutError）
+  外部域名：解析不出
+隔离确认通过
+可以继续
+internal=true 容器：mpdrill-pg
+```
+
+（实测时外网用的是另外两个地址，形式相同。）
 
 - **通过**：最后出现「隔离确认通过」和「可以继续」；目标清单里看得到正式库、每一个启用的下载器和媒体服务器；`internal=true`，容器只有 `mpdrill-pg`。
+- 「代理」和个别外网地址在对照里不通没有关系；正式库、下载器、媒体服务器必须通。
 - **对照里连不上**（「停：对照里连不上……」）：地址写错，或那台服务没开。弄清后重跑。没有对照，「连不上」不能说明问题。
 - **隔离不成立**（列出了连得上的地址）：停下，把输出发给所有者。常见的是「网关」或「宿主机」连得上，说明 Docker 太旧，不认识 `inhibit_ipv4`。
   处理办法是在宿主机防火墙上挡住这个网桥（**先问所有者**），然后从头重跑本步：
@@ -273,6 +362,7 @@ docker network inspect -f 'internal={{.Internal}} 容器：{{range .Containers}}
   iptables -I INPUT -i mpdrill0 -j DROP
   ```
 
+  实测：建网络时去掉 `inhibit_ipv4`，会列出「网关 端口 18096 172.31.250.1:18096」这样的行（宿主机上的 Emby）；加上这条规则后重跑就通过。
   收尾时用 `iptables -D INPUT -i mpdrill0 -j DROP` 去掉。
 
 以后每次起 MoviePilot，脚本都会核对这个网络没有被换过；网络重建过就拒绝启动，要重做本步。
@@ -288,7 +378,12 @@ proddb psql -XAtc "SELECT '正式库的连接来自：' || string_agg(DISTINCT c
 
 预期输出：
 
-@@OUT:old@@
+```text
+r1	启动旧版到就绪	22 秒	退出码 0
+副本库的连接来自：172.31.250.3
+旧版容器的地址：172.31.250.3
+正式库的连接来自：10.77.0.4
+```
 
 - **通过**：副本库的连接来自旧版容器的地址；正式库的连接里**没有** `SUBNET` 网段（`172.31.250.`）的地址。不符合就立刻 `docker stop "$APP"`，停下。
 - 旧版启动慢一些是正常的：它启动时会去下载浏览器内核和插件，断网时要等它们失败。插件市场装的插件在副本里不会恢复，页面上看不到，也正常。
@@ -306,7 +401,27 @@ compare db 0-seed 1-old
 
 预期输出：
 
-@@OUT:baseline@@
+```text
+用户 3 301901df405a
+站点 2 b05a89042a0f
+订阅 1 bd6eb633d21e
+…
+整理历史总数 60061
+失败的整理总数 6006
+r1 旧版：281.3MiB / 15.71GiB
+  284 MB  MoviePilot
+  33 MB  /usr/bin/python3 /usr/bin/supervisord -n -c /etc/supervisor/
+  …
+r1	停止	3 秒	退出码 0
+容器退出码 0
+已记录 report/r1-db-1-old.txt
+12c12
+< 表 message 62 ad5c4621050c
+---
+> 表 message 63 d17f913703e3
+```
+
+每行是「名称 条数 摘要」；摘要相同，内容就相同。用户比正式的多一个，是临时管理员。
 
 - **通过**：各页的条数与你平时在页面上看到的差不多；停止的退出码是 0。
 - 最后列出的是旧版自己启动一次改动的表（`<` 是之前，`>` 是之后），留作对照。
@@ -317,7 +432,6 @@ compare db 0-seed 1-old
 
 ```bash
 timed "备份副本库" copydb pg_dump -Fc --no-owner --no-acl > "$R/before/db.dump"
-tail -1 "$R/before/db.dump" > /dev/null && tail -n 1 "$D/report/times.txt"
 docker run --rm -i --network none --entrypoint pg_restore "postgres:$PG_MAJOR" -l < "$R/before/db.dump" | grep -c 'TABLE DATA'
 cp -a "$R/config" "$R/before/config"
 ls -lh "$R/before"
@@ -328,14 +442,33 @@ ls -lh "$R/before"
 ### 6.2 切换前检查
 
 ```bash
-precheck
+timed "切换前检查" precheck
 ```
 
 预期输出：
 
-@@OUT:precheck@@
+```text
+2. 【通过】数据库
+   连接目标：mpdrill-pg:5432，库名 moviepilot
+   - [说明] PostgreSQL 主版本：18
+   - [说明] 34 张业务表都在
 
-- **通过**：退出码是 0 或 1，没有「无法判断」。
+3. 【需处理】任务队列是否排空
+   整理 0 条未完成，下载确认 0 条未完成，订阅搜索 0 条未完成，后台消息 1 条未完成
+   - [需处理] 后台消息队列有 1 条多次失败，已经放弃（状态 dead）
+   …
+8. 【需处理】已经去掉的功能
+   - [需处理] Rust 版没有插件市场，也不能安装插件，这些插件切换后不可用：RemovedPlugin
+   …
+9. 【通过】目录与磁盘空间
+   查了 9 个目录，按当前用户（编号 1000）的权限判断，没有试着写入
+
+结论：有 2 处需处理、0 处请人工看一眼。…
+退出码 1
+r1	切换前检查	0 秒	退出码 0
+```
+
+- **通过**：「退出码」是 0 或 1，没有「无法判断」。（最后一行计时里的退出码不用看。）
 - 退出码 1：把「需处理」和「请人工看一眼」的逐条记下来，回传给所有者（各项含义见 [`precheck.md`](precheck.md)）。队列没排空不挡演练；
   识别词、规则、模板的问题要在正式切换前到**正式的**旧版里改好，由所有者决定。
 - 退出码 2，或数据库一项没有通过：停下，把输出发给所有者。
@@ -353,12 +486,26 @@ compare pages 1-old 2-new
 
 预期输出：
 
-@@OUT:new@@
+```text
+r1	启动新版到就绪	2 秒	退出码 0
+已记录 report/r1-db-2-new.txt
+1a2
+> 表 _sqlx_migrations 1 c1861eb9edc5
+12c13
+< 表 message 63 d17f913703e3
+---
+> 表 message 64 52ee22bfa021
+用户 3 301901df405a
+…
+整理历史总数 60061
+失败的整理总数 6006
+两次完全相同
+```
 
 - **通过**：
   - 新增一张 `_sqlx_migrations`，1 行；
   - `user`、`site`、`subscribe`、`subscribehistory`、`transferhistory`、`downloadhistory`、`plugindata` 的行数没有变；
-  - 各页面的条数与旧版的基线相同。
+  - 页面的比较是「两次完全相同」。
 - 其他表有变化时，把上面的输出原样记进结果表。
 
 ### 6.4 自检与内存
@@ -369,6 +516,20 @@ sleep 60
 memory "新版"
 ```
 
+预期输出（结尾部分）：
+
+```text
+汇总: total=14 error=0 warn=2 advisory=2 fixed=0
+r1 新版：61.6MiB / 15.71GiB
+  58 MB  /opt/venv/bin/python3 -I /config/temp/sitebridge/sitebridge_
+  55 MB  /app/moviepilot
+  9 MB  nginx: master process /usr/sbin/nginx -g daemon off;
+  …
+```
+
+- **通过**：`error=0`。「最近日志存在错误线索」是断网的报错，对照文末的表看。
+- `/app/moviepilot` 是主程序，`sitebridge` 是辅助进程。
+
 ### 6.5 从浏览器看一眼（请所有者来做）
 
 演练网络不能映射端口，所以另起一个只做转发的小容器 `mpdrill-web`：它一头接演练网络，一头接宿主机，只把请求转给副本的页面。
@@ -376,7 +537,7 @@ memory "新版"
 
 ```bash
 docker network create mpdrill-out
-docker run -d --name mpdrill-web --network mpdrill-out -p "$WEB_ADDR:$WEB_PORT:3000" --sysctl net.ipv4.ip_forward=0 \
+docker run -d --name mpdrill-web --network mpdrill-out -p "$WEB_ADDR:$WEB_PORT:3000" --sysctl net.ipv4.ip_forward=0 --no-healthcheck \
     -v "$D/tools/web.conf:/etc/nginx/web.conf:ro" --entrypoint nginx "$NEW_IMAGE" -g 'daemon off;' -c /etc/nginx/web.conf
 docker network connect "$NET" mpdrill-web
 sleep 2
@@ -400,7 +561,24 @@ memory "新版写入后"
 
 预期输出：
 
-@@OUT:write@@
+```text
+新增用户 mpdrill-user
+识别词从 2 条加到 3 条
+设置：备份保留天数从 30 改成 31
+站点 1：超时改成 16 秒
+删除一条整理历史（编号 61），还剩 60060 条
+暂停订阅 1
+手动备份 moviepilot_v3.3.0_postgresql_20261224_013743.dump
+通过  识别词
+通过  备份保留天数
+通过  备份在列表里
+通过  站点的超时
+通过  删掉的整理历史没有回来
+通过  订阅仍是暂停
+通过  备份校验
+通过  新用户能登录
+r1 新版写入后：63.48MiB / 15.71GiB
+```
 
 - **通过**：`verify` 全部是「通过」。
 - 出现「停：」：记下是哪一项、返回了什么，发给所有者；不要重复运行 `tool write`（用户已经建过，会报错）。
@@ -412,7 +590,8 @@ memory "新版写入后"
 ```bash
 tool restart
 sleep 3
-timed "网页重启到就绪" wait_ready
+timed "网页重启 3 秒后到就绪" wait_ready
+docker logs "$APP" 2>&1 | grep 按请求重新启动
 tool verify
 timed "停止" quiet docker stop -t 180 "$APP"
 docker inspect -f '停止时的退出码 {{.State.ExitCode}}' "$APP"
@@ -423,9 +602,19 @@ tool verify | grep -c 通过
 
 预期输出：
 
-@@OUT:restart@@
+```text
+已受理重启
+r1	网页重启 3 秒后到就绪	0 秒	退出码 0
+[INFO] 按请求重新启动
+通过  识别词
+…
+r1	停止	7 秒	退出码 0
+停止时的退出码 0
+r1	再次启动到就绪	1 秒	退出码 0
+8
+```
 
-- **通过**：退出码 0；每次重启后 `verify` 仍全部通过。
+- **通过**：出现「按请求重新启动」；停止的退出码 0；第一次 `verify` 全部通过，最后一行的条数与第 7 步 `verify` 的条数相同（这里是 8）。
 
 ## 第 9 步　换回旧版
 
@@ -442,7 +631,23 @@ compare pages 1-old 4-back
 
 预期输出：
 
-@@OUT:back@@
+```text
+r1	停止	0 秒	退出码 0
+容器退出码 0
+已记录 report/r1-db-3-new-stopped.txt
+r1	启动旧版到就绪	23 秒	退出码 0
+通过  识别词
+…（8 项都通过）
+1c1
+< 用户 3 301901df405a
+---
+> 用户 4 bc473c6cb79d
+…
+14c14
+< 整理历史总数 60061
+---
+> 整理历史总数 60060
+```
 
 - **通过**：
   - 旧版正常启动；`verify` 全部通过，说明新版写的用户、设置、站点、识别词、历史、订阅、备份，旧版都读得出，新建的用户在旧版里能登录；
@@ -484,7 +689,16 @@ stop_app
 
 预期输出：
 
-@@OUT:again@@
+```text
+r1	还原到切换前	3 秒	退出码 0
+已记录 report/r1-db-6-restored.txt
+两次完全相同
+r1	启动旧版到就绪	23 秒	退出码 0
+…
+两次完全相同
+r1	停止	4 秒	退出码 0
+容器退出码 0
+```
 
 - **通过**：两次 `compare` 都是「两次完全相同」。
 
@@ -506,7 +720,7 @@ echo "第二遍的目录：$R"
 ```bash
 grep -h '' "$D/report/images.txt" "$D/report/times.txt" "$D/report/memory.txt"
 ls "$D/report"
-grep -rnEi 'cookie=|passkey|token=|password|secret_key=' "$D/report" | cut -c1-160
+grep -rnEi 'cookie=|passkey=|token=|password|secret_key=' "$D/report" | cut -c1-160
 ```
 
 最后一条是帮你找口令的，应当什么都不列出；列出了就把那几行删掉再回传。
@@ -534,7 +748,7 @@ grep -rnEi 'cookie=|passkey|token=|password|secret_key=' "$D/report" | cut -c1-1
 | `doctor` 的汇总行 | | |
 | 所有者用原账号从浏览器登录新版 | | |
 | 写库操作 `verify`：新版 | | |
-| 网页重启到就绪（秒）、停止（秒）、退出码 | | |
+| 网页重启、再次启动是否正常；停止（秒）、退出码 | | |
 | 换回旧版：启动（秒）、`verify` | | |
 | 所有者用原账号从浏览器登录旧版 | | |
 | 再切到新版：`verify` | | |
@@ -542,9 +756,24 @@ grep -rnEi 'cookie=|passkey|token=|password|secret_key=' "$D/report" | cut -c1-1
 | 内存：旧版 / 新版（主程序、辅助进程） | | |
 | 不符合预期的地方 | | |
 
-合成数据跑出来的结果（@@MACHINE@@），供对照：
+合成数据跑出来的结果（4 核、15 GB 内存的云主机，Docker 29.10.1，PostgreSQL 18，库 76 MB，整理历史约 6 万条），供对照：
 
-@@RESULT@@
+| 项目 | 第一遍 | 第二遍 |
+|---|---|---|
+| 旧版启动到就绪、停止 | 22 秒、3 秒 | 25 秒、4 秒 |
+| 备份副本库 | 不到 1 秒，2.2 MB | 1 秒，2.2 MB |
+| `precheck` | 退出码 1，2 处需处理（合成数据故意留的） | 相同 |
+| 新版启动到就绪 | 2 秒 | 1 秒 |
+| 停旧版＋备份＋`precheck`＋起新版 | 约 6 秒 | 约 7 秒 |
+| 除 `_sqlx_migrations` 外有变化的表 | `message` 多一条（断网时的认证提示） | 相同 |
+| `doctor` | `error=0 warn=2` | 相同 |
+| 写库操作：新版、换回旧版、再切到新版 | 各 8 项全部通过 | 相同 |
+| 换回旧版启动 | 23 秒 | 25 秒 |
+| 还原到切换前 | 3 秒，与切换前完全相同 | 4 秒，相同 |
+| 内存：旧版 | 281 MB | 282 MB |
+| 内存：新版（主程序、辅助进程） | 62 MB（55、58） | 62 MB（56、58） |
+
+旧版用的是按 5e9c74d 构建的真实镜像。跑的机器没有 IPv6，旧版的 nginx 因此起不来，只为这一点去掉了它监听 IPv6 的一行；一般的机器不用改。
 
 ## 第 13 步　收尾（**先问所有者**）
 

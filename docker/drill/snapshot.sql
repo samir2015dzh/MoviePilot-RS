@@ -5,7 +5,6 @@
 \pset tuples_only on
 \pset fieldsep ' '
 SELECT '库版本', string_agg(version_num, ',') FROM alembic_version;
-SELECT '库大小', pg_database_size(current_database()) / 1048576 || ' MB';
 SELECT '表', c.relname, (xpath('//n/text()', x))[1], coalesce(left((xpath('//h/text()', x))[1]::text, 12), '-')
 FROM pg_class c
 CROSS JOIN LATERAL query_to_xml(format(
