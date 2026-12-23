@@ -1,6 +1,7 @@
 //! `download_single` 全流程（Python `DownloadSubmissionOwner`、`DownloadHistoryOwner`、
 //! `DownloadDirectoryOwner`、`DownloadProcessingOwner` 与失败、待确认记录的写入部分）。
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -57,6 +58,16 @@ pub const DOWNLOAD_TASK_UNCONFIRMED_PREFIX: &str = "下载任务添加成功，�
 #[must_use]
 pub fn is_unconfirmed_download_message(message: Option<&str>) -> bool {
     message.is_some_and(|m| m.starts_with(DOWNLOAD_TASK_UNCONFIRMED_PREFIX))
+}
+
+/// 写日志用的失败原因：磁力链接只留开头。
+///
+/// 磁力任务没有种子名称，下载器会把原文拼进失败原因，其中的 tracker 地址可能带有 passkey。
+fn loggable(reason: &str) -> Cow<'_, str> {
+    match reason.split_once("magnet:") {
+        Some((before, _)) => format!("{before}magnet:（链接已隐藏）").into(),
+        None => reason.into(),
+    }
 }
 
 /// 提交链错误：成功结算写库失败（Python 抛出异常）。
@@ -1402,10 +1413,12 @@ impl DownloadSubmitter {
             );
             return;
         }
+        // Python 在这里写出下载地址，其中多数带有 passkey；这里改写站点名称。
         error!(
-            "{title_year} 添加下载任务失败：{} - {}，{error_msg}",
+            "{title_year} 添加下载任务失败：{} - {}，{}",
+            py_repr(prepared.torrent.site_name().as_deref()),
             py_repr(prepared.torrent.title().as_deref()),
-            py_repr(prepared.torrent.enclosure().as_deref())
+            loggable(error_msg)
         );
         if record_failure {
             let downloader = result
@@ -1528,8 +1541,9 @@ impl DownloadSubmitter {
         let title_year = media_title_year(&prepared.media);
         let error_msg = result.message.as_str();
         warn!(
-            "{title_year} 下载请求已被下载器受理，但暂未确认任务信息：{}（{error_msg}），已保留待确认状态并暂停同目标自动换源，后续将按种子标识重新核对",
-            py_repr(prepared.torrent.title().as_deref())
+            "{title_year} 下载请求已被下载器受理，但暂未确认任务信息：{}（{}），已保留待确认状态并暂停同目标自动换源，后续将按种子标识重新核对",
+            py_repr(prepared.torrent.title().as_deref()),
+            loggable(error_msg)
         );
         self.messenger
             .post_message(NotificationMessage {
@@ -1658,4 +1672,30 @@ pub fn resolve_media_download_dir(
     };
     let target = helper.build_media_download_path(&root, directory, media)?;
     Ok((storage, target))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::loggable;
+
+    #[test]
+    fn magnet_links_are_not_logged() {
+        let magnet = "magnet:?xt=urn:btih:abc&tr=https://t.example/announce?passkey=secret";
+        for (reason, shown) in [
+            (
+                format!("添加种子任务失败：{magnet}"),
+                "添加种子任务失败：magnet:（链接已隐藏）",
+            ),
+            (
+                format!("添加种子任务失败：b'{magnet}'"),
+                "添加种子任务失败：b'magnet:（链接已隐藏）",
+            ),
+            (
+                "添加种子任务失败：Show.S01".to_owned(),
+                "添加种子任务失败：Show.S01",
+            ),
+        ] {
+            assert_eq!(loggable(&reason), shown);
+        }
+    }
 }

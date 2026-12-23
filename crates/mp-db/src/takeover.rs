@@ -191,6 +191,28 @@ pub async fn verify_database_revision(conn: &mut PgConnection) -> Result<(), DbE
     }
 }
 
+/// 只读地判断启动时会怎么处理这个库，判断规则与 [`prepare_database`] 完全相同，但不加锁、不改动任何东西
+/// （工单 #109 切换前检查）。
+///
+/// # Errors
+///
+/// 启动会被拒绝的情形（版本不对、没有版本记录等），以及查询失败。
+pub async fn inspect_takeover(conn: &mut PgConnection) -> Result<Takeover, DbError> {
+    classify(&inspect(conn).await?)
+}
+
+/// 结构基线定义的业务表名，按基线中的顺序；不含 `alembic_version`。
+#[must_use]
+pub fn baseline_tables() -> Vec<&'static str> {
+    crate::BASELINE_SQL
+        .lines()
+        .filter_map(|line| line.strip_prefix("CREATE TABLE public."))
+        .filter_map(|line| line.split_once(" ("))
+        .map(|(name, _)| name.trim_matches('"'))
+        .filter(|name| *name != "alembic_version")
+        .collect()
+}
+
 /// 接管数据库并执行迁移，完成后库位于最新 sqlx 迁移、`alembic_version` 为基线 revision。
 ///
 /// 使用从连接池取出的独立连接，结束后关闭，不把会话级状态（sqlx 迁移锁等）留给连接池。
@@ -229,6 +251,16 @@ mod tests {
         assert_eq!(baseline.description, "baseline");
         assert!(!baseline.no_tx);
         assert_eq!(baseline.sql.as_str(), crate::BASELINE_SQL);
+    }
+
+    #[test]
+    fn baseline_tables_are_listed() {
+        let tables = baseline_tables();
+        assert_eq!(tables.len(), 34);
+        assert!(tables.contains(&"user") && tables.contains(&"outboxmessage"));
+        assert!(!tables.contains(&"alembic_version"));
+        let created = crate::BASELINE_SQL.matches("CREATE TABLE ").count();
+        assert_eq!(created, tables.len() + 1);
     }
 
     #[test]

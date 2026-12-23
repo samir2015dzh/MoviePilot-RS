@@ -26,7 +26,7 @@ pub mod words;
 
 pub use customization::{
     CustomizationMatcher, compile_customization_regex, match_customization_with_regex,
-    normalize_customization, normalize_customization_str,
+    normalize_customization, normalize_customization_str, try_compile_customization_regex,
 };
 pub use identity::{ExplicitMetaInfo, FindMetaInfoResult, MediaSource, MediaType, find_metainfo};
 pub use model::{MetaDerived, MetaInfo, MetaKind};
@@ -38,11 +38,16 @@ pub use parser::{
 pub use release_group::{
     BUILTIN_RELEASE_GROUPS, ReleaseGroupsMatcher, build_release_groups_pattern,
     builtin_release_groups_pattern, compile_release_group_regex, match_release_group_with_regex,
+    try_compile_release_group_regex,
 };
 pub use streaming::{BUILTIN_STREAMING_PLATFORMS, StreamingPlatforms};
 pub use subtitle::refine_subtitle_period_episode;
-pub use variant::{ContentVariantMatcher, PreparedVariantRules, match_content_variant};
+pub use variant::{
+    ContentVariantMatcher, PreparedVariantRules, match_content_variant, split_variant_rule,
+    variant_pattern_error,
+};
 pub use words::{
-    GLOBAL_CUSTOM_WORDS_TOKEN, PreparedWords, WordsMatcher, WordsResult, calculate_episode_offset,
-    is_global_custom_words_token, normalize_global_custom_words, resolve_custom_words,
+    CustomWordParts, GLOBAL_CUSTOM_WORDS_TOKEN, PreparedWords, WordsMatcher, WordsResult,
+    calculate_episode_offset, custom_word_parts, is_global_custom_words_token,
+    normalize_global_custom_words, resolve_custom_words,
 };

@@ -2,8 +2,10 @@
 //!
 //! - 查询在 `READ ONLY` 事务里执行，结束后总是回滚；只有要求确认的写入才提交。
 //! - 语句先由服务端准备，一次只能有一条。
-//! - 没有带 `show_secrets` 时，执行后在同一事务里查看持有的表锁：访问过凭据表（包括经由视图、改名的写法或统计信息）
-//!   就回滚并拒绝返回。Python 版只检查语句文本，这些写法都能绕过。
+//! - 没有带 `show_secrets` 时，在同一事务里查看持有的表锁：访问过凭据表（包括经由视图、分区、改名的写法或统计信息）
+//!   就回滚并拒绝返回。准备好语句之后先看一次，直接引用的表在执行之前就能拒绝，不会有撤销不了的副作用（如
+//!   `setval`）；执行之后再看一次，查出函数里的访问。Python 版只检查语句文本，这些写法都能绕过。
+//! - 写入时外键检查会锁住被引用的表，同样当作访问：现有的外键没有从其他表指向凭据表的，不影响那些表的写入。
 //! - 有执行时间与结果大小上限；Python 版没有。
 
 use std::fmt::Write as _;
@@ -17,7 +19,7 @@ use sqlx::{
     Row as _, SqlSafeStr as _, Statement as _, TypeInfo as _, ValueRef as _,
 };
 
-use super::sql::{self, SECRET_TABLE};
+use super::sql::{self, SECRET_TABLES};
 use super::{DatabaseCall, Source};
 
 /// 查询的时间上限。
@@ -199,9 +201,15 @@ async fn transaction(
     } else {
         protected_relations(connection).await?
     };
-    let result = execute(connection, text)
+    let failed = |error: ExecuteError| error.message(show_secrets);
+    let returns_rows = prepare(connection, text).await.map_err(failed)?;
+    if !show_secrets && touched(connection, &protected).await? {
+        command(connection, "ROLLBACK").await?;
+        return Err(sql::secrets_required());
+    }
+    let result = execute(connection, text, returns_rows)
         .await
-        .map_err(|error| error.message(show_secrets))?;
+        .map_err(failed)?;
     if !show_secrets && touched(connection, &protected).await? {
         command(connection, "ROLLBACK").await?;
         return Err(sql::secrets_required());
@@ -210,14 +218,22 @@ async fn transaction(
     Ok(result)
 }
 
-/// 凭据表及其附属存储，以及保存各列常见值的统计信息表；在执行前取得编号，语句改名或删除也不影响。
+/// 凭据表、它们的分区与附属存储、由它们得到的视图与物化视图，以及保存各列常见值的统计信息表；在执行前取得编号，
+/// 语句改名或删除也不影响。
 async fn protected_relations(connection: &mut PgConnection) -> Result<Vec<i64>, String> {
     sqlx::query_scalar(
-        "SELECT c.oid::bigint FROM pg_class c WHERE c.relname = $1 \
-         UNION SELECT c.reltoastrelid::bigint FROM pg_class c WHERE c.relname = $1 AND c.reltoastrelid <> 0 \
+        "WITH RECURSIVE secret(id) AS (SELECT oid FROM pg_class WHERE relname = ANY($1) \
+         UNION SELECT derived.id FROM secret s CROSS JOIN LATERAL (\
+         SELECT inhrelid AS id FROM pg_inherits WHERE inhparent = s.id \
+         UNION ALL SELECT r.ev_class FROM pg_depend d JOIN pg_rewrite r ON r.oid = d.objid \
+         JOIN pg_class v ON v.oid = r.ev_class AND v.relkind IN ('v', 'm') \
+         WHERE d.classid = 'pg_rewrite'::regclass AND d.refclassid = 'pg_class'::regclass \
+         AND d.refobjid = s.id) derived) \
+         SELECT id::bigint FROM secret \
+         UNION SELECT reltoastrelid::bigint FROM pg_class JOIN secret ON oid = id WHERE reltoastrelid <> 0 \
          UNION SELECT unnest(ARRAY['pg_catalog.pg_statistic', 'pg_catalog.pg_statistic_ext_data']::regclass[])::oid::bigint",
     )
-    .bind(SECRET_TABLE)
+    .bind(SECRET_TABLES.as_slice())
     .fetch_all(connection)
     .await
     .map_err(|error| unavailable(&error))
@@ -264,12 +280,19 @@ impl ExecuteError {
     }
 }
 
-async fn execute(connection: &mut PgConnection, text: &str) -> Result<Value, ExecuteError> {
+/// 由服务端准备语句，返回它有没有结果列。直接引用的表（包括视图背后的表）这时就会加锁。
+async fn prepare(connection: &mut PgConnection, text: &str) -> Result<bool, ExecuteError> {
     let prepared = connection
         .prepare(AssertSqlSafe(text.to_owned()).into_sql_str())
         .await?;
-    let returns_rows = !prepared.columns().is_empty();
-    drop(prepared);
+    Ok(!prepared.columns().is_empty())
+}
+
+async fn execute(
+    connection: &mut PgConnection,
+    text: &str,
+    returns_rows: bool,
+) -> Result<Value, ExecuteError> {
     let mut rows = Vec::new();
     let mut affected = 0;
     let mut size = 0;

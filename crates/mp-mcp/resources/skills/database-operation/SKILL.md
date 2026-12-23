@@ -68,11 +68,14 @@ read the repaired value.
 `query` with `write=true` is also supported for compatibility, but prefer `write` for
 `INSERT`, `UPDATE`, `DELETE`, and schema changes. Both require confirmation.
 
-Statements that touch `systemconfig` are rejected until you add
-`show_secrets=true`, in read and write mode alike. The gate is per table, not per
-column, so even a count or key listing over `systemconfig` needs the flag. Read
-normal settings through `moviepilot-api` `config.system.get` instead, which redacts
-secrets for you, and pass the flag only for an explicitly authorized repair.
+Statements that touch a credential table are rejected until you add
+`show_secrets=true` and confirm, in read and write mode alike. The credential tables are
+`systemconfig`, `site`, `user`, `userconfig`, `passkey`, `mcpapikey`, `channelbinding`,
+`plugindata`, `plugininstance`, `outboxmessage`, `message`, `downloadfailure`,
+`subscriptionsearchtask`, `subscriptionsearchbatch`, `subscriptionsitebudget`.
+The gate is per table, not per column, so even a count over one of them needs the flag.
+Prefer `moviepilot-api` operations for settings, sites, and users: they redact secrets
+for you. Pass the flag only for an explicitly authorized inspection or repair.
 
 ## Workflow
 
@@ -92,14 +95,12 @@ secrets for you, and pass the flag only for an explicitly authorized repair.
   do not change a query into a write or a multi-statement request. Unclosed
   lexical structures remain invalid.
 - Plain `SELECT` queries get a default `LIMIT 100` if no limit is present.
-- `systemconfig` aggregates every instance-level API key, cookie and password,
-  so it stays unreadable and unwritable until you pass `show_secrets=true`. The
-  check covers views, functions and quoted identifiers, so renaming the table in
-  the statement does not avoid the gate.
+- The credential tables listed above stay unreadable and unwritable until you pass
+  `show_secrets=true` and confirm. The check follows the tables a statement really
+  touches, through views, functions, partitions, and quoted identifiers, so spelling the
+  name differently does not avoid the gate. All other tables stay directly readable.
 - Functions that reach server files, other databases or server control, and
   `COPY` to or from files or programs, are rejected.
-- Other tables are not gated. `site` and plugin data still hold per-site
-  credentials, so keep the projection narrow instead of selecting whole rows.
 - Results are returned exactly as stored. The agent may use sensitive values
   internally when needed, but must not echo secrets in the final user-facing
   response unless the user explicitly asks to inspect that value.

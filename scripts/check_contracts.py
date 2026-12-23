@@ -1753,6 +1753,35 @@ def _check_system_ops() -> list[str]:
     return errors
 
 
+def _check_precheck() -> list[str]:
+    """precheck/（工单 #109）：条目数与 meta 一致，组内名称唯一，每个例子都有完整的 Python 结果。"""
+    base = ROOT / "precheck"
+    if not base.is_dir():
+        return []
+    path = base / "rules.json"
+    if not path.is_file():
+        return ["contracts/precheck 缺少 rules.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    for group in ("words", "filters", "naming", "notices"):
+        cases = document[group]
+        if not cases or document["meta"].get(group) != len(cases):
+            errors.append(f"precheck/rules.json 的 meta 计数与 {group} 不符")
+        if len({case["name"] for case in cases}) != len(cases):
+            errors.append(f"precheck/rules.json 的 {group} 有重复名称")
+    titles = len(document["titles"])
+    for case in document["words"]:
+        if not case.get("ignored") and ("errored" not in case or len(case["results"]) != titles):
+            errors.append(f"precheck/rules.json 的识别词 {case['name']} 没有完整结果")
+    for case in document["filters"]:
+        if len(case["results"]) != (0 if case["errored"] else titles):
+            errors.append(f"precheck/rules.json 的过滤规则 {case['name']} 没有完整结果")
+    for case in document["naming"] + document["notices"]:
+        if set(case["results"]) != {"movie", "tv"}:
+            errors.append(f"precheck/rules.json 的模板 {case['name']} 没有完整结果")
+    return errors
+
+
 def _check_diagnosis() -> list[str]:
     """diagnosis/（工单 #93）：两份文件齐全，条目数与 meta 一致，组内名称唯一，只有合成密钥，自检结果不含测试口令。"""
     base = ROOT / "diagnosis"
@@ -2368,6 +2397,7 @@ def main() -> int:
     errors.extend(_check_config_write())
     errors.extend(_check_system_ops())
     errors.extend(_check_diagnosis())
+    errors.extend(_check_precheck())
     errors.extend(_check_api_docs())
     errors.extend(_check_message())
     errors.extend(_check_interaction())

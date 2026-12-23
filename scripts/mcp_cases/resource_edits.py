@@ -3,6 +3,7 @@
 每条改动都要求原文中恰好出现一次；原文变化时导出会失败，由人重新核对。
 """
 
+import textwrap
 from collections.abc import Callable
 
 Edit = Callable[[str], str]
@@ -13,6 +14,18 @@ GUIDE, MCP = "docs/external-agent-guide.md", "docs/mcp-api.md"
 
 # 随程序提供的文档：外部 Agent 接入与业务语义；其余文档面向开发、部署、插件或 Python 运行环境，不提供。
 DOCS = ("channel-authorization", "external-agent-guide", "mcp-api", "media-server-query", "subscribe-lifecycle", "subscription-refresh")
+
+
+# 数据库工具的凭据表，与 `crates/mp-mcp/src/database/sql.rs` 的 `SECRET_TABLES` 相同（测试核对）。
+SECRET_TABLES = (
+    "systemconfig", "site", "user", "userconfig", "passkey", "mcpapikey", "channelbinding", "plugindata", "plugininstance",
+    "outboxmessage", "message", "downloadfailure", "subscriptionsearchtask", "subscriptionsearchbatch", "subscriptionsitebudget",
+)
+
+
+def _wrapped(names: tuple[str, ...]) -> str:
+    """逗号分隔的名单，按 88 列折行。"""
+    return textwrap.fill(", ".join(f"`{name}`" for name in names), 88)
 
 
 def swap(old: str, new: str) -> Edit:
@@ -169,11 +182,12 @@ EDITS: dict[str, list[Edit]] = {
             "```\n\n"
             "`query` with `write=true` is also supported for compatibility, but prefer `write` for\n"
             "`INSERT`, `UPDATE`, `DELETE`, and schema changes. Both require confirmation.\n\n"
-            "Statements that touch `systemconfig` are rejected until you add\n"
-            "`show_secrets=true`, in read and write mode alike. The gate is per table, not per\n"
-            "column, so even a count or key listing over `systemconfig` needs the flag. Read\n"
-            "normal settings through `moviepilot-api` `config.system.get` instead, which redacts\n"
-            "secrets for you, and pass the flag only for an explicitly authorized repair.\n\n",
+            "Statements that touch a credential table are rejected until you add\n"
+            "`show_secrets=true` and confirm, in read and write mode alike. The credential tables are\n"
+            f"{_wrapped(SECRET_TABLES)}.\n"
+            "The gate is per table, not per column, so even a count over one of them needs the flag.\n"
+            "Prefer `moviepilot-api` operations for settings, sites, and users: they redact secrets\n"
+            "for you. Pass the flag only for an explicitly authorized inspection or repair.\n\n",
         ),
         between(
             "- `query` defaults to read-only mode.",
@@ -183,11 +197,12 @@ EDITS: dict[str, list[Edit]] = {
             "- `query` with `write=true` remains available as a compatibility alias for write statements.\n",
         ),
         between(
-            "  so it stays unreadable and unwritable until you pass `--show-secrets`.",
-            "- Other tables are not gated.",
-            "  so it stays unreadable and unwritable until you pass `show_secrets=true`. The\n"
-            "  check covers views, functions and quoted identifiers, so renaming the table in\n"
-            "  the statement does not avoid the gate.\n"
+            "- `systemconfig` aggregates every instance-level API key",
+            "- Results are returned exactly",
+            "- The credential tables listed above stay unreadable and unwritable until you pass\n"
+            "  `show_secrets=true` and confirm. The check follows the tables a statement really\n"
+            "  touches, through views, functions, partitions, and quoted identifiers, so spelling the\n"
+            "  name differently does not avoid the gate. All other tables stay directly readable.\n"
             "- Functions that reach server files, other databases or server control, and\n"
             "  `COPY` to or from files or programs, are rejected.\n",
         ),
@@ -263,7 +278,13 @@ EDITS: dict[str, list[Edit]] = {
         between("MoviePilot 不再内置 LLM 编排，`execute_command`", "### 4.1", "Skill 文档用[只读资源](#44-只读资源skill-与文档)读取。\n\n"),
         swap("[MoviePilot API Skill](../skills/moviepilot-api/SKILL.md) 和其 [API 分类目录](../skills/moviepilot-api/api/)", "[MoviePilot API Skill](moviepilot://skills/moviepilot-api/SKILL.md) 和其中列出的 API 分类文件"),
         swap("完整动作参考：[下载器](../skills/downloader-operation/SKILL.md)、[媒体服务器](../skills/mediaserver-operation/SKILL.md)。", "完整动作参考：[下载器](moviepilot://skills/downloader-operation/SKILL.md)、[媒体服务器](moviepilot://skills/mediaserver-operation/SKILL.md)。"),
-        swap("（含引号标识符、模式限定名和 CTE 写法）", "（含引号标识符、视图、函数和 CTE 写法）"),
+        swap("引用 `systemconfig` 时同样需要 `show_secrets=true`", "读写凭据表时同样需要 `show_secrets=true`"),
+        between(
+            "`systemconfig` 集中存放实例级 API Key",
+            "该门禁按表生效",
+            "以下表存有凭据：" + "、".join(f"`{table}`" for table in SECRET_TABLES) + "。\n"
+            "语句只要读写其中任何一张（含引号标识符、视图、函数和 CTE 写法）就被拒绝，除非显式传 `show_secrets=true` 并确认；其余表可直接查询。",
+        ),
         swap("更多约束见[数据库操作参考](../skills/database-operation/SKILL.md)。", "更多约束见[数据库操作参考](moviepilot://skills/database-operation/SKILL.md)。"),
         swap("`resources/list` 返回仓库内领域 Skill 与公开文档的只读资源", "`resources/list` 返回随程序提供的领域 Skill 与公开文档的只读资源"),
         swap("只公开白名单扩展名的普通文件，拒绝隐藏文件、符号链接逃逸和超过 512 KiB 的文件；\n", "资源内容编译在程序里，不读取服务器文件；\n"),

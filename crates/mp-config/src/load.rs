@@ -61,6 +61,37 @@ impl Settings {
     /// 与 Python 版相同，加载过程中被自动修正的值会写回 `app.env`（环境变量或 secret
     /// 提供的字段除外），并创建配置、临时、日志、Cookie 目录。
     pub fn load_with(env: Environment, init: Vec<(String, PyValue)>) -> Result<Self, ConfigError> {
+        let settings = Self::resolve(env, init, true)?;
+        for path in [
+            settings.config_path(),
+            settings.temp_path(),
+            settings.log_path(),
+            settings.cookie_path(),
+        ] {
+            if !path.exists() {
+                fs::create_dir_all(&path).map_err(|e| ConfigError::io(&path, e))?;
+            }
+        }
+        Ok(settings)
+    }
+
+    /// 只读加载：取值与 [`Self::load_with`] 相同，但不写回 `app.env`，也不创建任何目录。
+    ///
+    /// 供切换前检查使用（工单 #109）。返回的配置只应读取，不要再调用会写回的 `update_setting`。
+    ///
+    /// # Errors
+    ///
+    /// 与 [`Self::load_with`] 相同，只是没有写入与建目录的错误。
+    pub fn load_read_only(env: Environment) -> Result<Self, ConfigError> {
+        Self::resolve(env, Vec::new(), false)
+    }
+
+    /// 合并各来源、转换并校验；`write_back` 为真时把自动修正的值写回 `app.env`。
+    fn resolve(
+        env: Environment,
+        init: Vec<(String, PyValue)>,
+        write_back: bool,
+    ) -> Result<Self, ConfigError> {
         reject_unsupported_database_type(&env)?;
         let env_file = env.env_file();
 
@@ -106,8 +137,10 @@ impl Settings {
             let default = defaults.get(spec.name).unwrap_or(PyValue::None);
             let (converted, needs_update) = generic_convert(spec, &slot.1, &slot.1, &default, &env);
             if needs_update {
-                update_env_config(&env_file, &env, &secret_fields, spec, &slot.1, &converted)
-                    .map_err(|e| ConfigError::io(&env_file, e))?;
+                if write_back {
+                    update_env_config(&env_file, &env, &secret_fields, spec, &slot.1, &converted)
+                        .map_err(|e| ConfigError::io(&env_file, e))?;
+                }
                 slot.1 = converted;
             }
         }
@@ -130,18 +163,13 @@ impl Settings {
             return Err(ConfigError::Validation { errors });
         }
 
-        let settings = Self::from_parts(values, defaults, secret_fields, env, env_file);
-        for path in [
-            settings.config_path(),
-            settings.temp_path(),
-            settings.log_path(),
-            settings.cookie_path(),
-        ] {
-            if !path.exists() {
-                fs::create_dir_all(&path).map_err(|e| ConfigError::io(&path, e))?;
-            }
-        }
-        Ok(settings)
+        Ok(Self::from_parts(
+            values,
+            defaults,
+            secret_fields,
+            env,
+            env_file,
+        ))
     }
 }
 

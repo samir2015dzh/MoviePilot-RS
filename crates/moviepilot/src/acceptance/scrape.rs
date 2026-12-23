@@ -285,10 +285,14 @@ fn downloads_are_scraped_after_transfer() {
             !requests.iter().any(|path| path.ends_with("still2.jpg")),
             "{requests:?}"
         );
-        // 不用 `assert_no_secrets`：`download.added*` 的 Outbox 载荷按 Python 的快照带有站点 Cookie 与下载地址（#56）
-        let rows = "SELECT string_agg(row_to_json(t)::text, ',') FROM transferhistory t";
-        let rows = app.text(rows).await.unwrap();
-        assert!(!rows.contains(PASSKEY) && !rows.contains("cookie-000000"));
+        // 下载事件的载荷带有站点 Cookie 与下载地址，处理完成后去掉
+        app.wait(
+            "下载事件处理完成",
+            "SELECT (count(*) >= 2 AND bool_and(status = 'completed'))::text FROM outboxmessage \
+             WHERE topic LIKE 'download.added%'",
+        )
+        .await;
+        app.assert_no_secrets().await;
         app.stop().await;
     });
 }
