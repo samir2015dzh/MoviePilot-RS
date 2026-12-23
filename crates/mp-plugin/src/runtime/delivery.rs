@@ -65,7 +65,7 @@ impl PluginRuntime {
         handlers
     }
 
-    fn known(&self, id: &str) -> Option<&'static Manifest> {
+    pub(super) fn known(&self, id: &str) -> Option<&'static Manifest> {
         let known = lock(&self.inner.known).get(id).copied();
         known.or_else(|| self.manifest(id))
     }

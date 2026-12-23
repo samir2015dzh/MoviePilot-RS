@@ -348,13 +348,7 @@ impl PluginRuntime {
                 }
                 Err(cause) => error!("读取插件清单失败，没有加载插件：{cause}"),
             }
-            // 留给停用插件的事件子投递直接跳过；等级不够的插件稍后可能加载，它们继续等待（见 `delivery`）。
-            for registration in &self.inner.registrations {
-                let id = registration.manifest.id;
-                if self.status(id) != Some(Status::BlockedByPolicy) {
-                    self.listen(id, registration.manifest);
-                }
-            }
+            self.listen_stopped().await;
         }
         let mut state = lock(&self.inner.state);
         state.settling = false;
@@ -452,6 +446,10 @@ impl PluginRuntime {
                     }
                     this.halt(&id, Some(&lease)).await;
                     lock(&this.inner.state).clear_status(&id);
+                    // 等级不够而没加载过的，停用后不再等。
+                    if let Some(manifest) = this.known(&id) {
+                        this.listen(&id, manifest);
+                    }
                     if let Some(log) = this.log() {
                         log.clear_plugin_instance_log_level(&id);
                     }
@@ -614,6 +612,27 @@ impl PluginRuntime {
     }
 
     /// 加载一个实例；已在运行时不变。
+    /// 停用的、没有安装的（含分身）也登记监听，留给它们的事件子投递直接跳过；等级不够的稍后可能加载，继续等待（见 `delivery`）。
+    async fn listen_stopped(&self) {
+        let clones = match self.inner.store.instances().await {
+            Ok(rows) => rows.into_iter().filter(InstanceRow::is_clone).collect(),
+            Err(cause) => {
+                error!("读取插件实例失败，留给停用分身的事件要等下次启动才处理：{cause}");
+                Vec::new()
+            }
+        };
+        let clones = clones
+            .into_iter()
+            .filter_map(|row| Some((row.instance_id, self.manifest(&row.source_id)?)));
+        let hosts = self.inner.registrations.iter();
+        let hosts = hosts.map(|found| (found.manifest.id.to_owned(), found.manifest));
+        for (id, manifest) in hosts.chain(clones) {
+            if self.status(&id) != Some(Status::BlockedByPolicy) {
+                self.listen(&id, manifest);
+            }
+        }
+    }
+
     async fn launch(&self, target: &Target, lease: &Lease) -> Status {
         let id = &target.id;
         let manifest = target.registration.manifest;

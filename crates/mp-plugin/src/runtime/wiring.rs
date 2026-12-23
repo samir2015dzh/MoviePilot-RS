@@ -23,6 +23,7 @@ impl PluginRuntime {
         if !lock(&self.inner.listening).insert(id.to_owned()) {
             return;
         }
+        lock(&self.inner.known).insert(id.to_owned(), manifest);
         let class = class_id(id);
         self.inner.bus.disable_class(&class);
         for subscription in manifest.events {

@@ -597,26 +597,34 @@ async fn outbox_deliveries_follow_the_loaded_instances() {
     };
     harness.install("Probe", json!({})).await;
     let store = runtime.store();
-    store
-        .save_config("ProbeCopy", "Probe", &Map::new())
-        .await
-        .expect("分身");
+    for id in ["ProbeCopy", "ProbeIdle"] {
+        let saved = store.save_config(id, "Probe", &Map::new()).await;
+        saved.expect("分身");
+    }
+    store.enable("ProbeCopy").await.expect("启用分身");
     assert!(!runtime.settled(Duration::from_millis(50)).await);
     assert!(ready().is_empty());
 
+    // 停用的分身不等。
     harness.host.set_level(0);
     runtime.start().await;
     assert!(runtime.settled(LIMIT).await);
-    assert!(ready().is_empty(), "{:?}", ready());
+    let idle = "app.plugins.probeidle.ProbeIdle.on_site";
+    assert_eq!(ready(), [idle]);
     assert_eq!(waiting(), [own, copy]);
     assert!(runtime.waiting_handlers(EventType::UserMessage).is_empty());
 
+    // 等着的时候停用，也不再等。
+    runtime.set_enabled("ProbeCopy", false).await.expect("停用");
+    assert_eq!(ready(), [copy, idle]);
+    assert_eq!(waiting(), [own]);
+
     harness.host.set_level(2);
     runtime.auth_changed().await;
-    assert_eq!(ready(), [own, copy]);
+    assert_eq!(ready(), [own, copy, idle]);
     assert!(waiting().is_empty());
 
     runtime.set_enabled("Probe", false).await.expect("停用");
-    assert!(ready().contains(&own.to_owned()), "{:?}", ready());
+    assert_eq!(ready(), [own, copy, idle]);
     harness.finish().await;
 }
