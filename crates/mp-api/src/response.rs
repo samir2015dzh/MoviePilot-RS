@@ -439,6 +439,30 @@ impl Fields {
         }
     }
 
+    /// 必填布尔（pydantic 宽松布尔）。
+    pub fn required_bool(&mut self, name: &str) -> Option<bool> {
+        if !self.body_ok() {
+            return None;
+        }
+        let Some(value) = self.object.get(name) else {
+            self.missing(name);
+            return None;
+        };
+        match mp_auth::lax::lax_bool(value) {
+            Ok(value) => Some(value),
+            Err(error) => {
+                let message = if error.0 == "bool_parsing" {
+                    "Input should be a valid boolean, unable to interpret input"
+                } else {
+                    "Input should be a valid boolean"
+                };
+                self.issues
+                    .push(ValidationIssue::new(&["body", name], message, error.0));
+                None
+            }
+        }
+    }
+
     /// 必填对象。
     pub fn required_object(&mut self, name: &str) -> Option<Value> {
         if !self.body_ok() {

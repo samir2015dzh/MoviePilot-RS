@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 310,
+    "implemented": 327,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -69,7 +69,7 @@
         1
       ],
       "/api/v1/plugin": [
-        5,
+        22,
         38
       ],
       "/api/v1/rule": [
@@ -159,6 +159,7 @@
     "DELETE /api/v1/mcp/keys/users/{user_id}/{key_id}",
     "DELETE /api/v1/mcp/keys/{key_id}",
     "DELETE /api/v1/message/notification",
+    "DELETE /api/v1/plugin/loglevel/{plugin_id}/{instance_id}",
     "DELETE /api/v1/rule/custom/{rule_id}",
     "DELETE /api/v1/rule/groups/{name:path}",
     "DELETE /api/v1/site/{site_id}",
@@ -245,9 +246,21 @@
     "GET /api/v1/openapi.json",
     "GET /api/v1/plugin/",
     "GET /api/v1/plugin/dashboard/meta",
+    "GET /api/v1/plugin/dashboard/{plugin_id}",
+    "GET /api/v1/plugin/dashboard/{plugin_id}/{key}",
+    "GET /api/v1/plugin/file/{plugin_id}/{filepath:path}",
+    "GET /api/v1/plugin/form/{plugin_id}",
+    "GET /api/v1/plugin/installed",
+    "GET /api/v1/plugin/loglevel/{plugin_id}",
+    "GET /api/v1/plugin/page/{plugin_id}",
     "GET /api/v1/plugin/remotes",
+    "GET /api/v1/plugin/reset/{plugin_id}",
     "GET /api/v1/plugin/runtime",
+    "GET /api/v1/plugin/runtime/capabilities",
+    "GET /api/v1/plugin/runtime/{plugin_id}/data",
+    "GET /api/v1/plugin/runtime/{plugin_id}/data/summary",
     "GET /api/v1/plugin/sidebar_nav",
+    "GET /api/v1/plugin/{plugin_id}",
     "GET /api/v1/rule/builtin",
     "GET /api/v1/rule/custom",
     "GET /api/v1/rule/groups",
@@ -397,6 +410,8 @@
     "POST /api/v1/mfa/passkey/register/start",
     "POST /api/v1/notification/config",
     "POST /api/v1/notification/manage",
+    "POST /api/v1/plugin/instance/{instance_id}/enabled",
+    "POST /api/v1/plugin/reload/{plugin_id}",
     "POST /api/v1/rule/custom",
     "POST /api/v1/rule/groups",
     "POST /api/v1/site/",
@@ -451,6 +466,8 @@
     "POST /cookiecloud/update",
     "PUT /api/v1/authorization/{member_id}",
     "PUT /api/v1/media/classification/policy",
+    "PUT /api/v1/plugin/loglevel/{plugin_id}/{instance_id}",
+    "PUT /api/v1/plugin/{plugin_id}",
     "PUT /api/v1/rule/custom/reorder",
     "PUT /api/v1/rule/custom/{rule_id}",
     "PUT /api/v1/rule/groups/reorder",

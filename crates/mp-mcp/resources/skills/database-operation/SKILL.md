@@ -31,7 +31,7 @@ Prefer safer product surfaces first:
 |---|---|
 | Normal MoviePilot product operation | `moviepilot-api` structured operations |
 | Operation outside the structured API catalog | A more specific Skill or explicit unsupported result |
-| Slash commands or system command dispatch | `command-dispatch` |
+| Slash commands or plugin/system command dispatch | `command-dispatch` |
 | Manual file organization | `organize-files` |
 | Retry failed transfer history records | `transfer-failed-retry` |
 
@@ -380,6 +380,12 @@ Site access success rate:
 
 ```sql
 SELECT domain, success, fail, ROUND(success * 100.0 / (success + fail), 1) AS success_rate FROM sitestatistic WHERE success + fail > 0 ORDER BY success_rate DESC LIMIT 50
+```
+
+Plugin data keys:
+
+```sql
+SELECT plugin_id, key FROM plugindata ORDER BY plugin_id, key LIMIT 100
 ```
 
 ## SQL Dialect Notes

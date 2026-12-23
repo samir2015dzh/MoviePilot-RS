@@ -1852,6 +1852,7 @@ dependencies = [
  "mp-monitor",
  "mp-notify",
  "mp-outbox",
+ "mp-plugin",
  "mp-precheck",
  "mp-recognize",
  "mp-resource",
@@ -1917,6 +1918,7 @@ dependencies = [
  "mp-naming",
  "mp-notify",
  "mp-outbox",
+ "mp-plugin",
  "mp-recognize",
  "mp-resource",
  "mp-rss",
@@ -2552,6 +2554,25 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "mp-plugin"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "jiff",
+ "mp-core",
+ "mp-db",
+ "mp-log",
+ "mp-message",
+ "mp-runtime",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

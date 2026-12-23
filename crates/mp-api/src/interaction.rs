@@ -19,7 +19,8 @@ use mp_download::submission::{
 use mp_download::{NoExistsOptions, get_no_exists_info};
 use mp_interaction::chain::{ChainParts, Incoming, MessageChain};
 use mp_interaction::commands::{
-    CommandActions, CommandParts, Commands, DownloadingTask, RestartNotice,
+    CommandActions, CommandParts, Commands, DownloadingTask, PluginCommand, PluginCommands,
+    RestartNotice,
 };
 use mp_interaction::context::{ChatChannel, Context};
 use mp_interaction::list::ListInteraction;
@@ -121,6 +122,28 @@ impl ApiActions {
             name: self.service.settings().superuser.clone(),
             is_superuser: true,
         }
+    }
+}
+
+/// 内置插件登记的命令。
+struct ApiPluginCommands(AppState);
+
+impl PluginCommands for ApiPluginCommands {
+    fn commands(&self) -> Vec<PluginCommand> {
+        let commands = self.0.plugins().map(mp_plugin::PluginRuntime::commands);
+        let describe = |item: mp_plugin::ActiveCommand| PluginCommand {
+            name: item.command.cmd.into(),
+            description: item.command.desc.into(),
+            category: filled(Some(item.command.category.into())),
+            plugin_id: item.instance_id,
+            event: item.command.event,
+            data: Map::from_iter([("action".into(), json!(item.command.action))]),
+        };
+        commands
+            .unwrap_or_default()
+            .into_iter()
+            .map(describe)
+            .collect()
     }
 }
 
@@ -642,6 +665,7 @@ pub fn compose(
         transfer: TransferInteraction::new(gateway.clone(), actions.clone()),
         bus: bus.clone(),
         in_flight: running.clone(),
+        plugins: Some(Arc::new(ApiPluginCommands(state.clone()))),
     });
     commands.listen();
     let chain = Arc::new(MessageChain::new(ChainParts {
@@ -667,11 +691,14 @@ impl Interaction {
     /// 按当前渠道开始接收消息，并在后台把命令清单注册为渠道菜单；渠道重建后再次调用。
     pub async fn reload(&self, messages: &MessageService) {
         self.receiver.reload().await;
-        let messages = messages.clone();
+        self.register_menu(messages);
+    }
+
+    /// 在后台把命令清单注册为渠道菜单；插件启停后命令变化时也要调用。
+    pub fn register_menu(&self, messages: &MessageService) {
+        let (messages, commands) = (messages.clone(), Arc::clone(&self.commands));
         self.running.spawn(async move {
-            messages
-                .register_commands(&mp_interaction::commands::menu())
-                .await;
+            messages.register_commands(&commands.menu()).await;
         });
     }
 

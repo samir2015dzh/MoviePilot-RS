@@ -314,6 +314,8 @@ async fn logs_are_scoped_and_free_of_secrets() {
     case["resources"]["2"] = json!("error");
     stage.begin(&case).await;
     {
+        // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+        let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
         let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
         let request = RefreshRequest::default();
         Box::pin(stage.service.refresh(&request, &Silent))

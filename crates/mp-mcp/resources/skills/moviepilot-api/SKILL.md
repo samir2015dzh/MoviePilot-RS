@@ -4,7 +4,7 @@ version: 93
 description: >-
   Use this skill for MoviePilot product operations such as media search, torrent
   search, downloads, subscriptions, library checks, sites, storage, schedulers,
-  filter rules, and system settings. It authorizes the
+  plugins, filter rules, and system settings. It authorizes the
   structured moviepilot_api_read, moviepilot_api_write and moviepilot_api_dangerous
   gateways only; it does not authorize arbitrary HTTP,
   legacy Agent tools, MCP compatibility commands, authentication headers, or API
@@ -17,12 +17,13 @@ allowed-api-operations: >-
   download.clients download.paths download.history.list download.history.delete
   transfer.history.delete site.update site.list site.userdata site.test site.cookie.update
   library.exists library.latest storage.settings storage.list transfer.history
-  transfer.history.register transfer.file scheduler.list scheduler.run plugin.installed slash.list
+  transfer.history.register transfer.file scheduler.list scheduler.run plugin.installed
+  plugin.capabilities plugin.config.get plugin.config.update plugin.reload slash.list
   config.identifiers.get config.identifiers.update search.torrents search.results filter.builtin
   filter.custom filter.groups filter.custom.add filter.custom.update filter.custom.delete
-  filter.group.add filter.group.update filter.group.delete config.system.list config.system.describe
-  config.system.get config.system.update slash.run system.doctor system.log.read
-  system.update.status system.update.check system.update.download system.restart
+  filter.group.add filter.group.update filter.group.delete plugin.data config.system.list
+  config.system.describe config.system.get config.system.update slash.run system.doctor
+  system.log.read system.update.status system.update.check system.update.download system.restart
   system.update.install dashboard.media.statistics dashboard.storage dashboard.processes
   dashboard.system dashboard.downloader scheduler.progress dashboard.transfer.statistics
   dashboard.cpu dashboard.memory dashboard.network media.sources media.recognize_file
@@ -46,7 +47,9 @@ allowed-api-operations: >-
   torrent.cache.delete torrent.cache.clear torrent.cache.refresh torrent.cache.reidentify
   database.backups.list database.backups.create database.backups.verify database.backups.delete
   filter.test system.network.targets system.network.test system.module.list system.module.catalog
-  system.module.settings system.module.test plugin.runtime.status config.user.get config.public.get
+  system.module.settings system.module.test plugin.runtime.status plugin.reset config.user.get
+  config.public.get plugin.loglevel.get plugin.loglevel.set plugin.loglevel.clear
+  plugin.instance.set_enabled
 ---
 
 # MoviePilot API
@@ -60,6 +63,16 @@ Smart subscription search ends a target's deep fallback when all collected
 eligible candidates are cooling, while retaining missing episodes. Read the
 terminal execution state, submitted count, and `error` summary for the reason and
 earliest retry time; do not interpret a completed search as a completed download.
+
+When a plugin mutation is busy or its outcome is unknown, inspect `plugin.runtime.status`
+before retrying. `active_operation` identifies the running plugin, operation, hook, and
+elapsed time. A caller timeout or cancellation does not stop the hook and must never
+trigger automatic replay of the same mutation.
+
+`plugin.config.update` replaces the complete configuration. Preserve every field
+not intentionally removed. The gateway rejects an empty object or redacted
+credential placeholders such as `***`; do not guess their original values. If the
+available configuration contains placeholders, use the plugin configuration UI.
 
 Unhandled exceptions outside the durable transfer step ledger stop automatic
 replay and create an `unhandled_execution_review` diagnostic. Find
@@ -194,7 +207,7 @@ Use the category contracts and frontmatter allowlist as the operation source of 
 | Filter | [api/filter.md](api/filter.md) | `filter.*` | built-in/custom rules, groups, and testing |
 | Library | [api/library.md](api/library.md) | `library.*` | existence and latest-media checks |
 | Media | [api/media.md](api/media.md) | `media.*` | media search/detail, recognition, scraping, schedules, sources, people, seasons, and classification |
-| Plugin | [api/plugin.md](api/plugin.md) | `plugin.*` | installed plugins and runtime status |
+| Plugin | [api/plugin.md](api/plugin.md) | `plugin.*` | installed plugins, configuration, enabling, runtime, data, and log levels |
 | Scheduler | [api/scheduler.md](api/scheduler.md) | `scheduler.*` | scheduler listing, progress, and execution |
 | Search | [api/search.md](api/search.md) | `search.*` | title, torrent, result, and recommendation search |
 | Site | [api/site.md](api/site.md) | `site.*` | site discovery, authentication, cookies, user data, resources, RSS, priorities, and statistics |
@@ -313,7 +326,7 @@ and port. Without a site ID, this requires exactly one matching configured site.
 Explicit credentials and proxy selection are preserved. Magnet and two-step
 token exchange downloads retain their existing credential rules.
 
-- Put route placeholders such as `subscribe_id`, `hashString`,
+- Put route placeholders such as `subscribe_id`, `hashString`, `plugin_id`,
   `media_id`, `storage`, `rule_id`, and `name` in `path_params`.
 - Put GET filters and control values in `query`. The gateway also accepts GET
   values in `body`, but use `query` consistently except for the protected secret

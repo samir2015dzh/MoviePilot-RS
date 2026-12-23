@@ -1,9 +1,9 @@
-//! 操作目录：去掉与隐藏的名单，开放的操作都有对应接口。
+//! 操作目录：去掉的名单，开放的操作都有对应接口。
 
 use std::collections::HashSet;
 
-use mp_mcp::catalog::{self, HIDDEN_UNTIL_PLUGINS, REMOVED, Tier};
-use mp_mcp::{arguments, schema};
+use mp_mcp::catalog::{self, REMOVED, Tier};
+use mp_mcp::{arguments, gateway, schema};
 use serde_json::{Value, json};
 
 /// 目录里的路径变量名与路由定义不完全相同，只比较位置。
@@ -40,15 +40,12 @@ fn listed_names_exist_and_do_not_overlap() {
         .map(|operation| operation["operation_id"].as_str().unwrap())
         .collect();
     let mut seen = HashSet::new();
-    for name in REMOVED.iter().chain(&HIDDEN_UNTIL_PLUGINS) {
+    for name in REMOVED {
         assert!(all.contains(name), "{name} 不在 Python 的目录里");
-        assert!(seen.insert(*name), "{name} 重复");
+        assert!(seen.insert(name), "{name} 重复");
     }
     assert_eq!(all.len(), 184);
-    assert_eq!(
-        catalog::operations().len(),
-        all.len() - REMOVED.len() - HIDDEN_UNTIL_PLUGINS.len()
-    );
+    assert_eq!(catalog::operations().len(), all.len() - REMOVED.len());
 }
 
 /// 说明里的凭据表名单已换成 Rust 版的；原句变化时要重新核对。
@@ -101,7 +98,7 @@ fn every_open_operation_has_a_route() {
 
 #[test]
 fn closed_operations_are_neither_listed_nor_callable() {
-    for name in REMOVED.iter().chain(&HIDDEN_UNTIL_PLUGINS) {
+    for name in REMOVED {
         assert!(catalog::find(name).is_none(), "{name}");
         assert_eq!(
             arguments::input_contract(name),
@@ -124,4 +121,19 @@ fn schemas_follow_the_visible_operations() {
     assert_eq!(schema["oneOf"].as_array().unwrap().len(), 1);
     // 一个可见操作都没有时不提供这个工具。
     assert!(schema::for_tier(Tier::Write, |_| false).is_none());
+}
+
+/// 插件的配置与数据格式由插件决定，凭据不一定在认得出的字段里，参数与结果都不写进日志。
+#[test]
+fn plugin_settings_never_reach_the_log() {
+    for (id, secret) in [
+        ("plugin.config.get", true),
+        ("plugin.config.update", true),
+        ("plugin.data", true),
+        ("plugin.capabilities", false),
+        ("plugin.loglevel.get", false),
+    ] {
+        let arguments = json!({"operation_id": id});
+        assert_eq!(gateway::is_secret(arguments.as_object().unwrap()), secret);
+    }
 }

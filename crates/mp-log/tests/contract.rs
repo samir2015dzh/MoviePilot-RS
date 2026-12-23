@@ -187,6 +187,8 @@ fn log_cases_match_python_bytes() {
                 .unwrap();
         }
         let subscriber = tracing_subscriber::registry().with(layer);
+        // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+        let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
         tracing::subscriber::with_default(subscriber, || {
             let burst = &input["detail_burst"];
             if burst.is_null() {

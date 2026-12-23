@@ -97,7 +97,9 @@
 //! | `GET`、`POST /mcp/keys`，`DELETE /mcp/keys/{key_id}`；`GET /mcp/keys/users/{user_id}`，`DELETE /mcp/keys/users/{user_id}/{key_id}` | 网页登录的用户；网页登录的超管 | 个人 MCP 密钥的创建、查看、吊销与审计（#95，见 [`routes::mcpkey`]） |
 //! | `POST`、`DELETE /mcp`，`GET /mcp/tools`、`/mcp/tools/{tool_name}`、`/mcp/tools/{tool_name}/schema`，`POST /mcp/tools/call` | `API_TOKEN` 或个人 MCP 密钥 | 外部智能体的 MCP 服务（#95，见 [`routes::mcp`] 与 [`mcp`]），经 `mp-mcp` |
 //! | `GET /openapi.json`；根路径下的 `/docs`、`/docs/oauth2-redirect`、`/redoc` | 公开，默认关闭 | 接口文档（#96，见 [`routes::api_docs`]），由 `API_DOCS_ENABLE` 控制 |
-//! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
+//! | `/plugin/` 下 22 个接口 | 超管；侧栏入口为令牌，联邦组件列表公开，资源文件为资源令牌 | 内置插件的列表、配置、页面、启停、日志等级、数据与资源（#98，见 [`routes::plugin`]），经 [`AppState::plugins`] 的 `mp-plugin` |
+//! | `GET /plugin/{实例}/…` | 插件声明：API 密钥或令牌 | 插件自己登记的接口（同上），不在登记表里，由 [`registry::fallback`] 派发 |
+//! | `GET /github/auth/status` | 超管 | 已配置的 GitHub 令牌（脱敏，见 [`routes::placeholder`]） |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
 //! 清空、清理确认、恢复与登记（#45）、AI 队列的认领与回写（#48）、系统设置与过滤规则（#85）；系统配置
@@ -371,6 +373,8 @@ pub struct AppState {
     doctor: Arc<OnceLock<mp_diagnosis::doctor::Doctor>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
     channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
+    /// 内置插件（#98）
+    plugins: Arc<OnceLock<mp_plugin::PluginRuntime>>,
     /// MCP 的确认令牌与资料引用（#95）
     mcp: Arc<mp_mcp::Server>,
     api_prefix: Arc<str>,
@@ -419,6 +423,7 @@ impl AppState {
             operations: Arc::default(),
             doctor: Arc::default(),
             channel_authorization: Arc::new(OnceLock::new()),
+            plugins: Arc::default(),
             mcp: Arc::default(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
@@ -878,6 +883,18 @@ impl AppState {
         self.operations
             .get_or_init(operations::OperationsRuntime::default)
             .clone()
+    }
+
+    /// 注入内置插件（只生效一次）。
+    pub fn set_plugins(&self, plugins: mp_plugin::PluginRuntime) {
+        let _ = self.plugins.set(plugins);
+    }
+
+    /// 内置插件；未注入时为 503。
+    pub fn plugins(&self) -> Result<&mp_plugin::PluginRuntime, ApiError> {
+        self.plugins
+            .get()
+            .ok_or_else(|| ApiError::new(StatusCode::SERVICE_UNAVAILABLE, "插件服务尚未初始化"))
     }
 
     /// MCP 服务，全进程共用一份。

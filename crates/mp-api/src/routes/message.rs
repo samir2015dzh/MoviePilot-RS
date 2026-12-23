@@ -26,7 +26,6 @@ use mp_auth::lax::py_truthy;
 use mp_auth::permissions::has_web_permission;
 use mp_auth::store::UserRecord;
 use mp_interaction::chain::Incoming;
-use mp_interaction::commands;
 use mp_interaction::context::{ChatChannel, Context};
 use mp_interaction::media::Member;
 use mp_message::config::{self, CLEAR_BEFORE_KEY, NOTIFICATIONS_KEY};
@@ -314,13 +313,14 @@ async fn web(
 }
 
 /// `GET /message/commands`。
-async fn list_commands(ctx: Ctx) -> Response {
-    response::collection(
+async fn list_commands(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let items = state.interaction()?.commands.items();
+    Ok(response::collection(
         &ctx.query,
         CollectionMode::Optional,
-        commands::items(),
+        items,
         None,
-    )
+    ))
 }
 
 /// `POST /message/commands/run`：发布命令事件，执行结果以消息通知。
@@ -344,8 +344,10 @@ async fn run_command(
     Ok(
         match state.interaction()?.commands.dispatch(&context, &command) {
             Ok(mut data) => {
-                // 响应模型的字段；内置命令不属于插件。
-                data["plugin_id"] = Value::Null;
+                // 响应模型的字段；内置命令不属于插件，为空。
+                if data.get("plugin_id").is_none() {
+                    data["plugin_id"] = Value::Null;
+                }
                 let message = data["message"].as_str().unwrap_or_default().to_owned();
                 response::reply(true, &message, data)
             }

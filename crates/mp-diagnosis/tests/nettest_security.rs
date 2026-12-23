@@ -447,6 +447,8 @@ async fn results_and_logs_carry_no_secrets() {
     ];
     let captured = Captured::default();
     let subscriber = tracing_subscriber::registry().with(captured.clone());
+    // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     let _guard = tracing::subscriber::set_default(subscriber);
     let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = closed.local_addr().unwrap().port();

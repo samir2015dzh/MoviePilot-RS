@@ -162,7 +162,6 @@ EDITS: dict[str, list[Edit]] = {
             "inspect records, run data statistics, repair stuck state, or perform an\n"
             "explicitly requested database update.\n\n",
         ),
-        swap("| Slash commands or plugin/system command dispatch |", "| Slash commands or system command dispatch |"),
         swap("the bundled script, but broad", "the tool, but broad"),
         swap("keys, plugin mutation admission, value normalization,", "keys, value normalization,"),
         swap(
@@ -209,19 +208,9 @@ EDITS: dict[str, list[Edit]] = {
         ),
         swap("Never add `--show-secrets` to widen", "Never add `show_secrets=true` to widen"),
         swap("is a local SQL path readable by the MoviePilot process.", "is a local SQL path readable by the MoviePilot process, up to 1 MiB."),
-        between("Plugin data keys:", "## SQL Dialect Notes"),
         swap("- Missing dependency: run inside the MoviePilot project environment so SQLAlchemy and database drivers are available.\n", ""),
         swap("verify MoviePilot config with `moviepilot doctor`.", "run `system.doctor` on `moviepilot_api_read`."),
         swap("run `python scripts/mp-db.py tables`, then inspect", "call `tables`, then inspect"),
-    ],
-    "skills/command-dispatch/SKILL.md": [
-        swap("system or plugin command in natural language.", "system command in natural language."),
-        swap("allowed-api-operations: slash.list slash.run plugin.capabilities", "allowed-api-operations: slash.list slash.run"),
-        swap("(`slash.list` and `plugin.capabilities` on `moviepilot_api_read`, `slash.run`", "(`slash.list` on `moviepilot_api_read`, `slash.run`"),
-        swap(
-            "category. If a plugin owns the capability, optionally\n   call `plugin.capabilities` for its declared commands and actions.",
-            "category.",
-        ),
     ],
     "skills/organize-files/SKILL.md": [
         swap("moviepilot_api_dangerous execute_command ask_user_choice send_message", "moviepilot_api_dangerous downloader_operation send_message"),
@@ -235,11 +224,10 @@ EDITS: dict[str, list[Edit]] = {
         swap("The `WordsMatcher.prepare()` method (in `app/domain/meta/words.py`) processes", "The recognition engine processes"),
     ],
     API: [
-        swap("  plugins, filter rules, and system settings.", "  filter rules, and system settings."),
-        between("When a plugin mutation is busy", "Unhandled exceptions outside"),
+        between("For a historical invalid plugin instance ID", "Unhandled exceptions outside"),
         swap("Repair or disable\nthe failing plugin and inspect the files", "Find\nthe cause and inspect the files"),
         between("The gateway connects directly to the local backend listener", "`subscription.add`, `subscription.update`"),
-        swap("| Plugin | [api/plugin.md](api/plugin.md) | `plugin.*` | plugin market, install/runtime, configuration, source, ratings, releases, and statistics |", "| Plugin | [api/plugin.md](api/plugin.md) | `plugin.*` | installed plugins and runtime status |"),
+        swap("| Plugin | [api/plugin.md](api/plugin.md) | `plugin.*` | plugin market, install/runtime, configuration, source, ratings, releases, and statistics |", "| Plugin | [api/plugin.md](api/plugin.md) | `plugin.*` | installed plugins, configuration, enabling, runtime, data, and log levels |"),
         swap("| `system.*` | versions, update, restart, modules, and network |", "| `system.*` | update, restart, modules, and network |"),
         between("`GET /api/v1/plugin/history/{plugin_id}?force=false`", "Operations declare an identity scope:"),
         between("callbacks, compatibility endpoints, and GitHub", "Those routes are deliberately", "callbacks, and compatibility endpoints.\n"),
@@ -247,7 +235,6 @@ EDITS: dict[str, list[Edit]] = {
         swap("See `docs/channel-authorization.md` for", "See `moviepilot://docs/channel-authorization.md` for"),
         between("The maintained route-by-route inventory is the fixed registry", "The management recovery route"),
         swap("Do not pass a\nlogfile path or try to call them through `call_api`.", "Do not pass a\nlogfile path or try to call them through the gateway."),
-        swap("such as `subscribe_id`, `hashString`, `plugin_id`,\n  `media_id`", "such as `subscribe_id`, `hashString`,\n  `media_id`"),
     ],
     "skills/moviepilot-api/api/config.md": [
         swap("configuration service with plugin admission and change events", "configuration service with change events"),
@@ -255,7 +242,7 @@ EDITS: dict[str, list[Edit]] = {
     "skills/moviepilot-api/api/plugin.md": [
         swap(
             "Installed and marketplace plugins, configuration, lifecycle, sources, folders, ratings, releases, and statistics.",
-            "Installed plugins and runtime status.",
+            "Installed plugins, configuration, enabling, runtime data, and log levels.",
         ),
     ],
     "skills/moviepilot-api/api/system.md": [
@@ -273,17 +260,20 @@ EDITS: dict[str, list[Edit]] = {
     ],
     MCP: [
         section("### 插件安装前说明入口"),
-        section("### 插件静态资源与指标缓存"),
-        section("### 插件生命周期忙碌与超时"),
-        section("### 插件配置替换防护"),
-        swap("图片与插件静态文件使用浏览器 HTTP 缓存", "图片使用浏览器 HTTP 缓存"),
+        swap("### 插件静态资源与指标缓存", "### 插件静态资源"),
+        swap("返回私有浏览器缓存、\n`ETag` 和 `Last-Modified`；", "返回私有浏览器缓存和 `ETag`；"),
+        between("插件批量评分和安装统计的非空结果", "### 媒体服务器图片缩略"),
+        between(
+            "插件变更竞争共享执行权时在副作用前明确拒绝；",
+            "遇到执行结果未知时",
+            "同一时刻只做一个插件变更，忙时在副作用前明确拒绝。初始化最多两分钟，超时按加载失败处理。\n",
+        ),
         between("插件统一通过 `post_message(image=", "`POST /api/v1/notification/config` 保存通知渠道时"),
         between("`/skills` 安装和删除按展示时的条目身份操作", "### 文件整理与恢复"),
         swap("Web 会话沿用当前用户；无渠道调用不携带收件人，插件回执按既有管理员通知目标路由，\n没有可用目标时不发送。", "Web 会话沿用当前用户；无渠道调用不携带收件人。"),
         swap("升级时数据库迁移会将存量不符合 Python/Rust 语法的自定义 ID", "升级时数据库迁移会将存量不符合语法的自定义 ID"),
         swap("数据库原生工具、宿主机工具和未声明非管理员权限的插件工具不可见且不可调用。", "数据库原生工具不可见且不可调用。"),
         between("工具目录可能随插件安装、启停或卸载而改变。", "不要将本文中的示例当成完整工具清单。", "工具目录可能随设置改变。当前 `capabilities.tools.listChanged=false`，不会主动推送目录变更通知；重连或遇到工具不存在时重新发现。"),
-        swap("下载、整理、历史、站点、插件、配置、调度、诊断 |", "下载、整理、历史、站点、配置、调度、诊断 |"),
         swap("| 插件或其它运行时扩展能力 | `tools/list` 中对应工具 | 按返回的精确名称、说明和 Schema 调用 |\n", ""),
         between("MoviePilot 不再内置 LLM 编排，`execute_command`", "### 4.1", "Skill 文档用[只读资源](#44-只读资源skill-与文档)读取。\n\n"),
         swap("[MoviePilot API Skill](../skills/moviepilot-api/SKILL.md) 和其 [API 分类目录](../skills/moviepilot-api/api/)", "[MoviePilot API Skill](moviepilot://skills/moviepilot-api/SKILL.md) 和其中列出的 API 分类文件"),
@@ -299,9 +289,8 @@ EDITS: dict[str, list[Edit]] = {
         swap("`resources/list` 返回仓库内领域 Skill 与公开文档的只读资源", "`resources/list` 返回随程序提供的领域 Skill 与公开文档的只读资源"),
         swap("只公开白名单扩展名的普通文件，拒绝隐藏文件、符号链接逃逸和超过 512 KiB 的文件；\n", "资源内容编译在程序里，不读取服务器文件；\n"),
         swap("资源不随插件变化，也不包含实例配置或密钥。", "资源不包含实例配置或密钥。"),
-        swap("按 `logfile`（相对日志目录，如 `moviepilot.log`、\n  `plugins/<插件>.log`）、", "按 `logfile`（相对日志目录，如 `moviepilot.log`）、"),
-        between("| 操作插件能力 |", "补充规则："),
-        between("- 插件存在分身时，", "- 参数省略、空字符串"),
+        swap("`plugin.installed` / `plugin.capabilities` 或当前工具目录 → 明确插件实例 → 对应业务 operation 或动态工具 → 查询结果", "`plugin.installed` / `plugin.capabilities` → 明确插件实例 → 对应业务 operation → 查询结果"),
+        swap("显式选择目标实例或使用已经配置的默认目标。遇到实例歧义、停用目标或插件门禁拒绝时", "显式选择目标实例。遇到停用目标或插件门禁拒绝时"),
         swap("检查是否误用旧 SSE、resources 或 prompts 接口", "检查是否误用旧 SSE 或 prompts 接口"),
         between("- [业务 API 操作参考](../skills", "本文维护连接方式", "- [业务 API 操作参考](moviepilot://skills/moviepilot-api/SKILL.md)：按领域查阅业务操作与约束。\n- [下载器操作参考](moviepilot://skills/downloader-operation/SKILL.md)、[媒体服务器操作参考](moviepilot://skills/mediaserver-operation/SKILL.md)、[数据库操作参考](moviepilot://skills/database-operation/SKILL.md)：原生服务与 SQL 操作合同。\n\n"),
     ],

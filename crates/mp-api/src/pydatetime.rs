@@ -40,6 +40,11 @@ impl PyDateTime {
                 .ok_or_else(|| "日期超出范围".to_owned()),
         )
     }
+
+    /// 同 [`Self::utc`]，没有时区时直接当作 UTC。
+    pub(crate) fn utc_or_naive(&self) -> Result<DateTime, String> {
+        self.utc().unwrap_or(Ok(self.local))
+    }
 }
 
 /// 解析参数值；不成功时给出与 pydantic 相同的问题。

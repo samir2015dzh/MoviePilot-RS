@@ -138,6 +138,8 @@ async fn default_headers_cookies_and_correlation_id() {
         ..options()
     });
     let (layer, _handle) = mp_log::LogBuilder::new().no_console().build();
+    // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
     let span = tracing::info_span!(target: "moviepilot", "request", correlation_id = "cid-42");
     let echo: Value = client

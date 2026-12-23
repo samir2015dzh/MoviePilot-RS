@@ -1,4 +1,4 @@
-"""从 Rust 源码读取去掉与隐藏的操作名单，并在 Python 侧裁掉同样的操作，使两边对着同一份目录比较。"""
+"""从 Rust 源码读取去掉的操作名单，并在 Python 侧裁掉同样的操作，使两边对着同一份目录比较。"""
 
 import re
 from pathlib import Path
@@ -9,12 +9,9 @@ CATALOG = Path(__file__).resolve().parents[2] / "crates/mp-mcp/src/catalog.rs"
 
 def excluded() -> set[str]:
     source = CATALOG.read_text(encoding="utf-8")
-    names: set[str] = set()
-    for constant in ("REMOVED", "HIDDEN_UNTIL_PLUGINS"):
-        block = re.search(rf"pub const {constant}: \[&str; \d+\] = \[(.*?)\];", source, re.DOTALL)
-        assert block, constant
-        names.update(re.findall(r'"([\w.]+)"', block.group(1)))
-    return names
+    block = re.search(r"pub const REMOVED: \[&str; \d+\] = \[(.*?)\];", source, re.DOTALL)
+    assert block
+    return set(re.findall(r'"([\w.]+)"', block.group(1)))
 
 
 def _references(node: Any, found: set[str]) -> None:

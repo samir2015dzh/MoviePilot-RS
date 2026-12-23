@@ -114,7 +114,8 @@ pub fn downloading_url(app_domain: &str) -> Option<String> {
 }
 
 /// `MP_DOMAIN(url)`：前端页面（以 `#/` 开头）的外部地址；`APP_DOMAIN` 为空时为 `None`。
-pub(crate) fn page_url(app_domain: &str, page: &str) -> Option<String> {
+#[must_use]
+pub fn page_url(app_domain: &str, page: &str) -> Option<String> {
     if app_domain.is_empty() {
         return None;
     }

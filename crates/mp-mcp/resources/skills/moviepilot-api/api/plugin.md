@@ -1,8 +1,40 @@
 # Plugin APIs
 
-Installed plugins and runtime status.
+Installed plugins, configuration, enabling, runtime data, and log levels.
 
 ## Operations
+
+### `plugin.capabilities`
+`GET /api/v1/plugin/runtime/capabilities`; policy effect: `safe_read`; MCP tool: `moviepilot_api_read`.
+Purpose: 查看已安装插件公开的运行时能力。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: none
+- `query`: `plugin_id` (string|null): 精确的已安装插件或市场插件标识。
+- `body`: none
+
+### `plugin.config.get`
+`GET /api/v1/plugin/form/{plugin_id}`; policy effect: `safe_read`; MCP tool: `moviepilot_api_read`.
+Purpose: 读取已加载插件的配置表单，以及合并已保存值后的默认配置。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
+- `body`: none
+
+### `plugin.config.update`
+`PUT /api/v1/plugin/{plugin_id}`; policy effect: `reversible_write`; MCP tool: `moviepilot_api_write`.
+Purpose: 替换已安装插件的完整配置并立即应用。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
+- `body*` (object): 完整的插件配置对象。先调用 plugin.config.get，复制返回的配置模型，仅修改目标键后提交完整对象；只有需要删除某个键时才省略该键。更新成功后会重新初始化插件，并刷新命令、任务和路由。
+
+### `plugin.data`
+`GET /api/v1/plugin/runtime/{plugin_id}/data`; policy effect: `safe_read`; MCP tool: `moviepilot_api_read`.
+Purpose: 读取插件持久化数据的有界预览。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: `key` (string|null): 用于缩小预览范围的可选精确插件数据键。; `max_chars` (integer|null): 最多返回的序列化插件数据字符数。
+- `body`: none
 
 ### `plugin.installed`
 `GET /api/v1/plugin/`; policy effect: `safe_read`; MCP tool: `moviepilot_api_read`.
@@ -11,6 +43,54 @@ Identity scope: `admin`; required role: `system_admin`.
 - `response`: `data` remains a list; omitting both `page` and `count` keeps the complete legacy result. `collection.result_count` reports the returned items and `collection.total_count` reports the exact pre-pagination total. For counts or summaries, send `page=1,count=1`, read `collection.total_count`, and do not fall back to a database query because the item preview was truncated.
 - `path_params`: none
 - `query`: `count` (integer|null): 旧版完整列表接口的可选每页条数；提供 page 或 count 即启用分页，此时省略 count 使用 50 条。; `force` (boolean; default `False`): 为 true 时强制刷新市场或安装插件。; `max_results` (integer|null): 插件目录结果数上限，范围 1 至 200；省略时返回完整目录。; `page` (integer|null): 旧版完整列表接口的可选页码，从 1 开始；同时省略 page 和 count 时保留原有完整结果。; `query` (string|null): 可选关键词，匹配插件标识、名称、说明和作者，不区分大小写。; `state*` (string=installed): 固定为 installed，仅选择该状态的插件目录条目。
+- `body`: none
+
+### `plugin.instance.set_enabled`
+`POST /api/v1/plugin/instance/{instance_id}/enabled`; policy effect: `reversible_write`; MCP tool: `moviepilot_api_write`.
+Purpose: 启用或停用插件本体或分身；停用只停止运行，保留配置以便以后重新启用。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `instance_id*` (string): plugin.loglevel.get 返回的精确插件实例标识。
+- `query`: none
+- `body`: `enabled*` (boolean): 目标启用状态；置假即停用，业务参数与展示信息原样留存等待再次启用
+
+### `plugin.loglevel.clear`
+`DELETE /api/v1/plugin/loglevel/{plugin_id}/{instance_id}`; policy effect: `reversible_write`; MCP tool: `moviepilot_api_write`.
+Purpose: 清除插件实例日志等级覆盖，立即恢复跟随全局等级。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `instance_id*` (string): plugin.loglevel.get 返回的精确插件实例标识。; `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
+- `body`: none
+
+### `plugin.loglevel.get`
+`GET /api/v1/plugin/loglevel/{plugin_id}`; policy effect: `safe_read`; MCP tool: `moviepilot_api_read`.
+Purpose: 列出指定插件的本体与分身，以及各实例配置和实际生效的日志等级。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
+- `body`: none
+
+### `plugin.loglevel.set`
+`PUT /api/v1/plugin/loglevel/{plugin_id}/{instance_id}`; policy effect: `reversible_write`; MCP tool: `moviepilot_api_write`.
+Purpose: 设置插件实例日志等级覆盖，立即生效且不再跟随全局等级。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `instance_id*` (string): plugin.loglevel.get 返回的精确插件实例标识。; `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
+- `body`: `expires_at` (string|null): 覆盖失效时间，None 表示不过期；不带时区时按 UTC 解读; `level*` (string): 目标日志等级，如 DEBUG、INFO、WARNING、ERROR、CRITICAL
+
+### `plugin.reload`
+`POST /api/v1/plugin/reload/{plugin_id}`; policy effect: `external_side_effect`; MCP tool: `moviepilot_api_write`.
+Purpose: 将一个已安装插件重新加载到当前进程。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
+- `body`: none
+
+### `plugin.reset`
+`GET /api/v1/plugin/reset/{plugin_id}`; policy effect: `destructive_write`; MCP tool: `moviepilot_api_dangerous`.
+Purpose: 删除插件已保存的配置与数据，并恢复默认运行状态。
+Identity scope: `admin`; required role: `system_admin`.
+- `path_params`: `plugin_id*` (string): 精确的已安装插件或市场插件标识。
+- `query`: none
 - `body`: none
 
 ### `plugin.runtime.status`

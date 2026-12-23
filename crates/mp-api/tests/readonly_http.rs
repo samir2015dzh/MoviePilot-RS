@@ -12,8 +12,12 @@
 
 #![allow(clippy::too_many_lines)]
 
+#[path = "../../mp-plugin/tests/support/doubles.rs"]
+mod doubles;
 #[path = "../../mp-site-access/tests/support/mod.rs"]
 mod fakes;
+#[path = "../../mp-plugin/tests/support/host.rs"]
+mod host;
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod support;
 
@@ -35,6 +39,8 @@ use mp_api::response::CollectionMode;
 use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
 use mp_config::{Environment, PyValue, Settings};
+use mp_plugin::PluginStore;
+use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
 use mp_recognize::{PersonGroup, SearchSources};
 use serde_json::{Map, Value, json};
 use support::TestDb;
@@ -277,7 +283,8 @@ fn registered_routes_match_python_contract() {
             | "/system/cache/image"
             | "/system/notification-image"
             | "/system/logging/download/{name}"
-            | "/subscribe/{subscription_id}/logs/download" => "binary",
+            | "/subscribe/{subscription_id}/logs/download"
+            | "/plugin/file/{plugin_id}/{filepath:path}" => "binary",
             "/cookiecloud/" => "text",
             "/mcp" if spec.method == Method::DELETE => "empty",
             "/docs" | "/docs/oauth2-redirect" | "/redoc" => "html",
@@ -612,6 +619,7 @@ impl Harness {
         state.set_messages(&service, messages);
         let bus = mp_runtime::event::EventBus::new();
         let clock = Arc::new(mp_runtime::clock::SystemClock);
+        state.set_plugins(plugins(&pool, &bus).await);
         mp_api::interaction::compose(&state, &service, bus, clock)
             .unwrap_or_else(|error| panic!("{}", error.message));
         state.set_sites_api(Arc::new(StubSites));
@@ -677,6 +685,25 @@ impl Harness {
     }
 }
 
+/// 启用一个合成插件，让响应模型校验覆盖到有内容的表单、数据页与仪表盘。
+async fn plugins(pool: &sqlx::PgPool, bus: &mp_runtime::event::EventBus) -> PluginRuntime {
+    let host = host::TestHost::new(0);
+    host.set_level(2);
+    let runtime = PluginRuntime::new(RuntimeParts {
+        registrations: doubles::registrations(),
+        store: PluginStore::new(pool.clone()),
+        bus: bus.clone(),
+        host,
+        log: None,
+    });
+    let config = Map::from_iter([("enabled".to_owned(), json!(true))]);
+    let store = runtime.store();
+    store.enable_host("Alpha").await.unwrap();
+    store.save_config("Alpha", "Alpha", &config).await.unwrap();
+    runtime.start().await;
+    runtime
+}
+
 async fn login(app: &Router, username: &str) -> String {
     let body = format!("username={username}&password={PASSWORD}");
     let reply = send(
@@ -696,6 +723,8 @@ fn sample_path(spec: &RouteSpec) -> String {
     let path = full_path(spec);
     let key = if spec.path.starts_with("/user/config") {
         "Dashboard"
+    } else if spec.path.starts_with("/plugin/") {
+        "speed"
     } else {
         "Storages"
     };
@@ -718,6 +747,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         _ => "",
     };
     path.replace("{username}", "alice")
+        .replace("{plugin_id}", "Alpha")
         .replace("{tool_name}", "moviepilot_api_read")
         .replace("{key}", key)
         .replace("{job_id}", "missing-job")
@@ -917,13 +947,16 @@ async fn responses_match_openapi_and_guards_hold() {
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
-        // 事件流与订阅日志用资源令牌，由 `search_http.rs`、`subscribe_activity_http.rs` 与
-        // `system_ops_http.rs` 覆盖；
+        // 事件流、订阅日志与插件资源用资源令牌，由 `search_http.rs`、`subscribe_activity_http.rs`、
+        // `system_ops_http.rs` 与 `plugin_contract.rs` 覆盖；
         // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖；
         // `GET /system/notification-image` 返回图片且只认签名地址，由 `image_http.rs` 覆盖；
         // `GET /openapi.json` 默认关闭，由 `api_docs_http.rs` 覆盖。
         if spec.method != Method::GET
-            || matches!(spec.guard, Guard::ResourceToken | Guard::ResourceSuperuser)
+            || matches!(
+                spec.guard,
+                Guard::ResourceToken | Guard::ResourceSuperuser | Guard::PluginFile
+            )
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
             || spec.path == "/system/notification-image"

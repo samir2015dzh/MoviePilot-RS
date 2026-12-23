@@ -2,7 +2,6 @@
 
 mod support;
 
-use mp_interaction::commands;
 use mp_interaction::media::parse_callback;
 use mp_interaction::title::{is_link, is_media_title_like};
 use serde_json::{Value, json};
@@ -77,8 +76,8 @@ async fn dialogs_match_python() {
     assert_eq!(contract["meta"]["steps"], json!(steps));
 }
 
-#[test]
-fn titles_and_commands_match_python() {
+#[tokio::test]
+async fn titles_and_commands_match_python() {
     let contract = contract("titles");
     for case in contract["titles"].as_array().unwrap() {
         let text = case["text"].as_str().unwrap();
@@ -100,8 +99,9 @@ fn titles_and_commands_match_python() {
             );
         }
     }
-    assert_eq!(json!(commands::items()), contract["commands"]);
-    assert_eq!(json!(commands::menu()), contract["menu"]);
+    let stage = Stage::new(&scene("telegram", &Value::Null, &json!({})));
+    assert_eq!(json!(stage.commands.items()), contract["commands"]);
+    assert_eq!(json!(stage.commands.menu()), contract["menu"]);
 }
 
 fn scene(channel: &str, member: &Value, world: &Value) -> Value {

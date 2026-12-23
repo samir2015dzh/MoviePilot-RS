@@ -311,7 +311,7 @@ def export(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0915
     from app.runtime.config import settings  # noqa: PLC0415
     from app.schemas.knowledge import AgentKnowledgeConfig  # noqa: PLC0415
 
-    # 没有插件提供工具（Rust 由 #103 接入）。
+    # 没有插件提供工具（Rust 的内置插件都不提供）。
     plugins = SimpleNamespace(get_plugin_agent_tools=list, get_plugin_agent_tools_revision=lambda: 1)
     configure_plugin_runtime(lambda: plugins)  # type: ignore[arg-type,return-value]
 
