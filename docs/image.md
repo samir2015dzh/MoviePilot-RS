@@ -37,7 +37,7 @@ services:
 命令行子命令不启动服务，也不改动配置目录：
 
 ```bash
-docker run --rm --network <网络> --env-file <同样的变量> -v <配置目录>:/config:ro <镜像> precheck
+docker run --rm --network <网络> --env-file <同样的变量> -v <配置目录>:/config <镜像> precheck
 docker exec <容器> moviepilot doctor
 docker exec <容器> moviepilot database list
 ```

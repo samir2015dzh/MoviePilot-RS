@@ -45,14 +45,15 @@ moviepilot precheck
 moviepilot precheck
 ```
 
-用镜像时，先停掉 Python 版的容器，再起一个用完即删的容器，不启动服务，配置目录只读挂载：
+用镜像时，先停掉 Python 版的容器，再起一个用完即删的容器，不启动服务：
 
 ```bash
 docker run --rm --network <数据库所在的网络> --env-file <与正式容器同样的变量> \
-  -v <配置目录>:/config:ro -v <媒体目录>:/media:ro \
+  -v <配置目录>:/config -v <媒体目录>:/media \
   <Docker Hub 用户名>/moviepilot-rs:beta precheck
 ```
 
+- 不要把挂载写成 `:ro`：检查本来就不写任何文件，写了反而会把每个目录都报成「需处理：只读挂载」。
 - 媒体目录、下载目录要挂到与正式容器相同的位置，否则「目录与磁盘空间」查不到。
 - 会自动换成 `PUID`、`PGID` 指定的用户，不要另写 `--user`。已经在运行的容器里用 `docker exec <容器名> moviepilot precheck`，同样会换。
 - 镜像的其他说明见 [`image.md`](image.md)。
