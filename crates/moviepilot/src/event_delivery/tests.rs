@@ -234,7 +234,7 @@ impl World {
     async fn children(&self) -> Value {
         let rows: Option<String> = sqlx::query_scalar(
             "SELECT json_agg(json_build_array(payload ->> 'handler_id', status, attempt) \
-             ORDER BY payload ->> 'handler_id', id)::text FROM outboxmessage WHERE topic LIKE 'event.handler.%'",
+             ORDER BY payload ->> 'handler_id' COLLATE \"C\", id)::text FROM outboxmessage WHERE topic LIKE 'event.handler.%'",
         )
         .fetch_one(&self.pool)
         .await
