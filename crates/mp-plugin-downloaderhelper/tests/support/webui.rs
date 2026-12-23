@@ -83,14 +83,15 @@ impl Qb {
     }
 
     fn answer(&mut self, path: &str, form: &Map<String, Value>) -> (u16, Value) {
-        let due = |(known, skip, _): &mut (String, usize, Hook)| {
-            let due = known == path && *skip == 0;
+        let mut due = None;
+        for (index, (known, skip, _)) in self.before.iter_mut().enumerate() {
             if known == path && *skip > 0 {
                 *skip -= 1;
+            } else if known == path && due.is_none() {
+                due = Some(index);
             }
-            due
-        };
-        if let Some(index) = self.before.iter_mut().position(due) {
+        }
+        if let Some(index) = due {
             let (_, _, hook) = self.before.remove(index);
             hook(self);
         }
@@ -100,7 +101,7 @@ impl Qb {
                 *skip -= 1;
             } else if *times > 0 {
                 *times -= 1;
-                return (403, json!("scripted failure"));
+                return (409, json!("scripted failure"));
             }
         }
         let text = |key: &str| form.get(key).and_then(Value::as_str).unwrap_or_default();

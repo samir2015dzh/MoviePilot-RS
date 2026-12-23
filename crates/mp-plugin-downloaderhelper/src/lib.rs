@@ -50,8 +50,7 @@
 //! 4. **下载任务删除事件**：原插件按名称加大小匹配，连数据一起删；整季的任务只删了一集的源文件，辅种会把其余各集的数据全删掉。
 //!    现在要数据路径相同，而且数据文件确实已经没有。还有文件时不处理，由“事件删种策略”在源文件删除事件里决定。事件里没有路径的任务分不清，
 //!    不删。事件里有几个任务（同一个哈希在几个下载器里）时原插件只看第一个，现在都看。
-//! 5. **过时的判断**：原插件按几秒到几分钟前查到的列表删。现在删除前重新查询并重新判断；同一个事件重复投递时按第一次收到的时刻算，
-//!    之后重新添加的同名任务不受影响。
+//! 5. **过时的判断**：原插件按几秒到几分钟前查到的列表删。现在删除前重新查询并重新判断，事件之后重新添加的同名任务不受影响。
 //! 6. **匹配范围**：名称、路径都按原文逐级比较，`[`、`*` 没有特殊含义；空名称、空路径、不是哈希的编号（空文本、`all`）一律不处理。
 //!
 //! 另外两处也更严：原插件遇到移动中、出错、分配空间、启动校验、完成后校验的任务照删，现在不删；只有本机确实还有残留时才让下载器删数据，
@@ -108,11 +107,9 @@ mod sites;
 mod tagging;
 mod torrent;
 
-use std::collections::VecDeque;
-use std::sync::{Arc, PoisonError};
+use std::sync::Arc;
 use std::time::Duration;
 
-use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use mp_plugin::{
     Dashboard, DashboardMeta, Form, Manifest, Plugin, PluginContext, PluginResult, Registration,
@@ -164,8 +161,6 @@ pub static MANIFEST: Manifest = Manifest {
 pub const SERVICE: &str = "DownloaderHelperTimerService";
 /// 一次性任务与删除事件等多久再执行。
 pub const DELAY: Duration = Duration::from_secs(3);
-/// 记住最近多少个删除事件的收到时刻。
-const REMEMBERED_EVENTS: usize = 256;
 
 /// 插件的业务依赖。
 #[derive(Clone)]
@@ -199,24 +194,6 @@ struct Shared {
     running: Mutex<()>,
     sightings: Sightings,
     listings: run::Listings,
-    /// 最近的删除事件与第一次收到它的时刻。
-    received: std::sync::Mutex<VecDeque<(String, Timestamp)>>,
-}
-
-impl Shared {
-    /// 第一次收到这个事件的时刻；重复投递时不变。
-    fn received_at(&self, event: &str) -> Timestamp {
-        let mut received = self.received.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some((_, at)) = received.iter().find(|(known, _)| known == event) {
-            return *at;
-        }
-        let now = self.clock.now();
-        received.push_back((event.to_owned(), now));
-        if received.len() > REMEMBERED_EVENTS {
-            received.pop_front();
-        }
-        now
-    }
 }
 
 /// 登记本插件。
@@ -231,7 +208,6 @@ pub fn registration(deps: Deps) -> Registration {
         running: Mutex::default(),
         sightings: Sightings::default(),
         listings: run::Listings::default(),
-        received: std::sync::Mutex::default(),
     });
     Registration::new(&MANIFEST, move |ctx, config| {
         create(Arc::clone(&shared), ctx, config)
@@ -341,7 +317,7 @@ impl Inner {
     /// 由删除事件得到要做的事；事件信息不全时为 `None`。
     fn deletion(&self, kind: &EventKind, event: &Event) -> Option<Trigger> {
         let data = &event.event_data;
-        let at = self.shared.received_at(&event.event_id);
+        let at = self.shared.clock.now();
         if *kind == EventKind::Broadcast(EventType::DownloadFileDeleted) {
             let src = text(data, "src");
             return (!src.is_empty()).then_some(Trigger::SourceFile { src, at });
