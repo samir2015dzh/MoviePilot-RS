@@ -6,6 +6,7 @@ use tracing::error;
 use crate::manifest::{Api, Asset, Manifest};
 use crate::plugin::{ApiReply, ApiRequest, PluginError};
 use crate::runtime::{PluginRuntime, Running, Status};
+use crate::scope::plugin_span;
 use crate::store::InstanceRow;
 
 /// 界面渲染方式：内置插件都用组件树描述页面，没有自带的前端组件。
@@ -139,7 +140,8 @@ fn card(manifest: Option<&Manifest>, state: &CardState<'_>) -> Map<String, Value
         "installed": state.installed,
         "state": state.state,
         "runtime_status": state.status.map(Status::as_str),
-        "has_page": manifest.is_some_and(|m| m.has_page),
+        // 没有运行的插件打不开数据页，前端据此改为打开配置表单。
+        "has_page": state.status == Some(Status::Active) && manifest.is_some_and(|m| m.has_page),
         "has_update": false,
         "update_candidate": null,
         "source_binding_status": "bound",
@@ -257,7 +259,7 @@ impl PluginRuntime {
                 Ok(json!({"render_mode": RENDER_MODE, "conf": form.conf, "model": model}))
             }
             (Err(cause), _) | (_, Err(cause)) => {
-                error!("插件 {id} 调用方法 get_form 出错: {cause}");
+                plugin_span(id).in_scope(|| error!("插件 {id} 调用方法 get_form 出错: {cause}"));
                 Ok(json!({}))
             }
         }
@@ -271,7 +273,7 @@ impl PluginRuntime {
         match page.await {
             Ok(page) => Ok(json!({"render_mode": RENDER_MODE, "page": page})),
             Err(cause) => {
-                error!("插件 {id} 调用方法 get_page 出错: {cause}");
+                plugin_span(id).in_scope(|| error!("插件 {id} 调用方法 get_page 出错: {cause}"));
                 Ok(json!({}))
             }
         }
@@ -309,7 +311,7 @@ impl PluginRuntime {
         });
         let content = content.await.map_err(|cause| {
             let message = format!("插件 {id} 调用方法 get_dashboard 出错: {cause}");
-            error!("{message}");
+            plugin_span(id).in_scope(|| error!("{message}"));
             ViewError::Failed(message)
         })?;
         let Some(content) = content else {
@@ -406,7 +408,7 @@ impl PluginRuntime {
             plugin.call_api(&request).await
         });
         reply.await.map_err(|cause| {
-            error!("插件 {id} 处理接口请求出错：{cause}");
+            plugin_span(id).in_scope(|| error!("插件 {id} 处理接口请求出错：{cause}"));
             ViewError::Failed("插件处理请求时出错，请查看插件日志".into())
         })
     }

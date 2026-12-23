@@ -15,6 +15,7 @@ mod maintenance;
 mod media_query;
 mod mediaserver;
 mod messages;
+mod plugins;
 mod restart;
 mod search_sites;
 mod site_data;
@@ -446,6 +447,16 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let search_stop = search.stop.clone();
     let scrapes = state.scrape_control().clone();
     state.set_search(search);
+    // 内置插件（#98）：定时任务随定时服务一起登记，插件在各项业务就绪后加载。
+    let plugins = plugins::assemble(
+        &state,
+        &auth,
+        &bus,
+        messenger.service(),
+        &scheduler,
+        resources.as_ref(),
+        plugins::registrations(),
+    );
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     // 日志与进度的实时流共用的停止标志。
@@ -472,6 +483,12 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     health.mark_ready();
     interaction.reload(messenger.service()).await;
     interaction.announce_restart(&state, &auth);
+    plugins::start(
+        &plugins,
+        &interaction,
+        messenger.service(),
+        resources.as_ref(),
+    );
 
     // 带上直连地址：登录限流按客户端地址计数。
     let draining = Arc::new(tokio::sync::watch::Sender::new(false));
@@ -507,7 +524,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         }
     });
     restart::serve(server.into_future(), draining, restart::DRAIN_TIMEOUT).await?;
-    // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，再发完在途通知，最后停
+    // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题、停下插件，再发完在途通知，最后停
     // 事件总线并关闭连接池。
     cookiecloud.stop();
     site_data.stop();
@@ -524,6 +541,8 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
     }
+    // 插件处理完在途事件后停下；它们还可能发通知。
+    plugins.stop().await;
     // 业务都停下之后再停消息服务：先发完已决定立即发送的通知。
     messenger.service().stop().await;
     bus.stop().await;

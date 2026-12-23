@@ -87,6 +87,44 @@ fn find(name: &str) -> Option<&'static Preset> {
     PRESETS.iter().find(|preset| preset.name == name)
 }
 
+/// 插件提供的一条命令，执行时发布对应的事件（工单 #98）。
+#[derive(Debug, Clone)]
+pub struct PluginCommand {
+    /// 命令名，以 `/` 开头。
+    pub name: String,
+    /// 说明。
+    pub description: String,
+    /// 分类；没有时归入“其他”。
+    pub category: Option<String>,
+    /// 所属插件实例。
+    pub plugin_id: String,
+    /// 执行时发布的事件。
+    pub event: EventType,
+    /// 事件内容；另外补上渠道、来源、用户与参数。
+    pub data: Map<String, Value>,
+}
+
+/// 启用中的插件命令，每次使用时读取。
+pub trait PluginCommands: Send + Sync {
+    /// 当前的命令。
+    fn commands(&self) -> Vec<PluginCommand>;
+}
+
+/// 查到的命令；与内置命令重名的插件命令不生效。
+enum Found {
+    Preset(&'static Preset),
+    Plugin(PluginCommand),
+}
+
+impl Found {
+    fn description(&self) -> &str {
+        match self {
+            Self::Preset(preset) => preset.description,
+            Self::Plugin(command) => &command.description,
+        }
+    }
+}
+
 /// 命令名与其后的参数；连续空白合并为一个空格。
 fn split(text: &str) -> (String, String) {
     let mut words = text.split(py::is_py_space).filter(|word| !word.is_empty());
@@ -94,44 +132,24 @@ fn split(text: &str) -> (String, String) {
     (name, words.collect::<Vec<_>>().join(" "))
 }
 
-/// 注册到渠道菜单的命令。
-#[must_use]
-pub fn menu() -> Map<String, Value> {
-    PRESETS
-        .iter()
-        .map(|preset| {
-            let data = json!({
-                "type": "preset",
-                "description": preset.description,
-                "category": preset.category,
-            });
-            (preset.name.to_owned(), data)
-        })
-        .collect()
-}
+/// 没有分类的命令归入的一类。
+const OTHER: &str = "其他";
 
-/// 命令清单（`build_command_items`），按分类与名称排列。
-#[must_use]
-pub fn items() -> Vec<Value> {
-    let mut presets: Vec<&Preset> = PRESETS.iter().collect();
-    let category = |preset: &Preset| preset.category.unwrap_or("其他");
-    presets.sort_by_key(|preset| (category(preset), preset.name));
-    presets
-        .into_iter()
-        .map(|preset| {
-            let kind = match preset.run {
-                Run::Job(_) => "scheduler",
-                _ => "",
-            };
-            json!({
-                "command": preset.name,
-                "description": preset.description,
-                "category": category(preset),
-                "type": kind,
-                "pid": null,
-            })
+/// 内置命令的清单，次序同登记。
+fn preset_items() -> impl Iterator<Item = Value> {
+    PRESETS.iter().map(|preset| {
+        let kind = match preset.run {
+            Run::Job(_) => "scheduler",
+            _ => "",
+        };
+        json!({
+            "command": preset.name,
+            "description": preset.description,
+            "category": preset.category.unwrap_or(OTHER),
+            "type": kind,
+            "pid": null,
         })
-        .collect()
+    })
 }
 
 /// 正在下载的一个任务。
@@ -219,6 +237,8 @@ pub struct CommandParts {
     pub bus: EventBus,
     /// 在途任务。
     pub in_flight: InFlight,
+    /// 插件的命令；没有插件时为 `None`。
+    pub plugins: Option<Arc<dyn PluginCommands>>,
 }
 
 /// 命令服务。
@@ -241,6 +261,72 @@ impl Commands {
             parts,
             pending: Mutex::default(),
         })
+    }
+
+    /// 不与内置命令重名的插件命令。
+    fn plugin_commands(&self) -> Vec<PluginCommand> {
+        let plugins = self.parts.plugins.as_ref();
+        let mut commands = plugins
+            .map(|plugins| plugins.commands())
+            .unwrap_or_default();
+        commands.retain(|command| find(&command.name).is_none());
+        commands
+    }
+
+    fn find(&self, name: &str) -> Option<Found> {
+        if let Some(preset) = find(name) {
+            return Some(Found::Preset(preset));
+        }
+        // 重名时后登记的生效，同 Python 的字典。
+        let mut commands = self.plugin_commands().into_iter().rev();
+        commands
+            .find(|command| command.name == name)
+            .map(Found::Plugin)
+    }
+
+    /// 注册到渠道菜单的命令：内置命令在前，插件命令在后。
+    #[must_use]
+    pub fn menu(&self) -> Map<String, Value> {
+        let preset = |preset: &Preset| {
+            let data = json!({
+                "type": "preset",
+                "description": preset.description,
+                "category": preset.category,
+            });
+            (preset.name.to_owned(), data)
+        };
+        let mut menu: Map<String, Value> = PRESETS.iter().map(preset).collect();
+        for command in self.plugin_commands() {
+            let data = json!({
+                "type": "plugin",
+                "description": command.description,
+                "category": command.category,
+                "pid": command.plugin_id,
+            });
+            menu.insert(command.name, data);
+        }
+        menu
+    }
+
+    /// 命令清单（`build_command_items`），按分类与名称排列。
+    #[must_use]
+    pub fn items(&self) -> Vec<Value> {
+        let mut items: Vec<Value> = preset_items().collect();
+        let mut seen = std::collections::HashSet::new();
+        for command in self.plugin_commands().into_iter().rev() {
+            if seen.insert(command.name.clone()) {
+                items.push(json!({
+                    "command": command.name,
+                    "description": command.description,
+                    "category": command.category.as_deref().unwrap_or(OTHER),
+                    "type": "",
+                    "pid": command.plugin_id,
+                }));
+            }
+        }
+        let text = |item: &Value, key: &str| item[key].as_str().unwrap_or_default().to_owned();
+        items.sort_by_key(|item| (text(item, "category"), text(item, "command")));
+        items
     }
 
     /// `/sites` 的会话。
@@ -301,22 +387,30 @@ impl Commands {
             format!("/{command}")
         };
         let (name, _) = split(&command);
-        let Some(preset) = find(&name) else {
-            let available: Vec<String> = PRESETS
-                .iter()
-                .map(|preset| format!("{} - {}", preset.name, preset.description))
-                .collect();
+        let Some(found) = self.find(&name) else {
+            let menu = self.menu();
+            let describe = |(name, data): (&String, &Value)| {
+                format!(
+                    "{name} - {}",
+                    data["description"].as_str().unwrap_or_default()
+                )
+            };
+            let available: Vec<String> = menu.iter().map(describe).collect();
             return Err(format!(
                 "命令 {name} 不存在；可用命令: {}",
                 available.join("; ")
             ));
         };
         self.publish(context, &command, None);
-        Ok(json!({
+        let mut result = json!({
             "message": format!("命令 {name} 已触发执行"),
             "command": command,
-            "command_desc": preset.description,
-        }))
+            "command_desc": found.description(),
+        });
+        if let Found::Plugin(plugin) = found {
+            result["plugin_id"] = json!(plugin.plugin_id);
+        }
+        Ok(result)
     }
 
     /// 登记事件监听。
@@ -371,7 +465,7 @@ impl Commands {
     /// 执行一条命令；没有注册的命令不处理。
     async fn execute(&self, context: &Context, text: &str) {
         let (name, args) = split(text);
-        let Some(preset) = find(&name) else {
+        let Some(found) = self.find(&name) else {
             return;
         };
         let known = py::truthy(&context.userid);
@@ -389,9 +483,16 @@ impl Commands {
         } else {
             String::new()
         };
-        tracing::info!("{who}开始执行：{} ...", preset.description);
-        match self.run(context, preset, &args, known).await {
-            Ok(()) => tracing::info!("{who}{} 执行完成", preset.description),
+        tracing::info!("{who}开始执行：{} ...", found.description());
+        let result = match &found {
+            Found::Preset(preset) => self.run(context, preset, &args, known).await,
+            Found::Plugin(command) => {
+                self.emit(context, command, &args);
+                Ok(())
+            }
+        };
+        match result {
+            Ok(()) => tracing::info!("{who}{} 执行完成", found.description()),
             Err(error) => {
                 tracing::error!("执行命令 {name} 出错：{error}");
                 let title = format!("执行命令 {name} 出错");
@@ -402,6 +503,22 @@ impl Commands {
                 }
             }
         }
+    }
+
+    /// 执行插件命令：发布它登记的事件（`send_plugin_event`）。
+    fn emit(&self, context: &Context, command: &PluginCommand, args: &str) {
+        let mut data = command.data.clone();
+        data.insert(
+            "channel".into(),
+            json!(context.channel.map(ChatChannel::value)),
+        );
+        data.insert("source".into(), json!(context.source));
+        data.insert("user".into(), context.userid.clone());
+        if !args.is_empty() {
+            data.insert("arg_str".into(), json!(args));
+        }
+        let data = Value::Object(data);
+        self.parts.bus.post(command.event, Some(data), None);
     }
 
     async fn run(

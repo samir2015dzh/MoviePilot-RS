@@ -6,21 +6,20 @@
 | 项目 | 接口 |
 |---|---|
 | Python 全部 | 354 |
-| 已实现 | 310 |
+| 已实现 | 327 |
 | 所有者裁定不移植：GitHub 授权登录 | 9 |
 | 所有者裁定不移植：版本列表 | 1 |
 | 所有者裁定不移植：插件市场 | 17 |
-| P8b 工单 #98：内置插件框架与接口 | 17 |
 
 ## 核对内容
 
 | 核对项 | 范围 | 测试 |
 |---|---|---|
-| 方法、路径、鉴权依赖、集合与分页、响应类型、路径参数、查询参数 | 全部 308 个登记的接口 | `readonly_http.rs` |
-| 没有凭据与凭据无效时的响应 | 293 个与 291 个接口 | `parity_http.rs` |
-| 改坏的参数与请求体的校验结果（位置、文案、类型、次序） | 206 个接口的 2491 条请求 | `parity_http.rs` |
-| 200 响应：回放 Python 录制的契约 | 239 个 | 各模块的测试 |
-| 200 响应：按 Python 的响应模型校验 | 50 个 | `readonly_http.rs` |
+| 方法、路径、鉴权依赖、集合与分页、响应类型、路径参数、查询参数 | 全部 325 个登记的接口 | `readonly_http.rs` |
+| 没有凭据与凭据无效时的响应 | 310 个与 308 个接口 | `parity_http.rs` |
+| 改坏的参数与请求体的校验结果（位置、文案、类型、次序） | 211 个接口的 2511 条请求 | `parity_http.rs` |
+| 200 响应：回放 Python 录制的契约 | 261 个 | 各模块的测试 |
+| 200 响应：按 Python 的响应模型校验 | 45 个 | `readonly_http.rs` |
 | 200 响应：下表单独列出 | 21 个 | 见下表 |
 | 接口文档 | 只列已实现的接口，描述与 Python 相同 | `api_docs_http.rs` |
 
@@ -93,28 +92,6 @@
 - `GET /api/v1/plugin/statistic`
 - `DELETE /api/v1/plugin/{plugin_id}`
 - `POST /api/v1/system/setting/PLUGIN_MARKET/sync-wiki`
-
-### P8b 工单 #98：内置插件框架与接口（17）
-
-P8 做完后开工。
-
-- `GET /api/v1/plugin/dashboard/{plugin_id}`
-- `GET /api/v1/plugin/dashboard/{plugin_id}/{key}`
-- `GET /api/v1/plugin/file/{plugin_id}/{filepath:path}`
-- `GET /api/v1/plugin/form/{plugin_id}`
-- `GET /api/v1/plugin/installed`
-- `POST /api/v1/plugin/instance/{instance_id}/enabled`
-- `GET /api/v1/plugin/loglevel/{plugin_id}`
-- `DELETE /api/v1/plugin/loglevel/{plugin_id}/{instance_id}`
-- `PUT /api/v1/plugin/loglevel/{plugin_id}/{instance_id}`
-- `GET /api/v1/plugin/page/{plugin_id}`
-- `POST /api/v1/plugin/reload/{plugin_id}`
-- `GET /api/v1/plugin/reset/{plugin_id}`
-- `GET /api/v1/plugin/runtime/capabilities`
-- `GET /api/v1/plugin/runtime/{plugin_id}/data`
-- `GET /api/v1/plugin/runtime/{plugin_id}/data/summary`
-- `GET /api/v1/plugin/{plugin_id}`
-- `PUT /api/v1/plugin/{plugin_id}`
 <!-- 自动生成：结束 -->
 
 ## 核对时发现并修掉的差异
@@ -156,6 +133,7 @@ P8 其他工单，各条的理由与用例见 `contracts/README.md` 对应目录
 | #92 日志与重启 | 日志目录不跟随符号链接；实时流定期重查权限并限制连接数；重启由外层拉起 |
 | #93 网络测试与自检 | 不检查 Python 依赖与插件市场；`GITHUB_TOKEN` 不发给第三方；`--fix` 真正写入令牌 |
 | #94 备份与清理 | 不跟随符号链接；跨进程加锁；`pg_dump` 版本低于服务端时先报错 |
+| #98 内置插件 | 静态资源只提供编译进程序的文件，提示不带服务器路径；停用立即关闭定时服务、命令与自带接口；保存配置失败时原来的继续运行；停用的插件也能看和改配置 |
 | #95 MCP | 数据库工具的只读与凭据保护由数据库事务保证；确认令牌用过就一直作废；`show_secrets` 的各种写法都要确认；受限的管理员密钥能正常使用；审计日志不写参数 |
 
 ## 照搬的 Python 行为
@@ -165,7 +143,8 @@ P8 其他工单，各条的理由与用例见 `contracts/README.md` 对应目录
 
 ## 没有核对结果的样例
 
-`GET /plugin/file/{plugin_id}/{filepath}` 依赖 Python 的插件运行时，导出时没有结果。接口属于 #98，由该单导出。
+没有。`GET /plugin/file/{plugin_id}/{filepath}` 依赖 Python 的插件运行时，#96 导出时没有结果；已由 #98 用真实的插件运行时导出，见
+`contracts/plugin/scenarios.json` 的“静态资源”场景。
 
 ## 正式装配下的验收
 

@@ -5,9 +5,9 @@ use std::sync::Arc;
 use jiff::SignedDuration;
 use mp_message::Message;
 use mp_plugin::{
-    Api, ApiAuth, ApiReply, ApiRequest, Asset, Command, Dashboard, DashboardMeta, Form,
-    Manifest, Plugin, PluginContext, PluginError, PluginResult, Registration, Service,
-    ServiceTrigger, Subscription,
+    Api, ApiAuth, ApiReply, ApiRequest, Asset, Command, Dashboard, DashboardMeta, Form, Manifest,
+    Plugin, PluginContext, PluginError, PluginResult, Registration, Service, ServiceTrigger,
+    Subscription,
 };
 use mp_runtime::event::{BoxFuture, Event, EventKind, EventType};
 use mp_runtime::scheduler::CronTrigger;

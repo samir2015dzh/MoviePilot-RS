@@ -2105,6 +2105,42 @@ def _check_mcp() -> list[str]:
     return errors
 
 
+def _check_plugin() -> list[str]:
+    """plugin/（工单 #98）：场景与步数同 meta 一致，22 个接口都有请求，每一步都有结果，只有合成凭据。"""
+    path = ROOT / "plugin" / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/plugin/scenarios.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    scenarios = document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if not scenarios or document["meta"].get("scenarios") != len(scenarios) or document["meta"].get("steps") != len(steps):
+        errors.append("plugin/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("plugin/scenarios.json 有重复名称")
+    if any("result" not in step for step in steps):
+        errors.append("plugin/scenarios.json 有没有结果的步骤")
+    seen = {(step["step"]["method"], step["step"]["path"]) for step in steps
+            if step["step"]["kind"] == "http" and step["result"]["status"] == 200}
+    for method, pattern in _PLUGIN_ROUTES:
+        if not any(method == found and re.fullmatch(f"/plugin/{pattern}", path) for found, path in seen):
+            errors.append(f"plugin/scenarios.json 没有 {method} /plugin/{pattern} 的成功请求")
+    cookies = {value for scene in scenarios for item in scene["instances"]
+               for key, value in (item["config"] or {}).items() if key == "cookie"}
+    if not cookies <= {"contract-cookie"}:
+        errors.append("plugin/scenarios.json 含有合成值以外的 Cookie")
+    return errors
+
+
+_PLUGIN_ROUTES = (
+    ("GET", ""), ("GET", "installed"), ("GET", "runtime"), ("GET", "sidebar_nav"), ("GET", "remotes"), ("GET", "dashboard/meta"),
+    ("GET", "[A-Z][a-z]+"), ("PUT", "[A-Z][a-z]+"), ("GET", "form/[^/]+"), ("GET", "page/[^/]+"), ("GET", "dashboard/[A-Z][^/]+"),
+    ("GET", "dashboard/[^/]+/[^/]+"), ("GET", "file/[^/]+/.+"), ("POST", "reload/[^/]+"), ("GET", "reset/[^/]+"),
+    ("POST", "instance/[^/]+/enabled"), ("GET", "loglevel/[^/]+"), ("PUT", "loglevel/[^/]+/[^/]+"), ("DELETE", "loglevel/[^/]+/[^/]+"),
+    ("GET", "runtime/capabilities"), ("GET", "runtime/[^/]+/data"), ("GET", "runtime/[^/]+/data/summary"),
+)
+
+
 _MCP_ROUTES = (
     ("DELETE", r"/mcp"),
     ("GET", r"/mcp/tools"),
@@ -2336,6 +2372,7 @@ def main() -> int:
     errors.extend(_check_message())
     errors.extend(_check_interaction())
     errors.extend(_check_mcp())
+    errors.extend(_check_plugin())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())

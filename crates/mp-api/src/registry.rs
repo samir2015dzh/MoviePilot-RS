@@ -37,6 +37,8 @@ pub enum Guard {
     ApiToken,
     /// `verify_resource_token`。
     ResourceToken,
+    /// `_verify_plugin_static_file_access`：资源令牌。Python 对认证插件的登录组件免令牌，内置插件没有这种组件。
+    PluginFile,
     /// `verify_resource_token` 与 `_verify_log_resource_superuser`：另外要求超级管理员。
     ResourceSuperuser,
     /// `get_current_active_user`。
@@ -75,6 +77,7 @@ impl Guard {
             Self::Token => &["verify_token"],
             Self::ApiToken => &["verify_apitoken"],
             Self::ResourceToken => &["verify_resource_token"],
+            Self::PluginFile => &["_verify_plugin_static_file_access"],
             Self::ResourceSuperuser => &["verify_resource_token", "_verify_log_resource_superuser"],
             Self::ActiveUser => &USER,
             Self::Superuser => &[USER[0], USER[1], USER[2], "get_current_active_superuser"],
@@ -266,7 +269,7 @@ async fn run_guard(
             ApiTokenAuth::from_request_parts(parts, state).await?;
             None
         }
-        Guard::ResourceToken | Guard::ResourceSuperuser => {
+        Guard::ResourceToken | Guard::PluginFile | Guard::ResourceSuperuser => {
             let ResourceToken(payload) = ResourceToken::from_request_parts(parts, state).await?;
             if guard == Guard::ResourceSuperuser && payload.super_user != Some(true) {
                 return Err(ApiError::forbidden("用户权限不足"));
@@ -379,15 +382,18 @@ fn path_values(pattern: &str, path: &str) -> Vec<String> {
         .split('/')
         .zip(path.split('/'))
         .filter(|(name, _)| name.starts_with('{') && name.ends_with('}'))
-        .map(|(_, segment)| {
-            // 表单解码会把加号当作空格，先还原。
-            let segment = segment.replace('+', "%2B");
-            form_urlencoded::parse(format!("={segment}").replace('&', "%26").as_bytes())
-                .map(|(_, value)| value.into_owned())
-                .next()
-                .unwrap_or_default()
-        })
+        .map(|(_, segment)| decode_path(segment))
         .collect()
+}
+
+/// 解开路径里的百分号编码；无效字节换成替换字符。
+pub(crate) fn decode_path(text: &str) -> String {
+    // 表单解码会把加号当作空格，先还原。
+    let text = text.replace('+', "%2B").replace('&', "%26");
+    form_urlencoded::parse(format!("={text}").as_bytes())
+        .map(|(_, value)| value.into_owned())
+        .next()
+        .unwrap_or_default()
 }
 
 /// 两个路径模板是否只有参数名不同。
@@ -464,8 +470,12 @@ pub async fn method_not_allowed(State(state): State<AppState>, request: Request)
     method_not_allowed_response(&methods)
 }
 
-/// 未匹配任何路由：末尾斜杠切换后能匹配则 307 重定向（Starlette `redirect_slashes`），否则 404。
+/// 未匹配任何路由：先找插件自己登记的接口；末尾斜杠切换后能匹配则 307 重定向（Starlette `redirect_slashes`），否则 404。
 pub async fn fallback(State(state): State<AppState>, request: Request) -> Response {
+    let request = match crate::routes::plugin::dispatch(&state, request).await {
+        Ok(response) => return response,
+        Err(request) => request,
+    };
     let path = request.uri().path();
     if path != "/" {
         let toggled = path

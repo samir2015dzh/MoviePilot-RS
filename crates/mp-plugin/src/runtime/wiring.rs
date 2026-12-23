@@ -11,7 +11,7 @@ use tracing::{Instrument, error, warn};
 use super::{PluginRuntime, Running, class_id, upgrade};
 use crate::manifest::Manifest;
 use crate::plugin::{PluginResult, Service};
-use crate::scope::lock;
+use crate::scope::{lock, plugin_span};
 
 impl PluginRuntime {
     // ------------------------------------------------------------------
@@ -84,12 +84,13 @@ impl PluginRuntime {
             return Vec::new();
         };
         let plugin = running.plugin();
-        let listing = || plugin.enabled().then(|| plugin.services());
+        // 在插件的日志归属里执行。
+        let listing = || plugin_span(id).in_scope(|| plugin.enabled().then(|| plugin.services()));
         // 不能让一个插件的崩溃中断定时服务的重建。
         let listed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(listing));
         listed
             .unwrap_or_else(|_| {
-                error!("获取插件 {id} 服务出错：内部错误");
+                plugin_span(id).in_scope(|| error!("获取插件 {id} 服务出错：内部错误"));
                 None
             })
             .unwrap_or_default()

@@ -1,13 +1,5 @@
-//! 依赖尚未移植的子系统的接口：返回 Python 版在该子系统“什么都没有配置”时的结果，保证登录后
-//! 外壳与只读页面能正常渲染。子系统移植后由对应工单替换。
-//!
-//! | 接口 | 子系统 | 返回 |
-//! |---|---|---|
-//! | `GET /plugin/runtime` | 插件 | 就绪、代次 0、无待处理/失败/需重启插件 |
-//! | `GET /plugin/`、`/plugin/sidebar_nav`、`/plugin/dashboard/meta`、`/plugin/remotes` | 插件 | 空列表 |
-//!
-//! 另有 `GET /github/auth/status`：只读部署设置与系统配置，不访问 GitHub（`valid` 恒为 `null`，
-//! 等同 Python 版网络不可达时），也不刷新临近过期的 OAuth 令牌。
+//! `GET /github/auth/status`：只读部署设置与系统配置，不访问 GitHub（`valid` 恒为 `null`，等同 Python 版网络不可达时），
+//! 也不刷新临近过期的 OAuth 令牌。授权登录不移植，网页据此显示已配置的令牌。
 
 use axum::extract::State;
 use axum::http::Method;
@@ -16,113 +8,18 @@ use axum::routing::get;
 use serde_json::{Value, json};
 
 use crate::AppState;
-use crate::query::{PAGINATION, Param};
-use crate::registry::{Ctx, Guard, Route, route};
-use crate::response::{self, ApiError, CollectionMode};
-
-const PLAIN: CollectionMode = CollectionMode::Plain {
-    page: None,
-    count: None,
-};
-
-/// `GET /plugin/` 的查询参数。
-const PLUGINS: &[Param] = &[
-    Param::str("state"),
-    Param::bool("force"),
-    Param::str("query"),
-    Param::int_range("max_results", Some(1), Some(200)),
-    Param::PAGE,
-    Param::COUNT,
-];
-/// `GET /plugin/remotes` 的查询参数。
-const REMOTES: &[Param] = &[Param::required_str("token"), Param::PAGE, Param::COUNT];
+use crate::registry::{Guard, Route, route};
+use crate::response::{self, ApiError};
 
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
-    vec![
-        route(
-            Method::GET,
-            "/plugin/runtime",
-            Guard::Superuser,
-            &[],
-            get(plugin_runtime),
-        ),
-        route(
-            Method::GET,
-            "/plugin/",
-            Guard::Superuser,
-            PLUGINS,
-            get(empty_plain),
-        )
-        .collection(PLAIN),
-        route(
-            Method::GET,
-            "/plugin/sidebar_nav",
-            Guard::Token,
-            PAGINATION,
-            get(empty_optional),
-        )
-        .collection(CollectionMode::Optional),
-        route(
-            Method::GET,
-            "/plugin/dashboard/meta",
-            Guard::Superuser,
-            PAGINATION,
-            get(empty_optional),
-        )
-        .collection(CollectionMode::Optional),
-        route(
-            Method::GET,
-            "/plugin/remotes",
-            Guard::Public,
-            REMOTES,
-            get(plugin_remotes),
-        )
-        .collection(CollectionMode::Optional),
-        route(
-            Method::GET,
-            "/github/auth/status",
-            Guard::Superuser,
-            &[],
-            get(github_status),
-        ),
-    ]
-}
-
-/// 空列表（普通列表语义）。
-async fn empty_plain(ctx: Ctx) -> Response {
-    response::collection(&ctx.query, PLAIN, Vec::new(), None)
-}
-
-/// 空列表（兼容分页语义）。
-async fn empty_optional(ctx: Ctx) -> Response {
-    response::collection(&ctx.query, CollectionMode::Optional, Vec::new(), None)
-}
-
-/// `GET /plugin/runtime`：没有插件时的运行时摘要。
-async fn plugin_runtime() -> Response {
-    response::ok(json!({
-        "ready": true,
-        "generation": 0,
-        "pending_count": 0,
-        "failed_count": 0,
-        "restart_required_plugin_ids": [],
-        "gil_enabled_plugin_ids": [],
-        "active_operation": null,
-    }))
-}
-
-/// `GET /plugin/remotes?token=moviepilot`：插件联邦组件。
-async fn plugin_remotes(ctx: Ctx) -> Result<Response, ApiError> {
-    if ctx.query.str("token") != Some("moviepilot") {
-        return Err(ApiError::forbidden("Forbidden"));
-    }
-    Ok(response::collection(
-        &ctx.query,
-        CollectionMode::Optional,
-        Vec::new(),
-        None,
-    ))
+    vec![route(
+        Method::GET,
+        "/github/auth/status",
+        Guard::Superuser,
+        &[],
+        get(github_status),
+    )]
 }
 
 /// GitHub 设备授权需要的权限范围。

@@ -541,7 +541,8 @@ impl PluginRuntime {
                         Ok(())
                     }
                     Err(cause) => {
-                        error!("插件 {} 应用新配置出错：{cause}", target.id);
+                        plugin_span(&target.id)
+                            .in_scope(|| error!("插件 {} 应用新配置出错：{cause}", target.id));
                         Err(ChangeError::Refused(
                             "配置已保存，但插件应用新配置时出错，仍按原配置运行，请查看插件日志"
                                 .into(),
@@ -618,7 +619,7 @@ impl PluginRuntime {
         let current = match built {
             Ok(current) => current,
             Err(cause) => {
-                error!("加载插件 {id} 出错：{cause}");
+                plugin_span(id).in_scope(|| error!("加载插件 {id} 出错：{cause}"));
                 scope.close(Duration::ZERO).await;
                 self.set_status(id, Status::LoadFailed);
                 return Status::LoadFailed;
@@ -684,13 +685,14 @@ impl PluginRuntime {
             plugin.close().await;
             Ok(())
         });
+        let span = plugin_span(id);
         match tokio::time::timeout(CLOSE_TIMEOUT, closing).await {
             Ok(Ok(())) => {}
-            Ok(Err(cause)) => error!("插件 {id} 停止出错：{cause}"),
-            Err(_) => warn!("插件 {id} 没有及时释放资源，继续停止"),
+            Ok(Err(cause)) => span.in_scope(|| error!("插件 {id} 停止出错：{cause}")),
+            Err(_) => span.in_scope(|| warn!("插件 {id} 没有及时释放资源，继续停止")),
         }
         running.scope.close(TASK_GRACE).await;
-        plugin_span(id).in_scope(|| info!("插件停止完成"));
+        span.in_scope(|| info!("插件停止完成"));
         self.commands_changed(running.manifest);
     }
 

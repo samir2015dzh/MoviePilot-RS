@@ -28,7 +28,7 @@ const BIND_PRIVATE: &str =
     "关联码只能在与机器人的私聊里使用。刚才的内容其他人可以看到，请重新生成关联码后在私聊发送。";
 const BIND_WEB: &str = "关联码请发给通知渠道里的机器人，网页不需要绑定。";
 
-/// 插件的文字输入（P8b #98）。
+/// 插件的文字输入；内置插件都不接管输入（见 `mp-plugin`），正式服务不提供。
 pub trait PluginInput: Send + Sync {
     /// 交给正在等待输入的插件；没有插件接收时返回 `false`。
     fn handle<'a>(&'a self, incoming: &'a Incoming) -> BoxFuture<'a, bool>;

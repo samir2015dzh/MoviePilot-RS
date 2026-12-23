@@ -762,6 +762,7 @@ impl Stage {
             transfer: TransferInteraction::new(Arc::clone(&gateway), Arc::clone(&world) as _),
             bus: bus.clone(),
             in_flight: in_flight.clone(),
+            plugins: None,
         });
         commands.listen();
         let plugins = data["world"]["plugins"] != json!(false);

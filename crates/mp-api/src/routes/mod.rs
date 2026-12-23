@@ -24,6 +24,7 @@ pub mod message;
 pub mod mfa;
 pub mod operations;
 pub mod placeholder;
+pub mod plugin;
 pub mod rule;
 pub mod rule_test;
 pub mod rule_write;
@@ -106,6 +107,7 @@ pub fn all() -> Vec<Route> {
         servcookie::routes(),
         torrent::routes(),
         search::routes(),
+        plugin::routes(),
         placeholder::routes(),
     ]
     .into_iter()

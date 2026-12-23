@@ -125,7 +125,8 @@ impl TaskScope {
             Err(join) if join.is_cancelled() => Err(PluginError::new("插件已停止")),
             // 崩溃信息可能带着插件正在处理的内容，不写进日志与应答。
             Err(_) => {
-                error!("插件 {} {what}时发生内部错误", self.instance_id);
+                self.span()
+                    .in_scope(|| error!("插件 {} {what}时发生内部错误", self.instance_id));
                 Err(PluginError::new("内部错误"))
             }
         }

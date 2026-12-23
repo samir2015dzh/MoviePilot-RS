@@ -9,6 +9,7 @@ mod exclusion;
 mod flow;
 mod mcp;
 mod periphery;
+mod plugins;
 mod scrape;
 mod stand;
 
@@ -31,6 +32,7 @@ use mp_downloader::Sleeper;
 use mp_downloader::qbittorrent::ClientDeps;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_outbox::{OutboxDispatcher, OutboxRecovery, OutboxStore};
+use mp_plugin::PluginRuntime;
 use mp_recognize::{ChainHandle, MediaInfo, PersonGroup, RecognitionChain, SearchSources};
 use mp_resource::service::SitesApi;
 use mp_runtime::clock::{Clock, ManualClock};
@@ -394,6 +396,7 @@ struct App {
     transfer: TransferRuntime,
     bus: EventBus,
     interaction: Interaction,
+    plugins: PluginRuntime,
     restart: Arc<ManagedRestart>,
     port: u16,
 }
@@ -435,6 +438,38 @@ fn sites(stand: &Stand) -> Arc<dyn SitesApi> {
     Arc::new(sites)
 }
 
+/// 订阅与搜索使用可推进的时钟。
+fn use_clock(state: &AppState, clock: &Arc<ManualClock>) {
+    state.set_subscriptions(SubscriptionRuntime {
+        clock: clock.clone(),
+        media: Some(Arc::new(Library)),
+        ..SubscriptionRuntime::default()
+    });
+    state.set_search(SearchRuntime {
+        clock: Arc::new(SearchClock(clock.clone())),
+        ..SearchRuntime::default()
+    });
+}
+
+/// 登记后台任务。
+fn register_jobs(
+    state: &AppState,
+    auth: &Arc<AuthService>,
+    bus: &EventBus,
+    outbox: &OutboxRecovery,
+    scheduler: &Scheduler,
+) {
+    let jobs = vec![
+        outbox.catalog_entry(),
+        crate::transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
+    ];
+    scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
+    CookieCloudJob::new(state.clone(), Arc::clone(auth), bus.clone()).register(scheduler);
+    SubscribeSearchJobs::new(state.clone(), Arc::clone(auth)).register(scheduler);
+    SubscribeRefreshJob::new(state.clone(), Arc::clone(auth)).register(scheduler);
+    MaintenanceJobs::new(state.clone(), Arc::clone(auth)).register(scheduler);
+}
+
 /// 在随机端口上提供接口，返回端口。
 async fn serve(state: &AppState) -> u16 {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -471,15 +506,7 @@ impl App {
 
         let clock = Arc::new(ManualClock::new(at));
         let shared: Arc<dyn Clock> = clock.clone();
-        state.set_subscriptions(SubscriptionRuntime {
-            clock: shared.clone(),
-            media: Some(Arc::new(Library)),
-            ..SubscriptionRuntime::default()
-        });
-        state.set_search(SearchRuntime {
-            clock: Arc::new(SearchClock(clock.clone())),
-            ..SearchRuntime::default()
-        });
+        use_clock(&state, &clock);
         let bus = EventBus::new();
         bus.start();
         state.set_event_bus(bus.clone());
@@ -512,15 +539,7 @@ impl App {
             crate::outbox_handlers(&pool, &bus, &settings, &shared, &messenger),
             shared.clone(),
         ));
-        let jobs = vec![
-            outbox.catalog_entry(),
-            crate::transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
-        ];
-        scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
-        CookieCloudJob::new(state.clone(), Arc::clone(&auth), bus.clone()).register(&scheduler);
-        SubscribeSearchJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
-        SubscribeRefreshJob::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
-        MaintenanceJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
+        register_jobs(&state, &auth, &bus, &outbox, &scheduler);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),
@@ -531,6 +550,15 @@ impl App {
             mediaserver: MediaServerJob::new(mediaserver, Arc::clone(&auth)),
         }
         .register();
+        let plugins = crate::plugins::assemble(
+            &state,
+            &auth,
+            &bus,
+            messenger.service(),
+            &scheduler,
+            None,
+            plugins::registrations(),
+        );
         scheduler.init().await.unwrap();
         state.set_scheduler(scheduler.clone());
         crate::messages::attach(&messenger, &scheduler, &bus);
@@ -543,6 +571,8 @@ impl App {
 
         let (interaction, restart) = interact(&state, &auth, &bus, clock.clone()).await;
 
+        crate::plugins::start(&plugins, &interaction, messenger.service(), None);
+
         let port = serve(&state).await;
         Self {
             state,
@@ -552,6 +582,7 @@ impl App {
             transfer,
             bus,
             interaction,
+            plugins,
             restart,
             port,
         }
@@ -564,6 +595,7 @@ impl App {
         assert!(self.interaction.drain(PATIENCE).await);
         self.scheduler.stop().await;
         self.transfer.stop().await;
+        self.plugins.stop().await;
         self.state.messages().unwrap().stop().await;
         self.bus.stop().await;
     }
@@ -636,6 +668,10 @@ impl App {
         let account = account.to_string();
         self.http("POST", "/login/initialization", "", &account)
             .await;
+        self.login().await
+    }
+
+    async fn login(&self) -> String {
         let form = format!("username=admin&password={PASSWORD}");
         let reply = self.http("POST", "/login/access-token", "", &form).await;
         reply["access_token"].as_str().unwrap().to_owned()

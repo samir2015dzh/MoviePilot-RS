@@ -227,6 +227,11 @@ async fn credentials_are_checked_like_python() {
             .unwrap();
         for (name, request) in [("anonymous", anonymous), ("invalid", invalid)] {
             let expected = &entry[name];
+            // 插件资源依赖 Python 的插件运行时，这里没有结果；由 `plugin_contract.rs` 按契约核对。
+            if expected.get("unavailable").is_some() {
+                assert_eq!(guard, Guard::PluginFile);
+                continue;
+            }
             // Python 放行的，这里只核对登记为公开，不执行端点。
             if expected.is_null() {
                 if guard != Guard::Public {
@@ -393,30 +398,6 @@ const REMAINING: &[Remaining] = &[
             "GET /api/v1/mcp/tools/{tool_name}/schema",
         ],
     },
-    Remaining {
-        title: "P8b 工单 #98：内置插件框架与接口",
-        reason: "P8 做完后开工",
-        dropped: false,
-        operations: &[
-            "GET /api/v1/plugin/dashboard/{plugin_id}",
-            "GET /api/v1/plugin/dashboard/{plugin_id}/{key}",
-            "GET /api/v1/plugin/file/{plugin_id}/{filepath:path}",
-            "GET /api/v1/plugin/form/{plugin_id}",
-            "GET /api/v1/plugin/installed",
-            "POST /api/v1/plugin/instance/{instance_id}/enabled",
-            "GET /api/v1/plugin/loglevel/{plugin_id}",
-            "DELETE /api/v1/plugin/loglevel/{plugin_id}/{instance_id}",
-            "PUT /api/v1/plugin/loglevel/{plugin_id}/{instance_id}",
-            "GET /api/v1/plugin/page/{plugin_id}",
-            "POST /api/v1/plugin/reload/{plugin_id}",
-            "GET /api/v1/plugin/reset/{plugin_id}",
-            "GET /api/v1/plugin/runtime/capabilities",
-            "GET /api/v1/plugin/runtime/{plugin_id}/data",
-            "GET /api/v1/plugin/runtime/{plugin_id}/data/summary",
-            "GET /api/v1/plugin/{plugin_id}",
-            "PUT /api/v1/plugin/{plugin_id}",
-        ],
-    },
 ];
 
 /// 200 响应没有契约回放、也不在 `readonly_http.rs` 的 GET 校验范围内的接口，以及核对它们的测试文件。
@@ -527,7 +508,7 @@ impl Replayed<'_> {
     }
 
     fn record(&mut self, request: &Value, response: &Value) {
-        let request = ["request", "http"]
+        let request = ["request", "http", "step"]
             .iter()
             .find_map(|key| request.get(*key))
             .unwrap_or(request);
@@ -629,8 +610,10 @@ fn evidence(
             .iter()
             .find(|(operation, _)| operation == id);
         let resource = |spec: &&mp_api::registry::RouteSpec| {
-            matches!(spec.guard, Guard::ResourceToken | Guard::ResourceSuperuser)
-                && *id == format!("{} {}", spec.method, spec.full_path("/api/v1"))
+            matches!(
+                spec.guard,
+                Guard::ResourceToken | Guard::ResourceSuperuser | Guard::PluginFile
+            ) && *id == format!("{} {}", spec.method, spec.full_path("/api/v1"))
         };
         // `readonly_http.rs` 的 `responses_match_openapi_and_guards_hold` 按响应模型校验的接口。
         let by_schema = id.starts_with("GET /api/v1/")

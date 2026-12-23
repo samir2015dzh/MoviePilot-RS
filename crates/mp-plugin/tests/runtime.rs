@@ -15,6 +15,7 @@ use std::time::Duration;
 use database::TestDb;
 use host::TestHost;
 use jiff::tz::TimeZone;
+use mp_log::{DEFAULT_FILE_FORMAT, LogBuilder, LogConfig, LogHandle};
 use mp_plugin::runtime::{ChangeError, PluginRuntime, RuntimeParts, Status};
 use mp_plugin::view::ViewError;
 use mp_plugin::{
@@ -27,6 +28,7 @@ use mp_runtime::progress::ProgressStore;
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use serde_json::{Map, Value, json};
 use tokio::sync::{Notify, Semaphore};
+use tracing_subscriber::layer::SubscriberExt as _;
 
 /// 足够让正常情况完成、又不会把卡死拖得太久的上限。
 const LIMIT: Duration = Duration::from_mins(1);
@@ -166,6 +168,10 @@ struct Harness {
 
 impl Harness {
     async fn new(label: &str, control: Control) -> Self {
+        Self::with_log(label, control, None).await
+    }
+
+    async fn with_log(label: &str, control: Control, log: Option<LogHandle>) -> Self {
         let db = TestDb::create(label).await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.expect("建表");
@@ -179,7 +185,7 @@ impl Harness {
             store: PluginStore::new(pool),
             bus: bus.clone(),
             host: Arc::clone(&host) as _,
-            log: None,
+            log,
         });
         let config = SchedulerConfig {
             timezone: TimeZone::UTC,
@@ -505,4 +511,59 @@ async fn duplicate_ids_are_rejected() {
         host: TestHost::new(0),
         log: None,
     });
+}
+
+/// 插件的日志写进自己的文件，等级按实例立即生效，出错也不带配置里的凭据。
+#[tokio::test]
+async fn logs_go_to_the_plugin_file() {
+    const COOKIE: &str = "log-cookie-000000";
+    let root = std::env::temp_dir().join(format!("mp-plugin-log-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let (layer, log) = LogBuilder::new().no_console().build();
+    // 只有一个订阅者时，别的测试线程先走到的日志语句会被记成永不输出，再留一个空的避开。
+    let _spare = tracing::Dispatch::new(tracing_subscriber::registry::Registry::default());
+    let _guard = tracing::subscriber::set_default(
+        tracing_subscriber::registry::Registry::default().with(layer),
+    );
+    log.configure(&LogConfig {
+        debug: false,
+        log_level: "INFO".into(),
+        max_file_size_bytes: 1 << 20,
+        backup_count: 1,
+        console_format: DEFAULT_FILE_FORMAT.into(),
+        file_format: DEFAULT_FILE_FORMAT.into(),
+        queue_size: 1000,
+        log_path: root.clone(),
+    });
+    let read = |name: &str| {
+        assert!(log.flush(LIMIT));
+        std::fs::read_to_string(root.join(name)).unwrap_or_default()
+    };
+    let h = Harness::with_log("plugin_log", Control::default(), Some(log.clone())).await;
+    h.install("Probe", json!({"mode": "panic", "cookie": COOKIE}))
+        .await;
+    h.runtime.start().await;
+    assert!(!h.refreshed("a").await);
+    let own = read("plugins/probe.log");
+    assert!(own.contains("加载插件：Probe"), "{own}");
+    assert!(own.contains("内部错误"), "{own}");
+    assert!(!read("moviepilot.log").contains("加载插件：Probe"));
+
+    let level = h.runtime.set_log_level("Probe", "Probe", "CRITICAL", None);
+    level.await.expect("等级");
+    let before = read("plugins/probe.log");
+    h.runtime.reload("Probe").await.expect("重载");
+    assert_eq!(read("plugins/probe.log"), before);
+    h.runtime
+        .clear_log_level("Probe", "Probe")
+        .await
+        .expect("恢复");
+    h.runtime.reload("Probe").await.expect("重载");
+    assert!(read("plugins/probe.log").len() > before.len());
+    for name in ["plugins/probe.log", "moviepilot.log"] {
+        assert!(!read(name).contains(COOKIE), "{name}");
+    }
+    h.finish().await;
+    log.shutdown();
+    let _ = std::fs::remove_dir_all(&root);
 }

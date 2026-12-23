@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use mp_sitebridge::{BridgeError, BridgeState, HostServices, SiteBridge, SiteBridgeSettings};
 use serde_json::{Map, Value, json};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, watch};
 
 use crate::auth::normalize_site_auth_config;
 use crate::transport::BoxFuture;
@@ -293,6 +293,8 @@ struct Inner {
     host: Arc<dyn HostServices>,
     context: Arc<dyn AuthContext>,
     level: AtomicI64,
+    /// 最近一次读到的等级；辅助进程重启、重新认证期间保持原值。
+    settled: watch::Sender<i64>,
     versions: StdMutex<(String, String)>,
     seen_pid: StdMutex<Seen>,
     job: Mutex<AuthJobState>,
@@ -337,6 +339,7 @@ impl SiteResources {
                 host,
                 context,
                 level: AtomicI64::new(1),
+                settled: watch::Sender::new(1),
                 versions: StdMutex::new(("0".into(), "0".into())),
                 seen_pid: StdMutex::new(Seen::Never),
                 job: Mutex::new(AuthJobState::default()),
@@ -475,8 +478,19 @@ impl SiteResources {
     pub async fn refresh_level(&self) -> i64 {
         if let Ok(level) = self.inner.bridge.auth_level().await {
             self.inner.level.store(level, Ordering::SeqCst);
+            self.inner.settled.send_if_modified(|settled| {
+                let changed = *settled != level;
+                *settled = level;
+                changed
+            });
         }
         self.auth_level()
+    }
+
+    /// 等待认证等级变化（内置插件按等级加载）；辅助进程重启后重新认证的过程不算变化。
+    #[must_use]
+    pub fn level_changes(&self) -> watch::Receiver<i64> {
+        self.inner.settled.subscribe()
     }
 
     /// `GET /site/auth`：认证站点。
