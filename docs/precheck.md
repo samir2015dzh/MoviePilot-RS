@@ -173,7 +173,7 @@ docker run --rm --network <数据库所在的网络> --env-file <与正式容器
 | 其他下载器 | qBittorrent |
 | 网盘与远程存储，以及放在上面的目录设置 | 本地存储 |
 | Bangumi、AniList 等元数据来源的订阅 | TheMovieDb、豆瓣 |
-| 插件市场和安装的插件 | 已经内置的（`DownloadSiteTag`、`DownloaderHelper`、`EpisodeGroupMeta`、`RemoteIdentifiers`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用；计划做成内置功能的几个会单独列出，要对照所用版本的发布说明确认 |
+| 插件市场和安装的插件 | 已经内置的（`AutoSignIn`、`DownloadSiteTag`、`DownloaderHelper`、`EpisodeGroupMeta`、`RemoteIdentifiers`、`SiteRefresh`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用 |
 | GitHub 授权登录 | 在 `app.env` 里填 `GITHUB_TOKEN` |
 
 列出来的功能切换后不能用。换成保留的，或在 Python 版里停用、删除。

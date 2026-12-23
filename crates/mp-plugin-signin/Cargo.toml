@@ -1,0 +1,48 @@
+[package]
+name = "mp-plugin-signin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "内置插件：站点自动签到（AutoSignIn）与站点自动更新（SiteRefresh）"
+
+[dependencies]
+fancy-regex = "0.18"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+indexmap = "2.14.2"
+jiff = "1.0.3"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-lxml = { version = "0.1.0", path = "../mp-lxml" }
+mp-message = { version = "0.1.0", path = "../mp-message" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-plugin = { version = "0.1.0", path = "../mp-plugin" }
+mp-resource = { version = "0.1.0", path = "../mp-resource" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-site = { version = "0.1.0", path = "../mp-site" }
+mp-site-access = { version = "0.1.0", path = "../mp-site-access" }
+mp-sitebridge = { version = "0.1.0", path = "../mp-sitebridge" }
+mp-torrent = { version = "0.1.0", path = "../mp-torrent" }
+regex = "1.13.2"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
+tokio = { version = "1.54.1", features = ["macros", "rt", "sync", "time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+axum = "0.8.9"
+form_urlencoded = "1.2.3"
+http-body-util = "0.1.5"
+mp-api = { version = "0.1.0", path = "../mp-api" }
+mp-auth = { version = "0.1.0", path = "../mp-auth" }
+mp-db = { version = "0.1.0", path = "../mp-db" }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "registry", "std"] }
+
+[lints]
+workspace = true

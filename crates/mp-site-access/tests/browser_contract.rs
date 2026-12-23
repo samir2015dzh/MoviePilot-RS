@@ -140,6 +140,7 @@ fn login_request(scenario: &Value) -> LoginRequest {
         },
         proxy: scenario["proxy"].is_object(),
         timeout: scenario["timeout"].as_u64().unwrap_or(20),
+        same_host: false,
     }
 }
 

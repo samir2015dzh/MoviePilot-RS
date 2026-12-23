@@ -215,6 +215,7 @@ fn page(url: String) -> BrowserPage {
         timeout: 20,
         humanize: false,
         human_preset: "default".into(),
+        same_host: false,
     }
 }
 

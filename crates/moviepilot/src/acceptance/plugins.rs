@@ -7,6 +7,7 @@ mod downloaderhelper;
 mod downloadtag;
 mod episodegroup;
 mod identifiers;
+mod signin;
 mod sitestatistic;
 mod subscribegroup;
 

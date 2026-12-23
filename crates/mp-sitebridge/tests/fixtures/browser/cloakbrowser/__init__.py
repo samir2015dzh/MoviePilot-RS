@@ -54,9 +54,15 @@ class Page:
     def set_extra_http_headers(self, headers: dict[str, str]) -> None:
         self._record("headers", headers)
 
+    def on(self, _event: str, _listener: Any) -> None:
+        return None
+
+    def remove_listener(self, _event: str, _listener: Any) -> None:
+        return None
+
     def goto(self, url: str, **kwargs: Any) -> None:
         self._record("goto", url, kwargs)
-        self.url = url
+        self.url = "https://other.example/login.php" if self.mode == "login-away" else url
         if self.mode == "goto-hang":
             time.sleep(600)
         if self.mode == "goto-fail":
@@ -75,7 +81,7 @@ class Page:
         return self.titles.pop(0) if len(self.titles) > 1 else self.titles[0]
 
     def content(self) -> str:
-        if self.mode in ("login", "login-captcha", "login-leak", "login-hang") and not self.submitted:
+        if self.mode in ("login", "login-away", "login-captcha", "login-leak", "login-hang") and not self.submitted:
             return LOGIN.format(extra=CAPTCHA if self.mode == "login-captcha" else "")
         return HOME
 

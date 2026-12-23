@@ -433,7 +433,7 @@ impl SiteActions for ApiActions {
                 password: login.password,
                 two_step_code: login.two_step_code,
             };
-            let update = save_login(&self.state, site, credentials).await;
+            let update = save_login(&self.state, site, credentials, false).await;
             let update = update.map_err(api_failure)?;
             Ok(Some(LoginResult {
                 name,

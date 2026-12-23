@@ -6,6 +6,7 @@ mod downloaderhelper;
 mod downloadtag;
 mod episodegroup;
 mod identifiers;
+mod signin;
 mod sitestatistic;
 mod subscribegroup;
 
@@ -44,6 +45,7 @@ pub fn registrations(runtimes: &Runtimes<'_>) -> Vec<Registration> {
         vec![downloaderhelper::registration(runtimes)],
         vec![episodegroup::registration(runtimes)],
         identifiers::registrations(runtimes),
+        signin::registrations(runtimes),
         vec![sitestatistic::registration(runtimes)],
         vec![subscribegroup::registration(runtimes)],
     ]

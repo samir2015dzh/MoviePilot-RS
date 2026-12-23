@@ -727,6 +727,23 @@ impl AppState {
             .unwrap_or_else(|| Arc::new(mp_site_access::UnavailableBrowser))
     }
 
+    /// 用账号登录一个站点并保存 Cookie 与 UA，成功时为 `true`。放在独立任务里，调用方中途取消时也做完；登录页不在站点自己的
+    /// 主机上时不填写账号；失败原因只进日志。
+    ///
+    /// # Errors
+    ///
+    /// 数据库错误；错误文字里没有账号。
+    pub async fn login_site(
+        &self,
+        site: mp_site::SiteRecord,
+        credentials: mp_sitebridge::browser::BrowserCredentials,
+    ) -> Result<bool, String> {
+        let update = routes::site::save_login(self, site, credentials, true).await;
+        update
+            .map(|update| update.success)
+            .map_err(|error| error.message)
+    }
+
     /// 浏览器登录端口；未注入时一律返回不可用。
     #[must_use]
     pub fn site_login(&self) -> Arc<dyn mp_site_access::SiteLogin> {

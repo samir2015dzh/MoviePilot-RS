@@ -160,6 +160,8 @@ pub struct BrowserPage {
     pub humanize: bool,
     /// 拟人化输入预设
     pub human_preset: String,
+    /// 登录时页面必须仍在 `url` 的主机上才填写账号
+    pub same_host: bool,
 }
 
 impl std::fmt::Debug for BrowserPage {
@@ -657,6 +659,7 @@ impl BrowserPool {
                 "username": credentials.map(|c| &c.username),
                 "password": credentials.map(|c| &c.password),
                 "two_step_code": credentials.and_then(|c| c.two_step_code.as_ref()),
+                "same_host": page.same_host,
                 "limits": {
                     "operation": limits.operation_timeout.as_secs_f64(),
                     "close": limits.close_timeout.as_secs_f64(),

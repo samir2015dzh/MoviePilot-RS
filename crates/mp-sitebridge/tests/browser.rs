@@ -89,6 +89,7 @@ impl Fixture {
             timeout: 30,
             humanize: true,
             human_preset: directory.display().to_string(),
+            same_host: false,
         }
     }
 
@@ -426,6 +427,35 @@ async fn login_uses_the_captcha_callback() {
         .collect();
     assert_eq!(fills, vec![json!("user"), json!(PASSWORD), json!("a1b2")]);
     fixture.assert_cleaned("login");
+}
+
+/// 登录页跳到别的主机时，自动登录（`same_host`）不填写账号；手动更新 Cookie 照旧。
+#[tokio::test(flavor = "multi_thread")]
+async fn accounts_are_not_typed_on_another_host() {
+    if !have_lxml() {
+        return;
+    }
+    let fixture = Fixture::new(limits());
+    for (name, mode, same_host, typed) in [
+        ("away", "login-away", true, 0),
+        ("home", "login", true, 2),
+        ("manual", "login-away", false, 2),
+    ] {
+        let mut page = fixture.page(name, mode);
+        page.same_host = same_host;
+        let account = credentials();
+        let login = fixture.pool.login(&page, &account, no_captcha()).await;
+        let login = login.unwrap().unwrap();
+        assert_eq!(
+            login.cookie.is_some(),
+            typed > 0,
+            "{name}：{}",
+            login.message
+        );
+        let calls = fixture.calls(name);
+        let fills = calls.iter().filter(|call| call[1] == "fill").count();
+        assert_eq!(fills, typed, "{name}");
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]

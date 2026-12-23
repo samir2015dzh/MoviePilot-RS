@@ -466,6 +466,8 @@ async fn fill_with_problems(db: &TestDb, media: &str) {
         "UserInstalledPlugins",
         &json!([
             "AutoSignIn",
+            "EpisodeGroupMeta",
+            "SiteRefresh",
             "SomePlugin",
             "AIRecognizerEnhancer",
             "DownloaderHelper",
@@ -693,7 +695,6 @@ async fn every_problem_is_listed_without_any_secret() {
             "GitHub 授权登录",
         ],
     );
-    assert_contains(&texts(&report, "removed", "review"), &["AutoSignIn"]);
     assert_contains(
         &texts(&report, "removed", "info"),
         &[
@@ -701,7 +702,7 @@ async fn every_problem_is_listed_without_any_secret() {
             "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
-            "切换后可用，设置与数据直接沿用：DownloadSiteTag、DownloaderHelper、EpisodeGroupMeta、RemoteIdentifiers、SiteStatistic、SubscribeGroup、USyncIdentifiers",
+            "切换后可用，设置与数据直接沿用：AutoSignIn、DownloadSiteTag、DownloaderHelper、EpisodeGroupMeta、RemoteIdentifiers、SiteRefresh、SiteStatistic、SubscribeGroup、USyncIdentifiers",
         ],
     );
 }

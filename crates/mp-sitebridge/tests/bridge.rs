@@ -588,6 +588,7 @@ async fn hung_browser_does_not_block_resource_calls() {
         timeout: 30,
         humanize: true,
         human_preset: directory.display().to_string(),
+        same_host: false,
     };
     let hung = tokio::spawn({
         let pool = pool.clone();

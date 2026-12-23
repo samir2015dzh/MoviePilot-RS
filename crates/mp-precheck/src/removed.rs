@@ -35,16 +35,16 @@ const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 
 /// 已经做成内置功能的插件，切换后直接可用。
 const BUILTIN_PLUGINS: &[&str] = &[
+    "AutoSignIn",        // #105
     "DownloadSiteTag",   // #99
     "DownloaderHelper",  // #102
     "EpisodeGroupMeta",  // #103
     "RemoteIdentifiers", // #101
+    "SiteRefresh",       // #105
     "SiteStatistic",     // #104
     "SubscribeGroup",    // #100
     "USyncIdentifiers",  // #101
 ];
-/// 计划做成内置功能的插件（#99 到 #105）。做好以后移到 [`BUILTIN_PLUGINS`]。
-const PLANNED_PLUGINS: &[&str] = &["AutoSignIn", "SiteRefresh"];
 /// 切换稳定后才做的插件（#107）。
 const LATER_PLUGINS: [&str; 1] = ["AIRecognizerEnhancer"];
 
@@ -109,10 +109,8 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             .join("、")
     };
     let known = |ids: &[&str], id: &String| ids.contains(&id.as_str());
-    let (planned, rest): (Vec<_>, Vec<_>) =
-        installed.iter().partition(|id| known(PLANNED_PLUGINS, id));
     let (builtin, rest): (Vec<_>, Vec<_>) =
-        rest.into_iter().partition(|id| known(BUILTIN_PLUGINS, id));
+        installed.iter().partition(|id| known(BUILTIN_PLUGINS, id));
     let (later, gone): (Vec<_>, Vec<_>) =
         rest.into_iter().partition(|id| known(&LATER_PLUGINS, id));
     if !gone.is_empty() {
@@ -131,15 +129,6 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
                 list(later)
             ),
             "确认可以先不用，或推迟切换",
-        );
-    }
-    if !planned.is_empty() {
-        item.review(
-            format!(
-                "这些插件会改成 Rust 版的内置功能，检查工具不能确认当前程序里是否已经做好：{}",
-                list(planned)
-            ),
-            "对照所用版本的发布说明确认；没有做好的切换后暂时不可用",
         );
     }
     if !builtin.is_empty() {

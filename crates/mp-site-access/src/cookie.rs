@@ -33,6 +33,8 @@ impl CookieUpdate {
 
 /// 登录站点并保存 Cookie 与 User-Agent。不发布站点事件（同 Python：直接写站点仓储，不经过站点写命令）。
 ///
+/// `same_host` 见 [`LoginRequest::same_host`]。
+///
 /// # Errors
 ///
 /// 数据库错误。
@@ -41,6 +43,7 @@ pub async fn update_cookie(
     login: &dyn SiteLogin,
     site: &SiteRecord,
     credentials: BrowserCredentials,
+    same_host: bool,
 ) -> SiteResult<CookieUpdate> {
     if site.url.is_empty() {
         return Ok(CookieUpdate::fail("站点配置不完整"));
@@ -57,6 +60,7 @@ pub async fn update_cookie(
             .and_then(|timeout| u64::try_from(timeout).ok())
             .filter(|timeout| *timeout > 0)
             .unwrap_or(DEFAULT_TIMEOUT),
+        same_host,
     };
     let Some(result) = login.login(request).await else {
         return Ok(CookieUpdate::fail("未知错误"));
