@@ -66,6 +66,13 @@ impl Change {
     }
 }
 
+/// 设置分类会让 qBittorrent 移动文件时记日志。
+pub(crate) fn note_moving(torrent: &Value, hash: &str) {
+    if torrent.get("auto_tmm").is_some_and(truthy) {
+        info!("任务 {hash} 开着自动种子管理，qBittorrent 会按新分类的保存路径移动文件");
+    }
+}
+
 /// 写入一个任务；请求失败记日志，返回是否全部成功。
 ///
 /// 先加新标签再移除旧标签，中途失败不会让任务丢标签。补全任务里 `recheck` 为真：扫描可能持续几分钟，设置分类前重新
@@ -95,9 +102,7 @@ pub(crate) async fn apply(
         }
         match found.first() {
             Some(torrent) if text(torrent, "category").is_empty() => {
-                if torrent.get("auto_tmm").is_some_and(truthy) {
-                    info!("任务 {hash} 开着自动种子管理，qBittorrent 会按新分类的保存路径移动文件");
-                }
+                note_moving(torrent, hash);
             }
             // 任务已经不在，或者期间有了分类。
             _ => category = None,

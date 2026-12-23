@@ -316,6 +316,9 @@ impl Inner {
         if !text(current, "category").is_empty() {
             change.category = None;
         }
+        if change.category.is_some() {
+            torrent::note_moving(current, &hash);
+        }
         if !change.is_empty() {
             torrent::apply(client, &downloader, &hash, &change, false).await;
         }

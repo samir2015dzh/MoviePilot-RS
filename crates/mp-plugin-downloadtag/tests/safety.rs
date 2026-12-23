@@ -612,3 +612,35 @@ async fn other_downloaders_are_untouched() {
     assert!(h.client("下载器二").qb().tags.contains("乙站"));
     h.finish().await;
 }
+
+/// 没有分类、开着自动种子管理的任务与原插件一样设置分类；只设一次，不动自动管理开关与保存位置。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn uncategorised_managed_tasks_get_a_category_once() {
+    let managed = |index| {
+        let mut task = torrent(index, "", "");
+        task["auto_tmm"] = json!(true);
+        task
+    };
+    let qb = Qb {
+        torrents: vec![managed(1), managed(2)],
+        categories: owned(&["电影"]),
+        ..Qb::default()
+    };
+    let settings =
+        config(json!({"enabled_category": true, "enabled_tag": false, "enabled_media_tag": false}));
+    let h = harness("managed", qb, settings, vec![record(2, "电影二", "电影")]).await;
+    for _ in 0..2 {
+        h.added(event(1, "电影")).await;
+        h.run(BACKFILL).await;
+    }
+    let requests = h.requests();
+    let writes = requests
+        .iter()
+        .filter(|item| item["path"] != "torrents/info" && item["path"] != "torrents/trackers");
+    let writes: Vec<_> = writes
+        .map(|item| (&item["path"], &item["form"]["hashes"]))
+        .collect();
+    let set = json!("torrents/setCategory");
+    assert_eq!(writes, [(&set, &json!(hash(1))), (&set, &json!(hash(2)))]);
+    h.finish().await;
+}
