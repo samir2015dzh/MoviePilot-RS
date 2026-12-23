@@ -158,8 +158,8 @@ struct Logs(Arc<Mutex<String>>);
 
 impl tracing::field::Visit for Logs {
     fn record_debug(&mut self, field: &tracing::field::Field, value: &dyn std::fmt::Debug) {
-        let mut text = self.0.lock().unwrap();
-        text.push_str(&format!("{field}={value:?}\n"));
+        use std::fmt::Write as _;
+        writeln!(self.0.lock().unwrap(), "{field}={value:?}").unwrap();
     }
 }
 
