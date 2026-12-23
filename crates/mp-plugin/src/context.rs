@@ -9,6 +9,7 @@ use jiff::tz::TimeZone;
 use mp_message::Message;
 use mp_runtime::event::{BoxFuture, EventBus, EventType};
 use serde_json::{Map, Value};
+use sqlx::PgConnection;
 use tokio::sync::watch;
 use tracing::error;
 
@@ -106,6 +107,21 @@ impl PluginContext {
     /// 保存一项插件数据。
     pub async fn save_data(&self, key: &str, value: &Value) -> PluginResult<()> {
         Ok(self.parts.store.save_data(self.id(), key, value).await?)
+    }
+
+    /// 在调用方的事务里读取一项插件数据；数据要与别的表一起改时用。
+    pub async fn data_in(&self, db: &mut PgConnection, key: &str) -> PluginResult<Option<Value>> {
+        Ok(PluginStore::data_in(db, self.id(), key).await?)
+    }
+
+    /// 在调用方的事务里保存一项插件数据。
+    pub async fn save_data_in(
+        &self,
+        db: &mut PgConnection,
+        key: &str,
+        value: &Value,
+    ) -> PluginResult<()> {
+        Ok(PluginStore::save_data_in(db, self.id(), key, value).await?)
     }
 
     /// 删除一项插件数据。

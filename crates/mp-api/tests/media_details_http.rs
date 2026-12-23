@@ -772,6 +772,8 @@ async fn secrets_stay_out_of_logs_and_responses() {
         Value::Null,
     ];
     let captured = Captured::default();
+    // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     let guard =
         tracing::subscriber::set_default(tracing_subscriber::registry().with(captured.clone()));
     let mut responses = String::new();

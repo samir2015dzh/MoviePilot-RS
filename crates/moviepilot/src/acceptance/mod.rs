@@ -540,7 +540,7 @@ impl App {
             shared.clone(),
         ));
         register_jobs(&state, &auth, &bus, &outbox, &scheduler);
-        let builtin = plugins::registrations(&auth, &downloader, &chain);
+        let builtin = plugins::registrations(&state, &auth, &downloader, &chain);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),
@@ -639,6 +639,13 @@ impl App {
     }
 
     async fn http(&self, method: &str, path: &str, token: &str, body: &str) -> Value {
+        let (status, reply) = self.exchange(method, path, token, body).await;
+        assert_eq!(status, 200, "{method} {path}：{reply}");
+        reply
+    }
+
+    /// 发一个请求，返回状态码与应答。
+    async fn exchange(&self, method: &str, path: &str, token: &str, body: &str) -> (u16, Value) {
         let kind = if body.starts_with(['{', '[']) {
             "application/json"
         } else {
@@ -656,8 +663,8 @@ impl App {
         let mut reply = String::new();
         stream.read_to_string(&mut reply).await.unwrap();
         let (head, body) = reply.split_once("\r\n\r\n").unwrap();
-        assert!(head.contains(" 200 "), "{method} {path}：{reply}");
-        serde_json::from_str(body).unwrap()
+        let status = head.split(' ').nth(1).unwrap().parse().unwrap();
+        (status, serde_json::from_str(body).unwrap_or_default())
     }
 
     /// 首次初始化管理员并登录。

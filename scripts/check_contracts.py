@@ -2190,6 +2190,35 @@ def _check_download_tag() -> list[str]:
     return errors
 
 
+def _check_plugin_identifiers() -> list[str]:
+    """plugin_identifiers/（工单 #101）：场景与步数同 meta 一致，每一步都有结果，写明插件来源，地址与令牌都是合成的。"""
+    path = ROOT / "plugin_identifiers" / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/plugin_identifiers/scenarios.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    meta, scenarios = document["meta"], document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get("steps") != len(steps):
+        errors.append("plugin_identifiers/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("plugin_identifiers/scenarios.json 有重复名称")
+    if any("result" not in step for step in steps):
+        errors.append("plugin_identifiers/scenarios.json 有没有结果的步骤")
+    plugins = {"RemoteIdentifiers", "USyncIdentifiers"}
+    sources = meta.get("plugins") or {}
+    if set(sources) != plugins or any(not re.fullmatch("[0-9a-f]{40}", item.get("sha", "")) for item in sources.values()):
+        errors.append("plugin_identifiers/scenarios.json 没有写明两件插件的来源提交")
+    if set(document["plugins"]) != plugins or {scene["plugin"] for scene in scenarios} != plugins:
+        errors.append("plugin_identifiers/scenarios.json 缺少插件")
+    requests = [request for step in steps for request in step["result"]["requests"]]
+    if not {request["authorization"] for request in requests} <= {None, f"Bearer {document['token']}"} or not document["token"].startswith("contract-"):
+        errors.append("plugin_identifiers/scenarios.json 含有合成值以外的令牌")
+    if any(not re.match(r"http://((words|pad)\.example|raw\.githubusercontent\.com/a/b)/", request["url"]) for request in requests):
+        errors.append("plugin_identifiers/scenarios.json 含有合成值以外的地址")
+    return errors
+
+
 _PLUGIN_ROUTES = (
     ("GET", ""), ("GET", "installed"), ("GET", "runtime"), ("GET", "sidebar_nav"), ("GET", "remotes"), ("GET", "dashboard/meta"),
     ("GET", "[A-Z][a-z]+"), ("PUT", "[A-Z][a-z]+"), ("GET", "form/[^/]+"), ("GET", "page/[^/]+"), ("GET", "dashboard/[A-Z][^/]+"),
@@ -2433,6 +2462,7 @@ def main() -> int:
     errors.extend(_check_mcp())
     errors.extend(_check_plugin())
     errors.extend(_check_download_tag())
+    errors.extend(_check_plugin_identifiers())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
