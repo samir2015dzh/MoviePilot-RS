@@ -65,6 +65,6 @@ others() {
     done | grep -v "^$C_SERVICE " | sort
 }
 
-# 容器、镜像里的变量名（不含值）与容器的挂载
+# 容器里的变量名（不含值）与容器的挂载
 names() { docker inspect -f '{{range .Config.Env}}{{println (index (split . "=") 0)}}{{end}}' "$1" | grep . | sort -u; }
 mounts() { docker inspect -f '{{range .Mounts}}{{println .Type .Source "->" .Destination "可写" .RW}}{{end}}' "$PROD_APP" | grep . | sort; }

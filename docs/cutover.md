@@ -77,7 +77,14 @@ docker ps --format '{{.Names}}  {{.Image}}' | grep -iE 'watchtower|ouroboros|diu
 
 预期输出：
 
-@@OUT12@@
+```text
+项目：stack　服务：moviepilot　目录：/volume1/docker/stack
+文件：/volume1/docker/stack/mp-stack.yaml　另外指定的变量文件：没有
+-rw-r--r-- 1 root root 1247 Dec 23 22:41 /volume1/docker/stack/mp-stack.yaml
+Docker Compose version v5.8.1
+自动更新或管理容器的工具：
+没有发现
+```
 
 - **通过**：五项都查得到，`ls` 列出了文件，`docker compose version` 有版本号。
 - **停下问所有者**：
@@ -119,15 +126,16 @@ cat "$W/cutover.env"
 mounts
 ```
 
-再把旧镜像另存一份文件，标签万一被清理掉还能装回来（约 2.5 GB）：
+再把旧镜像另存一份文件，标签万一被清理掉还能装回来（0.6–2.5 GB，看 Docker 的存储方式）：
 
 ```bash
 docker save -o "$W/backup/old-image.tar" "$OLD_IMAGE" && ls -lh "$W/backup/old-image.tar"
 ```
 
-- **通过**：`cutover.env` 里除 `C_ENV` 外都有值；没有报错；`old-image.tar` 有 1 GB 以上。
+- **通过**：`cutover.env` 里除 `C_ENV` 外都有值；没有报错；`old-image.tar` 有 500 MB 以上。
 - **停下问所有者**：挂载里有 `/run/secrets`；compose 文件放在配置目录里面（`C_FILE` 以 `PROD_CONFIG` 开头）。
 - `secret/` 里的文件含口令，权限 600，不要打开给别人看。
+- 从这里起以 `cutover.env` 里记的为准，断线后重新载入的也是它。要换镜像标签，就换一个新的 `W` 目录从 1.1 重做。
 
 ### 1.4 检查 compose 文件
 
@@ -138,7 +146,18 @@ compose_check
 
 预期输出：
 
-@@OUT14@@
+```text
+compose 文件与正在运行的容器一致
+项目里的服务：
+  moviepilot  <用户名>/moviepilot-v3:v3.3.0  ← MoviePilot
+  postgres  postgres:18
+  qbittorrent  <某个镜像>
+停止时限：没有写（10 秒）
+重启策略：unless-stopped
+pull_policy：always
+compose 给的变量（只列名字）：DB_POSTGRESQL_PORT NOTE PGID PROXY_HOST PUID TZ UMASK
+没有要先处理的
+```
 
 - **通过**：「compose 文件与正在运行的容器一致」，并且「没有要先处理的」。
 - 不一致：旧容器启动之后有人改过 compose 文件，或当初带了别的参数。停下问所有者，弄清之前不要改文件，否则切换会带进别的变化。
@@ -182,13 +201,30 @@ echo "回退时："; compose_next "$OLD_IMAGE"
 
 预期输出：
 
-@@OUT2@@
+```text
+切换时：
+25,26c25,27
+<     image: <用户名>/moviepilot-v3:${MP_TAG}   # 主程序
+<     pull_policy: always
+---
+>     image: <用户名>/moviepilot-rs:0.1.0-38f1d77
+>     stop_grace_period: 3m
+>     pull_policy: missing
+回退时：
+25,26c25,27
+<     image: <用户名>/moviepilot-v3:${MP_TAG}   # 主程序
+<     pull_policy: always
+---
+>     image: moviepilot-python:before-rs
+>     stop_grace_period: 3m
+>     pull_policy: missing
+```
 
 - **通过**：`<` 是原来的行，`>` 是改成的行，只有这几处：
   - `image` 换成新镜像（回退时是 `moviepilot-python:before-rs`）；
   - 多一行或改一行 `stop_grace_period: 3m`；
   - 原来写了 `pull_policy: always` 之类的，改成 `missing`。旧镜像的标签只在本机，`always` 会去网上找它，找不到就起不来。
-- 出现别的行，或出现「停：」：这个文件的写法（`extends`、`&` 引用、写成一行等）自动改不了，把输出发给所有者，由所有者手工改好 `$W/work/next.yml` 再照样核对。
+- 出现别的行，或出现「停：」：这个文件的写法（`extends`、`&` 引用、写成一行等）自动改不了，停下，把输出发给所有者，等本文补上这个文件的改法再切换。
 
 ## 第 3 步　排空队列
 
@@ -217,11 +253,10 @@ cp -p "$C_FILE" "$W/backup/compose.yml"
 [ ! -f "$C_DIR/.env" ] || cp -p "$C_DIR/.env" "$W/backup/compose.env"
 others > "$W/work/others-before.txt"; cat "$W/work/others-before.txt"
 mounts > "$W/work/mounts-before.txt"
-names "$OLD_IMAGE" > "$W/work/names-image.txt"
-names "$PROD_APP" | comm -23 - "$W/work/names-image.txt" > "$W/work/names-before.txt"; cat "$W/work/names-before.txt"
+sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$W/secret/own.env" | sort > "$W/work/names-before.txt"; cat "$W/work/names-before.txt"
 ```
 
-- **通过**：「一致」与「对得上」都出现。中间列出的是同一个项目里别的服务，每行是服务名、容器编号、启动时间；最后是 compose 给 MoviePilot 的变量名。
+- **通过**：「一致」与「对得上」都出现。中间列出的是同一个项目里别的服务，每行是服务名、容器编号、启动时间；最后是自己给 MoviePilot 设过的变量名（不含值）。
 - 标签对不上：旧版在第 1 步之后换过镜像，从 1.1 重做。
 
 ### 4.2 停旧版
@@ -236,7 +271,7 @@ db psql -XAtc "SELECT '还连着这个库的：' || count(*) FROM pg_stat_activi
 ls "$PROD_CONFIG/plugins_backup"
 ```
 
-- **通过**：状态 `exited`；还连着这个库的是 0；最后列出了平时装的插件。
+- **通过**：状态 `exited`；还连着这个库的是 0；最后列出的插件里找得到平时装的那些（旧镜像自带的也在里面，会很长）。
 - `plugins_backup` 是旧版停机时存的市场插件。切换后旧容器会被删掉，回退时旧版从这里装回插件；平时装了插件、这里却没有，就停下。
 - 还有连接：有别的程序在用这个库，停下弄清是谁。
 
@@ -284,14 +319,27 @@ compose_next "$NEW_IMAGE"
 
 ```bash
 cat "$W/work/next.yml" > "$C_FILE"
-dc config --images "$C_SERVICE"
 compose_check
 dc --progress plain --dry-run up -d --no-deps "$C_SERVICE"
 ```
 
 预期输出：
 
-@@OUT52@@
+```text
+项目里的服务：
+  moviepilot  <用户名>/moviepilot-rs:0.1.0-38f1d77  ← MoviePilot
+  postgres  postgres:18
+  qbittorrent  <某个镜像>
+停止时限：3m0s
+重启策略：unless-stopped
+pull_policy：missing
+compose 给的变量（只列名字）：DB_POSTGRESQL_PORT NOTE PGID PROXY_HOST PUID TZ UMASK
+没有要先处理的
+ Container moviepilot-v3 Recreate
+ Container moviepilot-v3 Recreated
+ Container moviepilot-v3 Starting
+ Container moviepilot-v3 Started
+```
 
 - **通过**：镜像是新版的，停止时限 `3m0s`，「没有要先处理的」；最后的试运行（什么都不会真的做）只提到 MoviePilot 这一个容器。
 - 不通过：`cat "$W/backup/compose.yml" > "$C_FILE"` 改回去，`docker start "$PROD_APP"` 恢复旧版。
@@ -323,7 +371,17 @@ docker exec "$PROD_APP" moviepilot doctor | tee "$W/report/doctor.txt"
 
 预期输出（开头部分）：
 
-@@OUT54@@
+```text
+别的容器没有动
+挂载相同
+变量一个不少
+重启策略 unless-stopped，停止时限 180
+moviepilot-v3	<用户名>/moviepilot-rs:0.1.0-38f1d77	Up 1 second (health: starting)
+prod-postgres	postgres:18	Up 12 minutes (healthy)
+prod-qb	<某个镜像>	Up 12 minutes
+1a2
+> 表 _sqlx_migrations 1 92691a774535
+```
 
 - **通过**：
   - 「别的容器没有动」（数据库没有被重建或重启）、「挂载相同」、「变量一个不少」；
@@ -391,7 +449,7 @@ compose_next "$OLD_IMAGE"
 ```bash
 docker stop -t 180 "$PROD_APP"
 cat "$W/work/next.yml" > "$C_FILE"
-dc config --images "$C_SERVICE"
+compose_check
 dc --progress plain up -d --no-deps "$C_SERVICE"
 ready
 others | diff "$W/work/others-before.txt" - && echo "别的容器没有动"
@@ -400,7 +458,27 @@ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
 
 预期输出：
 
-@@OUTA@@
+```text
+moviepilot-v3
+项目里的服务：
+  moviepilot  moviepilot-python:before-rs  ← MoviePilot
+  postgres  postgres:18
+  qbittorrent  <某个镜像>
+停止时限：3m0s
+重启策略：unless-stopped
+pull_policy：missing
+compose 给的变量（只列名字）：DB_POSTGRESQL_PORT NOTE PGID PROXY_HOST PUID TZ UMASK
+没有要先处理的
+ Container moviepilot-v3 Recreate
+ Container moviepilot-v3 Recreated
+ Container moviepilot-v3 Starting
+ Container moviepilot-v3 Started
+就绪
+别的容器没有动
+moviepilot-v3	moviepilot-python:before-rs	Up 20 seconds (health: starting)
+prod-postgres	postgres:18	Up 12 minutes (healthy)
+prod-qb	<某个镜像>	Up 12 minutes
+```
 
 - **通过**：旧版就绪，「别的容器没有动」，用原来的口令能登录，数据都在，市场插件装回来了；正在运行的 MoviePilot 只有一个。
 
@@ -435,7 +513,7 @@ cp -a "$W/backup/config" "$PROD_CONFIG"
 cp -p "$C_FILE" "$W/backup/compose-rs.yml"
 compose_next "$OLD_IMAGE"
 cat "$W/work/next.yml" > "$C_FILE"
-dc config --images "$C_SERVICE"
+compose_check
 dc --progress plain up -d --no-deps --force-recreate "$C_SERVICE"
 ready
 others | diff "$W/work/others-before.txt" - && echo "别的容器没有动"
@@ -444,7 +522,34 @@ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
 
 预期输出（两段合在一起）：
 
-@@OUTB@@
+```text
+moviepilot-v3
+与切换前完全相同
+
+
+25c25
+<     image: <用户名>/moviepilot-rs:0.1.0-38f1d77
+---
+>     image: moviepilot-python:before-rs
+项目里的服务：
+  moviepilot  moviepilot-python:before-rs  ← MoviePilot
+  postgres  postgres:18
+  qbittorrent  <某个镜像>
+停止时限：3m0s
+重启策略：unless-stopped
+pull_policy：missing
+compose 给的变量（只列名字）：DB_POSTGRESQL_PORT NOTE PGID PROXY_HOST PUID TZ UMASK
+没有要先处理的
+ Container moviepilot-v3 Recreate
+ Container moviepilot-v3 Recreated
+ Container moviepilot-v3 Starting
+ Container moviepilot-v3 Started
+就绪
+别的容器没有动
+moviepilot-v3	moviepilot-python:before-rs	Up 20 seconds (health: starting)
+prod-postgres	postgres:18	Up 13 minutes (healthy)
+prod-qb	<某个镜像>	Up 13 minutes
+```
 
 - **通过**：镜像是 `moviepilot-python:before-rs`，旧版就绪，「别的容器没有动」，市场插件装回来了。
 
@@ -457,5 +562,6 @@ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
 
 | 内容 | 状态 |
 |---|---|
-@@STATUS@@
+| 第 1 步到第 5 步、第 7 步、回退甲与乙 | 在本机用 compose 搭的合成正式环境（PostgreSQL、下载器替身和 MoviePilot 在同一个 compose 文件里）从头跑过两遍，只换了 1.1 里的三个变量。@@TIME@@ |
+| 1.4 里各种「停」的处理、`docker compose` 比 v5.8.1 旧的版本 | 「停」的判断试过；处理办法与旧版本没有跑过 |
 | 第 6 步的全部项目 | 演练证明不了，由所有者当场确认 |

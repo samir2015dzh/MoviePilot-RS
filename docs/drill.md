@@ -141,7 +141,27 @@ docker ps --format '{{.Names}}  {{.Image}}' | grep -iE 'watchtower|ouroboros|diu
 
 预期输出：
 
-@@OUTD@@
+```text
+compose 项目：stack　MoviePilot 的服务名：moviepilot　目录：/volume1/docker/stack
+compose 文件：/volume1/docker/stack/mp-stack.yaml
+-rw-r--r-- 1 root root 1247 Dec 23 22:54 /volume1/docker/stack/mp-stack.yaml
+Docker Compose version v5.8.1
+同一个项目里的服务：
+moviepilot  <用户名>/moviepilot-v3:v3.3.0
+postgres  postgres:18
+qbittorrent  <某个镜像>
+与切换有关的几种设置（行号与内容）：
+4:    image: postgres:18
+6:    restart: always
+19:    image: <某个镜像>
+21:    command: （可能有口令，不显示）
+25:    image: <用户名>/moviepilot-v3:${MP_TAG}   # 主程序
+26:    pull_policy: always
+27:    restart: unless-stopped
+33:    env_file: moviepilot.env
+自动更新或管理容器的工具：
+没有发现
+```
 
 - 把这一框的输出回传给所有者，发之前看一遍，里面不该有口令。**不要**运行不加参数的 `docker compose config`，它会显示全部口令。
 - 项目名是空的、`ls` 说文件不存在、文件有多个（逗号隔开）：不影响演练，照样往下做，但要告诉所有者，正式切换前必须弄清。
