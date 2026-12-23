@@ -117,7 +117,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `site_userdata/{nexus_php,nexus_variants,html_sites,api_sites}.json` | 站点用户数据经真实 `IndexerModule.refresh_userdata` 与各站解析器的录制回放（工单 #68），共 1148 个场景（177、87、258、626，用例在 `scripts/site_userdata_cases/`）：25 种站点模型的身份、流量、分享率、积分、等级、做种翻页、未读消息、字段异常与通用模型回退；记录结果、请求与休眠；页面、响应与凭据均为合成或 Python 仓的脱敏样本 | 本仓 `export_site_userdata_contract.py` | 5e9c74d |
 | `site_data/flows.json` | 真实 `SiteChain` 的用户数据刷新链在 HTTP 替身与一次性库上的 80 个场景（工单 #68）：单站与全部站点刷新、中途停止、未读消息与去重、低分享率预警、站点更新后刷新用户数据、缓存图标、清理站点配置；记录返回值或异常、进度、事件、通知、请求与结束后的表 | 本仓 `export_site_data_contract.py` | 5e9c74d |
 | `browser/login.json` | 浏览器仿真登录（工单 #70）155 项：登录表单、验证码、二步验证与按钮识别 47，挑战与不可用页面 15，错误文案 10，Cookie 拼接 7，登录状态 15，固定时间的 TOTP 14，`CookieHelper` 完整流程 47（登录链接、延迟渲染、记住登录、验证码重试、二次验证、点击回退、失败文案；记录浏览器调用顺序、休眠与日志），由辅助进程的 Python 测试对拍 | 本仓 `export_browser_contract.py` | 5e9c74d |
-| `browser/page.json` | `PlaywrightHelper` 渲染页面与执行登录回调 23 个场景：启动参数、浏览器调用顺序、挑战页等待、读取重试、各步失败与关闭失败；由辅助进程的 Python 测试对拍 | 同上 | 5e9c74d |
+| `browser/page.json` | `PlaywrightHelper` 渲染页面与执行登录回调 23 个场景：启动参数、浏览器调用顺序、挑战页等待、读取重试、各步失败与关闭失败；由辅助进程的 Python 测试对拍。有意差异：Python 版把站点 Cookie 设成整页请求头，本仓只存给目标主机 | 同上 | 5e9c74d |
 | `browser/network.json` | FlareSolverr 44 个场景（代理与会话模式、失败回退、解出的 Cookie 与 User-Agent）与验证码下载、OCR 识别 10 个场景的请求和结果 | 同上 | 5e9c74d |
 | `browser/api.json` | `GET\|POST /api/v1/site/cookie/{site_id}` 47 次请求：成功与失败文案、权限、校验错误、代理与超时、登录期间站点被删；记录登录参数、库内 Cookie 与 User-Agent、需要补全 RSS 的站点 | 同上 | 5e9c74d |
 | `rss/feed.json` | 订阅报文 1369 份（工单 #69，固定样本加固定种子的随机报文）：扩展 `parse_rss_items` 的结果（`fast`）、扩展失败后 lxml 容错解析的结果（`lenient`）与是否为订阅文档（`document`）；报文全部合成 | 本仓 `export_rss_contract.py` | 5e9c74d |

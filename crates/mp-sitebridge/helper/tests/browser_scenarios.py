@@ -64,6 +64,12 @@ class ScenarioContext:
         self.page.act("new_page")
         return self.page
 
+    def add_cookies(self, cookies: list[dict[str, str]]) -> None:
+        for cookie in cookies:
+            if cookie["name"] in self.spec.get("refused_cookies", []):
+                raise RuntimeError(f"Protocol error: Invalid cookie fields {cookie['value']}")
+        self.page.act("add_cookies", cookies)
+
     def cookies(self) -> list[Any]:
         return self.page.state.get("cookies", [])
 
@@ -118,9 +124,6 @@ class ScenarioPage:
 
     def remove_listener(self, _event: str, listener: Any) -> None:
         self._listeners.remove(listener)
-
-    def set_extra_http_headers(self, headers: dict[str, str]) -> None:
-        self.act("headers", headers)
 
     def goto(self, url: str, **kwargs: Any) -> None:
         self.act("goto", url, **kwargs)

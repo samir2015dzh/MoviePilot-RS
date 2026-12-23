@@ -249,11 +249,42 @@ class PageContractTest(unittest.TestCase):
         self.assertEqual(case["result"], result)
         self.assertEqual(case["launches"], launches)
         self.assertEqual(case["captcha_requests"], recorder.asked)
-        self.assertEqual(case["calls"], context.calls)
+        # 有意差异：Python 版把 Cookie 设成整页请求头，这里只存给目标主机。
+        calls = [["add_cookies", worker.site_cookies(call[1]["cookie"], case["url"])] if call[0] == "headers" else call
+                 for call in case["calls"]]
+        self.assertEqual(calls, context.calls)
         self.assertEqual(case["sleeps"], clock.sleeps)
         self.assertEqual(case["logs"], recorder.logs)
         self.assertEqual("launch", recorder.stages[0])
         self.assertEqual("close", recorder.stages[-1])
+
+
+class SiteCookiesTest(unittest.TestCase):
+    """
+    站点 Cookie 只交给目标主机。
+    """
+
+    def test_split(self) -> None:
+        def pairs(header: Any, url: str = "https://pt.example.org:8443/a/b.php?c=1") -> list[tuple[str, str, str]]:
+            return [(item["name"], item["value"], item["url"]) for item in worker.site_cookies(header, url)]
+
+        root = "https://pt.example.org:8443/"
+        self.assertEqual([("uid", "1", root), ("pass", "a=b==", root)], pairs(" uid=1; pass=a=b==; "))
+        self.assertEqual([("uid", "2", root), ("empty", "", root)], pairs("uid=1; empty=; uid=2; =x; flag"))
+        self.assertEqual([("uid", "1", "http://[::1]:80/")], pairs("uid=1", "http://user:pw@[::1]:80/x"))
+        for header, url in ((None, root), ("", root), ("uid=1", "about:blank")):
+            self.assertEqual([], pairs(header, url))
+
+    def test_refused_cookies_are_skipped(self) -> None:
+        context = ScenarioContext({"states": {"start": {}}, "refused_cookies": ["bad"]})
+        recorder = Recorder([])
+        params = {"operation": "render", "url": "https://pt.example.org/", "limits": LIMITS,
+                  "cookies": "uid=1; bad=synthetic-token; pass=2"}
+        worker.Job(recorder, params)._set_cookies(context.new_page())
+        stored = [call[1][0]["name"] for call in context.calls if call[0] == "add_cookies"]
+        self.assertEqual(["uid", "pass"], stored)
+        self.assertEqual(1, len(recorder.logs))
+        self.assertNotIn("synthetic-token", str(recorder.logs))
 
 
 class SecretsTest(unittest.TestCase):

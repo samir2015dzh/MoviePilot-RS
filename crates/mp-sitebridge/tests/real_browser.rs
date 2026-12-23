@@ -138,6 +138,17 @@ fn answer(request: &Seen) -> (&'static str, &'static str, String) {
                 "<script>setTimeout(() => { location.href = '/passed' }, 2500)</script>",
             ),
         ),
+        "/gallery" => {
+            let port = request.header("host").unwrap().rsplit_once(':').unwrap().1;
+            let own = "<img src=\"/own.png\">";
+            let other = format!("<img src=\"http://localhost:{port}/other.png\">");
+            let script = format!("<script src=\"http://localhost:{port}/other.js\"></script>");
+            (
+                "200 OK",
+                "Set-Cookie: uid=2; Path=/\r\n",
+                page("图库", &format!("{own}{other}{script}")),
+            )
+        }
         "/passed" => ("200 OK", "", page("通过", "真正的页面")),
         "/spin" => (
             "200 OK",
@@ -264,6 +275,30 @@ async fn renders_scripts_with_cookies_and_user_agent() {
     let seen = &site.requests("/script")[0];
     assert_eq!(seen.header("cookie"), Some("uid=1; pass=cookie-token"));
     assert_eq!(seen.header("user-agent"), request.ua.as_deref());
+    assert_cleaned();
+}
+
+/// 页面引用的外部主机收不到站点 Cookie；站点自己换发的 Cookie 照常生效。
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "需要真实 CloakBrowser 内核"]
+async fn keeps_cookies_on_the_site() {
+    let (site, browser) = (Site::start(), Browser::new(60));
+    let mut request = page(format!("{}/gallery", site.base));
+    request.cookies = Some("uid=1; pass=cookie-token".into());
+    browser.pool.render(&request).await.unwrap().unwrap();
+    let cookie = |path: &str| {
+        let seen = site.requests(path);
+        assert_eq!(seen.len(), 1, "{path}");
+        seen[0].header("cookie").map(str::to_owned)
+    };
+    assert_eq!(cookie("/gallery").unwrap(), "uid=1; pass=cookie-token");
+    let own = cookie("/own.png").unwrap();
+    assert!(
+        own.contains("uid=2") && own.contains("pass=cookie-token"),
+        "{own}"
+    );
+    assert_eq!(cookie("/other.png"), None);
+    assert_eq!(cookie("/other.js"), None);
     assert_cleaned();
 }
 
