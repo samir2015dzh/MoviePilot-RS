@@ -1,4 +1,4 @@
-//! 两种事件的处理：读齐材料，在行锁里决定并写回，再记已处理标记与历史。
+//! 两种事件的处理：读齐材料，在行锁里决定并写回；已处理标记与历史写在同一个事务里，要么都在，要么都没有。
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -16,6 +16,7 @@ use mp_runtime::clock::format_local;
 use mp_search::ports::{PgSearchConfig, SearchConfig};
 use mp_subscribe::{SubscriptionPatch, SubscriptionSnapshot, repository};
 use serde_json::{Map, Value, json};
+use sqlx::PgConnection;
 use tracing::{error, info, warn};
 
 use crate::Shared;
@@ -52,8 +53,8 @@ fn is_tv(kind: Option<&str>) -> bool {
 }
 
 impl Notice {
-    async fn marks(&self, key: &str) -> PluginResult<Vec<Value>> {
-        Ok(match self.ctx.data(key).await? {
+    async fn marks(&self, db: &mut PgConnection, key: &str) -> PluginResult<Vec<Value>> {
+        Ok(match self.ctx.data_in(db, key).await? {
             Some(Value::Array(items)) => items,
             _ => Vec::new(),
         })
@@ -64,40 +65,33 @@ impl Notice {
         config.get(key).await.map_err(PluginError::new)
     }
 
-    /// 锁住订阅行，按当前内容决定写什么；订阅已经不在时返回 `None`，没有可写的返回空。
+    /// 锁住订阅行，按当前内容决定写什么，写回并记历史；订阅已经不在时返回 `None`，没有可写的返回空。由调用方提交。
     ///
     /// 只改数据：与原插件相同，不发订阅修改事件，也不触发重新搜索。
     async fn write(
         &self,
+        db: &mut PgConnection,
         id: i64,
+        kind: &str,
         decide: impl FnOnce(&SubscriptionSnapshot) -> Map<String, Value> + Send,
-    ) -> PluginResult<Option<(SubscriptionSnapshot, Map<String, Value>)>> {
-        let mut tx = self.shared.pool.begin().await?;
-        let row = repository::lock(&mut tx, id).await;
+    ) -> PluginResult<Option<(String, Map<String, Value>)>> {
+        let row = repository::lock(db, id).await;
         let Some(row) = row.map_err(PluginError::new)? else {
             return Ok(None);
         };
         let update = decide(&row);
         if !update.is_empty() {
+            let now = Timestamp::now();
             let patch = SubscriptionPatch::new(update.clone()).map_err(PluginError::new)?;
-            repository::stage_update(&mut tx, &row, &patch, Timestamp::now())
+            repository::stage_update(db, &row, &patch, now)
                 .await
                 .map_err(PluginError::new)?;
+            let mut items = history::list(self.ctx.data_in(db, HISTORY).await?);
+            items.push(history::entry(&row.name, kind, &update, &format_local(now)));
+            let items = Value::Array(items);
+            self.ctx.save_data_in(db, HISTORY, &items).await?;
         }
-        tx.commit().await?;
-        Ok(Some((row, update)))
-    }
-
-    async fn record(
-        &self,
-        name: &str,
-        kind: &str,
-        update: &Map<String, Value>,
-    ) -> PluginResult<()> {
-        let mut items = history::list(self.ctx.data(HISTORY).await?);
-        let time = format_local(Timestamp::now());
-        items.push(history::entry(name, kind, update, &time));
-        self.ctx.save_data(HISTORY, &Value::Array(items)).await
+        Ok(Some((row.name, update)))
     }
 
     /// 媒体的二级分类：事件里没有时识别一次。
@@ -176,7 +170,10 @@ impl Notice {
             .filter(|key| !key.is_empty())
             .map_or_else(|| format!("subscribe:{id}"), str::to_owned);
         let handled = |marks: &[Value]| marks.iter().any(|mark| *mark == key.as_str());
-        if handled(&self.marks(SUBSCRIBE_HANDLED).await?) {
+        let mut conn = self.shared.pool.acquire().await?;
+        let marks = self.marks(&mut conn, SUBSCRIBE_HANDLED).await?;
+        drop(conn);
+        if handled(&marks) {
             info!("订阅ID:{id} 的新增事件已处理过，不再重复处理");
             return Ok(());
         }
@@ -189,14 +186,16 @@ impl Notice {
             return Ok(());
         };
         let _writing = self.shared.writing.lock().await;
-        let mut marks = self.marks(SUBSCRIBE_HANDLED).await?;
-        if handled(&marks) {
-            return Ok(());
-        }
         let resolved = self.resolve(rule).await?;
         let tv = self.system("DefaultTvSubscribeConfig").await?;
         let movie = self.system("DefaultMovieSubscribeConfig").await?;
-        let written = self.write(id, |row| {
+        let mut tx = self.shared.pool.begin().await?;
+        let mut marks = self.marks(&mut tx, SUBSCRIBE_HANDLED).await?;
+        if handled(&marks) {
+            return Ok(());
+        }
+        let kind = format!("二级分类自定义配置 {category}");
+        let written = self.write(&mut tx, id, &kind, |row| {
             let defaults = if is_tv(row.media_type.as_deref()) {
                 &tv
             } else {
@@ -204,28 +203,27 @@ impl Notice {
             };
             fill::from_category(row, wanted(rule, &resolved, row), defaults, media)
         });
-        let Some((row, update)) = written.await? else {
+        let Some((name, update)) = written.await? else {
             error!("订阅ID:{id} 对应订阅记录不存在");
             return Ok(());
         };
-        // 先记标记：中途失败宁可少一条历史，也不重复记。
         marks.push(Value::from(key.as_str()));
         let extra = marks.len().saturating_sub(SUBSCRIBE_HANDLED_LIMIT);
         marks.drain(..extra);
+        let marks = Value::Array(marks);
         self.ctx
-            .save_data(SUBSCRIBE_HANDLED, &Value::Array(marks))
+            .save_data_in(&mut tx, SUBSCRIBE_HANDLED, &marks)
             .await?;
+        tx.commit().await?;
         if update.is_empty() {
-            info!("订阅记录:{} 二级分类:{category} 无需填充", row.name);
-            return Ok(());
+            info!("订阅记录:{name} 二级分类:{category} 无需填充");
+        } else {
+            info!(
+                "订阅记录:{name} 二级分类:{category} 填充成功 {}",
+                json!(update)
+            );
         }
-        info!(
-            "订阅记录:{} 二级分类:{category} 填充成功 {}",
-            row.name,
-            json!(update)
-        );
-        let kind = format!("二级分类自定义配置 {category}");
-        self.record(&row.name, &kind, &update).await
+        Ok(())
     }
 
     /// 添加下载后填充订阅里空着的字段（Python `download_notice`）。
@@ -265,22 +263,6 @@ impl Notice {
         let old_key = (source == TMDB).then(|| format!("{}:{media_id}", record.media_type));
         let season = record.seasons.as_deref().and_then(single_season);
 
-        let _writing = self.shared.writing.lock().await;
-        let mut marks = self.marks(DOWNLOAD_HANDLED).await?;
-        let known = |key: &str| marks.iter().any(|mark| *mark == key);
-        if known(&handle_key) || old_key.as_deref().is_some_and(known) {
-            info!("下载历史:{title} 已处理过，不再重复处理");
-            return Ok(());
-        }
-        let mut conn = self.shared.pool.acquire().await?;
-        let rows = repository::list_by_media_identity(&mut conn, &source, &media_id).await;
-        drop(conn);
-        let mut rows = rows.map_err(PluginError::new)?;
-        rows.retain(|row| season.is_none() || row.season == season);
-        if rows.is_empty() {
-            info!("下载历史:{title} {media_key} 对应订阅记录不存在");
-            return Ok(());
-        }
         let torrent = context.get("torrent_info").and_then(Value::as_object);
         let site = torrent.and_then(|torrent| torrent.get("site"));
         let site = site.filter(|site| truthy(Some(site)));
@@ -294,33 +276,50 @@ impl Notice {
                 .unwrap_or_default(),
         };
         let downloaded = self.in_scope(downloaded).await?;
-        let mut updated = false;
+
+        let _writing = self.shared.writing.lock().await;
+        let mut tx = self.shared.pool.begin().await?;
+        let mut marks = self.marks(&mut tx, DOWNLOAD_HANDLED).await?;
+        let known = |key: &str| marks.iter().any(|mark| *mark == key);
+        if known(&handle_key) || old_key.as_deref().is_some_and(known) {
+            info!("下载历史:{title} 已处理过，不再重复处理");
+            return Ok(());
+        }
+        let rows = repository::list_by_media_identity(&mut tx, &source, &media_id).await;
+        let mut rows = rows.map_err(PluginError::new)?;
+        rows.retain(|row| season.is_none() || row.season == season);
+        if rows.is_empty() {
+            info!("下载历史:{title} {media_key} 对应订阅记录不存在");
+            return Ok(());
+        }
+        let mut filled = Vec::new();
         for row in rows {
             if !is_tv(row.media_type.as_deref()) {
                 info!("订阅记录:{} 不是电视剧，不进行官组填充", row.name);
                 continue;
             }
-            let written = self.write(row.id, |row| {
+            let written = self.write(&mut tx, row.id, "种子下载自定义配置", |row| {
                 fill::from_download(row, &self.config, &downloaded)
             });
-            let Some((row, update)) = written.await? else {
-                info!("订阅记录:{} 已经不在，跳过", row.name);
-                continue;
-            };
-            if update.is_empty() {
-                info!("订阅记录:{} 无需填充", row.name);
-                continue;
+            match written.await? {
+                None => info!("订阅记录:{} 已经不在，跳过", row.name),
+                Some((name, update)) if update.is_empty() => {
+                    info!("订阅记录:{name} 无需填充");
+                }
+                Some(done) => filled.push(done),
             }
-            updated = true;
-            info!("订阅记录:{} 填充成功 {}", row.name, json!(update));
-            self.record(&row.name, "种子下载自定义配置", &update)
-                .await?;
         }
-        if updated {
-            marks.push(Value::from(handle_key));
-            self.ctx
-                .save_data(DOWNLOAD_HANDLED, &Value::Array(marks))
-                .await?;
+        if filled.is_empty() {
+            return Ok(());
+        }
+        marks.push(Value::from(handle_key));
+        let marks = Value::Array(marks);
+        self.ctx
+            .save_data_in(&mut tx, DOWNLOAD_HANDLED, &marks)
+            .await?;
+        tx.commit().await?;
+        for (name, update) in filled {
+            info!("订阅记录:{name} 填充成功 {}", json!(update));
         }
         Ok(())
     }

@@ -227,9 +227,9 @@ async fn a_repeated_subscribe_event_changes_nothing() {
     harness.finish().await;
 }
 
-/// 写完订阅、还没记标记就中断：重新投递时值不变，只补记一条历史；用户在中断期间改过的保留。
+/// Python 版写完订阅就停了，事件留到切换后再投递：值不变，只补记一条历史；用户在中间改过的保留。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_delivery_interrupted_before_the_mark_is_safe() {
+async fn an_event_left_over_from_python_is_safe() {
     let harness = harness("sgcut", &scenario(&[subscribe(1, &filled())])).await;
     harness.edit(1, "effect", Some("DOVI")).await;
     harness.edit(1, "exclude", None).await;
@@ -250,6 +250,36 @@ async fn a_delivery_interrupted_before_the_mark_is_safe() {
         harness.data("history").await.as_array().map(Vec::len),
         Some(1)
     );
+    harness.finish().await;
+}
+
+/// 订阅、标记与历史一起提交：历史存不进去时订阅也不改，重新投递后各写一次。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_failure_leaves_nothing_half_done() {
+    let harness = harness("sgatom", &scenario(&[subscribe(1, &json!({}))])).await;
+    let run = async |sql: &'static str| {
+        sqlx::query(sql).execute(&harness.pool).await.expect("约束");
+    };
+    let subscribed = added(1, "atom", &json!({}));
+    let web = web();
+    for (event, data, field) in [
+        (EventType::DownloadAdded, &web, "include"),
+        (EventType::SubscribeAdded, &subscribed, "exclude"),
+    ] {
+        let before = harness.data("history").await;
+        run("ALTER TABLE plugindata ADD CONSTRAINT broken CHECK (key <> 'history') NOT VALID")
+            .await;
+        assert!(harness.send(event, data).await.is_err());
+        assert_eq!(harness.field(1, field).await, Value::Null, "{field}");
+        run("ALTER TABLE plugindata DROP CONSTRAINT broken").await;
+        assert_eq!(harness.data("history").await, before);
+        for _ in 0..2 {
+            harness.send(event, data).await.expect("事件");
+        }
+        assert_ne!(harness.field(1, field).await, Value::Null, "{field}");
+        let count = |value: &Value| value.as_array().map_or(0, Vec::len);
+        assert_eq!(count(&harness.data("history").await), count(&before) + 1);
+    }
     harness.finish().await;
 }
 
