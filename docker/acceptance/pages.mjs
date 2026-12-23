@@ -45,18 +45,26 @@ const calls = new Set()
 
 for (const [label, viewport, mobile] of [['桌面', { width: 1440, height: 900 }, false], ['手机', { width: 390, height: 844 }, true]]) {
   const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' })
-  const page = await context.newPage()
   let where = '登录'
   const note = (kind, detail) => findings.push({ label, where, kind, detail: String(detail).slice(0, 500) })
+  // 不让浏览器真的访问外网：海报由这里给一张色块，其余外部地址一律断开并记下来
+  await context.route(url => url.origin !== base && url.protocol.startsWith('http'), route => {
+    const url = new URL(route.request().url())
+    if (url.hostname === 'image.tmdb.org')
+      return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#557"/></svg>' })
+    note('外部地址', url.href)
+    return route.abort()
+  })
+  const page = await context.newPage()
   page.on('console', message => message.type() === 'error' && note('控制台', message.text()))
   page.on('pageerror', error => note('脚本异常', error.stack || error))
   page.on('requestfailed', request => {
     const reason = request.failure()?.errorText
-    if (reason !== 'net::ERR_ABORTED') note('请求失败', `${request.method()} ${request.url()} ${reason}`)
+    if (reason !== 'net::ERR_ABORTED' && request.url().startsWith(base)) note('请求失败', `${request.method()} ${request.url()} ${reason}`)
   })
   page.on('response', async response => {
     const url = new URL(response.url())
-    if (url.origin !== base) return note('外部地址', response.url())
+    if (url.origin !== base) return
     if (url.pathname.startsWith('/api')) calls.add(`${response.request().method()} ${url.pathname}`)
     if (response.status() >= 400) {
       const body = await response.text().catch(() => '')

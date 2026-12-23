@@ -6,11 +6,15 @@
 不写场景时跑 `short`（几分钟，CI 用）。`--keep` 结束后保留环境供查看，用 `docker rm`、`docker network rm` 自行删除。
 """
 
+import os
 import sys
 
 sys.dont_write_bytecode = True
 
+import crash  # noqa: E402
 import flow  # noqa: E402
+import plugins  # noqa: E402
+import subscription  # noqa: E402
 from stack import Report, Stack, main_guard  # noqa: E402
 
 
@@ -20,7 +24,7 @@ def short(stack, report):
     flow.secrets(stack, report)
 
 
-SCENARIOS = {"short": short}
+SCENARIOS = {"short": short, "subscription": subscription.run, "plugins": plugins.run, "crash": crash.run}
 
 
 def main():
@@ -28,7 +32,7 @@ def main():
     if not names or set(names[1:]) - set(SCENARIOS):
         print(__doc__, "场景：", " ".join(SCENARIOS))
         return 2
-    stack = Stack(names[0], keep="--keep" in sys.argv)
+    stack = Stack(names[0], subnet=os.environ.get("ACCEPTANCE_SUBNET", "11.110.0.0/24"), keep="--keep" in sys.argv)
     report = Report()
 
     def work():

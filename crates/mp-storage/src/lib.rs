@@ -5,7 +5,7 @@
 //! - [`base`]：存储接口 [`StorageBase`] 与通用目录快照 [`base::snapshot`]（`max_depth`、增量快照、
 //!   严格查询）。
 //! - [`local`]：本地存储 [`LocalStorage`]：文件状态经 `mp-fsworker` 代理读取；复制先写同目录隐藏
-//!   中间文件 `.{目标名}.{随机标识}.mp-partial` 再原子替换，按文件名上限截断，清理 24 小时前的残留；
+//!   中间文件 `.{目标名}.{随机标识}.mp-partial` 再原子替换，按文件名上限截断，清理 24 小时前的残留（以及没有进程在写的）；
 //!   移动、硬链接、软链接（悬空链接原子修复）、引用链接（`FICLONE`）。
 //! - [`system`]：Python `SystemUtils` 的文件操作（`link`/`softlink`/`reflink`/`move`、容量统计、
 //!   同盘与网络文件系统判断）。

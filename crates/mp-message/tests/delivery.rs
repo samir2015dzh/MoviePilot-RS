@@ -260,6 +260,31 @@ async fn personal_messages_never_reach_others() {
     h.messages.stop().await;
 }
 
+/// 结构化正文在 Telegram 里按普通消息排版，不把 Rich Message 的 `##` 与 `&#45;` 原样发给用户。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn structured_messages_are_readable_in_telegram() {
+    let h = Harness::new("structured", switch("admin")).await;
+    let message = Message {
+        channel: Some("Telegram".into()),
+        rich_content: Some(json!({"title": "站点自动签到", "blocks": [
+            {"text": "日期：2026-12-23\n已选：2 个"},
+            {"title": "确认签到成功 · 1", "text": "甲站(备用)"},
+        ]})),
+        ..message(None)
+    };
+    h.messages
+        .post_message(message, RenderContext::default())
+        .await;
+    assert!(h.messages.settle(SETTLE).await);
+    let sent = h.platform.take();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(
+        support::field(sent[0].text.as_bytes(), "text"),
+        "*站点自动签到*\n日期：2026\\-12\\-23\n已选：2 个\n\n*确认签到成功 · 1*\n甲站\\(备用\\)"
+    );
+    h.messages.stop().await;
+}
+
 /// 一个渠道失败、另一个很慢，都不影响第三个渠道，业务也不等待。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn channel_failures_are_isolated() {
@@ -566,4 +591,39 @@ async fn queue_wakes_up_when_the_window_opens() {
     assert_eq!(tick("2026-03-06T00:00:00Z").await, [""; 0]);
     assert_eq!(tick("2026-03-06T14:30:00Z").await, ["五"]);
     assert!(queue.stop(Duration::from_secs(1)).await);
+}
+
+/// 渠道要等到放行才答复。
+#[derive(Default)]
+struct Slow(tokio::sync::Notify);
+
+impl Sender for Slow {
+    fn send(&self, _message: Message) -> BoxFuture<'_, ()> {
+        Box::pin(self.0.notified())
+    }
+}
+
+/// 有持久记录的通知（订阅新增、订阅完成）要等渠道处理完才算发出：调用方随后把记录标为完成，提前返回的话进程这时被杀，
+/// 通知就丢了。时段外的、没有任务在发的不等。
+#[tokio::test(start_paused = true)]
+async fn tracked_messages_wait_for_the_channel() {
+    let clock = Arc::new(ManualClock::new("2026-03-05T13:00:00Z".parse().unwrap()));
+    let schedule = Schedule::parse(&json!([{"start": "22:30", "end": "07:15"}]));
+    let queue = MessageQueue::new(Arc::clone(&clock) as _, TimeZone::UTC, schedule);
+    let delivery = |immediately| Delivery {
+        message: Message::default(),
+        immediately,
+    };
+    assert!(queue.submit_tracked(delivery(true)).is_none(), "还没有启动");
+    let sender = Arc::new(Slow::default());
+    queue.start(Arc::clone(&sender) as _);
+    sender.0.notify_one();
+    queue.settle().await;
+
+    assert!(queue.submit_tracked(delivery(false)).is_none(), "时段外");
+    let mut receipt = queue.submit_tracked(delivery(true)).unwrap();
+    let early = tokio::time::timeout(Duration::from_secs(600), &mut receipt).await;
+    assert!(early.is_err(), "渠道还没有答复");
+    sender.0.notify_one();
+    receipt.await.unwrap();
 }

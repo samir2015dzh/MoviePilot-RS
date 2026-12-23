@@ -189,7 +189,8 @@ pub trait DownloadMessenger: Send + Sync {
         Box::pin(async move { message.model_dump() })
     }
 
-    /// 发送已冻结的通知（`post_message(Message.model_validate(snapshot))`）。
+    /// 发送已冻结的通知（`post_message(Message.model_validate(snapshot))`），等渠道处理完再返回：返回后它的持久记录就
+    /// 标为完成了。
     fn post_snapshot<'a>(&'a self, snapshot: &'a Map<String, Value>) -> BoxFuture<'a, ()> {
         self.post_message(NotificationMessage::from_snapshot(snapshot))
     }

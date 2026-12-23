@@ -137,6 +137,11 @@ def tmdb(path, args):
         kinds = [kind for kind in ("movie", "tv") if kind in parts] or ["movie", "tv"]
         hits = [_brief(item, kind) for kind in kinds for item in list(found[kind].values())[:20]]
         return 200, _page(hits if page == 1 else [])
+    if parts[:2] == ["tv", "episode_group"]:
+        # 两集的次序与播出相反
+        episodes = [{**_episode(SHOWS[202], 1, number), "order": 2 - number, "name": f"改编 {number}", "overview": f"改编简介 {number}",
+                     "vote_average": 9.0} for number in (2, 1)]
+        return 200, {"id": "g202", "name": "故事次序", "groups": [{"id": "p1", "name": "第一部", "order": 1, "episodes": episodes}]}
     if len(parts) >= 2 and parts[0] in found and parts[1].isdigit():
         kind, item = parts[0], found[parts[0]].get(int(parts[1]))
         if item is None:
@@ -153,6 +158,9 @@ def tmdb(path, args):
             return 200, _page(others[:10] if page == 1 else [])
         if rest == ["external_ids"]:
             return 200, _detail(item, kind)["external_ids"]
+        if kind == "tv" and rest == ["episode_groups"]:
+            group = {"id": "g202", "name": "故事次序", "description": "", "group_count": 1, "episode_count": 2, "type": 1}
+            return 200, {"id": item["id"], "results": [group] if item["id"] == 202 else []}
         if kind == "tv" and rest[0] == "season" and rest[1].isdigit():
             season = int(rest[1])
             if not 1 <= season <= item["seasons"]:

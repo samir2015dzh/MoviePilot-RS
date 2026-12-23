@@ -513,13 +513,26 @@ class Handler(BaseHTTPRequestHandler):
                 world.failures[path] = left - 1
         if left:
             return self.text("替身按要求失败", 500)
-        if host.startswith("api.telegram.org") and (found := re.match(r"/bot([^/]+)/(\w+)", path)):
-            if found[1] != TELEGRAM_TOKEN:
-                return self.json({"ok": False, "error_code": 401, "description": "Unauthorized"}, 401)
-            return world.telegram(self, found[2], {**args, **form})
         if gate and not gate["after"]:
             gate["arrived"].set()
             gate["open"].wait(600)
+            if gate.get("drop"):
+                # 对方已经不在了：当作没有收到过这个请求
+                self.close_connection = True
+                return None
+        if host.startswith("api.telegram.org") and (found := re.match(r"/bot([^/]+)/(\w+)", path)):
+            if found[1] != TELEGRAM_TOKEN:
+                return self.json({"ok": False, "error_code": 401, "description": "Unauthorized"}, 401)
+            if gate and gate["after"]:
+                original = self.send
+
+                def held(*sent, **options):
+                    gate["arrived"].set()
+                    gate["open"].wait(600)
+                    original(*sent, **options)
+
+                self.send = held
+            return world.telegram(self, found[2], {**args, **form})
         try:
             with LOCK:
                 self.route(host, path, args, form, files, body, gate)
@@ -560,6 +573,8 @@ class Handler(BaseHTTPRequestHandler):
         if host == "auth.acceptance.test":
             valid = form.get("uid") == "42"
             return self.json({"ok": valid, "message": "认证成功" if valid else "用户编号不对"})
+        if host == "hook.acceptance.test" and path == "/words.txt":
+            return self.text("# 共享识别词\nHarbour Log => Harbor Log\n")
         if host == "hook.acceptance.test":
             world.webhooks.append({"path": path, "body": body.decode(errors="replace")[:4000], "at": time.time()})
             return self.json({"ok": True})
@@ -652,6 +667,7 @@ class Control(Handler):
         elif action == "open":
             gate = world.gates.pop(form["path"], None)
             if gate:
+                gate["drop"] = form.get("drop", False)
                 gate["open"].set()
         elif action == "fail":
             world.failures[form["path"]] = form["times"]
@@ -662,7 +678,7 @@ class Control(Handler):
         elif action == "trim":
             # 长时间运行时丢掉旧记录与已完成的任务，替身自己不要一直增长
             keep = form.get("keep", 50)
-            del world.sent[:-keep], world.edits[:-keep], world.added[:-keep], world.webhooks[:-keep], world.posts[:-keep]
+            del world.sent[:-keep], world.edits[:-keep], world.added[:-keep], world.webhooks[:-keep], world.posts[:-keep], world.requests[:-2000]
             for key in list(world.tasks)[:-keep]:
                 task = world.tasks.pop(key)
                 remove(Path(task["save_path"]) / task["name"])

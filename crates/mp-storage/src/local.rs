@@ -43,6 +43,8 @@ pub const STAGED_LINK_SUFFIX: &str = ".mp";
 pub const DEFAULT_NAME_MAX: u64 = 255;
 /// 中间文件过期阈值（秒）。
 pub const PARTIAL_STALE_SECONDS: f64 = 86_400.0;
+/// 中间文件这么久（秒）没有变化、又没有进程占着时，是被打断的复制留下的。
+pub const PARTIAL_ORPHAN_SECONDS: f64 = 60.0;
 /// 复制块大小（10 MiB）。
 pub const CHUNK_SIZE: u64 = 10 * 1024 * 1024;
 /// `ENAMETOOLONG`。
@@ -169,6 +171,22 @@ fn os_path(bytes: Vec<u8>) -> PathBuf {
 fn st_mtime(meta: &fs::Metadata) -> f64 {
     use std::os::unix::fs::MetadataExt;
     meta.mtime() as f64 + meta.mtime_nsec() as f64 * 1e-9
+}
+
+/// `stat` 的 `st_ctime`：内容、时间戳或名字最近一次变化的时刻，复制时把 `mtime` 设成源文件的也不影响它。
+#[allow(clippy::cast_precision_loss)]
+fn st_ctime(meta: &fs::Metadata) -> f64 {
+    use std::os::unix::fs::MetadataExt;
+    meta.ctime() as f64 + meta.ctime_nsec() as f64 * 1e-9
+}
+
+/// 没有进程在写这个文件；打不开或文件系统不支持锁时按还在写算。
+fn unlocked(path: &Path) -> bool {
+    fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
+        .is_ok_and(|file| file.try_lock().is_ok())
 }
 
 /// 在阻塞线程池执行（文件系统调用可能在网络挂载上阻塞）。
@@ -555,9 +573,14 @@ impl LocalStorage {
         pathutil::join(&directory, OsString::from_vec(file))
     }
 
-    /// 清理目录下超过 24 小时的 `*.mp-partial` 残留（尽力而为）。
+    /// 清理目录下的 `*.mp-partial` 残留（尽力而为）：超过 24 小时的，以及已经没有进程在写的。
+    ///
+    /// Python 版只清理超过 24 小时的。复制到一半被断电或强行停止时，恢复后会马上重新复制一遍，这个目录以后多半不再有
+    /// 复制，和视频一样大的残留就一直留着。复制时占着文件锁，拿得到锁而且一分钟没有变化的就是残留；文件系统不支持锁时
+    /// 分不清，仍等 24 小时。
     pub async fn cleanup_stale_partials(&self, directory: &Path) {
-        let threshold = (self.hooks.clock)() - PARTIAL_STALE_SECONDS;
+        let now = (self.hooks.clock)();
+        let threshold = now - PARTIAL_STALE_SECONDS;
         let directory = directory.to_path_buf();
         blocking(move || {
             let entries = match fs::read_dir(&directory) {
@@ -581,7 +604,8 @@ impl LocalStorage {
                 let Ok(meta) = fs::metadata(&path) else {
                     continue;
                 };
-                if st_mtime(&meta) < threshold && fs::remove_file(&path).is_ok() {
+                let orphan = || st_ctime(&meta) < now - PARTIAL_ORPHAN_SECONDS && unlocked(&path);
+                if (st_mtime(&meta) < threshold || orphan()) && fs::remove_file(&path).is_ok() {
                     info!("【本地】已清理中断残留的临时文件：{}", path.display());
                 }
             }

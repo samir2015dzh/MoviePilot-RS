@@ -30,6 +30,8 @@ use crate::template::{RenderContext, RenderEnv, render_message};
 
 /// 记住多少个已送达的事件，重试时不再发给已经确认的渠道。
 const DELIVERED_EVENTS: usize = 1000;
+/// 有持久记录的通知最多等渠道这么久；要明显短于后台消息 60 秒的租约，免得被当成没有做完而再发一次。
+const RECEIPT_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// 消息服务的依赖。
 pub struct MessageDeps {
@@ -361,6 +363,33 @@ impl MessageService {
     ///
     /// 失败只记日志，不影响触发通知的业务。
     pub async fn post_message(&self, message: Message, context: RenderContext) {
+        self.post(message, context, false).await;
+    }
+
+    /// 发送有持久记录的通知：同 [`Self::post_message`]，但等渠道处理完再返回，至多等 [`RECEIPT_TIMEOUT`]。
+    ///
+    /// 调用方返回后就把记录标为完成。不等的话，还排在内存里的通知在进程被强行结束时就丢了；Python 也是发完才标记。
+    /// 渠道报错只记日志，不重发，与 Python 相同。
+    pub async fn post_message_settled(&self, message: Message, context: RenderContext) {
+        let receipts = self.post(message, context, true).await;
+        let all = async {
+            for receipt in receipts {
+                // 队列停止时没有回执，不再等
+                let _ = receipt.await;
+            }
+        };
+        if tokio::time::timeout(RECEIPT_TIMEOUT, all).await.is_err() {
+            tracing::warn!("通知渠道迟迟没有答复，不再等待");
+        }
+    }
+
+    async fn post(
+        &self,
+        message: Message,
+        context: RenderContext,
+        tracked: bool,
+    ) -> Vec<tokio::sync::oneshot::Receiver<()>> {
+        let mut receipts = Vec::new();
         let message = self.render(message, context).await;
         if message.save_history
             && let Err(error) = history::add(&self.inner.pool, &message, &self.local_time()).await
@@ -374,11 +403,16 @@ impl MessageService {
                     if item.message.cards.is_none() {
                         self.announce(&item.message);
                     }
-                    self.inner.queue.submit(item);
+                    if tracked {
+                        receipts.extend(self.inner.queue.submit_tracked(item));
+                    } else {
+                        self.inner.queue.submit(item);
+                    }
                 }
             }
             Err(error) => tracing::error!("通知未发送：{error}"),
         }
+        receipts
     }
 
     /// 记录一条收到的用户消息（`action = 0`），不发送。

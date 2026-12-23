@@ -86,7 +86,7 @@ class Stack:
         self.config, self.media, self.site = self.work / "config", self.work / "media", self.work / "site"
         self.extra_env = extra_env or {}
         self.database = "moviepilot"
-        self.token = None
+        self.token = self.cookie = None
         self.address = None
         self.stand_address = None
 
@@ -96,6 +96,7 @@ class Stack:
         stack = cls.__new__(cls)
         stack.image, stack.pg_image, stack.keep, stack.name, stack.extra_env = image, "", True, name, {}
         stack.work, stack.database, stack.token = Path(work), "moviepilot", None
+        stack.cookie = None
         stack.config, stack.media, stack.site = stack.work / "config", stack.work / "media", stack.work / "site"
         stack.address, stack.stand_address = (stack._ip(name), 3000), (stack._ip(f"{name}-stand"), 8000)
         return stack
@@ -119,7 +120,7 @@ class Stack:
         aliases = [part for alias in ALIASES for part in ("--network-alias", alias)]
         docker("run", "-d", "--name", f"{self.name}-stand", "--network", self.name, *aliases, "--user", f"{UID}:{GID}",
                "-v", f"{HERE}:/acceptance:ro", "-v", f"{self.work}/tls:/tls:ro", "-v", f"{self.media}:/media",
-               "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "TZ=Asia/Shanghai", "--entrypoint", "/opt/venv/bin/python3", self.image,
+               "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "TZ=Asia/Shanghai", "--no-healthcheck", "--entrypoint", "/opt/venv/bin/python3", self.image,
                "/acceptance/stand.py", "--media", "/media", "--cert", "/tls/cert.pem", "--key", "/tls/key.pem")
         self.stand_address = (self._ip(f"{self.name}-stand"), 8000)
         self.wait("替身启动", lambda: self._quiet(lambda: self.stand("state")), 30)
@@ -245,6 +246,7 @@ class Stack:
         token = self.token if token is None else token
         if token:
             headers["Authorization"] = f"Bearer {token}"
+            headers.setdefault("Cookie", self.cookie or "")
         prefix = "" if path.startswith(("/api", "/health", "/cookiecloud", "//")) else "/api/v1"
         return request(self.address, method, prefix + path, body, headers, timeout)
 
@@ -267,6 +269,8 @@ class Stack:
         if reply.status != 200:
             raise Failed(f"登录返回 {reply.status}：{reply.text[:300]}")
         self.level = reply.json()["level"]
+        # 图片、日志与实时消息这些由浏览器直接打开的地址，凭登录时给的 Cookie 访问
+        self.cookie = next((value for key, value in reply.headers.items() if key.lower() == "set-cookie"), "").split(";")[0]
         return reply.json()["access_token"]
 
     def sql(self, statement, database=None):
