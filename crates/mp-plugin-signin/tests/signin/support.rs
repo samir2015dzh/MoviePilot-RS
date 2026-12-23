@@ -141,13 +141,6 @@ impl Sites {
         *self.web.lock().unwrap() = web.collect();
     }
 
-    /// 改资源包里的一个站点字段。
-    pub fn set_site(&self, id: i64, key: &str, value: Value) {
-        let mut sites = self.sites.lock().unwrap();
-        let site = sites.iter_mut().find(|site| site["id"] == id).unwrap();
-        site[key] = value;
-    }
-
     pub fn take_requests(&self) -> Vec<Value> {
         std::mem::take(&mut *self.requests.lock().unwrap())
     }
@@ -489,7 +482,7 @@ impl World {
         world
     }
 
-    /// 发一个请求；`token` 是登录凭据。
+    /// 发一个请求。
     pub async fn send(&self, request: Request<Body>) -> (u16, Value) {
         let reply = self.app.clone().oneshot(request).await.unwrap();
         let (parts, body) = reply.into_parts();
