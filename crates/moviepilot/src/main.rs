@@ -435,7 +435,13 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 数据库备份、数据表清理与缓存清理（#94）：备份与清理默认关闭计划，停机时结束在途的子进程与批次。
     let database = state.database(&auth);
     maintenance::MaintenanceJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
-    let builtin = plugins::registrations(&auth, &chain);
+    let builtin = plugins::registrations(&plugins::Runtimes {
+        state: &state,
+        auth: &auth,
+        downloader: &downloader,
+        chain: &chain,
+        resources: resources.as_ref(),
+    });
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
     config_reload::ConfigReload {
         state: state.clone(),

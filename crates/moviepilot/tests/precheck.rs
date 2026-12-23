@@ -468,6 +468,9 @@ async fn fill_with_problems(db: &TestDb, media: &str) {
             "AutoSignIn",
             "SomePlugin",
             "AIRecognizerEnhancer",
+            "DownloadSiteTag",
+            "USyncIdentifiers",
+            "RemoteIdentifiers",
             "SubscribeGroup"
         ]),
     )
@@ -683,7 +686,6 @@ async fn every_problem_is_listed_without_any_secret() {
             "的下载目录放在存储 alist 上",
             "这些插件切换后不可用：SomePlugin",
             "刚切换时不可用：AIRecognizerEnhancer",
-            "切换后沿用原来的配置和数据，不用处理：SubscribeGroup",
             "已经去掉的来源 bangumi",
             "GitHub 授权登录",
         ],
@@ -696,6 +698,7 @@ async fn every_problem_is_listed_without_any_secret() {
             "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
+            "切换后可用，设置与数据直接沿用：DownloadSiteTag、RemoteIdentifiers、SubscribeGroup、USyncIdentifiers",
         ],
     );
 }

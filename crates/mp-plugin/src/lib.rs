@@ -30,8 +30,8 @@
 //! 4. “立即运行一次”：在构造函数里用 [`PluginContext::later`] 排一个延迟任务，再用 [`PluginContext::save_config`] 把开关写回
 //!    `false`。
 //! 5. 旧数据不用迁移：[`PluginContext::config`]、[`PluginContext::data`] 读的就是 Python 写下的内容，注意 Python 可能存了字符串
-//!    形式的数字与开关。
-//! 6. 在 `crates/moviepilot/src/plugins.rs` 的 `registrations` 里加一行 [`Registration::new`]，业务依赖由闭包捕获。登记次序就是同一事件
+//!    形式的数字与开关。数据要与别的表一起改时用 [`PluginContext::data_in`]、[`PluginContext::save_data_in`]，放在同一个事务里。
+//! 6. 在 `crates/moviepilot/src/plugins/` 里加一个文件，由 `plugins.rs` 的 `registrations` 收进登记表（[`Registration::new`]），业务依赖由闭包捕获。登记次序就是同一事件
 //!    的处理次序。
 //! 7. 日志直接用 `tracing`：框架执行的代码都带插件标识，写进 `logs/plugins/<标识小写>.log`，等级按实例生效。自己
 //!    `tokio::spawn` 的任务没有这个标识，也不受停用控制，一律改用 [`PluginContext::later`]。
@@ -49,8 +49,8 @@
 //! | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 //! | #99 | `DownloadSiteTag` | `DownloadAdded` | 两个，间隔或 cron | | 有 | | | | `MediaTitleCacheV2` | |
 //! | #100 | `SubscribeGroup` | `SubscribeAdded`、`DownloadAdded` | | | | 有 | | | `history`、`history_handle` | |
-//! | #101 | `RemoteIdentifiers` | | 一个，cron | | 有 | | | | | |
-//! | #101 | `USyncIdentifiers` | `SubscribeAdded`、`SubscribeDeleted`、`SubscribeComplete`、`SubscribeModified` | | | 有 | | | | `FullIdentifiers` | |
+//! | #101 | `RemoteIdentifiers` | | 一个，cron | | 有 | | | | `SyncedIdentifiers`（原插件不存） | |
+//! | #101 | `USyncIdentifiers` | `SubscribeAdded`、`SubscribeDeleted`、`SubscribeComplete`、`SubscribeModified` | | | 有 | | | | `FullIdentifiers`、`HandwrittenIdentifiers`（原插件没有后者） | |
 //! | #102 | `DownloaderHelper` | `DownloadAdded`、`DownloadFileDeleted`、`DownloadDeleted` | 一个，cron | | 有 | | 多个 | | | 有 |
 //! | #103 | `EpisodeGroupMeta` | `TransferComplete` | | | | 有 | | 两个，登录令牌 | 按媒体存取、遍历 | 有，另有系统消息 |
 //! | #104 | `SiteStatistic` | `SiteRefreshed` | | | 有 | 有 | 一个 | 一个，API 密钥 | `last_notify` | 有 |

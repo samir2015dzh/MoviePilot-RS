@@ -1,0 +1,4461 @@
+{
+ "meta": {
+  "generator": "scripts/export_plugin_identifiers_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugins": {
+   "RemoteIdentifiers": {
+    "path": "plugins/remoteidentifiers",
+    "sha": "234c794bb95e9f07ec3094792b936eb786bf9af2"
+   },
+   "USyncIdentifiers": {
+    "path": "plugins.v2/usyncidentifiers",
+    "sha": "6f6d0221339ce210eb4a5b1524d2eb68be329b5d"
+   }
+  },
+  "scenarios": 31,
+  "steps": 100
+ },
+ "token": "contract-github-token-0000",
+ "plugins": {
+  "RemoteIdentifiers": {
+   "manifest": {
+    "plugin_name": "共享识别词",
+    "plugin_desc": "从Github、Etherpad远程文件中获取共享识别词并应用",
+    "plugin_icon": "words.png",
+    "plugin_version": "2.4.1",
+    "plugin_author": "honue",
+    "author_url": "https://github.com/honue",
+    "plugin_order": 10,
+    "auth_level": 1
+   },
+   "form": [
+    {
+     "component": "VForm",
+     "content": [
+      {
+       "component": "VRow",
+       "content": [
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12,
+          "md": 2
+         },
+         "content": [
+          {
+           "component": "VSwitch",
+           "props": {
+            "model": "enable",
+            "label": "启用插件"
+           }
+          }
+         ]
+        },
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12,
+          "md": 2
+         },
+         "content": [
+          {
+           "component": "VSwitch",
+           "props": {
+            "model": "flitter",
+            "label": "过滤空白行"
+           }
+          }
+         ]
+        },
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12,
+          "md": 3
+         },
+         "content": [
+          {
+           "component": "VSwitch",
+           "props": {
+            "model": "onlyonce",
+            "label": "立即运行一次"
+           }
+          }
+         ]
+        },
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12,
+          "md": 4
+         },
+         "content": [
+          {
+           "component": "VTextField",
+           "props": {
+            "model": "cron",
+            "label": "定时任务周期",
+            "placeholder": "30 4 * * *"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "component": "VRow",
+       "content": [
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12,
+          "md": 12
+         },
+         "content": [
+          {
+           "component": "VTextarea",
+           "props": {
+            "model": "file_urls",
+            "rows": 6,
+            "label": "远程文件地址（一行一个）",
+            "placeholder": "如果是Github文件地址请注意填写包含raw的! 这个才是文件地址，其他的是这个文件的页面地址"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "component": "VRow",
+       "content": [
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12
+         },
+         "content": [
+          {
+           "component": "VAlert",
+           "props": {
+            "type": "success",
+            "variant": "tonal",
+            "text": "可自己创建分享地址（支持Github及Etherpad），Github需要raw的源文件地址，文件格式与系统中配置格式一致即可。"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "component": "VRow",
+       "content": [
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 12
+         },
+         "content": [
+          {
+           "component": "VAlert",
+           "props": {
+            "type": "info",
+            "variant": "tonal",
+            "text": "以下共享识别词由第三方审核维护，推荐使用：https://raw.githubusercontent.com/Putarku/MoviePilot-Help/main/Words/TV.txt、https://raw.githubusercontent.com/Putarku/MoviePilot-Help/main/Words/anime.txt"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "model": {
+    "enable": false,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "https://raw.githubusercontent.com/Putarku/MoviePilot-Help/main/Words/TV.txt\nhttps://raw.githubusercontent.com/Putarku/MoviePilot-Help/main/Words/anime.txt"
+   },
+   "services": [
+    {
+     "id": "RemoteIdentifiers",
+     "name": "获取远端识别词",
+     "trigger": "cron[month='*', day='*', day_of_week='*', hour='4', minute='30']"
+    }
+   ]
+  },
+  "USyncIdentifiers": {
+   "manifest": {
+    "plugin_name": "识别词单向同步",
+    "plugin_desc": "单向同步订阅自定义识别词至全局词表",
+    "plugin_icon": "https://raw.githubusercontent.com/wikrin/MoviePilot-Plugins/main/icons/unisync_a.png",
+    "plugin_version": "1.0.0",
+    "plugin_author": "Attente",
+    "author_url": "https://github.com/wikrin",
+    "plugin_order": 12,
+    "auth_level": 1
+   },
+   "form": [
+    {
+     "component": "VForm",
+     "content": [
+      {
+       "component": "VRow",
+       "content": [
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 6,
+          "md": 3
+         },
+         "content": [
+          {
+           "component": "VSwitch",
+           "props": {
+            "model": "enabled",
+            "label": "启用插件"
+           }
+          }
+         ]
+        },
+        {
+         "component": "VCol",
+         "props": {
+          "cols": 6,
+          "md": 3
+         },
+         "content": [
+          {
+           "component": "VSwitch",
+           "props": {
+            "model": "onlyonce",
+            "label": "立即运行一次"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "model": {
+    "enabled": false,
+    "onlyonce": false
+   },
+   "services": []
+  }
+ },
+ "scenarios": [
+  {
+   "name": "共享：接在手写的后面，更新时换掉",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt\n \n  http://words.example/anime.txt  "
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\n \n  http://words.example/anime.txt  "
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\n \n  http://words.example/anime.txt  "
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "第 <> 集 >> EP+12\n新增一行"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\n \n  http://words.example/anime.txt  "
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "第 <> 集 >> EP+12",
+       "新增一行",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\n \n  http://words.example/anime.txt  "
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：不过滤空行",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": false,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "",
+       "第 <> 集 >> EP+12",
+       "",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": false,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "",
+       "第 <> 集 >> EP+12",
+       "",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": false,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：没有设置过识别词",
+   "plugin": "RemoteIdentifiers",
+   "words": null,
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：清单与 Etherpad",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/list.json\nhttp://pad.example/etherpad/p/Words"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/list.json": {
+     "status": 200,
+     "body": "{\"剧集\": \"http://words.example/TV.txt\", \"动画\": \" http://words.example/anime.txt \"}"
+    },
+    "http://pad.example/etherpad/p/Words/export/txt": {
+     "status": 200,
+     "body": "来自便笺"
+    },
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则",
+       "来自便笺"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json\nhttp://pad.example/etherpad/p/Words"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://pad.example/etherpad/p/Words/export/txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：下载失败时不动",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 404,
+        "body": "没有"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 503,
+        "body": "busy"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "try again later"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "<!-- --><!doctype html><p>登录</p>"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "恢复"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "恢复"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：一个地址失败就都不写",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/anime.txt": {
+        "status": 404,
+        "body": "没有"
+       },
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "改过的一行"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 动画",
+       "旧名 => 新名 && 第 <> 集 >> EP-1",
+       "[坏的(正则"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt\nhttp://words.example/anime.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/anime.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：清单写错时不动",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/list.json"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/list.json": {
+     "status": 200,
+     "body": "{\"\\u5267\\u96c6\": \"http://words.example/TV.txt\"}"
+    },
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/list.json": {
+        "status": 200,
+        "body": "[]"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/list.json": {
+        "status": 200,
+        "body": "不是 JSON"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/list.json": {
+        "status": 200,
+        "body": "{\"\\u5267\\u96c6\": 1}"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/list.json": {
+        "status": 200,
+        "body": "{\"\\u5267\\u96c6\": \" \"}"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       }
+      ],
+      "waits": [
+       5,
+       10
+      ],
+      "error": true,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：没有填地址时撤下",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": ""
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": ""
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": ""
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：立即运行一次",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {},
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enable": true,
+       "onlyonce": true,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "onlyonce": false,
+       "cron": "30 4 * * *",
+       "enable": true,
+       "flitter": true,
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enable": false,
+       "onlyonce": true,
+       "flitter": true,
+       "cron": "",
+       "file_urls": "http://words.example/TV.txt"
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "onlyonce": false,
+       "cron": "30 4 * * *",
+       "enable": false,
+       "flitter": true,
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：缺项与空值的旧配置",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "file_urls": "http://words.example/TV.txt",
+    "flitter": null
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "",
+       "第 <> 集 >> EP+12",
+       ""
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "file_urls": "http://words.example/TV.txt",
+       "flitter": null
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enable": true,
+       "onlyonce": true,
+       "cron": null,
+       "file_urls": "http://words.example/TV.txt"
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "",
+       "第 <> 集 >> EP+12",
+       ""
+      ],
+      "data": {},
+      "config": {
+       "onlyonce": false,
+       "cron": "30 4 * * *",
+       "enable": true,
+       "flitter": false,
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享：GitHub 令牌",
+   "plugin": "RemoteIdentifiers",
+   "words": [],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://raw.githubusercontent.com/a/b/main/w.txt\nhttp://words.example/github/w.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://raw.githubusercontent.com/a/b/main/w.txt": {
+     "status": 200,
+     "body": "一"
+    },
+    "http://words.example/github/w.txt": {
+     "status": 200,
+     "body": "二"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "一",
+       "二"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://raw.githubusercontent.com/a/b/main/w.txt\nhttp://words.example/github/w.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://raw.githubusercontent.com/a/b/main/w.txt",
+        "authorization": "Bearer contract-github-token-0000"
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/github/w.txt",
+        "authorization": "Bearer contract-github-token-0000"
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：手写在后面",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "words",
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词",
+       "后来手写的"
+      ]
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词",
+       "后来手写的"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：提到插件名的一行",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 参考 RemoteIdentifiers 的写法",
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：手工改过一行",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "words",
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02 特别篇",
+       "某组屏蔽词"
+      ]
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02 特别篇",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：大写的网页",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "<!DOCTYPE html>\n<html><body>登录</body></html>"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "<!DOCTYPE html>",
+       "<html><body>登录</body></html>"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：空内容",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\n某组屏蔽词\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": ""
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02",
+       "某组屏蔽词"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/TV.txt": {
+        "status": 200,
+        "body": "\n\n"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：清单是空的",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/list.json"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/list.json": {
+     "status": 200,
+     "body": "{\"\\u5267\\u96c6\": \"http://words.example/TV.txt\"}"
+    },
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       },
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "files",
+      "files": {
+       "http://words.example/list.json": {
+        "status": 200,
+        "body": "{}"
+       }
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/list.json"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/list.json",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：与手写的相同",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名",
+    "第 <> 集 >> EP+12"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "# 剧集\n某剧 第二季 => 某剧 S02\n\n第 <> 集 >> EP+12\n"
+    },
+    "http://words.example/anime.txt": {
+     "status": 200,
+     "body": "# 动画\n旧名 => 新名 && 第 <> 集 >> EP-1\n[坏的(正则"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "第 <> 集 >> EP+12",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "# 剧集",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "共享修正：回车换行",
+   "plugin": "RemoteIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enable": true,
+    "onlyonce": false,
+    "flitter": true,
+    "cron": "30 4 * * *",
+    "file_urls": "http://words.example/TV.txt"
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {
+    "http://words.example/TV.txt": {
+     "status": 200,
+     "body": "某剧 第二季 => 某剧 S02\r\n\r\n某组屏蔽词\r\n"
+    }
+   },
+   "steps": [
+    {
+     "step": {
+      "kind": "run"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名",
+       "#========以下识别词由 RemoteIdentifiers 插件添加========#",
+       "某剧 第二季 => 某剧 S02\r",
+       "\r",
+       "某组屏蔽词\r"
+      ],
+      "data": {},
+      "config": {
+       "enable": true,
+       "onlyonce": false,
+       "flitter": true,
+       "cron": "30 4 * * *",
+       "file_urls": "http://words.example/TV.txt"
+      },
+      "requests": [
+       {
+        "method": "GET",
+        "url": "http://words.example/TV.txt",
+        "authorization": null
+       }
+      ],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅：新增、修改、删除与完成",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "某剧 第二季 => 某剧 S02\n第 <> 集 >> EP+12",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "某剧 第二季 => 某剧 S02",
+         "第 <> 集 >> EP+12"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 2,
+      "custom_words": "某组屏蔽词",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "某组屏蔽词",
+       "某剧 第二季 => 某剧 S02",
+       "第 <> 集 >> EP+12",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "某剧 第二季 => 某剧 S02",
+         "第 <> 集 >> EP+12"
+        ],
+        "2": [
+         "某组屏蔽词"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "第 <> 集 >> EP+12\n某剧 第二季 => 某剧 S02\n新的",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "某组屏蔽词",
+       "第 <> 集 >> EP+12",
+       "某剧 第二季 => 某剧 S02",
+       "新的",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "2": [
+         "某组屏蔽词"
+        ],
+        "1": [
+         "第 <> 集 >> EP+12",
+         "某剧 第二季 => 某剧 S02",
+         "新的"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "第 <> 集 >> EP+12\n某剧 第二季 => 某剧 S02\n新的",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "某组屏蔽词",
+       "第 <> 集 >> EP+12",
+       "某剧 第二季 => 某剧 S02",
+       "新的",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "2": [
+         "某组屏蔽词"
+        ],
+        "1": [
+         "第 <> 集 >> EP+12",
+         "某剧 第二季 => 某剧 S02",
+         "新的"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 3,
+      "custom_words": null,
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "某组屏蔽词",
+       "第 <> 集 >> EP+12",
+       "某剧 第二季 => 某剧 S02",
+       "新的",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "2": [
+         "某组屏蔽词"
+        ],
+        "1": [
+         "第 <> 集 >> EP+12",
+         "某剧 第二季 => 某剧 S02",
+         "新的"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 3,
+      "custom_words": "后来才填",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "后来才填",
+       "某组屏蔽词",
+       "第 <> 集 >> EP+12",
+       "某剧 第二季 => 某剧 S02",
+       "新的",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "2": [
+         "某组屏蔽词"
+        ],
+        "1": [
+         "第 <> 集 >> EP+12",
+         "某剧 第二季 => 某剧 S02",
+         "新的"
+        ],
+        "3": [
+         "后来才填"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 2,
+      "custom_words": "某组屏蔽词",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "后来才填",
+       "第 <> 集 >> EP+12",
+       "某剧 第二季 => 某剧 S02",
+       "新的",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "第 <> 集 >> EP+12",
+         "某剧 第二季 => 某剧 S02",
+         "新的"
+        ],
+        "3": [
+         "后来才填"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "第 <> 集 >> EP+12\n某剧 第二季 => 某剧 S02\n新的",
+      "event": "SubscribeComplete"
+     },
+     "result": {
+      "words": [
+       "后来才填",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "3": [
+         "后来才填"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 3,
+      "custom_words": "后来才填",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅：没有设置过识别词",
+   "plugin": "USyncIdentifiers",
+   "words": null,
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "@global\n甲",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "@global",
+       "甲"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "@global",
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "@global\n甲",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅：停用时不处理",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {},
+      "config": {
+       "enabled": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": false
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      }
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {},
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "乙",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "乙",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅：立即运行一次",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {},
+   "data": {},
+   "subscriptions": [
+    {
+     "id": 1,
+     "custom_words": "甲\n乙"
+    },
+    {
+     "id": 2,
+     "custom_words": null
+    },
+    {
+     "id": 3,
+     "custom_words": "丙"
+    },
+    {
+     "id": 4,
+     "custom_words": ""
+    }
+   ],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enabled": true,
+       "onlyonce": true
+      }
+     },
+     "result": {
+      "words": [
+       "丙",
+       "甲",
+       "乙",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲",
+         "乙"
+        ],
+        "3": [
+         "丙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enabled": false,
+       "onlyonce": true
+      }
+     },
+     "result": {
+      "words": [
+       "丙",
+       "甲",
+       "乙",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲",
+         "乙"
+        ],
+        "3": [
+         "丙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": false,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅：接着用原来的数据",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "甲",
+    "乙",
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {
+    "FullIdentifiers": {
+     "1": [
+      "甲"
+     ],
+     "2": [
+      "乙"
+     ]
+    }
+   },
+   "subscriptions": [
+    {
+     "id": 1,
+     "custom_words": "甲"
+    },
+    {
+     "id": 2,
+     "custom_words": "乙"
+    }
+   ],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲改",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "甲改",
+       "乙",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "2": [
+         "乙"
+        ],
+        "1": [
+         "甲改"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 2,
+      "custom_words": "乙",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "甲改",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲改"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：与手写的相同",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名",
+    "最后一行"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲\n手写 => 改名",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "手写 => 改名",
+       "# 我的识别词",
+       "最后一行"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲",
+         "手写 => 改名"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "最后一行"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲\n手写 => 改名",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "手写 => 改名",
+       "# 我的识别词",
+       "最后一行"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲",
+         "手写 => 改名"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "甲\n手写 => 改名",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "最后一行"
+      ],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：没有同步过的订阅",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [
+    {
+     "id": 1,
+     "custom_words": "手写 => 改名"
+    }
+   ],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "手写 => 改名",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词"
+      ],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：空行",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "",
+    "手写 => 改名",
+    ""
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲\n\n乙\n",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "",
+       "乙",
+       "",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲",
+         "",
+         "乙",
+         ""
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "甲\n\n乙\n",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：手工又加了一遍",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "words",
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名",
+       "甲"
+      ]
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名",
+       "甲"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "甲",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：几个订阅共用一行",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "共用\n甲",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "共用",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "共用",
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 2,
+      "custom_words": "共用\n乙",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "共用",
+       "乙",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "共用",
+         "甲"
+        ],
+        "2": [
+         "共用",
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "共用\n甲",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "乙",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "2": [
+         "共用",
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 2,
+      "custom_words": "共用\n乙",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {}
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：清空识别词",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 1,
+      "custom_words": "",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "订阅修正：停用期间改动",
+   "plugin": "USyncIdentifiers",
+   "words": [
+    "# 我的识别词",
+    "手写 => 改名"
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false
+   },
+   "data": {},
+   "subscriptions": [],
+   "files": {},
+   "steps": [
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 2,
+      "custom_words": "乙",
+      "event": "SubscribeAdded"
+     },
+     "result": {
+      "words": [
+       "乙",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ],
+        "2": [
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enabled": false,
+       "onlyonce": false
+      }
+     },
+     "result": {
+      "words": [
+       "乙",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ],
+        "2": [
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": false,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": false
+     }
+    },
+    {
+     "step": {
+      "kind": "subscribe",
+      "id": 1,
+      "custom_words": "甲改",
+      "event": "SubscribeModified"
+     },
+     "result": {
+      "words": [
+       "乙",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ],
+        "2": [
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": false,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": false
+     }
+    },
+    {
+     "step": {
+      "kind": "end",
+      "id": 2,
+      "custom_words": "乙",
+      "event": "SubscribeDeleted"
+     },
+     "result": {
+      "words": [
+       "乙",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲"
+        ],
+        "2": [
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": false,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": false
+     }
+    },
+    {
+     "step": {
+      "kind": "config",
+      "config": {
+       "enabled": true,
+       "onlyonce": true
+      }
+     },
+     "result": {
+      "words": [
+       "甲改",
+       "乙",
+       "甲",
+       "# 我的识别词",
+       "手写 => 改名"
+      ],
+      "data": {
+       "FullIdentifiers": {
+        "1": [
+         "甲改"
+        ],
+        "2": [
+         "乙"
+        ]
+       }
+      },
+      "config": {
+       "enabled": true,
+       "onlyonce": false
+      },
+      "requests": [],
+      "waits": [],
+      "error": false,
+      "enabled": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -2161,6 +2161,64 @@ def _check_plugin() -> list[str]:
     return errors
 
 
+def _check_download_tag() -> list[str]:
+    """download_tag/（工单 #99）：计数同 meta 一致，每种会改动下载器的请求都有样例，只有合成域名与 passkey。"""
+    documents = {}
+    for name in ("scenarios.json", "config.json"):
+        path = ROOT / "download_tag" / name
+        if not path.is_file():
+            return [f"缺少 contracts/download_tag/{name}"]
+        text = path.read_text(encoding="utf-8")
+        documents[name] = (text, json.loads(text))
+    errors: list[str] = []
+    text, document = documents["scenarios.json"]
+    scenarios = document["scenarios"]
+    requests = [item for scene in scenarios for part in [scene["init"], *scene["steps"]] for item in part["requests"]]
+    if document["meta"].get("scenarios") != len(scenarios) or document["meta"].get("requests") != len(requests):
+        errors.append("download_tag/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("download_tag/scenarios.json 有重复名称")
+    for path in ("addTags", "removeTags", "deleteTags", "setCategory", "createCategory"):
+        if not any(item["path"] == f"torrents/{path}" for item in requests):
+            errors.append(f"download_tag/scenarios.json 没有 torrents/{path} 的样例")
+    if set(re.findall(r"passkey=([^\"&]*)", text)) - {"contract-passkey"}:
+        errors.append("download_tag/scenarios.json 含有合成值以外的 passkey")
+    _, document = documents["config.json"]
+    for key in ("attributes", "configs", "mappings", "cache_keys", "form"):
+        if not document.get(key):
+            errors.append(f"download_tag/config.json 没有 {key}")
+    return errors
+
+
+def _check_plugin_identifiers() -> list[str]:
+    """plugin_identifiers/（工单 #101）：场景与步数同 meta 一致，每一步都有结果，写明插件来源，地址与令牌都是合成的。"""
+    path = ROOT / "plugin_identifiers" / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/plugin_identifiers/scenarios.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    meta, scenarios = document["meta"], document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get("steps") != len(steps):
+        errors.append("plugin_identifiers/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("plugin_identifiers/scenarios.json 有重复名称")
+    if any("result" not in step for step in steps):
+        errors.append("plugin_identifiers/scenarios.json 有没有结果的步骤")
+    plugins = {"RemoteIdentifiers", "USyncIdentifiers"}
+    sources = meta.get("plugins") or {}
+    if set(sources) != plugins or any(not re.fullmatch("[0-9a-f]{40}", item.get("sha", "")) for item in sources.values()):
+        errors.append("plugin_identifiers/scenarios.json 没有写明两件插件的来源提交")
+    if set(document["plugins"]) != plugins or {scene["plugin"] for scene in scenarios} != plugins:
+        errors.append("plugin_identifiers/scenarios.json 缺少插件")
+    requests = [request for step in steps for request in step["result"]["requests"]]
+    if not {request["authorization"] for request in requests} <= {None, f"Bearer {document['token']}"} or not document["token"].startswith("contract-"):
+        errors.append("plugin_identifiers/scenarios.json 含有合成值以外的令牌")
+    if any(not re.match(r"http://((words|pad)\.example|raw\.githubusercontent\.com/a/b)/", request["url"]) for request in requests):
+        errors.append("plugin_identifiers/scenarios.json 含有合成值以外的地址")
+    return errors
+
+
 def _check_subscribe_group() -> list[str]:
     """subscribe_group/（工单 #100）：计数同 meta 一致，八个字段都有写入的样例，两种事件都有不写的样例，只有合成域名。"""
     documents = {}
@@ -2434,6 +2492,8 @@ def main() -> int:
     errors.extend(_check_interaction())
     errors.extend(_check_mcp())
     errors.extend(_check_plugin())
+    errors.extend(_check_download_tag())
+    errors.extend(_check_plugin_identifiers())
     errors.extend(_check_subscribe_group())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())

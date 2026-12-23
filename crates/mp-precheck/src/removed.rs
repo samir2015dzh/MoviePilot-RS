@@ -33,20 +33,20 @@ const SERVICES: [(&str, &str, &[&str], &str); 4] = [
 /// 已经去掉的元数据来源（#20）。
 const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 
-/// 已经做成内置功能的插件，配置与数据接着用。
-const BUILT_IN_PLUGINS: &[&str] = &[
-    "SubscribeGroup", // #100
+/// 已经做成内置功能的插件，切换后直接可用。
+const BUILTIN_PLUGINS: &[&str] = &[
+    "DownloadSiteTag",   // #99
+    "RemoteIdentifiers", // #101
+    "SubscribeGroup",    // #100
+    "USyncIdentifiers",  // #101
 ];
-/// 计划做成内置功能的插件（#99 到 #105）。做好一个就移到 [`BUILT_IN_PLUGINS`]。
+/// 计划做成内置功能的插件（#99 到 #105）。做好以后移到 [`BUILTIN_PLUGINS`]。
 const PLANNED_PLUGINS: &[&str] = &[
     "AutoSignIn",
-    "DownloadSiteTag",
     "DownloaderHelper",
     "EpisodeGroupMeta",
-    "RemoteIdentifiers",
     "SiteRefresh",
     "SiteStatistic",
-    "USyncIdentifiers",
 ];
 /// 切换稳定后才做的插件（#107）。
 const LATER_PLUGINS: [&str; 1] = ["AIRecognizerEnhancer"];
@@ -112,10 +112,10 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             .join("、")
     };
     let known = |ids: &[&str], id: &String| ids.contains(&id.as_str());
-    let (built_in, rest): (Vec<_>, Vec<_>) =
-        installed.iter().partition(|id| known(BUILT_IN_PLUGINS, id));
     let (planned, rest): (Vec<_>, Vec<_>) =
-        rest.into_iter().partition(|id| known(PLANNED_PLUGINS, id));
+        installed.iter().partition(|id| known(PLANNED_PLUGINS, id));
+    let (builtin, rest): (Vec<_>, Vec<_>) =
+        rest.into_iter().partition(|id| known(BUILTIN_PLUGINS, id));
     let (later, gone): (Vec<_>, Vec<_>) =
         rest.into_iter().partition(|id| known(&LATER_PLUGINS, id));
     if !gone.is_empty() {
@@ -145,10 +145,10 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             "对照所用版本的发布说明确认；没有做好的切换后暂时不可用",
         );
     }
-    if !built_in.is_empty() {
+    if !builtin.is_empty() {
         item.info(format!(
-            "这些插件已经是 Rust 版的内置功能，切换后沿用原来的配置和数据，不用处理：{}",
-            list(built_in)
+            "这些插件已经是 Rust 版的内置功能，切换后可用，设置与数据直接沿用：{}",
+            list(builtin)
         ));
     }
 }

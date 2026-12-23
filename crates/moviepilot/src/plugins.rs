@@ -1,6 +1,10 @@
 //! 内置插件的装配（工单 #98）：登记表、宿主能力，以及随站点认证等级加载或停下插件。
 //!
-//! 新增内置插件时在 [`registrations`] 里加一行，步骤见 `mp-plugin` 的说明。
+//! 新增内置插件时在 `plugins/` 里加一个文件，再在 [`registrations`] 里加一行，步骤见 `mp-plugin` 的说明。
+
+mod downloadtag;
+mod identifiers;
+mod subscribegroup;
 
 use std::sync::Arc;
 
@@ -8,28 +12,36 @@ use jiff::tz::TimeZone;
 use mp_api::AppState;
 use mp_api::interaction::Interaction;
 use mp_auth::service::AuthService;
+use mp_download::DownloaderRuntime;
 use mp_message::system::SystemMessage;
 use mp_message::{Message, MessageService, RenderContext};
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
 use mp_plugin::{Host, PluginStore, Registration};
-use mp_plugin_subscribegroup::host::ChainCategories;
 use mp_recognize::ChainHandle;
 use mp_resource::SiteResources;
 use mp_runtime::event::{BoxFuture, EventBus};
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use tokio::sync::watch;
 
-/// 编译进程序的插件；次序即 Python 里同一事件的处理次序。
-pub fn registrations(auth: &Arc<AuthService>, chain: &ChainHandle) -> Vec<Registration> {
-    vec![subscribe_group(auth, chain)]
+/// 内置插件要用到的运行时。
+pub struct Runtimes<'a> {
+    pub state: &'a AppState,
+    pub auth: &'a Arc<AuthService>,
+    pub downloader: &'a DownloaderRuntime,
+    pub chain: &'a ChainHandle,
+    pub resources: Option<&'a SiteResources>,
 }
 
-/// 订阅规则自动填充（#100）。
-fn subscribe_group(auth: &Arc<AuthService>, chain: &ChainHandle) -> Registration {
-    mp_plugin_subscribegroup::registration(mp_plugin_subscribegroup::Deps {
-        pool: auth.pool().clone(),
-        categories: Arc::new(ChainCategories(chain.clone())),
-    })
+/// 编译进程序的插件；次序即 Python 里同一事件的处理次序。每个插件怎样接到业务写在各自的文件里。
+pub fn registrations(runtimes: &Runtimes<'_>) -> Vec<Registration> {
+    [
+        vec![downloadtag::registration(runtimes)],
+        identifiers::registrations(runtimes),
+        vec![subscribegroup::registration(runtimes)],
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// 插件用到的宿主能力。
