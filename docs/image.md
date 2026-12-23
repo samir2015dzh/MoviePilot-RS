@@ -198,7 +198,9 @@ docker exec <容器> moviepilot database list
 本机构建：
 
 ```bash
-# 先在前端仓里 yarn --frozen-lockfile && yarn build
+# 先在前端仓里编译，并写上版本号（少了它 doctor 会报前端资源缺失）
+yarn --frozen-lockfile && yarn build && jq -r '"v" + .version' package.json > dist/version.txt
+# 再在本仓库里构建
 docker buildx build -f docker/Dockerfile -t moviepilot-rs:local --build-context frontend=<前端仓>/dist .
 docker/selftest.sh moviepilot-rs:local
 ```
