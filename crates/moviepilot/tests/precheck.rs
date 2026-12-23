@@ -470,6 +470,7 @@ async fn fill_with_problems(db: &TestDb, media: &str) {
             "SiteRefresh",
             "SomePlugin",
             "AIRecognizerEnhancer",
+            "DownloaderHelper",
             "DownloadSiteTag",
             "SiteStatistic",
             "USyncIdentifiers",
@@ -701,7 +702,7 @@ async fn every_problem_is_listed_without_any_secret() {
             "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
-            "切换后可用，设置与数据直接沿用：AutoSignIn、DownloadSiteTag、RemoteIdentifiers、SiteRefresh、SiteStatistic、SubscribeGroup、USyncIdentifiers",
+            "切换后可用，设置与数据直接沿用：AutoSignIn、DownloadSiteTag、DownloaderHelper、RemoteIdentifiers、SiteRefresh、SiteStatistic、SubscribeGroup、USyncIdentifiers",
         ],
     );
 }
