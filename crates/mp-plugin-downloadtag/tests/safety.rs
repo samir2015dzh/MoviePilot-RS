@@ -559,3 +559,56 @@ async fn category_is_opt_in() {
     assert!(!paths(&h.requests()).contains(&"torrents/setCategory"));
     h.finish().await;
 }
+
+/// 设置分类失败又新建不了时，这个任务保持原样，已有的分类定义不动，其余任务照常。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn category_failure_leaves_the_task_alone() {
+    let qb = Qb {
+        torrents: vec![torrent(1, "", ""), torrent(2, "", "")],
+        categories: owned(&["电影"]),
+        fail: vec![("torrents/setCategory".to_owned(), 1, 409)],
+        ..Qb::default()
+    };
+    let history = vec![record(1, "电影一", "电影"), record(2, "电影二", "电影")];
+    let settings =
+        config(json!({"enabled_category": true, "enabled_tag": false, "enabled_media_tag": false}));
+    let h = harness("catfail", qb, settings, history).await;
+    h.run(BACKFILL).await;
+    let requests = h.requests();
+    let created = requests
+        .iter()
+        .filter(|item| item["path"] == "torrents/createCategory")
+        .count();
+    assert_eq!(created, 1);
+    assert_eq!(h.client(NAME).qb().torrent(&hash(1))["category"], "");
+    assert_eq!(h.client(NAME).qb().torrent(&hash(2))["category"], "电影");
+    assert_eq!(h.client(NAME).qb().categories, ["电影"]);
+    h.finish().await;
+}
+
+/// 没有选择的下载器一个请求都不发，标签相同也不受影响。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn other_downloaders_are_untouched() {
+    let qb = || Qb {
+        torrents: vec![torrent(1, "", "")],
+        tags: owned(&["乙站"]).into_iter().collect(),
+        ..Qb::default()
+    };
+    let setup = Setup {
+        clients: vec![
+            (NAME.to_owned(), qb(), true),
+            ("下载器二".to_owned(), qb(), true),
+        ],
+        sites: sites(),
+        config: config(json!({"enabled_del_tags": true, "enabled_media_tag": false})),
+        ..Setup::default()
+    };
+    let h = Harness::new("untouched", setup).await;
+    h.run(BACKFILL).await;
+    h.run(CLEAN).await;
+    let requests = h.requests();
+    assert!(requests.iter().all(|item| item["client"] == NAME));
+    assert!(!h.client(NAME).qb().tags.contains("乙站"));
+    assert!(h.client("下载器二").qb().tags.contains("乙站"));
+    h.finish().await;
+}

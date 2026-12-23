@@ -4,7 +4,8 @@
 
 mod support;
 
-use std::sync::Arc;
+use std::fmt::Write as _;
+use std::sync::{Arc, Mutex};
 
 use mp_plugin_downloadtag::host::{ResourceSites, Sites};
 use serde_json::{Value, json};
@@ -239,4 +240,62 @@ async fn no_site_resources_means_no_sites() {
     assert_eq!(sites.names().await, Ok(Vec::new()));
     assert_eq!(sites.name_of("alpha.example").await, Ok(None));
     let _: Arc<dyn Sites> = Arc::new(sites);
+}
+
+/// 收集日志文字。
+#[derive(Clone, Default)]
+struct Captured(Arc<Mutex<String>>);
+
+impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Captured {
+    fn on_event(&self, event: &tracing::Event<'_>, _: tracing_subscriber::layer::Context<'_, S>) {
+        struct Text(String);
+        impl tracing::field::Visit for Text {
+            fn record_debug(&mut self, field: &tracing::field::Field, value: &dyn std::fmt::Debug) {
+                write!(self.0, "{}={value:?} ", field.name()).expect("写入");
+            }
+        }
+        let mut text = Text(String::new());
+        event.record(&mut text);
+        self.0.lock().expect("锁").push_str(&text.0);
+    }
+}
+
+/// Tracker 地址里的 passkey 与下载器密码不进日志，也不写进插件数据。
+#[tokio::test]
+async fn credentials_stay_out_of_the_logs() {
+    use tracing_subscriber::layer::SubscriberExt as _;
+
+    let captured = Captured::default();
+    let _guard =
+        tracing::subscriber::set_default(tracing_subscriber::registry().with(captured.clone()));
+    let mut tasks: Vec<Value> = (0..4).map(torrent).collect();
+    for (task, host) in tasks.iter_mut().zip([
+        "tracker.alpha.example",
+        "none.example",
+        "[bad",
+        "tracker.alpha.example",
+    ]) {
+        task["trackers"][0]["url"] =
+            json!(format!("https://{host}/announce?passkey=secret-passkey"));
+    }
+    let settings = config(
+        json!({"enabled_del_tags": true, "enabled_media_tag": true, "enabled_media_recognize": true, "enabled_category": true}),
+    );
+    let mut setup = setup(tasks, settings);
+    setup.clients[0].1.fail = vec![
+        ("torrents/addTags".to_owned(), 1, 409),
+        ("torrents/trackers".to_owned(), 1, 500),
+    ];
+    let h = Harness::new("secrets", setup).await;
+    h.run(BACKFILL).await;
+    let data = h.data().await.to_string();
+    h.finish().await;
+    let logs = captured.0.lock().expect("锁").clone();
+    assert!(logs.contains("补全任务的标签与分类完成"), "{logs}");
+    for text in [&logs, &data] {
+        assert!(
+            !text.contains("secret-passkey") && !text.contains("contract-password"),
+            "{text}"
+        );
+    }
 }
