@@ -2245,6 +2245,37 @@ def _check_site_statistic() -> list[str]:
     return errors
 
 
+def _check_subscribe_group() -> list[str]:
+    """subscribe_group/（工单 #100）：计数同 meta 一致，八个字段都有写入的样例，两种事件都有不写的样例，只有合成域名。"""
+    documents = {}
+    for name in ("scenarios.json", "config.json"):
+        path = ROOT / "subscribe_group" / name
+        if not path.is_file():
+            return [f"缺少 contracts/subscribe_group/{name}"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    document = documents["scenarios.json"]
+    scenarios = document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if document["meta"].get("scenarios") != len(scenarios) or document["meta"].get("steps") != len(steps):
+        errors.append("subscribe_group/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("subscribe_group/scenarios.json 有重复名称")
+    written = {field for step in steps for item in step["history"] for field in json.loads(item["content"])}
+    for field in ("include", "exclude", "sites", "filter_groups", "resolution", "quality", "effect", "save_path"):
+        if field not in written:
+            errors.append(f"subscribe_group/scenarios.json 没有写入 {field} 的样例")
+    for event in ("SubscribeAdded", "DownloadAdded"):
+        if not any(step["event"] == event and not step["history"] for step in steps):
+            errors.append(f"subscribe_group/scenarios.json 没有 {event} 不写入的样例")
+    if any(not site["domain"].endswith(".example") for site in document["sites"]):
+        errors.append("subscribe_group/scenarios.json 含有合成值以外的站点域名")
+    for key in ("attributes", "configs", "texts", "pages", "form"):
+        if not documents["config.json"].get(key):
+            errors.append(f"subscribe_group/config.json 没有 {key}")
+    return errors
+
+
 _PLUGIN_ROUTES = (
     ("GET", ""), ("GET", "installed"), ("GET", "runtime"), ("GET", "sidebar_nav"), ("GET", "remotes"), ("GET", "dashboard/meta"),
     ("GET", "[A-Z][a-z]+"), ("PUT", "[A-Z][a-z]+"), ("GET", "form/[^/]+"), ("GET", "page/[^/]+"), ("GET", "dashboard/[A-Z][^/]+"),
@@ -2490,6 +2521,7 @@ def main() -> int:
     errors.extend(_check_download_tag())
     errors.extend(_check_plugin_identifiers())
     errors.extend(_check_site_statistic())
+    errors.extend(_check_subscribe_group())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())

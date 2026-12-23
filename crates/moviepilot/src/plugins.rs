@@ -5,6 +5,7 @@
 mod downloadtag;
 mod identifiers;
 mod sitestatistic;
+mod subscribegroup;
 
 use std::sync::Arc;
 
@@ -38,6 +39,7 @@ pub fn registrations(runtimes: &Runtimes<'_>) -> Vec<Registration> {
         vec![downloadtag::registration(runtimes)],
         identifiers::registrations(runtimes),
         vec![sitestatistic::registration(runtimes)],
+        vec![subscribegroup::registration(runtimes)],
     ]
     .into_iter()
     .flatten()

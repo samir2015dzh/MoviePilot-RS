@@ -1,0 +1,5004 @@
+{
+ "meta": {
+  "generator": "scripts/export_subscribe_group_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugin": {
+   "repo": "thsrite/MoviePilot-Plugins",
+   "sha": "becff730f4ceb4f5140c5344f4d86a25690ead10",
+   "path": "plugins.v3/subscribegroup",
+   "version": "3.0.0"
+  },
+  "scenarios": 49,
+  "steps": 54
+ },
+ "sites": [
+  {
+   "id": 1,
+   "name": "观众",
+   "domain": "alpha.example",
+   "url": "https://alpha.example/",
+   "is_active": true
+  },
+  {
+   "id": 2,
+   "name": "红叶PT",
+   "domain": "beta.example",
+   "url": "https://beta.example/",
+   "is_active": true
+  },
+  {
+   "id": 3,
+   "name": "停用站",
+   "domain": "gamma.example",
+   "url": "https://gamma.example/",
+   "is_active": false
+  }
+ ],
+ "groups": [
+  {
+   "name": "组一",
+   "rule_string": "4K",
+   "media_type": "",
+   "category": ""
+  },
+  {
+   "name": "组二",
+   "rule_string": "1080P",
+   "media_type": "",
+   "category": ""
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "添加：空字段全部填上",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (2024)"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (2024)\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：分类名忽略大小写与空格",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category: ANIME #quality:remux"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": " anime "
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": "Remux",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置  anime ",
+       "content": "{\"quality\": \"Remux\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：电影",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电影",
+     "season": null,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电影",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "电影分类"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": "Remux",
+       "effect": null,
+       "save_path": "/电影"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 电影分类",
+       "content": "{\"quality\": \"Remux\", \"save_path\": \"/\\u7535\\u5f71\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：路径里的名称没有年份",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": null,
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (None)"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (None)\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：只写规则里有的字段",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract",
+     "include": "我的",
+     "exclude": "不要",
+     "sites": [
+      2
+     ],
+     "filter_groups": [
+      "组一"
+     ],
+     "resolution": "720p",
+     "quality": null,
+     "effect": "SDR",
+     "save_path": "/我的"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "只有质量"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "我的",
+       "exclude": "不要",
+       "sites": [
+        2
+       ],
+       "filter_groups": [
+        "组一"
+       ],
+       "resolution": "720p",
+       "quality": "Blu-?Ray",
+       "effect": "SDR",
+       "save_path": "/我的"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 只有质量",
+       "content": "{\"quality\": \"Blu-?Ray\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：自己填的字段",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract",
+     "include": "我的",
+     "exclude": "不要",
+     "sites": [
+      2
+     ],
+     "filter_groups": [
+      "组一"
+     ],
+     "resolution": "720p",
+     "quality": "HDTV",
+     "effect": "SDR",
+     "save_path": "/我的"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (2024)"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (2024)\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：默认设置带来的字段",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract",
+     "include": "默认",
+     "quality": "WEB-?DL|WEB-?RIP",
+     "sites": [
+      1
+     ]
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1
+    ],
+    "DefaultTvSubscribeConfig": {
+     "include": "默认",
+     "quality": "WEB-?DL|WEB-?RIP",
+     "sites": [
+      1
+     ]
+    }
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (2024)"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (2024)\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：分类没有规则",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "纪录片"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：开关关着",
+   "config": {
+    "enabled": true,
+    "category": false,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：没有规则",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": ""
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：订阅不存在",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 9,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧9",
+       "media_source": "themoviedb",
+       "media_id": "109",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：事件缺内容",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    },
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "mediainfo": {
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：识别出分类",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {
+    "101": "日番"
+   },
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": null
+      }
+     },
+     "recognized": [
+      [
+       "电视剧",
+       "themoviedb",
+       "101"
+      ]
+     ],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (2024)"
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (2024)\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：识别到了但没有分类",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {
+    "101": ""
+   },
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": ""
+      }
+     },
+     "recognized": [
+      [
+       "电视剧",
+       "themoviedb",
+       "101"
+      ]
+     ],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：没有媒体身份",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {
+    "101": "日番"
+   },
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "",
+       "category": null
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：类型不认识",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {
+    "101": "日番"
+   },
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "综艺",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": null
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "添加：两个订阅各记一条历史",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    },
+    {
+     "id": 2,
+     "name": "合成剧2",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "日番"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (2024)"
+      },
+      {
+       "id": 2,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (2024)\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    },
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 2,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧2",
+       "media_source": "themoviedb",
+       "media_id": "102",
+       "category": "只有质量"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": ".*(CR.*简繁|简繁英)",
+       "exclude": "预告",
+       "sites": [
+        1,
+        2
+       ],
+       "filter_groups": [
+        "组二",
+        "组一"
+       ],
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR",
+       "save_path": "/媒体/合成剧1 (2024)"
+      },
+      {
+       "id": 2,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": "Blu-?Ray",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 日番",
+       "content": "{\"include\": \".*(CR.*\\u7b80\\u7e41|\\u7b80\\u7e41\\u82f1)\", \"exclude\": \"\\u9884\\u544a\", \"sites\": [1, 2], \"filter_groups\": [\"\\u7ec4\\u4e8c\", \"\\u7ec4\\u4e00\"], \"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR\", \"save_path\": \"/\\u5a92\\u4f53/\\u5408\\u6210\\u52671 (2024)\"}",
+       "time": "TIME"
+      },
+      {
+       "name": "合成剧2",
+       "type": "二级分类自定义配置 只有质量",
+       "content": "{\"quality\": \"Blu-?Ray\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：空字段全部填上",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：重复投递",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    },
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": "BluRay",
+        "resource_effect": null,
+        "resource_team": null,
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 2,
+        "title": "Synthetic.Show.S01E01.1080p.BluRay.x264-Other",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：已填的不动",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract",
+     "include": "我的",
+     "resolution": "720p",
+     "sites": [
+      2
+     ]
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "我的",
+       "exclude": null,
+       "sites": [
+        2
+       ],
+       "filter_groups": null,
+       "resolution": "720p",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"quality\": \"WEB-?DL|WEB-?RIP\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：全部已填",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract",
+     "include": "我的",
+     "exclude": "不要",
+     "sites": [
+      2
+     ],
+     "filter_groups": [
+      "组一"
+     ],
+     "resolution": "720p",
+     "quality": "HDTV",
+     "effect": "SDR",
+     "save_path": "/我的"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "我的",
+       "exclude": "不要",
+       "sites": [
+        2
+       ],
+       "filter_groups": [
+        "组一"
+       ],
+       "resolution": "720p",
+       "quality": "HDTV",
+       "effect": "SDR",
+       "save_path": "/我的"
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：空串与空列表算没填",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract",
+     "include": "",
+     "quality": "",
+     "resolution": "",
+     "effect": "",
+     "sites": []
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "",
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：只勾选制作组",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "制作组"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"include\": \"ADWeb\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：没有勾选",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：旧配置是一段文字",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": "分辨率,站点",
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：开关关着",
+   "config": {
+    "enabled": false,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：没有下载历史",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000005",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：历史没有媒体身份",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：电影",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电影",
+     "season": null,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": null,
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：订阅是电影",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电影",
+     "season": null,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": null,
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：以前处理过",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {
+    "history_handle": [
+     "电视剧:tmdb:101"
+    ]
+   },
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：单季只填这一季",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    },
+    {
+     "id": 2,
+     "name": "合成剧2",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 2,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      },
+      {
+       "id": 2,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：多季都填",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    },
+    {
+     "id": 2,
+     "name": "合成剧2",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 2,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01-S02",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      },
+      {
+       "id": 2,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      },
+      {
+       "name": "合成剧2",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：季号对不上",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S03",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：后面的季不再填",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    },
+    {
+     "id": 2,
+     "name": "合成剧2",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 2,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧2",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S02",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      },
+      {
+       "id": 2,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    },
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000002",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      },
+      {
+       "id": 2,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：站点不在订阅范围",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 2,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：订阅范围是文字编号",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     "2"
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 2,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        2
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\", \"sites\": [2]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：没有设置订阅范围",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {},
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：没有站点编号",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": null,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"ADWeb\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：标题里什么都没有",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": null,
+        "resource_type": null,
+        "resource_effect": null,
+        "resource_team": null,
+        "customization": null
+       },
+       "torrent_info": {
+        "site": null,
+        "title": "Synthetic Show S01E01",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [],
+     "history_handle": []
+    }
+   ]
+  },
+  {
+   "name": "下载：占位符加制作组",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": "简繁"
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.简繁.1080p.WEB-DL.H.264-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "简繁.+ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"\\u7b80\\u7e41.+ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：只有占位符",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": null,
+        "resource_effect": null,
+        "resource_team": null,
+        "customization": "简繁"
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.简繁.1080p",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "简繁",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "1080[pi]|x1080",
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"1080[pi]|x1080\", \"include\": \"\\u7b80\\u7e41\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：蓝光重灌",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": "UHD BluRay REMUX",
+        "resource_effect": null,
+        "resource_team": "CHD",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.1080p.UHD.BluRay.REMUX.HEVC-CHD",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "CHD",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "1080[pi]|x1080",
+       "quality": "UHD|UltraHD",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"1080[pi]|x1080\", \"quality\": \"UHD|UltraHD\", \"include\": \"CHD\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：特效 HDR10",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": "HDR10",
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.HDR10.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "[\\s.]+HDR[\\s.]+|HDR10|HDR10\\+",
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"[\\\\s.]+HDR[\\\\s.]+|HDR10|HDR10\\\\+\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：特效次序与标题相反",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": "HDR DV",
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.DV.HDR.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": "HDR DV",
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"effect\": \"HDR DV\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：联合制作组",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": null,
+        "resource_effect": null,
+        "resource_team": "ANi@LoliHouse",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "[ANi&LoliHouse] Synthetic Show - 01 [1080p]",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ANi@LoliHouse",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "1080[pi]|x1080",
+       "quality": null,
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"1080[pi]|x1080\", \"include\": \"ANi@LoliHouse\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：制作组有特殊字符",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "A+B",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.1080p.WEB-DL.H.264-A+B",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "A+B",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"A+B\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "下载：占位符不在标题里",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "1080p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": "内封"
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.1080p.WEB-DL.H.264-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "内封.+ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "1080[pi]|x1080",
+       "quality": "WEB-?DL|WEB-?RIP",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"1080[pi]|x1080\", \"quality\": \"WEB-?DL|WEB-?RIP\", \"include\": \"\\u5185\\u5c01.+ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "添加后又下载",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "data": {},
+   "subscribes": [
+    {
+     "id": 1,
+     "name": "合成剧1",
+     "year": "2024",
+     "type": "电视剧",
+     "season": 1,
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "state": "R",
+     "username": "contract"
+    }
+   ],
+   "downloads": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "合成剧1",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "seasons": "S01",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "system": {
+    "RssSites": [
+     1,
+     2
+    ]
+   },
+   "categories": {},
+   "steps": [
+    {
+     "event": "SubscribeAdded",
+     "data": {
+      "subscribe_id": 1,
+      "username": "contract",
+      "mediainfo": {
+       "type": "电视剧",
+       "title": "合成剧1",
+       "media_source": "themoviedb",
+       "media_id": "101",
+       "category": "只有质量"
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": null,
+       "exclude": null,
+       "sites": null,
+       "filter_groups": null,
+       "resolution": null,
+       "quality": "Blu-?Ray",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 只有质量",
+       "content": "{\"quality\": \"Blu-?Ray\"}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": []
+    },
+    {
+     "event": "DownloadAdded",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "context": {
+       "meta_info": {
+        "resource_pix": "2160p",
+        "resource_type": "WEB-DL",
+        "resource_effect": null,
+        "resource_team": "ADWeb",
+        "customization": null
+       },
+       "torrent_info": {
+        "site": 1,
+        "title": "Synthetic.Show.S01E01.2160p.WEB-DL.H.265-ADWeb",
+        "description": null
+       }
+      }
+     },
+     "recognized": [],
+     "subscribes": [
+      {
+       "id": 1,
+       "include": "ADWeb",
+       "exclude": null,
+       "sites": [
+        1
+       ],
+       "filter_groups": null,
+       "resolution": "4K|2160p|x2160",
+       "quality": "Blu-?Ray",
+       "effect": null,
+       "save_path": null
+      }
+     ],
+     "history": [
+      {
+       "name": "合成剧1",
+       "type": "二级分类自定义配置 只有质量",
+       "content": "{\"quality\": \"Blu-?Ray\"}",
+       "time": "TIME"
+      },
+      {
+       "name": "合成剧1",
+       "type": "种子下载自定义配置",
+       "content": "{\"resolution\": \"4K|2160p|x2160\", \"include\": \"ADWeb\", \"sites\": [1]}",
+       "time": "TIME"
+      }
+     ],
+     "history_handle": [
+      "电视剧:tmdb:101"
+     ]
+    }
+   ]
+  }
+ ]
+}
