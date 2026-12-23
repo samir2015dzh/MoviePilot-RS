@@ -1853,6 +1853,7 @@ dependencies = [
  "mp-notify",
  "mp-outbox",
  "mp-plugin",
+ "mp-plugin-downloaderhelper",
  "mp-plugin-downloadtag",
  "mp-plugin-identifiers",
  "mp-plugin-sitestatistic",
@@ -2575,6 +2576,31 @@ dependencies = [
  "sqlx",
  "thiserror",
  "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-downloaderhelper"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "jiff",
+ "mp-config",
+ "mp-db",
+ "mp-download",
+ "mp-downloader",
+ "mp-message",
+ "mp-plugin",
+ "mp-resource",
+ "mp-runtime",
+ "mp-site",
+ "rcgen",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tokio-rustls",
  "tracing",
  "tracing-subscriber",
 ]

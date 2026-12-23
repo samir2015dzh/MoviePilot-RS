@@ -1,0 +1,8612 @@
+{
+ "meta": {
+  "generator": "scripts/export_downloader_helper_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugin": {
+   "repo": "hotlcc/MoviePilot-Plugins-Third",
+   "sha": "62f573e17d03284069484415b3435f9640996dfa",
+   "path": "plugins.v2/downloaderhelper",
+   "version": "4.0.9"
+  },
+  "scenarios": 42,
+  "steps": 54,
+  "writes": 79
+ },
+ "sites": [
+  {
+   "key": "alpha.example",
+   "name": "甲站",
+   "domain": "https://www.alpha.example/"
+  },
+  {
+   "key": "beta.example",
+   "name": "乙站",
+   "domain": "https://beta.example/"
+  },
+  {
+   "key": "ptchdbits.co",
+   "name": "映射站",
+   "domain": "https://ptchdbits.co/"
+  },
+  {
+   "key": "school.edu.cn",
+   "name": "校园站",
+   "domain": "https://pt.school.edu.cn/"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "标签：BT、PT 与站点",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Public",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Public",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Private.3",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://beta.example:8443/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.3",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://beta.example:8443/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Private.4",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.none.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.4",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.none.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Private.5",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "BT, 手工",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.beta.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.5",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.beta.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Private.6",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "PT, 手工",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.beta.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.6",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.beta.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "name": "Private.7",
+       "size": 1007,
+       "total_size": 1007,
+       "completed": 1007,
+       "added_on": 1700000007,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://pt.school.edu.cn/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.7",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://pt.school.edu.cn/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000008",
+       "name": "Private.8",
+       "size": 1008,
+       "total_size": 1008,
+       "completed": 1008,
+       "added_on": 1700000008,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://10.1.2.3:9000/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.8",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://10.1.2.3:9000/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000009",
+       "name": "Private.9",
+       "size": 1009,
+       "total_size": 1009,
+       "completed": 1009,
+       "added_on": 1700000009,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://localhost/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.9",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://localhost/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000a",
+       "name": "No.Tracker",
+       "size": 1010,
+       "total_size": 1010,
+       "completed": 1010,
+       "added_on": 1700000010,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/No.Tracker",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "BT"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "PT",
+        "站点/甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000003",
+       "tags": [
+        "PT",
+        "站点/乙站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000004",
+       "tags": [
+        "PT",
+        "站点/none"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000006",
+       "tags": [
+        "站点/乙站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000007",
+       "tags": [
+        "PT",
+        "站点/校园站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000008",
+       "tags": [
+        "PT",
+        "站点/2"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000009",
+       "tags": [
+        "PT"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "000000000000000000000000000000000000000a",
+       "tags": [
+        "PT"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：10\n打标数：9\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    },
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "PT, 站点/乙站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "PT, 站点/none",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "tags": "BT, 手工",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "tags": "PT, 手工, 站点/乙站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "tags": "PT, 站点/校园站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000008",
+       "tags": "PT, 站点/2",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000009",
+       "tags": "PT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000a",
+       "tags": "PT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：域名关键字优先",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Private.1",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://a.b.school.edu.cn/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://a.b.school.edu.cn/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Private.3",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.3",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false,
+    "site_name_priority": false,
+    "tag_prefix": "PT-"
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "PT",
+        "PT-alpha"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "PT",
+        "PT-school"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000003",
+       "tags": [
+        "PT",
+        "PT-ptchdbits"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：3\n打标数：3\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false,
+     "site_name_priority": false,
+     "tag_prefix": "PT-"
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "PT, PT-alpha",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, PT-school",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "PT, PT-ptchdbits",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：Tracker 映射",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Private.1",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://hhan.club/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://hhan.club/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Private.3",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://mapped.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.3",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://mapped.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Private.4",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://sub.mapped.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.4",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://sub.mapped.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Private.5",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.cinefiles.info/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.5",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.cinefiles.info/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Private.6",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://agsvpt.trackers.work/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.6",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://agsvpt.trackers.work/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false,
+    "tracker_mappings": "mapped.example:beta.example\nsub.mapped.example: alpha.example\ncinefiles.info:alpha.example"
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "PT",
+        "站点/映射站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "PT",
+        "站点/hhanclub"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000003",
+       "tags": [
+        "PT",
+        "站点/乙站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000004",
+       "tags": [
+        "PT",
+        "站点/甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000005",
+       "tags": [
+        "PT",
+        "站点/甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000006",
+       "tags": [
+        "PT",
+        "站点/agsvpt"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：6\n打标数：6\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false,
+     "tracker_mappings": "mapped.example:beta.example\nsub.mapped.example: alpha.example\ncinefiles.info:alpha.example"
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "PT, 站点/映射站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, 站点/hhanclub",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "PT, 站点/乙站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "tags": "PT, 站点/agsvpt",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：换掉旧的站点标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Private.1",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "PT, 站点/alpha, 我的收藏",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "PT, 站点/chdbits, 站点/ptchdbits, 站点/乙站",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Private.3",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "PT, alpha, 甲站, 站点/甲站",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.3",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "removeTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "站点/alpha"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "站点/甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "removeTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "站点/chdbits",
+        "站点/ptchdbits"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "站点/映射站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "removeTags",
+       "hashes": "0000000000000000000000000000000000000003",
+       "tags": [
+        "alpha",
+        "甲站"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：3\n打标数：3\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "PT, 我的收藏, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, 站点/乙站, 站点/映射站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：没有前缀",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Private.1",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "PT, alpha, 我的收藏",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.beta.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.beta.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false,
+    "tag_prefix": ""
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "removeTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "alpha"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "PT",
+        "乙站"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n打标数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false,
+     "tag_prefix": ""
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "PT, 我的收藏, 甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, 乙站",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：从磁力链接取 Tracker",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Private.1",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "magnet:?xt=urn:btih:1&dn=a&tr=https%3A%2F%2Ftracker.alpha.example%2Fannounce&tr=https%3A%2F%2Fbeta.example%2Fa",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://x.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "magnet:?xt=urn:btih:2",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://x.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "PT",
+        "站点/甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "PT"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n打标数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：非全选",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Private.1",
+       "size": 10,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "PT, 站点/甲站, 非全",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Private.3",
+       "size": 10,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "PT, 站点/甲站, 非全",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.3",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Private.4",
+       "size": 10,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": -1,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.4",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Public",
+       "size": 10,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Public",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "非全"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "removeTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "非全"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000005",
+       "tags": [
+        "非全"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：5\n打标数：3\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "PT, 站点/甲站, 非全",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "PT, 站点/甲站, 非全",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "tags": "BT, 非全",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：自定义非全选标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 10,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 10,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT, 部分, 非全",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Two",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false,
+    "not_select_all_tag": "部分"
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "部分"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n打标数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false,
+     "not_select_all_tag": "部分"
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT, 部分",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT, 部分, 非全",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：不处理非全选",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 10,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false,
+    "not_select_all_tag": ""
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false,
+     "not_select_all_tag": ""
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "标签：BT 任务改为全选",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT, 非全",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Two",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": true,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n执行失败\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": true,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT, 非全",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stoppedUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "做种：各种状态",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "pausedUP",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "pausedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/pausedUP",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "stoppedUP",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/stoppedUP",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "pausedDL",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "pausedDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/pausedDL",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "stoppedDL",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT",
+       "state": "stoppedDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/stoppedDL",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "stalledUP",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/stalledUP",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "uploading",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "BT",
+       "state": "uploading",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/uploading",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "name": "queuedUP",
+       "size": 1007,
+       "total_size": 1007,
+       "completed": 1007,
+       "added_on": 1700000007,
+       "tags": "BT",
+       "state": "queuedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/queuedUP",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000008",
+       "name": "forcedUP",
+       "size": 1008,
+       "total_size": 1008,
+       "completed": 1008,
+       "added_on": 1700000008,
+       "tags": "BT",
+       "state": "forcedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/forcedUP",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000009",
+       "name": "checkingUP",
+       "size": 1009,
+       "total_size": 1009,
+       "completed": 1009,
+       "added_on": 1700000009,
+       "tags": "BT",
+       "state": "checkingUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/checkingUP",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000a",
+       "name": "downloading",
+       "size": 1010,
+       "total_size": 1010,
+       "completed": 1010,
+       "added_on": 1700000010,
+       "tags": "BT",
+       "state": "downloading",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/downloading",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000b",
+       "name": "stalledDL",
+       "size": 1011,
+       "total_size": 1011,
+       "completed": 1011,
+       "added_on": 1700000011,
+       "tags": "BT",
+       "state": "stalledDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/stalledDL",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000c",
+       "name": "metaDL",
+       "size": 1012,
+       "total_size": 1012,
+       "completed": 1012,
+       "added_on": 1700000012,
+       "tags": "BT",
+       "state": "metaDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/metaDL",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000d",
+       "name": "error",
+       "size": 1013,
+       "total_size": 1013,
+       "completed": 1013,
+       "added_on": 1700000013,
+       "tags": "BT",
+       "state": "error",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/error",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000e",
+       "name": "missingFiles",
+       "size": 1014,
+       "total_size": 1014,
+       "completed": 1014,
+       "added_on": 1700000014,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/missingFiles",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "000000000000000000000000000000000000000f",
+       "name": "moving",
+       "size": 1015,
+       "total_size": 1015,
+       "completed": 1015,
+       "added_on": 1700000015,
+       "tags": "BT",
+       "state": "moving",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/moving",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000010",
+       "name": "checkingResumeData",
+       "size": 1016,
+       "total_size": 1016,
+       "completed": 1016,
+       "added_on": 1700000016,
+       "tags": "BT",
+       "state": "checkingResumeData",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/checkingResumeData",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000011",
+       "name": "unknown",
+       "size": 1017,
+       "total_size": 1017,
+       "completed": 1017,
+       "added_on": 1700000017,
+       "tags": "BT",
+       "state": "unknown",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/unknown",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": true,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000001"
+      },
+      {
+       "client": "下载器一",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000002"
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：17\n做种数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": true,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "pausedDL"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "BT",
+       "state": "stoppedDL"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "tags": "BT",
+       "state": "uploading"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "tags": "BT",
+       "state": "queuedUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000008",
+       "tags": "BT",
+       "state": "forcedUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000009",
+       "tags": "BT",
+       "state": "checkingUP"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000a",
+       "tags": "BT",
+       "state": "downloading"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000b",
+       "tags": "BT",
+       "state": "stalledDL"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000c",
+       "tags": "BT",
+       "state": "metaDL"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000d",
+       "tags": "BT",
+       "state": "error"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000e",
+       "tags": "BT",
+       "state": "missingFiles"
+      },
+      {
+       "hash": "000000000000000000000000000000000000000f",
+       "tags": "BT",
+       "state": "moving"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000010",
+       "tags": "BT",
+       "state": "checkingResumeData"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000011",
+       "tags": "BT",
+       "state": "unknown"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "做种：排除标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "刷流",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "H&R, 手工",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Two",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Three",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "刷流2",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Three",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": true,
+    "下载器一_enable_delete": false,
+    "exclude_tags": " 刷流 , H&R"
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000003"
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：3\n做种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": true,
+     "下载器一_enable_delete": false,
+     "exclude_tags": " 刷流 , H&R"
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "刷流",
+       "state": "stoppedUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "H&R, 手工",
+       "state": "stoppedUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "刷流2",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "做种：刚打上的标签也用来排除",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Private.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Private.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 0,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "status": 2,
+         "tier": 0,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": true,
+    "下载器一_enable_delete": false,
+    "exclude_tags": "BT,刷流"
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "BT"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000002",
+       "tags": [
+        "PT",
+        "站点/甲站"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000002"
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n做种数：1\n打标数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": true,
+     "下载器一_enable_delete": false,
+     "exclude_tags": "BT,刷流"
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stoppedUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "PT, 站点/甲站",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "下载器：各自的开关",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Two",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "只删种",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Three",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Three",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "任务关",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Four",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Four",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "没连上",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Five",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Five",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "connected": false
+    },
+    {
+     "name": "停用",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Six",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Six",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "enabled": false
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "没连上_enable": true,
+    "没连上_enable_tagging": true,
+    "没连上_enable_seeding": true,
+    "没连上_enable_delete": false,
+    "停用_enable": true,
+    "停用_enable_tagging": true,
+    "停用_enable_seeding": true,
+    "停用_enable_delete": false,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false,
+    "下载器二_enable": true,
+    "下载器二_enable_tagging": false,
+    "下载器二_enable_seeding": true,
+    "下载器二_enable_delete": false,
+    "只删种_enable": true,
+    "只删种_enable_tagging": false,
+    "只删种_enable_seeding": false,
+    "只删种_enable_delete": true,
+    "任务关_enable": false,
+    "任务关_enable_tagging": true
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "BT"
+       ]
+      },
+      {
+       "client": "下载器二",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000002"
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n打标数：1\n\n————————————\n【任务：下载器二】\n总种数：1\n做种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "没连上_enable": true,
+     "没连上_enable_tagging": true,
+     "没连上_enable_seeding": true,
+     "没连上_enable_delete": false,
+     "停用_enable": true,
+     "停用_enable_tagging": true,
+     "停用_enable_seeding": true,
+     "停用_enable_delete": false,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false,
+     "下载器二_enable": true,
+     "下载器二_enable_tagging": false,
+     "下载器二_enable_seeding": true,
+     "下载器二_enable_delete": false,
+     "只删种_enable": true,
+     "只删种_enable_tagging": false,
+     "只删种_enable_seeding": false,
+     "只删种_enable_delete": true,
+     "任务关_enable": false,
+     "任务关_enable_tagging": true
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stoppedUP"
+      }
+     ],
+     "下载器二": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "",
+       "state": "stalledUP"
+      }
+     ],
+     "只删种": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "",
+       "state": "stoppedUP"
+      }
+     ],
+     "任务关": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "",
+       "state": "stoppedUP"
+      }
+     ],
+     "没连上": [
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "tags": "",
+       "state": "stoppedUP"
+      }
+     ],
+     "停用": [
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "tags": "",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "下载器：没有任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": []
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "立即运行一次",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": true,
+    "下载器一_enable_delete": false,
+    "run_once": true
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "once",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "BT"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000001"
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n做种数：1\n打标数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": true,
+     "下载器一_enable_delete": false,
+     "run_once": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "添加事件：只处理这个任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Two",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Three",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Three",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": true,
+    "下载器一_enable_delete": true,
+    "下载器二_enable": true,
+    "下载器二_enable_tagging": true,
+    "下载器二_enable_seeding": true,
+    "下载器二_enable_delete": true
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "added",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "username": "合成用户"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "BT"
+       ]
+      },
+      {
+       "client": "下载器一",
+       "path": "start",
+       "hashes": "0000000000000000000000000000000000000001"
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n做种数：1\n打标数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    },
+    {
+     "kind": "added",
+     "data": {
+      "hash": "0000000000000000000000000000000000000009",
+      "username": "合成用户"
+     },
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "added",
+     "data": {
+      "hash": "0000000000000000000000000000000000000003",
+      "username": "合成用户"
+     },
+     "writes": [
+      {
+       "client": "下载器二",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000003",
+       "tags": [
+        "BT"
+       ]
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器二】\n总种数：1\n打标数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": true,
+     "下载器一_enable_delete": true,
+     "下载器二_enable": true,
+     "下载器二_enable_tagging": true,
+     "下载器二_enable_seeding": true,
+     "下载器二_enable_delete": true
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "",
+       "state": "stoppedUP"
+      }
+     ],
+     "下载器二": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "添加事件：没有监听",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": false,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "added",
+     "data": {
+      "hash": "0000000000000000000000000000000000000001",
+      "username": "合成用户"
+     },
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": false,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "不发通知",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/One",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": false,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "addTags",
+       "hashes": "0000000000000000000000000000000000000001",
+       "tags": [
+        "BT"
+       ]
+      }
+     ],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": false,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "源文件：单文件任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Other.mkv",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Other.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/Other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/Other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "源文件：剧集删到最后一集",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show.S01",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "tv/Show.S01/2.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Show.S01/1.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Show.S01/1.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Show.S01/2.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Show.S01/2.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：只剩残留",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show.S01",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "tv/Show.S01/2.mkv.!qB",
+    "tv/Show.S01/.unwanted/3.mkv",
+    "tv/Show.S01/空目录/",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Show.S01/1.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Show.S01/1.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：提前删种",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show.S01",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true,
+    "event_delete_torrent_strategy": "EARLY"
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "tv/Show.S01/2.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Show.S01/1.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Show.S01/1.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": false
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true,
+     "event_delete_torrent_strategy": "EARLY"
+    },
+    "files": [
+     "tv/Show.S01/2.mkv",
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：在更深的目录里",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Show/S01/1.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Show"
+     ],
+     "data": {
+      "src": "{root}/tv/Show/S01/1.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：辅种",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.2020.mkv",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT, 刷流",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.2020.mkv",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.2020.mkv",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true,
+    "下载器二_enable": true,
+    "下载器二_enable_tagging": false,
+    "下载器二_enable_seeding": false,
+    "下载器二_enable_delete": true,
+    "exclude_tags": "刷流"
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000003",
+       "files": true
+      },
+      {
+       "client": "下载器二",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000004",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：3\n删种数：2\n\n————————————\n【任务：下载器二】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true,
+     "下载器二_enable": true,
+     "下载器二_enable_tagging": false,
+     "下载器二_enable_seeding": false,
+     "下载器二_enable_delete": true,
+     "exclude_tags": "刷流"
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT, 刷流",
+       "state": "stalledUP"
+      }
+     ],
+     "下载器二": []
+    }
+   }
+  },
+  {
+   "name": "源文件：下载中的任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "downloading",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.2020.mkv",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.2020.mkv",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "pausedDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.2020.mkv",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT",
+       "state": "stoppedDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Movie.2020.mkv",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "BT",
+       "state": "checkingDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Movie.2020.mkv",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "BT",
+       "state": "metaDL",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "name": "Movie.2020.mkv",
+       "size": 1007,
+       "total_size": 1007,
+       "completed": 1007,
+       "added_on": 1700000007,
+       "tags": "BT",
+       "state": "uploading",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000008",
+       "name": "Movie.2020.mkv",
+       "size": 1008,
+       "total_size": 1008,
+       "completed": 1008,
+       "added_on": 1700000008,
+       "tags": "BT",
+       "state": "stoppedUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000007",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000008",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：8\n删种数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "downloading"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledDL"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "pausedDL"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "BT",
+       "state": "stoppedDL"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "tags": "BT",
+       "state": "checkingDL"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "tags": "BT",
+       "state": "metaDL"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "源文件：其他状态",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "error",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.2020.mkv",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "moving",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.2020.mkv",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "checkingResumeData",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.2020.mkv",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT",
+       "state": "checkingUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Movie.2020.mkv",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "BT",
+       "state": "unknown",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Movie.2020.mkv",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "BT",
+       "state": "allocating",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000003",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000004",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000005",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000006",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：6\n删种数：6\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：别处的同名任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.2020.mkv",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/movie",
+       "content_path": "{root}/movie/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "movie/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n删种数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：数据目录没有挂载",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "源文件：名称相近",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.2020",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "*",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/*",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.2020.mk?",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mk?",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "源文件：没有监听",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": false,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": false,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "源文件：没有开自动删种",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": true,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": false
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": true,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": false
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "任务删除：辅种",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Show.S01",
+       "size": 1002,
+       "total_size": 1001,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Show.S01",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Show.S01",
+       "size": 1004,
+       "total_size": 1001,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT, 刷流",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true,
+    "下载器二_enable": true,
+    "下载器二_enable_tagging": false,
+    "下载器二_enable_seeding": false,
+    "下载器二_enable_delete": true,
+    "exclude_tags": "刷流"
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "deleted",
+     "remove": [
+      "tv/Show.S01"
+     ],
+     "data": {
+      "hash": "ffffffffffffffffffffffffffffffffffffffff",
+      "torrents": [
+       {
+        "downloader": "下载器一",
+        "hash": "ffffffffffffffffffffffffffffffffffffffff",
+        "title": "Show.S01",
+        "size": 1001.0,
+        "save_path": "{root}/tv",
+        "content_path": "{root}/tv/Show.S01",
+        "path": "{root}/tv/Show.S01"
+       }
+      ]
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true,
+     "下载器二_enable": true,
+     "下载器二_enable_tagging": false,
+     "下载器二_enable_seeding": false,
+     "下载器二_enable_delete": true,
+     "exclude_tags": "刷流"
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ],
+     "下载器二": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "tags": "BT, 刷流",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "任务删除：数据还在",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Show.S01",
+       "size": 1002,
+       "total_size": 1001,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "tv/Show.S01/2.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "deleted",
+     "remove": [],
+     "data": {
+      "hash": "ffffffffffffffffffffffffffffffffffffffff",
+      "torrents": [
+       {
+        "downloader": "下载器一",
+        "hash": "ffffffffffffffffffffffffffffffffffffffff",
+        "title": "Show.S01",
+        "size": 1001.0,
+        "save_path": "{root}/tv",
+        "content_path": "{root}/tv/Show.S01",
+        "path": "{root}/tv/Show.S01"
+       }
+      ]
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "任务删除：别处的同名任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Show.S01",
+       "size": 1002,
+       "total_size": 1001,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/movie",
+       "content_path": "{root}/movie/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "movie/Show.S01/1.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "deleted",
+     "remove": [
+      "tv/Show.S01"
+     ],
+     "data": {
+      "hash": "ffffffffffffffffffffffffffffffffffffffff",
+      "torrents": [
+       {
+        "downloader": "下载器一",
+        "hash": "ffffffffffffffffffffffffffffffffffffffff",
+        "title": "Show.S01",
+        "size": 1001.0,
+        "save_path": "{root}/tv",
+        "content_path": "{root}/tv/Show.S01",
+        "path": "{root}/tv/Show.S01"
+       }
+      ]
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": []
+    }
+   }
+  },
+  {
+   "name": "任务删除：几个下载器里的快照",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Show.S01",
+       "size": 1002,
+       "total_size": 1001,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.2020.mkv",
+       "size": 1003,
+       "total_size": 1001,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true,
+    "下载器二_enable": true,
+    "下载器二_enable_tagging": false,
+    "下载器二_enable_seeding": false,
+    "下载器二_enable_delete": true
+   },
+   "files": [
+    "tv/Show.S01/1.mkv",
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "deleted",
+     "remove": [
+      "tv/Show.S01",
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "hash": "ffffffffffffffffffffffffffffffffffffffff",
+      "torrents": [
+       {
+        "downloader": "下载器一",
+        "hash": "ffffffffffffffffffffffffffffffffffffffff",
+        "title": "Show.S01",
+        "size": 1001.0,
+        "save_path": "{root}/tv",
+        "content_path": "{root}/tv/Show.S01",
+        "path": "{root}/tv/Show.S01"
+       },
+       {
+        "downloader": "下载器二",
+        "hash": "ffffffffffffffffffffffffffffffffffffffff",
+        "title": "Movie.2020.mkv",
+        "size": 1001.0,
+        "save_path": "{root}/tv",
+        "content_path": "{root}/tv/Movie.2020.mkv",
+        "path": "{root}/tv/Movie.2020.mkv"
+       }
+      ]
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": true
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：1\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true,
+     "下载器二_enable": true,
+     "下载器二_enable_tagging": false,
+     "下载器二_enable_seeding": false,
+     "下载器二_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [],
+     "下载器二": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "任务删除：没有任务信息",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show.S01",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Show.S01",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "deleted",
+     "remove": [],
+     "data": {
+      "hash": "ffffffffffffffffffffffffffffffffffffffff",
+      "torrents": []
+     },
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "丢失文件：单个任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Gone",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Other",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Other",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Third",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Third",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": false
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：3\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    },
+    {
+     "kind": "wait",
+     "minutes": 11,
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledUP"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "丢失文件：排除标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Gone",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "刷流",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Other",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Other",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true,
+    "exclude_tags": "刷流"
+   },
+   "files": [
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "wait",
+     "minutes": 11,
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true,
+     "exclude_tags": "刷流"
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "tags": "刷流",
+       "state": "missingFiles"
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "丢失文件：本机还看得到",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Gone",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Other",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Other",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Gone/1.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": false
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：2\n删种数：1\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    },
+    {
+     "kind": "wait",
+     "minutes": 11,
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/Gone/1.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "丢失文件：一大批",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Gone.1",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone.1",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Gone.2",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone.2",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Gone.3",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone.3",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Gone.4",
+       "size": 1004,
+       "total_size": 1004,
+       "completed": 1004,
+       "added_on": 1700000004,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone.4",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Gone.5",
+       "size": 1005,
+       "total_size": 1005,
+       "completed": 1005,
+       "added_on": 1700000005,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone.5",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Gone.6",
+       "size": 1006,
+       "total_size": 1006,
+       "completed": 1006,
+       "added_on": 1700000006,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone.6",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "name": "Other",
+       "size": 1007,
+       "total_size": 1007,
+       "completed": 1007,
+       "added_on": 1700000007,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Other",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "service",
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": false
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": false
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000003",
+       "files": false
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000004",
+       "files": false
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000005",
+       "files": false
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000006",
+       "files": false
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：7\n删种数：6\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    },
+    {
+     "kind": "wait",
+     "minutes": 11,
+     "writes": [],
+     "messages": []
+    },
+    {
+     "kind": "service",
+     "writes": [],
+     "messages": []
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000007",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "丢失文件：由别的事件触发",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.mkv",
+       "size": 1001,
+       "total_size": 1001,
+       "completed": 1001,
+       "added_on": 1700000001,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Movie.2020.mkv",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Gone",
+       "size": 1002,
+       "total_size": 1002,
+       "completed": 1002,
+       "added_on": 1700000002,
+       "tags": "BT",
+       "state": "missingFiles",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Gone",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Third",
+       "size": 1003,
+       "total_size": 1003,
+       "completed": 1003,
+       "added_on": 1700000003,
+       "tags": "BT",
+       "state": "stalledUP",
+       "progress": 1,
+       "availability": 1.0,
+       "tracker": "",
+       "magnet_uri": "",
+       "save_path": "{root}/tv",
+       "content_path": "{root}/tv/Third",
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [PeX] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        },
+        {
+         "url": "** [LSD] **",
+         "status": 2,
+         "tier": -1,
+         "msg": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enable": true,
+    "enable_notify": true,
+    "cron": "0/30 * * * *",
+    "listen_download_event": true,
+    "listen_source_file_event": true,
+    "下载器一_enable": true,
+    "下载器一_enable_tagging": false,
+    "下载器一_enable_seeding": false,
+    "下载器一_enable_delete": true
+   },
+   "files": [
+    "tv/Movie.2020.mkv",
+    "tv/other.mkv"
+   ],
+   "steps": [
+    {
+     "kind": "source",
+     "remove": [
+      "tv/Movie.2020.mkv"
+     ],
+     "data": {
+      "src": "{root}/tv/Movie.2020.mkv",
+      "hash": "ffffffffffffffffffffffffffffffffffffffff"
+     },
+     "writes": [
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000001",
+       "files": true
+      },
+      {
+       "client": "下载器一",
+       "path": "delete",
+       "hashes": "0000000000000000000000000000000000000002",
+       "files": false
+      }
+     ],
+     "messages": [
+      {
+       "title": "下载器助手任务执行结果",
+       "text": "【任务：下载器一】\n总种数：3\n删种数：2\n\n————————————\n",
+       "mtype": "插件"
+      }
+     ]
+    }
+   ],
+   "final": {
+    "config": {
+     "enable": true,
+     "enable_notify": true,
+     "cron": "0/30 * * * *",
+     "listen_download_event": true,
+     "listen_source_file_event": true,
+     "下载器一_enable": true,
+     "下载器一_enable_tagging": false,
+     "下载器一_enable_seeding": false,
+     "下载器一_enable_delete": true
+    },
+    "files": [
+     "tv/other.mkv"
+    ],
+    "clients": {
+     "下载器一": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "tags": "BT",
+       "state": "stalledUP"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
