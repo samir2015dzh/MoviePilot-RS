@@ -611,7 +611,6 @@ impl PluginRuntime {
         lock(&self.inner.state).set_status(id, status);
     }
 
-    /// 加载一个实例；已在运行时不变。
     /// 停用的、没有安装的（含分身）也登记监听，留给它们的事件子投递直接跳过；等级不够的稍后可能加载，继续等待（见 `delivery`）。
     async fn listen_stopped(&self) {
         let clones = match self.inner.store.instances().await {
@@ -633,6 +632,7 @@ impl PluginRuntime {
         }
     }
 
+    /// 加载一个实例；已在运行时不变。
     async fn launch(&self, target: &Target, lease: &Lease) -> Status {
         let id = &target.id;
         let manifest = target.registration.manifest;
