@@ -2,8 +2,7 @@
 
 use super::*;
 
-const NOTIFIED: &str =
-    "SELECT EXISTS (SELECT 1 FROM plugindata WHERE plugin_id = 'SiteStatistic' AND key = 'last_notify')";
+const NOTIFIED: &str = "SELECT EXISTS (SELECT 1 FROM plugindata WHERE plugin_id = 'SiteStatistic' AND key = 'last_notify')";
 
 /// 按 Python 留下的配置加载；“立即运行一次”启动定时服务里的刷新，刷新完发一条通知；接口按域名刷新单个站点；停用后不再通知。
 async fn site_statistic() {
@@ -63,7 +62,13 @@ async fn site_statistic() {
     assert_eq!(sent.matches("【合成站】").count(), 1, "{sent}");
     assert!(sent.contains("上传量：1.0G"), "{sent}");
 
-    let texts = [page, sent, done.to_string(), unknown.to_string(), refused.to_string()];
+    let texts = [
+        page,
+        sent,
+        done.to_string(),
+        unknown.to_string(),
+        refused.to_string(),
+    ];
     for text in texts {
         for secret in [COOKIE, SITE_KEY, "test-api-key"] {
             assert!(!text.contains(secret), "{text}");

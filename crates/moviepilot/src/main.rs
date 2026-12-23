@@ -459,7 +459,11 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let scrapes = state.scrape_control().clone();
     state.set_search(search);
     // 内置插件（#98）：定时任务随定时服务一起登记，插件在各项业务就绪后加载。
-    let level = || resources.as_ref().map(mp_resource::SiteResources::level_changes);
+    let level = || {
+        resources
+            .as_ref()
+            .map(mp_resource::SiteResources::level_changes)
+    };
     let plugins = plugins::assemble(
         &state,
         &auth,
