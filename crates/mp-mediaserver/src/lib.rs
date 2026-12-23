@@ -24,6 +24,7 @@
 //! | `refresh_root_library`、`refresh_library_by_items` | 同名方法（参数为 [`RefreshMediaItem`]） |
 //! | `get_webhook_message` | [`emby::Emby::get_webhook_message`]，结果为 [`WebhookEventInfo`] |
 //! | `get_data`、`post_data`（`requests.Response`） | 同名方法（[`mp_http::Response`]） |
+//! | （没有对应方法，插件自己拼地址） | [`emby::Emby::raw_items`]、[`emby::Emby::raw_episodes`]、[`emby::Emby::raw_item`]、[`emby::Emby::update_item`]、[`emby::Emby::upload_primary_image`]，见 [`emby::edit`] |
 //! | `_get_series_identity`、`__get_emby_series_id_by_name`、`__get_emby_library_id_by_item` 等私有方法 | 客户端内部 |
 //! | `format_emby_item`、`emby_query_params`、`emby_episode_numbers`、`emby_latest_watch_state` | [`emby::convert`] |
 //! | `read_emby_query_items`、`iter_emby_items`、`_read_emby_item_page` | 客户端内部（[`emby::ItemsCursor`]） |

@@ -2431,6 +2431,7 @@ name = "mp-mediaserver"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "hex",
  "mp-config",
  "mp-core",
@@ -2598,6 +2599,34 @@ dependencies = [
  "mp-runtime",
  "mp-site",
  "rcgen",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-episodegroup"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "mp-config",
+ "mp-db",
+ "mp-downloader",
+ "mp-http",
+ "mp-mediaserver",
+ "mp-message",
+ "mp-meta",
+ "mp-plugin",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-scrape",
+ "mp-storage",
+ "rcgen",
+ "regex",
  "rustls",
  "serde_json",
  "sqlx",

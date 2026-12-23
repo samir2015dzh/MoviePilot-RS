@@ -174,7 +174,11 @@ impl Harness {
         let host = TestHost::new(scenario["level"].as_i64().unwrap());
         let (_, log) = mp_log::LogBuilder::new().no_console().build();
         let runtime = PluginRuntime::new(RuntimeParts {
-            registrations: doubles::registrations(),
+            registrations: if scenario["guarded"] == true {
+                vec![guarded::registration()]
+            } else {
+                doubles::registrations()
+            },
             store: PluginStore::new(pool.clone()),
             bus: bus.clone(),
             host: Arc::clone(&host) as _,
@@ -412,6 +416,47 @@ impl Harness {
             "installed": self.runtime.store().installed().await.unwrap(),
             "instances": instances,
             "data": data,
+        })
+    }
+}
+
+/// 只有一个超级管理员接口的插件；Python 没有这一档，所以不在契约的登记表里。
+mod guarded {
+    use std::sync::Arc;
+
+    use mp_plugin::{
+        Api, ApiAuth, ApiReply, ApiRequest, Form, Manifest, Plugin, PluginResult, Registration,
+    };
+    use mp_runtime::event::BoxFuture;
+
+    static MANIFEST: Manifest = Manifest {
+        apis: &[Api {
+            path: "/write",
+            auth: ApiAuth::Superuser,
+        }],
+        ..Manifest::new("Guarded", "合成戊", "1.0")
+    };
+
+    struct Guarded;
+
+    impl Plugin for Guarded {
+        fn enabled(&self) -> bool {
+            true
+        }
+
+        fn form(&self) -> BoxFuture<'_, PluginResult<Form>> {
+            Box::pin(async { Ok(Form::default()) })
+        }
+
+        fn call_api<'a>(&'a self, _: &'a ApiRequest) -> BoxFuture<'a, PluginResult<ApiReply>> {
+            Box::pin(async { Ok(ApiReply::ok("写好了")) })
+        }
+    }
+
+    pub fn registration() -> Registration {
+        Registration::new(&MANIFEST, |_, _| async {
+            let plugin: Arc<dyn Plugin> = Arc::new(Guarded);
+            Ok(plugin)
         })
     }
 }
@@ -831,4 +876,26 @@ async fn credentials_stay_in_the_configuration() {
         assert_eq!(reply.status, StatusCode::FORBIDDEN, "{method} {path}");
     }
     h.close().await;
+}
+
+/// 登记为超级管理员的接口：没有登录与普通用户都进不来；API 密钥在各接口里都等同超级管理员。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn guarded_api_needs_a_superuser() {
+    let scenario = json!({
+        "guarded": true, "level": 1, "installed": ["Guarded"], "data": {},
+        "instances": [{"instance_id": "Guarded", "source_plugin_id": "Guarded", "enabled": true, "config": {}}],
+    });
+    let mut harness = Harness::new("plugin_guarded", "contract-api-token", &scenario).await;
+    for (user, status) in [
+        ("none", StatusCode::UNAUTHORIZED),
+        ("apikey", StatusCode::OK),
+        ("family", StatusCode::FORBIDDEN),
+        ("admin", StatusCode::OK),
+    ] {
+        let reply = harness.get("/plugin/Guarded/write", user).await;
+        assert_eq!(reply.status, status, "{user}：{}", reply.text);
+        let allowed = status == StatusCode::OK;
+        assert_eq!(reply.text.contains("写好了"), allowed, "{user}");
+    }
+    harness.close().await;
 }

@@ -52,7 +52,7 @@
 //! | #101 | `RemoteIdentifiers` | | 一个，cron | | 有 | | | | `SyncedIdentifiers`（原插件不存） | |
 //! | #101 | `USyncIdentifiers` | `SubscribeAdded`、`SubscribeDeleted`、`SubscribeComplete`、`SubscribeModified` | | | 有 | | | | `FullIdentifiers`、`HandwrittenIdentifiers`（原插件没有后者） | |
 //! | #102 | `DownloaderHelper` | `DownloadAdded`、`DownloadFileDeleted`、`DownloadDeleted` | 一个，cron | | 有 | | 多个 | | | 有 |
-//! | #103 | `EpisodeGroupMeta` | `TransferComplete` | | | | 有 | | 两个，登录令牌 | 按媒体存取、遍历 | 有，另有系统消息 |
+//! | #103 | `EpisodeGroupMeta` | `TransferComplete` | | | | 有 | | 两个，超级管理员（原插件是登录令牌） | 按媒体存取、遍历 | 有，另有系统消息 |
 //! | #104 | `SiteStatistic` | `SiteRefreshed` | | | 有 | 有 | 一个 | 一个，API 密钥 | `last_notify` | 有 |
 //! | #105 | `AutoSignIn` | `PluginAction`、`SiteDeleted` | 间隔、cron 或随机时刻 | `/site_signin` | 有 | 有 | | 一个，API 密钥 | 签到记录 | 有 |
 //! | #105 | `SiteRefresh` | `PluginAction` | | | | | | | | 有 |
