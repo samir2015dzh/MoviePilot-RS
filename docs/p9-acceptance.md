@@ -158,7 +158,7 @@ docker stop -t 180 <Python 容器>
 docker exec <数据库容器> pg_dump -U moviepilot -Fc moviepilot > before.dump
 cp -a <配置目录> <配置目录>.before
 # 2. 只读检查；「需要处理」的逐条看完再继续
-docker run --rm <变量> -v <配置目录>:/config:ro -v <媒体目录>:/media:ro <新镜像> precheck
+docker run --rm <变量> -v <配置目录>:/config -v <媒体目录>:/media <新镜像> precheck
 # 3. 接管
 docker run -d --name moviepilot <变量> --stop-timeout 180 -v <配置目录>:/config -v <媒体目录>:/media -p 3000:3000 <新镜像>
 docker logs -f moviepilot
