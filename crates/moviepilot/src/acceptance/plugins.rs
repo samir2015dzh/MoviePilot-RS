@@ -177,6 +177,11 @@ fn an_installed_plugin_works_and_stops() {
 /// 订阅规则自动填充（#100）：按 Python 留下的配置加载；新增订阅按分类套用规则，替换默认设置、保留自己填的；
 /// 下载之后填上制作组，填好的规则仍能选中后面的资源，再次下载不会拼接。
 async fn subscribe_group() {
+    // 制作组要是识别得出的，验收通用的种子名不是。
+    const TORRENTS: [&str; 2] = [
+        "Night.Train.S01E01.2023.1080p.WEB-DL-ADWeb",
+        "Night.Train.S01E02.2023.1080p.WEB-DL-ADWeb",
+    ];
     let world = World::new("acceptance_subscribe_group").await;
     let pool = connect(world.db.options()).await;
     let config = json!({
@@ -215,19 +220,22 @@ async fn subscribe_group() {
     let mine = "1080[pi]|x1080";
     assert_eq!(app.text(resolution).await.as_deref(), Some(mine));
 
-    world.stand.publish(FIRST);
+    world.stand.publish(TORRENTS[0]);
     app.advance(61);
     app.search().await;
-    let rules = "SELECT concat_ws(' ', include, quality, resolution) FROM subscribe";
-    let wanted = format!("GRP1 WEB-?DL|WEB-?RIP {mine}");
+    // 两集都下载后订阅转入历史。
+    let rules = "SELECT concat_ws(' ', include, quality, resolution) FROM \
+                 (SELECT include, quality, resolution FROM subscribe \
+                  UNION ALL SELECT include, quality, resolution FROM subscribehistory) AS s";
+    let wanted = format!("ADWeb WEB-?DL|WEB-?RIP {mine}");
     app.wait("按下载填充", &format!("SELECT ({rules}) = '{wanted}'"))
         .await;
-    world.stand.publish(SECOND);
+    world.stand.publish(TORRENTS[1]);
     app.advance(60);
     let path = format!("/subscribe/search/{}", reply["data"]["id"]);
     app.http("POST", &path, &token, "{}").await;
     app.search().await;
-    assert_eq!(world.stand.added(), [FIRST, SECOND]);
+    assert_eq!(world.stand.added(), TORRENTS);
     assert!(app.bus.drain(Some(PATIENCE), false).await);
     assert_eq!(app.text(rules).await, Some(wanted));
 
