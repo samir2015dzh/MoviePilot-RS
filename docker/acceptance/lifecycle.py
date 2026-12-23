@@ -88,6 +88,12 @@ def run(stack, report):
     report.equal("原来的库没有动", "1", stack.value("SELECT count(*) FROM site", origin))
 
     report.section("网页重启")
+    aged = [stack.config / "temp" / name for name in ("torrents/aged", "DEFAULT/aged")]
+    for path in aged:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
+        os.utime(path, (time.time() - 5 * 86400,) * 2)
+    recent = len(list((stack.config / "temp/torrents").iterdir())) - 1
     started, process = docker("inspect", "-f", "{{.State.StartedAt}}", stack.name), backend(stack)
     began = time.time()
     report.check("受理重启", stack.http("GET", "/system/restart").json()["success"])
@@ -98,6 +104,9 @@ def run(stack, report):
     report.equal("重启前的登录仍然有效", 200, stack.http("GET", "/user/current").status)
     healthy(stack, report, "重启后")
     report.equal("重启后页面数据不变", shown, pages(stack))
+    report.equal("只清掉过期的临时文件，登录状态一类的保留", (False, True, recent),
+                 (aged[0].exists(), aged[1].exists(), len(list((stack.config / "temp/torrents").iterdir()))))
+    aged[1].unlink()
 
     report.section("换镜像")
     old, new = stack.image, os.environ.get("ACCEPTANCE_NEXT_IMAGE", stack.image)

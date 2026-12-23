@@ -92,28 +92,37 @@ impl ImageCache {
         written
     }
 
-    /// 删除修改时间早于 `days` 整天之前的文件与空目录（Python `clear_temp` 的图片部分），返回删除的文件数。
-    ///
-    /// 与 Python 相同，满 `days + 1` 天才删。不跟随符号链接，也不删除它们。
+    /// 清理缓存目录，见 [`remove_expired_files`]。
     ///
     /// # Errors
     ///
     /// 目录是符号链接或无法读取；目录不存在时没有错误。
     pub fn remove_expired(&self, days: i64) -> io::Result<usize> {
-        let dir = match open_dir(CWD, &self.dir) {
-            Ok(dir) => dir,
-            Err(Errno::NOENT) => return Ok(0),
-            Err(error) => return Err(error.into()),
-        };
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or(Duration::ZERO)
-            .as_secs();
-        let now = i64::try_from(now).unwrap_or(i64::MAX);
-        let mut removed = 0;
-        sweep(&dir, now, days, 0, &mut removed)?;
-        Ok(removed)
+        remove_expired_files(&self.dir, days, &[])
     }
+}
+
+/// 删除目录里修改时间早于 `days` 整天之前的文件与空目录（Python `SystemUtils.clear`），返回删除的文件数。
+///
+/// 与 Python 相同，满 `days + 1` 天才删。不跟随符号链接，也不删除它们；目录本身与其下名字在 `keep` 里的项目保留。
+///
+/// # Errors
+///
+/// 目录是符号链接或无法读取；目录不存在时没有错误。
+pub fn remove_expired_files(dir: &Path, days: i64, keep: &[&str]) -> io::Result<usize> {
+    let dir = match open_dir(CWD, dir) {
+        Ok(dir) => dir,
+        Err(Errno::NOENT) => return Ok(0),
+        Err(error) => return Err(error.into()),
+    };
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or(Duration::ZERO)
+        .as_secs();
+    let now = i64::try_from(now).unwrap_or(i64::MAX);
+    let mut removed = 0;
+    sweep(&dir, now, days, 0, keep, &mut removed)?;
+    Ok(removed)
 }
 
 /// 清理一层目录，返回是否已空。
@@ -122,6 +131,7 @@ fn sweep(
     now: i64,
     days: i64,
     depth: usize,
+    keep: &[&str],
     removed: &mut usize,
 ) -> io::Result<bool> {
     let mut empty = true;
@@ -132,6 +142,9 @@ fn sweep(
             continue;
         }
         empty = false;
+        if keep.iter().any(|kept| kept.as_bytes() == name.to_bytes()) {
+            continue;
+        }
         let Ok(stat) = statat(dir, name, AtFlags::SYMLINK_NOFOLLOW) else {
             continue;
         };
@@ -145,7 +158,7 @@ fn sweep(
             FileType::Directory if depth < MAX_DEPTH => {
                 let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
                 if let Ok(child) = openat(dir, name, flags, Mode::empty())
-                    && sweep(&child, now, days, depth + 1, removed)?
+                    && sweep(&child, now, days, depth + 1, &[], removed)?
                 {
                     // 期间又写进了文件时删除会失败，留给下次。
                     let _ = unlinkat(dir, name, AtFlags::REMOVEDIR);

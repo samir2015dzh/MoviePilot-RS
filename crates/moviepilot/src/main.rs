@@ -389,6 +389,9 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let settings_handle = Arc::clone(auth.settings_handle());
     let auth = Arc::new(auth);
     state.set_auth(auth.clone());
+    // 临时目录（#110）：各服务使用之前清掉过期文件，免得和刚建好的空目录竞争。
+    let (temp, days) = (auth.settings().temp_path(), auth.settings().temp_file_days);
+    maintenance::clear_temp(temp, days).await;
     // 媒体查询接口（#77）：搜索、详情、TMDB 共享关系与跨来源订阅身份。
     let mapping_tasks = media_query::assemble(&state, &chain, &settings_handle);
     let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
