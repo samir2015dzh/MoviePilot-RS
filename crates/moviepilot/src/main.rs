@@ -223,7 +223,9 @@ fn outbox_handlers(
     let registry = transfer_outbox.register(HandlerRegistry::new());
     let registry = subscribe_outbox.register(download_outbox.register(registry));
     // 整理完成后的订阅入库进度（#80）
-    subscribe_events::outbox(registry, bus)
+    let registry = subscribe_events::outbox(registry, bus);
+    // 整理完成后的内置插件（#103）
+    plugins::outbox(registry, bus)
 }
 
 /// 组合单个下载提交链并注入接口状态。
@@ -375,7 +377,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
     // 和下载添加三主题（`download.added*`，#56：展开事件处理器、发送通知、校验下载后处理快照），
-    // 以及整理完成事件中订阅入库进度的子投递（#80），其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
+    // 以及整理完成事件中订阅入库进度（#80）与内置插件（#103）的子投递，其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let bus = EventBus::new();
     bus.start();
@@ -421,7 +423,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let site_data = site_data::SiteDataJob::new(state.clone(), Arc::clone(&auth));
     site_data.register(&scheduler, &bus);
     // 媒体服务器同步（#76）：手动任务与按服务器登记的周期任务。
-    let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver, Arc::clone(&auth));
+    let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver.clone(), Arc::clone(&auth));
     mediaserver_job.register(&scheduler, &bus);
     // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
     let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
@@ -439,6 +441,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         state: &state,
         auth: &auth,
         downloader: &downloader,
+        mediaserver: &mediaserver,
         chain: &chain,
         resources: resources.as_ref(),
     });

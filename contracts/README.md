@@ -218,6 +218,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `plugin/scenarios.json` | 内置插件（工单 #98）：Python 真实的插件运行时、事件总线、命令与调度器加载 4 个合成插件，一次性 PostgreSQL 上的 15 个场景、221 步（22 个接口、插件自带接口、事件、定时任务、命令、认证等级变化），逐步记录响应与运行中的实例、定时任务、命令、通知、系统消息和数据表的变化 | `export_plugin_contract.py` | 5e9c74d |
 | `download_tag/scenarios.json` | 下载任务分类与标签（工单 #99）：真实的 `DownloadSiteTag` 插件（jxxghp/MoviePilot-Plugins 234c794，3.3.1 版）接到有状态的模拟 qBittorrent，32 个场景逐步记录发出的 162 个请求、识别调用和最后的任务、标签、分类、配置与数据 | `export_download_tag_contract.py` | 5e9c74d |
 | `download_tag/config.json` | 同一插件的登记信息、13 组配置的解析结果与定时服务、17 段 Tracker 映射、识别缓存键与配置表单 | `export_download_tag_contract.py` | 5e9c74d |
+| `episode_group/scenarios.json` | TMDB 剧集组刮削（工单 #103）：真实的 `EpisodeGroupMeta` 插件（jxxghp/MoviePilot-Plugins 234c794，3.2.5 版）与真实的 Emby 客户端接到有状态的模拟 Emby，79 个场景、93 步，逐步记录对 Emby 的请求与内容、下载的图片、分集条目、媒体目录里的文件、插件数据、通知、系统消息与接口应答 | `export_episode_group_contract.py` | 5e9c74d |
+| `episode_group/config.json` | 同一插件的登记信息、自带接口、13 组配置的解析结果、8 种旧数据的迁移、6 种数据的数据页、5 段去抖过程与配置表单 | 同上 | 5e9c74d |
 | `plugin_identifiers/scenarios.json` | 识别词同步两件插件（工单 #101）：Python 真实的插件运行时加载原 `RemoteIdentifiers` 2.4.1 与 `USyncIdentifiers` 1.0.0，31 个场景、100 步（定时更新、立即运行、下载失败、订阅事件、改配置，以及 15 个原插件会出错的场景），逐步记录全局识别词、插件数据、配置与收到的请求；另有登记信息与表单 | `export_plugin_identifiers_contract.py` | 5e9c74d |
 | `subscribe_group/scenarios.json` | 订阅规则自动填充（工单 #100）：真实的 `SubscribeGroup` 插件（thsrite/MoviePilot-Plugins becff73，3.0.0 版）在一次性 PostgreSQL 上的 49 个场景、54 步，逐步记录事件之后的订阅字段、操作历史、已处理标记与识别调用；下载事件的识别信息由真实 `MetaInfo` 得出 | `export_subscribe_group_contract.py` | 5e9c74d |
 | `subscribe_group/config.json` | 同一插件的登记信息、13 组配置的解析结果与清理开关、55 段识别文字到规则的换算、4 种历史的数据页与配置表单 | 同上 | 5e9c74d |
@@ -430,6 +432,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   `fail` 让某个接口前几次返回错误；步骤的 `kind` 为 `event`（下载添加）、`service`（定时服务）、`once`（立即运行一次）、`remove`（任务被删）或 `restart`（下载器重启）。
   登录、版本查询不记录；同一请求里的多个标签按字典序排列。`foreign` 是原插件会删、而它们并不属于本插件的标签，Rust 不删。Rust 回放在 `crates/mp-plugin-downloadtag/tests/contract.rs`，
   有意的差异逐条写在 `DIFFERENCES`、`FINAL_DIFFERENCES` 与 `expected` 里，理由另见该 crate 的 `src/lib.rs`；每一处删标签、改分类的条件另由 `tests/safety.rs` 验证。
+- **TMDB 剧集组刮削**（`episode_group/`）：需要一次性 PostgreSQL 和插件仓的检出，不访问网络。仓内不含插件源码，只有它对合成数据的反应。每个场景写明 Emby 的条目、分集总数比给出的多几集（`hidden`）、
+  哪些请求返回错误（`faults`）、剧集组、插件配置与数据、媒体目录里的文件；`groups` 为空值、`seasons` 里没有这个编号表示 TMDB 查询失败。步骤是整理完成事件、接口调用或所有者改条目（`edit`）。
+  模拟 Emby 收到改写后只留提交的字段，另有几项由它自己维护（导出脚本的 `OWNED`），这是对真实 Emby 的假设；图片都是 1×1 的 JPEG，写成注释里的名称，临时目录写成 `ROOT`。连接时的查询不记录。
+  Rust 回放在 `crates/mp-plugin-episodegroup/tests/contract.rs`，有意的差异逐条写在 `DIFFERENCES`、`NOT_ASKED`、`FORM_DIFFERENCES` 与 `Expected::step` 里，理由与写入条件表见该 crate 的 `src/lib.rs`；
+  对拍看不出来的条件另由 `tests/safety.rs` 验证。
 - **识别词同步两件**（`plugin_identifiers/`）：需要一次性 PostgreSQL 与两个插件仓的本地副本，不访问外网。插件源码由真实的插件运行时加载，不放进本仓；来源提交写在 `meta.plugins`。
   远程文件由本机的替身代理应答，地址都是合成的；“3 秒后运行一次”在配置保存后立即执行，重试的等待只记秒数（`waits`）。每个场景写明开始时的识别词、配置、数据、订阅与
   远程文件，每一步记录全局识别词、插件数据、已保存的配置与收到的请求。名字里带“修正”的场景里，原插件会误删、误改手写内容或写入不是识别词的东西，Rust 的结果不同，
@@ -1000,6 +1007,14 @@ MCP（工单 #95，同上，需要一次性 PostgreSQL；不连接任何外部�
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_download_tag_contract.py \
   --python-repo /path/to/MoviePilot --plugin-repo /path/to/moviepilot-plugins --output-dir contracts/download_tag \
+  --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+TMDB 剧集组刮削（工单 #103，同上；另需插件仓 jxxghp/MoviePilot-Plugins 的检出）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_episode_group_contract.py \
+  --python-repo /path/to/MoviePilot --plugin-repo /path/to/moviepilot-plugins --output-dir contracts/episode_group \
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 

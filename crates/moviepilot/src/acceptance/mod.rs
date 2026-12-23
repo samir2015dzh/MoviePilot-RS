@@ -542,7 +542,7 @@ impl App {
             shared.clone(),
         ));
         register_jobs(&state, &auth, &bus, &outbox, &scheduler);
-        let builtin = plugins::registrations(&state, &auth, &downloader, &chain);
+        let builtin = plugins::registrations(&state, &auth, &downloader, &mediaserver, &chain);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),

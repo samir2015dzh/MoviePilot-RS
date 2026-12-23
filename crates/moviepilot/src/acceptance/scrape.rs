@@ -115,16 +115,16 @@ pub fn routes() -> Vec<Value> {
 }
 
 /// 验收环境加上 TMDB 替身：部署配置指向替身代理，刮削组件按正式装配从部署配置建立。
-struct Studio {
-    world: World,
-    tmdb: MockProxy,
+pub struct Studio {
+    pub world: World,
+    pub tmdb: MockProxy,
     events: Arc<Mutex<Vec<Value>>>,
     /// 整理后是否应当刮削
     scraping: bool,
 }
 
 impl Studio {
-    async fn new(label: &str, scraping: bool) -> Self {
+    pub async fn new(label: &str, scraping: bool) -> Self {
         static COUNTER: AtomicUsize = AtomicUsize::new(0);
         let world = World::new(label).await;
         let tmdb = MockProxy::start(serde_json::Map::new()).await;
@@ -154,7 +154,7 @@ impl Studio {
         }
     }
 
-    async fn boot(&self) -> App {
+    pub async fn boot(&self) -> App {
         let app = self.world.boot_without_catalog(start()).await;
         let settings = Arc::new(app.state.auth().unwrap().settings().clone());
         let chain = RecognitionChain::from_settings(
@@ -181,6 +181,11 @@ impl Studio {
     /// 新增订阅，下载第一集并整理入库，等到事件处理完。
     async fn first(&self, app: &App) -> (String, i64) {
         let token = app.admin().await;
+        self.first_as(app, token).await
+    }
+
+    /// 同 [`first`](Self::first)，管理员已经登录。
+    pub async fn first_as(&self, app: &App, token: String) -> (String, i64) {
         let id = app.subscribe(&token).await;
         self.world.stand.publish(FIRST);
         app.advance(61);
@@ -189,7 +194,7 @@ impl Studio {
     }
 
     /// 站点出了第二集，搜索、下载并整理入库。
-    async fn second(&self, app: &App, (token, id): &(String, i64)) {
+    pub async fn second(&self, app: &App, (token, id): &(String, i64)) {
         self.world.stand.publish(SECOND);
         app.advance(60);
         let path = format!("/subscribe/search/{id}");

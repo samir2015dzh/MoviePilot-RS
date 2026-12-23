@@ -2190,6 +2190,45 @@ def _check_download_tag() -> list[str]:
     return errors
 
 
+def _check_episode_group() -> list[str]:
+    """episode_group/（工单 #103）：计数同 meta 一致，写明插件来源，改写、传图、写目录与不写都有样例，密钥与本机路径不外露。"""
+    documents = {}
+    for name in ("scenarios.json", "config.json"):
+        path = ROOT / "episode_group" / name
+        if not path.is_file():
+            return [f"缺少 contracts/episode_group/{name}"]
+        text = path.read_text(encoding="utf-8")
+        documents[name] = (text, json.loads(text))
+    errors: list[str] = []
+    text, document = documents["scenarios.json"]
+    meta, scenarios = document["meta"], document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if meta.get("scenarios") != len(scenarios) or meta.get("steps") != len(steps):
+        errors.append("episode_group/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("episode_group/scenarios.json 有重复名称")
+    if not re.fullmatch("[0-9a-f]{40}", meta.get("plugin", {}).get("sha", "")):
+        errors.append("episode_group/scenarios.json 没有写明插件的来源提交")
+    requests = [item["request"] for step in steps for item in step["requests"]]
+    for label, found in (
+        ("改写条目", any(re.fullmatch(r"POST /emby/Items/[^/]+", item) for item in requests)),
+        ("上传图片", any(item.endswith("/Images/Primary") for item in requests)),
+        ("写媒体目录", any(name.endswith(".jpg") for step in steps for name in step["files"])),
+        ("什么都不写", any(step["requests"] and all(item["request"].startswith("GET ") for item in step["requests"]) for step in steps)),
+    ):
+        if not found:
+            errors.append(f"episode_group/scenarios.json 没有{label}的样例")
+    if "api_key" in text or "contract-emby-key" in text or re.search(r'"/(tmp|home|root|var)/', text):
+        errors.append("episode_group/scenarios.json 含有密钥或本机路径")
+    if set(re.findall(r"https?://([^/\"]+)", text)) - {"image.tmdb.org", "www.themoviedb.org", "movie.douban.com"}:
+        errors.append("episode_group/scenarios.json 含有不该有的地址")
+    _, document = documents["config.json"]
+    for key in ("attributes", "apis", "configs", "migrations", "pages", "debounce", "form"):
+        if not document.get(key):
+            errors.append(f"episode_group/config.json 没有 {key}")
+    return errors
+
+
 def _check_plugin_identifiers() -> list[str]:
     """plugin_identifiers/（工单 #101）：场景与步数同 meta 一致，每一步都有结果，写明插件来源，地址与令牌都是合成的。"""
     path = ROOT / "plugin_identifiers" / "scenarios.json"
@@ -2493,6 +2532,7 @@ def main() -> int:
     errors.extend(_check_mcp())
     errors.extend(_check_plugin())
     errors.extend(_check_download_tag())
+    errors.extend(_check_episode_group())
     errors.extend(_check_plugin_identifiers())
     errors.extend(_check_subscribe_group())
     errors.extend(_check_user())

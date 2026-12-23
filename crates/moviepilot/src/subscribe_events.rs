@@ -74,23 +74,34 @@ fn register_transfer_complete(state: &AppState, auth: &Arc<AuthService>, bus: &E
     bus.add_listener(EventType::TransferComplete, listener, None);
 }
 
-/// 登记整理完成事件中本处理器子投递的派发（Python `dispatch_event_handler`）。
+/// 登记整理完成事件中本处理器子投递的派发。
 pub fn outbox(registry: HandlerRegistry, bus: &EventBus) -> HandlerRegistry {
-    let topic = format!(
-        "{EVENT_HANDLER_TOPIC_PREFIX}{}",
-        sha256_hex(TRANSFER.as_bytes())
-    );
-    let bus = bus.clone();
+    transfer_outbox(registry, bus, TRANSFER)
+}
+
+/// 登记整理完成事件中一个处理器的子投递的派发（Python `dispatch_event_handler`）；内置插件也用它。处理器还没登记时
+/// 稍后重试，处理器停用时跳过。
+pub fn transfer_outbox(
+    registry: HandlerRegistry,
+    bus: &EventBus,
+    handler_id: &str,
+) -> HandlerRegistry {
+    let digest = sha256_hex(handler_id.as_bytes());
+    let (bus, id): (_, Arc<str>) = (bus.clone(), handler_id.into());
     registry.with_topic(
-        topic,
+        format!("{EVENT_HANDLER_TOPIC_PREFIX}{digest}"),
         handler(move |message: ClaimedOutboxMessage| {
-            let bus = bus.clone();
-            async move { dispatch(&bus, &message).await }
+            let (bus, id) = (bus.clone(), Arc::clone(&id));
+            async move { dispatch(&bus, &id, &message).await }
         }),
     )
 }
 
-async fn dispatch(bus: &EventBus, message: &ClaimedOutboxMessage) -> Result<(), HandlerFailure> {
+async fn dispatch(
+    bus: &EventBus,
+    handler_id: &str,
+    message: &ClaimedOutboxMessage,
+) -> Result<(), HandlerFailure> {
     let kind = message.payload.get("event_type").and_then(Value::as_str);
     if kind != Some(EventType::TransferComplete.value()) {
         return Err(HandlerFailure::Error(format!(
@@ -99,7 +110,7 @@ async fn dispatch(bus: &EventBus, message: &ClaimedOutboxMessage) -> Result<(), 
         )));
     }
     let payload = message.payload.get("event_payload").cloned();
-    bus.send_event_strict(EventType::TransferComplete, payload, None, Some(TRANSFER))
+    bus.send_event_strict(EventType::TransferComplete, payload, None, Some(handler_id))
         .await
         .map(|_| ())
         .map_err(|error| HandlerFailure::Error(error.to_string()))
@@ -244,7 +255,7 @@ mod tests {
              VALUES ('剧甲', '2024', '电视剧', 'themoviedb', '100', 1, 'R', 4, 3, '[1]')",
         )
         .await;
-        // 插件等其他处理器的子投递没有登记派发，应留在表中
+        // 没有登记派发的处理器，子投递应留在表中
         let idle = EventHandler::blocking("plugin.other", |_| Ok(()));
         host.bus
             .add_listener(EventType::TransferComplete, idle, None);

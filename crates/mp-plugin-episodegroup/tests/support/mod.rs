@@ -471,7 +471,7 @@ impl Harness {
         let deps = Deps {
             groups: Arc::clone(&groups) as _,
             servers: Arc::new(TestServers(servers)),
-            storage: Arc::new(local_storage()),
+            storage: Arc::new(|| Arc::new(local_storage())),
             settings: Arc::new(move || lock(&current).clone()),
             temp_dir: temp.0.clone(),
             reply_within: options.reply_within.unwrap_or(LIMIT),

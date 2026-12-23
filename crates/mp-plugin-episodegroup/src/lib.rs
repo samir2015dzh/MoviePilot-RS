@@ -189,8 +189,8 @@ pub struct Deps {
     pub groups: Arc<dyn EpisodeGroups>,
     /// 媒体服务器。
     pub servers: Arc<dyn MediaServers>,
-    /// 媒体目录所在的存储。
-    pub storage: Arc<dyn ScrapeStorage>,
+    /// 媒体目录所在的存储；登记插件时可能还没有就绪，用到时才取。
+    pub storage: Arc<dyn Fn() -> Arc<dyn ScrapeStorage> + Send + Sync>,
     /// 主程序设置，用到时才读，改了就生效。
     pub settings: Arc<dyn Fn() -> HostSettings + Send + Sync>,
     /// 图片先写到这个目录再移过去。
@@ -209,7 +209,7 @@ impl std::fmt::Debug for Deps {
 struct Shared {
     groups: Arc<dyn EpisodeGroups>,
     servers: Arc<dyn MediaServers>,
-    storage: Arc<dyn ScrapeStorage>,
+    storage: Arc<dyn Fn() -> Arc<dyn ScrapeStorage> + Send + Sync>,
     settings: Arc<dyn Fn() -> HostSettings + Send + Sync>,
     temp_dir: PathBuf,
     reply_within: Duration,

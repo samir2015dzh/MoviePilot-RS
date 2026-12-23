@@ -730,5 +730,5 @@ fn upgrade(runtime: &Weak<Inner>) -> Option<PluginRuntime> {
 
 /// 事件处理器的类标识，写法同 Python（模块为 `app.plugins.<小写标识>`）。
 fn class_id(id: &str) -> String {
-    format!("app.plugins.{}.{id}", id.to_lowercase())
+    Manifest::class_id(id)
 }

@@ -419,7 +419,8 @@ impl Scraper {
         still: &str,
         image: &mut Option<Image>,
     ) -> Result<(), Fault> {
-        let storage = self.shared.storage.as_ref();
+        let storage = (self.shared.storage)();
+        let storage = storage.as_ref();
         let extensions = &server.settings.video_extensions;
         let target = local::locate(storage, &self.config, extensions, path).await;
         let target = target.map_err(Fault::Other)?;
