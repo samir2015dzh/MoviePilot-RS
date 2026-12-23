@@ -21,7 +21,8 @@ fn amounts(site: &Site, increment: bool) -> Option<[f64; 2]> {
     }
     // 上一次的上传、下载都是 0，说明那次没有读到，相减得到的是累计值。
     let before = Flow::BOTH.map(|flow| site.previous.as_ref().map_or(0.0, |row| flow.of(row)));
-    (before != [0.0; 2]).then(|| [0, 1].map(|index| f64::max(0.0, now[index] - before[index])))
+    let known = before.iter().any(|value| value.abs() > 0.0);
+    known.then(|| [0, 1].map(|index| f64::max(0.0, now[index] - before[index])))
 }
 
 /// 生成正文；没有可说的站点时为 `None`。`increment` 时写增量，否则写累计值；`today` 之外的读数标出日期。

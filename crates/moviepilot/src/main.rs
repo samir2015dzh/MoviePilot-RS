@@ -484,7 +484,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         restart: Arc::clone(&restart) as _,
         ..mp_api::operations::OperationsRuntime::default()
     });
-    site_resources::schedule_first_check(level(), auto_update, &scheduler);
+    site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
     let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);
@@ -499,12 +499,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     health.mark_ready();
     interaction.reload(messenger.service()).await;
     interaction.announce_restart(&state, &auth);
-    plugins::start(
-        &plugins,
-        &interaction,
-        messenger.service(),
-        resources.as_ref(),
-    );
+    plugins::start(&plugins, &interaction, messenger.service(), level());
 
     // 带上直连地址：登录限流按客户端地址计数。
     let draining = Arc::new(tokio::sync::watch::Sender::new(false));

@@ -48,7 +48,7 @@ impl SiteHost for Sites {
             let sites = self.state.sites_api().map_err(|e| PluginError(e.message))?;
             let site = sites.indexer(domain).await;
             let site = site.map_err(|e| PluginError(format!("站点资源不可用：{e}")))?;
-            if !site.as_object().is_some_and(|site| !site.is_empty()) {
+            if site.as_object().is_none_or(serde_json::Map::is_empty) {
                 return Ok(Refreshed::Unknown);
             }
             let data = self.state.site_data(&self.auth);
