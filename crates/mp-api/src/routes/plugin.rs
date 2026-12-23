@@ -561,7 +561,7 @@ pub(crate) async fn dispatch(state: &AppState, request: Request) -> Result<Respo
             success,
             message,
             data,
-        }) => Json(json!({"success": success, "message": message, "data": data})).into_response(),
+        }) => response::reply(success, &message, data),
         Ok(ApiReply::Missing(name)) => {
             let issue = ValidationIssue::new(&["query", name], "Field required", "missing");
             ApiError::validation(vec![issue]).into_response()

@@ -55,6 +55,23 @@ async fn perform(world: &World, step: &Value, refreshes: u64) -> Value {
     })
 }
 
+/// 逐层比较，出错时指出具体位置。
+fn same(ours: &Value, wanted: &Value, at: &str) {
+    match (ours, wanted) {
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => {
+            for (index, (a, b)) in a.iter().zip(b).enumerate() {
+                same(a, b, &format!("{at}[{index}]"));
+            }
+        }
+        (Value::Object(a), Value::Object(b)) if a.keys().eq(b.keys()) => {
+            for (key, value) in a {
+                same(value, &b[key], &format!("{at}.{key}"));
+            }
+        }
+        _ => assert_eq!(ours, wanted, "{at}"),
+    }
+}
+
 fn corrected(scene: &Value) -> bool {
     scene["name"].as_str().unwrap().starts_with("修正：")
 }
@@ -76,7 +93,7 @@ async fn every_scene_matches_the_original() {
             let result = perform(&world, &step["step"], refreshes).await;
             let label = format!("{} 第 {index} 步 {}", scene["name"], step["step"]);
             for (key, wanted) in step["result"].as_object().unwrap() {
-                assert_eq!(&result[key], wanted, "{label}：{key}");
+                same(&result[key], wanted, &format!("{label}：{key}"));
             }
             compared += 1;
         }

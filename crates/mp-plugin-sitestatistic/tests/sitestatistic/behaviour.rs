@@ -6,9 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use tracing::instrument::WithSubscriber as _;
 
-use crate::support::{ID, World, contract};
+use crate::support::{COOKIE, ID, World, contract};
 
 const TOKEN: &str = "sitestatistic-key-0000";
 
@@ -95,7 +94,6 @@ impl Write for Log {
 /// 接口出错时应答不带原因；密钥与 Cookie 不进应答、日志、页面与通知。
 #[tokio::test(flavor = "multi_thread")]
 async fn credentials_stay_out_of_replies_and_logs() {
-    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     let world = World::new("st_secrets", TOKEN).await;
     let log = Log::default();
     let writer = log.clone();
@@ -104,35 +102,32 @@ async fn credentials_stay_out_of_replies_and_logs() {
         .with_ansi(false)
         .with_writer(move || writer.clone())
         .finish();
-    let work = async {
-        let mut scene = scene();
-        scene["refreshable"] = json!({"a.example": {"userid": null, "err_msg": "未登录"}});
-        world.seed(&scene).await;
-        let query = json!({"domain": "a.example"});
-        let failed = world.refresh("query", &query).await;
-        *world.sites.error.lock().unwrap() = Some("站点资源不可用：替身".to_owned());
-        let broken = world.refresh("query", &query).await;
-        assert_eq!(broken.0, 500);
-        assert!(!broken.1.to_string().contains("替身"), "{}", broken.1);
-        assert!(world.event(&json!("*")).await);
-        json!([
-            failed.1,
-            broken.1,
-            world.page().await,
-            world.dashboard().await,
-            world.take_messages(),
-            world.data().await,
-        ])
-    };
-    let shown = work.with_subscriber(subscriber).await.to_string();
+    // 事件在别的任务里处理，所以装成进程级的，其他用例的日志也在里面。
+    tracing::subscriber::set_global_default(subscriber).unwrap();
+    let mut scene = scene();
+    scene["refreshable"] = json!({"a.example": {"userid": null, "err_msg": "未登录"}});
+    world.seed(&scene).await;
+    let query = json!({"domain": "a.example"});
+    let failed = world.refresh("query", &query).await;
+    *world.sites.error.lock().unwrap() = Some("站点资源不可用：替身".to_owned());
+    let broken = world.refresh("query", &query).await;
+    assert_eq!(broken.0, 500);
+    assert!(!broken.1.to_string().contains("替身"), "{}", broken.1);
+    assert!(world.event(&json!("*")).await);
+    let shown = json!([
+        failed.1,
+        broken.1,
+        world.page().await,
+        world.dashboard().await,
+        world.take_messages(),
+        world.data().await,
+    ])
+    .to_string();
     let log = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
     assert!(log.contains("站点资源不可用：替身"), "{log}");
     assert!(log.contains("站点数据统计通知发送完成"), "{log}");
     for text in [shown, log] {
-        assert!(
-            !text.contains(TOKEN) && !text.contains("site-cookie"),
-            "{text}"
-        );
+        assert!(!text.contains(TOKEN) && !text.contains(COOKIE), "{text}");
     }
     world.finish().await;
 }

@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import copy
 import importlib.util
+import itertools
 import json
 import os
 import random
@@ -44,6 +46,7 @@ transfer = framework.transfer
 # ---------------------------------------------------------------------------
 KB, MB, GB, TB, PB = (1024**power for power in range(1, 6))
 STEP = PB / 1000
+NUMBERS = itertools.count()
 COLUMNS = ("domain", "name", "username", "userid", "user_level", "bonus", "upload", "download", "ratio", "seeding", "seeding_size", "err_msg", "updated_day",
            "updated_time")
 PAGE, DASHBOARD, EVENT = {"kind": "page"}, {"kind": "dashboard"}, {"kind": "event", "site_id": "*"}
@@ -53,7 +56,11 @@ def site(key: str, name: str, *, active: bool = True) -> dict[str, Any]:
     return {"domain": f"{key}.example", "name": name, "active": active}
 
 
-def row(key: str, name: str | None, day: str, upload: float | str | None, download: float | None, time: str = "08:00:00", **rest: Any) -> dict[str, Any]:
+def row(key: str, name: str | None, day: str, upload: float | str | None, download: float | None, time: str | None = None, **rest: Any) -> dict[str, Any]:
+    """一条读数；不写更新时间时各不相同，上传量相同的站点才有确定的次序。"""
+    if time is None:
+        number = next(NUMBERS)
+        time = f"08:{10 + number // 60:02}:{number % 60:02}"
     return {"domain": f"{key}.example", "name": name, "username": f"user-{key}", "userid": "1", "user_level": "Power User", "bonus": 1234.56, "upload": upload,
             "download": download, "ratio": 2.5, "seeding": 12, "seeding_size": 3 * TB, "err_msg": "", "updated_day": f"2026-01-{day}", "updated_time": time, **rest}
 
@@ -359,8 +366,9 @@ def child_scenarios(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
             elif kind == "clock":
                 current["now"] = step["now"]
             else:
-                manager.save_plugin_config(PLUGIN, step["config"])
-                manager.init_plugin(PLUGIN, step["config"])
+                # 插件会改动收到的字典，场景里的要保持原样。
+                manager.save_plugin_config(PLUGIN, copy.deepcopy(step["config"]))
+                manager.init_plugin(PLUGIN, copy.deepcopy(step["config"]))
         except Exception as error:  # noqa: BLE001
             shown = {"error": type(error).__name__}
         for func in OnceScheduler.pending:

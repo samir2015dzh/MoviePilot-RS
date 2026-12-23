@@ -28,6 +28,8 @@ use crate::host::TestHost;
 pub const ID: &str = "SiteStatistic";
 /// 足够让正常情况完成、又不会把卡死拖得太久的上限。
 pub const LIMIT: Duration = Duration::from_mins(1);
+/// 各站点的 Cookie，任何对外内容里都不应出现。
+pub const COOKIE: &str = "site-cookie-000000";
 const PASSWORD: &str = "Passw0rd!";
 
 pub fn contract() -> Value {
@@ -175,12 +177,13 @@ impl World {
             let domain = site["domain"].as_str().unwrap();
             sqlx::query(
                 "INSERT INTO site (id, name, domain, url, cookie, is_active) \
-                 OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, 'site-cookie-000000', $5)",
+                 OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6)",
             )
             .bind(number)
             .bind(site["name"].as_str())
             .bind(domain)
             .bind(format!("https://{domain}/"))
+            .bind(COOKIE)
             .bind(site["active"].as_bool())
             .execute(&self.pool)
             .await
@@ -213,8 +216,8 @@ impl World {
              download, ratio, seeding, seeding_size, err_msg, updated_day, updated_time) \
              SELECT domain, name, username, userid, user_level, bonus, upload, download, ratio, \
              seeding, seeding_size, err_msg, updated_day, updated_time \
-             FROM json_array_elements($1) WITH ORDINALITY AS item(value, number), \
-             json_populate_record(NULL::siteuserdata, value) ORDER BY number",
+             FROM jsonb_array_elements($1) WITH ORDINALITY AS item(value, number), \
+             jsonb_populate_record(NULL::siteuserdata, value) ORDER BY number",
         )
         .bind(rows)
         .execute(&self.pool)
@@ -226,7 +229,7 @@ impl World {
     pub fn set_now(&self, now: &str) {
         let zone = TimeZone::get("Asia/Shanghai").unwrap();
         let now: DateTime = now.parse().unwrap();
-        *self.sites.now.lock().unwrap() = now.to_zoned(zone).unwrap().timestamp();
+        *self.sites.now.lock().unwrap() = now.to_zoned_datetime(zone).unwrap().timestamp();
     }
 
     /// 保存配置并重新加载。
