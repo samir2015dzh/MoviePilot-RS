@@ -209,7 +209,6 @@ fn logins(result: &Value) -> usize {
     result["logins"].as_array().unwrap().len()
 }
 
-#[expect(clippy::too_many_lines, reason = "逐个场景列出期望")]
 fn check(name: &str, ours: &[Value], original: &[&Value]) {
     let (first, was) = (&ours[0], original[0]);
     match name {

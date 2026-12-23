@@ -45,7 +45,7 @@ impl World {
         self.set_now(&format!("2026-03-{day:02}T10:00:00"));
     }
 
-    fn home(&self, reply: Value) {
+    fn home(&self, reply: &Value) {
         self.sites.set_web(&json!({HOME: reply}));
     }
 }
@@ -169,7 +169,7 @@ async fn only_a_visible_login_form_counts_as_expired() {
         assert_eq!(world.attempt(1).await, 0, "{name}");
         assert_eq!(world.guard(1).await, Value::Null, "{name}");
         // 没有登录就不占当天的次数。
-        world.home(expired.clone());
+        world.home(&expired);
         assert_eq!(world.attempt(1).await, 1, "{name}");
     }
     // 站点自己地址之内的跳转照常判断。
@@ -181,7 +181,7 @@ async fn only_a_visible_login_form_counts_as_expired() {
     assert_eq!(world.attempt(1).await, 1);
     // 首页显示仍然登录着，连续失败清零。
     world.day(6);
-    world.home(sample("登录后首页"));
+    world.home(&sample("登录后首页"));
     assert_eq!(world.attempt(1).await, 0);
     assert_eq!(world.guard(1).await["fails"], 0);
     world.finish().await;
@@ -291,7 +291,7 @@ async fn an_unfinished_login_is_already_counted() {
     let send = || {
         world
             .bus
-            .post(EventType::PluginAction, Some(data.clone()), None)
+            .post(EventType::PluginAction, Some(data.clone()), None);
     };
     send();
     world

@@ -74,7 +74,8 @@ pub struct Sites {
     pool: Mutex<Option<PgPool>>,
     now: Mutex<Timestamp>,
     random: AtomicUsize,
-    sites: Mutex<Vec<Value>>,
+    /// 资源包里的站点。
+    listed: Mutex<Vec<Value>>,
     apis: Mutex<Value>,
     /// 方法与地址到依次给出的应答，最后一个一直沿用。
     web: Mutex<HashMap<String, VecDeque<Value>>>,
@@ -150,7 +151,7 @@ impl Sites {
     }
 
     fn sorted(&self) -> Vec<Value> {
-        let mut sites = self.sites.lock().unwrap().clone();
+        let mut sites = self.listed.lock().unwrap().clone();
         sites.sort_by_key(|site| site["pri"].as_i64());
         sites
     }
@@ -545,7 +546,8 @@ impl World {
     }
 
     async fn set_sites(&self, sites: &Value) {
-        *self.sites.sites.lock().unwrap() = sites.as_array().unwrap().clone();
+        let listed = sites.as_array().unwrap();
+        self.sites.listed.lock().unwrap().clone_from(listed);
         sqlx::query(
             "INSERT INTO site (id, name, domain, url, pri, cookie, ua, apikey, proxy, render, timeout, \
              is_active, public) OVERRIDING SYSTEM VALUE \
