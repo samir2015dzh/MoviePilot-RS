@@ -133,6 +133,45 @@ fn denormalize(value: &Value, root: &str, site_port: u16) -> Value {
     }
 }
 
+/// 有意差异：已完成的 `download.added` 去掉站点 Cookie、浏览器标识、下载地址与详情页（`mp_outbox`），Python 一直留着。
+/// 只改这一种记录；待投递的记录仍逐项比较。返回改动的条数。
+fn without_credentials(tables: &mut Value) -> usize {
+    let mut changed = 0;
+    for row in tables["outboxmessage"].as_array_mut().unwrap() {
+        if row["status"] != "completed" || row["topic"] != "download.added" {
+            continue;
+        }
+        let torrent = &mut row["payload"]["context"]["torrent_info"];
+        assert!(torrent["enclosure"].is_string());
+        for field in ["site_cookie", "site_ua", "enclosure", "page_url"] {
+            assert!(torrent.get(field).is_some(), "{field}");
+            torrent[field] = Value::Null;
+        }
+        changed += 1;
+    }
+    changed
+}
+
+/// 收集全部日志的文字；下载在别的线程上执行，要设成整个测试程序的默认订阅者。
+#[derive(Debug, Clone, Default)]
+struct Logs(Arc<Mutex<String>>);
+
+impl tracing::field::Visit for Logs {
+    fn record_debug(&mut self, field: &tracing::field::Field, value: &dyn std::fmt::Debug) {
+        use std::fmt::Write as _;
+        writeln!(self.0.lock().unwrap(), "{field}={value:?}").unwrap();
+    }
+}
+
+impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Logs {
+    fn on_event(&self, event: &tracing::Event<'_>, _: tracing_subscriber::layer::Context<'_, S>) {
+        // 数据库驱动逐条记录语句，量大且与此无关。
+        if !event.metadata().target().starts_with("sqlx") {
+            event.record(&mut self.clone());
+        }
+    }
+}
+
 /// `MediaInfo(**spec)`。
 fn media_from_spec(spec: &Value) -> Option<MediaInfo> {
     let Value::Object(map) = spec else {
@@ -664,9 +703,14 @@ fn check(failures: &mut Vec<String>, label: &str, actual: &Value, expected: &Val
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn download_add_api_matches_python_contract() {
+    use tracing_subscriber::layer::SubscriberExt as _;
+    let logs = Logs::default();
+    tracing::subscriber::set_global_default(tracing_subscriber::registry().with(logs.clone()))
+        .unwrap();
     let contract = contract();
     let harness = Harness::new(&contract).await;
     let mut failures = Vec::new();
+    let mut cleared = 0;
     for profile in contract["profiles"].as_array().unwrap() {
         let profile_name = profile["name"].as_str().unwrap();
         for scenario in profile["scenarios"].as_array().unwrap() {
@@ -714,11 +758,13 @@ async fn download_add_api_matches_python_contract() {
                     &exchange["messages"],
                 );
             }
+            let mut expected = scenario["tables"].clone();
+            cleared += without_credentials(&mut expected);
             check(
                 &mut failures,
                 &format!("{name} 表"),
                 &server.normalize(&harness.normalize(&tables(&harness.pool).await)),
-                &scenario["tables"],
+                &expected,
             );
             check(
                 &mut failures,
@@ -765,6 +811,16 @@ async fn download_add_api_matches_python_contract() {
             }
         }
     }
+    assert_eq!(cleared, 27);
+    // 有意差异：失败日志写站点与种子名称，不写可能带有 passkey 的下载地址。
+    let logs = logs.0.lock().unwrap().clone();
+    assert!(
+        logs.contains("添加下载任务失败：测试站 - Show.S01.1080p.WEB-DL，"),
+        "{logs}"
+    );
+    let site = format!("http://127.0.0.1:{}/", harness.site_port);
+    let leaked: Vec<&str> = logs.lines().filter(|line| line.contains(&site)).collect();
+    assert!(leaked.is_empty(), "日志里有下载地址：{leaked:?}");
     assert!(
         failures.is_empty(),
         "{} 处不一致：\n{}",

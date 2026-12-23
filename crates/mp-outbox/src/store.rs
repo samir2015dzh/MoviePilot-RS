@@ -11,7 +11,11 @@ use mp_runtime::clock::utc_isoformat;
 use serde_json::{Map, Value};
 use sqlx::{PgConnection, Postgres, QueryBuilder, Row};
 
-use crate::model::{ClaimedOutboxMessage, EVENT_FANOUT_COMPLETE_FIELD, OutboxError, OutboxIntent};
+use crate::credentials;
+use crate::model::{
+    ClaimedOutboxMessage, EVENT_FANOUT_COMPLETE_FIELD, EVENT_HANDLER_TOPIC_PREFIX, OutboxError,
+    OutboxIntent,
+};
 
 /// 认领条件。
 #[derive(Debug, Clone, Default)]
@@ -206,24 +210,39 @@ impl OutboxStore {
         Ok(changed > 0)
     }
 
-    /// 当前拥有者标记完成。
+    /// 当前拥有者标记完成，并在同一事务里去掉载荷里的凭据。
     pub async fn complete(
         &self,
         message_id: i64,
         attempt: i32,
         completed_at: Timestamp,
     ) -> Result<bool, OutboxError> {
-        let changed = sqlx::query(
+        let mut tx = self.pool.begin().await?;
+        let completed: Option<(String, Option<String>)> = sqlx::query_as(
             "UPDATE outboxmessage SET status = 'completed', completed_at = $1, lease_until = NULL \
-             WHERE id = $2 AND status = 'processing' AND attempt = $3",
+             WHERE id = $2 AND status = 'processing' AND attempt = $3 \
+             RETURNING topic, CASE WHEN topic = ANY($4) OR starts_with(topic, $5) THEN payload::text END",
         )
         .bind(utc_isoformat(completed_at))
         .bind(id32(message_id))
         .bind(attempt)
-        .execute(&self.pool)
-        .await?
-        .rows_affected();
-        Ok(changed > 0)
+        .bind(credentials::CREDENTIAL_TOPICS.as_slice())
+        .bind(EVENT_HANDLER_TOPIC_PREFIX)
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some((topic, payload)) = completed else {
+            tx.rollback().await?;
+            return Ok(false);
+        };
+        if let Some(text) = payload.and_then(|text| credentials::cleared_text(&topic, &text)) {
+            sqlx::query("UPDATE outboxmessage SET payload = $1::json WHERE id = $2")
+                .bind(text)
+                .bind(id32(message_id))
+                .execute(&mut *tx)
+                .await?;
+        }
+        tx.commit().await?;
+        Ok(true)
     }
 
     /// 当前拥有者释放租约等待重试，或写入死信。

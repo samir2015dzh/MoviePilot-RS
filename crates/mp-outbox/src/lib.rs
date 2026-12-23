@@ -50,8 +50,12 @@
 //!   `InvalidHeader`、`TooManyRedirects`、`RequestException`），与 requests 的异常类名不完全相同。
 //! - webhook 载荷的 `event`、`delivery_id` 若是对象或数组，Python 用 `str()`（repr）转文本，Rust 写成
 //!   JSON 文本；业务只写字符串，不受影响。
+//! - **完成后去掉凭据。** 下载事件的载荷带有站点 Cookie、下载地址与种子内容，Python 完成后一直留在表里；Rust 在标记
+//!   完成的同一事务里清空，以前完成的记录由 [`CredentialCleanup`] 随 `outbox_dispatch` 任务分批补清。待投递、处理中
+//!   与死信的记录不动。
 //! - 指标（`record_metric`）未移植；可通过 [`OutboxDispatcher::with_failure_observer`] 观察重试与死信。
 
+mod credentials;
 mod dispatcher;
 mod fanout;
 mod model;
@@ -59,6 +63,7 @@ mod recovery;
 mod store;
 mod webhook;
 
+pub use credentials::CredentialCleanup;
 pub use dispatcher::{
     DeliverOutcome, EffectResult, FailureObserver, HandlerFailure, HandlerRegistry,
     OutboxDispatcher, OutboxHandler, deliver_outbox_effect, handler, retry_delay_seconds,

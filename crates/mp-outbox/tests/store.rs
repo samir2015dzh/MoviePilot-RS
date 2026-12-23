@@ -20,8 +20,8 @@ use std::time::Duration;
 use jiff::{SignedDuration, Timestamp};
 use mp_core::pyjson;
 use mp_outbox::{
-    ClaimFilter, ClaimedOutboxMessage, DeliverOutcome, HandlerFailure, HandlerRegistry,
-    OutboxDispatcher, OutboxError, OutboxIntent, OutboxRecovery, OutboxStore,
+    ClaimFilter, ClaimedOutboxMessage, CredentialCleanup, DeliverOutcome, HandlerFailure,
+    HandlerRegistry, OutboxDispatcher, OutboxError, OutboxIntent, OutboxRecovery, OutboxStore,
     deliver_outbox_effect, event_handler_intents, handler, stage,
 };
 use mp_runtime::clock::{Clock, ManualClock};
@@ -596,4 +596,173 @@ async fn recovery_runs_each_topic_serially() {
     assert_eq!(done, 4);
     // 停止后不再接收。
     assert_eq!(recovery.dispatch(20).await.unwrap(), 0);
+}
+
+const SECRET: &str = "secret-marker";
+
+/// 三种带凭据的下载消息：父事件、下载后处理、逐处理器投递。
+fn download_intents(name: &str) -> Vec<OutboxIntent> {
+    let context = json!({
+        "meta_info": {"title": "甲"},
+        "torrent_info": {
+            "title": "种子", "site_cookie": SECRET, "site_ua": SECRET, "size": 1e16,
+            "enclosure": format!("https://pt.invalid/dl?passkey={SECRET}"),
+            "page_url": format!("https://pt.invalid/1?k={SECRET}"),
+        }
+    });
+    let object = |value: Value| value.as_object().cloned().unwrap();
+    let added = object(json!({"hash": "h", "context": context}));
+    let module = object(json!({
+        "context": context, "download_dir": "/d", "torrent_content": {"kind": "text", "value": SECRET},
+    }));
+    let child = object(json!({
+        "event_type": "download.added", "event_key": name, "handler_id": "p", "event_payload": added,
+    }));
+    vec![
+        OutboxIntent::new(format!("{name}:added"), "download.added", added),
+        OutboxIntent::new(format!("{name}:module"), "download.added.module", module),
+        OutboxIntent::new(format!("{name}:child"), "event.handler.0a", child),
+    ]
+}
+
+/// 直接写入指定状态的一组消息，返回主键。
+async fn stage_with_status(pool: &PgPool, name: &str, status: &str, now: Timestamp) -> Vec<i64> {
+    let mut ids = Vec::new();
+    for intent in download_intents(name) {
+        let id = stage_one(pool, &intent, now).await.unwrap();
+        sqlx::query("UPDATE outboxmessage SET status = $1, attempt = 1 WHERE id = $2")
+            .bind(status)
+            .bind(i32::try_from(id).unwrap())
+            .execute(pool)
+            .await
+            .unwrap();
+        ids.push(id);
+    }
+    ids
+}
+
+/// 完成时清空凭据，其余内容与键顺序不变；失去认领、重试与死信都不改载荷。
+#[tokio::test]
+async fn completion_clears_credentials() {
+    let (_db, pool) = prepared("outbox_clear").await;
+    let store = OutboxStore::new(pool.clone());
+    let now: Timestamp = "2026-12-22T00:00:00Z".parse().unwrap();
+    let ids = stage_with_status(&pool, "a", "processing", now).await;
+    let before = rows(&pool).await;
+    for id in &ids {
+        assert!(!store.complete(*id, 2, now).await.unwrap());
+    }
+    assert_eq!(rows(&pool).await, before, "认领已失效时什么都不改");
+
+    for id in &ids {
+        assert!(store.complete(*id, 1, now).await.unwrap());
+        assert!(!store.complete(*id, 1, now).await.unwrap());
+    }
+    let after = rows(&pool).await;
+    for (old, new) in before
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(after.as_array().unwrap())
+    {
+        assert_eq!(new["status"], "completed");
+        let cleared = old["payload"]
+            .as_str()
+            .unwrap()
+            .replace(
+                &format!("\"https://pt.invalid/dl?passkey={SECRET}\""),
+                "null",
+            )
+            .replace(&format!("\"https://pt.invalid/1?k={SECRET}\""), "null")
+            .replace(&format!("\"value\": \"{SECRET}\""), "\"value\": \"\"")
+            .replace(&format!("\"{SECRET}\""), "null");
+        assert_eq!(new["payload"], cleared);
+        assert!(!cleared.contains(SECRET));
+    }
+
+    for (name, dead) in [("retry", false), ("dead", true)] {
+        for id in stage_with_status(&pool, name, "processing", now).await {
+            assert!(store.retry(id, 1, now, "错误", dead).await.unwrap());
+        }
+    }
+    let kept = rows(&pool).await;
+    for row in &kept.as_array().unwrap()[3..] {
+        assert!(row["payload"].as_str().unwrap().contains(SECRET), "{row}");
+    }
+}
+
+/// 以前完成的记录分批补清；其他状态不动，再跑一遍不改写任何行。
+#[tokio::test]
+async fn completed_rows_are_cleared_in_batches() {
+    let (_db, pool) = prepared("outbox_backfill").await;
+    let now: Timestamp = "2026-12-22T00:00:00Z".parse().unwrap();
+    for status in ["pending", "processing", "dead"] {
+        stage_with_status(&pool, status, status, now).await;
+    }
+    let untouched = rows(&pool).await;
+    // 501 条：比一轮的上限多一条。
+    for index in 0..167 {
+        stage_with_status(&pool, &format!("old{index}"), "completed", now).await;
+    }
+    let left = async || -> i64 {
+        sqlx::query_scalar(
+            "SELECT count(*) FROM outboxmessage WHERE status = 'completed' AND payload::text LIKE $1",
+        )
+        .bind(format!("%{SECRET}%"))
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+    assert_eq!(left().await, 501);
+    let cleanup = CredentialCleanup::new(OutboxStore::new(pool.clone()));
+    assert!(!cleanup.run().await.unwrap());
+    assert_eq!(left().await, 1);
+    assert!(cleanup.run().await.unwrap());
+    assert_eq!(left().await, 0);
+    let after = rows(&pool).await;
+    assert_eq!(
+        after.as_array().unwrap()[..9],
+        untouched.as_array().unwrap()[..]
+    );
+
+    let versions = async || -> Vec<String> {
+        sqlx::query_scalar("SELECT ctid::text || xmin::text FROM outboxmessage ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap()
+    };
+    let before = versions().await;
+    let cleanup = CredentialCleanup::new(OutboxStore::new(pool.clone()));
+    while !cleanup.run().await.unwrap() {}
+    assert_eq!(versions().await, before);
+}
+
+/// 派发任务顺带补清；补清失败不影响派发，恢复后接着做。
+#[tokio::test]
+async fn dispatch_job_clears_completed_rows() {
+    let (_db, pool) = prepared("outbox_job").await;
+    let now: Timestamp = "2026-12-22T00:00:00Z".parse().unwrap();
+    stage_with_status(&pool, "old", "completed", now).await;
+    let clock: Arc<dyn Clock> = Arc::new(ManualClock::new(now));
+    let registry = HandlerRegistry::new().with_topic(
+        "download.added",
+        handler(|_: ClaimedOutboxMessage| async { Ok(()) }),
+    );
+    let dispatcher = OutboxDispatcher::new(OutboxStore::new(pool.clone()), registry, clock);
+    let recovery = OutboxRecovery::new(dispatcher);
+    for statement in [
+        "CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''拒绝''; END'",
+        "CREATE TRIGGER refuse BEFORE UPDATE ON outboxmessage FOR EACH ROW \
+         WHEN (OLD.status = 'completed') EXECUTE FUNCTION refuse()",
+    ] {
+        sqlx::query(statement).execute(&pool).await.unwrap();
+    }
+    recovery.tick().await.unwrap();
+    assert!(rows(&pool).await.to_string().contains(SECRET));
+    sqlx::query("DROP TRIGGER refuse ON outboxmessage")
+        .execute(&pool)
+        .await
+        .unwrap();
+    recovery.tick().await.unwrap();
+    assert!(!rows(&pool).await.to_string().contains(SECRET));
 }

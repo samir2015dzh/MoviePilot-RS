@@ -51,6 +51,26 @@ fn listed_names_exist_and_do_not_overlap() {
     );
 }
 
+/// 说明里的凭据表名单已换成 Rust 版的；原句变化时要重新核对。
+#[test]
+fn database_descriptions_name_the_credential_tables() {
+    let contract = include_str!("../../../contracts/mcp/catalog.json");
+    let tool = catalog::tools()
+        .iter()
+        .find(|tool| tool.name == "database_operation")
+        .unwrap();
+    let actions = Value::from(catalog::actions("database_operation")).to_string();
+    // 紧凑模式仍返回完整的合同。
+    assert!(mp_mcp::projection::project(&tool.input_schema).is_none());
+    for (from, to) in catalog::REWORDED {
+        assert_eq!(contract.matches(from).count(), 4, "{from}");
+        for shown in [&tool.input_schema.to_string(), &actions] {
+            assert_eq!(shown.matches(to).count(), 2, "{to}");
+            assert!(!shown.contains(from), "{from}");
+        }
+    }
+}
+
 #[test]
 fn every_open_operation_has_a_route() {
     let implemented = implemented();
