@@ -186,7 +186,7 @@ fn handle_notification(conn: &Conn, host: &dyn HostServices, method: &str, param
         "hello" => {
             conn.hello.send_replace(Some(params.clone()));
         }
-        _ => host.notification(method, params),
+        _ => tracing::debug!(target: "sitebridge", "忽略辅助进程通知 {method}"),
     }
 }
 
@@ -257,7 +257,7 @@ async fn handle_callback(
             );
             Ok(Value::Object(object))
         }
-        _ => host.callback(method, params).await,
+        _ => Err(HostError::unsupported(&format!("回调 {method}"))),
     }
 }
 

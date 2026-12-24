@@ -31,22 +31,19 @@
 //! - 辅助进程只装扩展需要的库：`pycryptodome`、`cryptography`、`requests`、`ruamel.yaml`。
 //! - HTTP 由本进程的 `mp-http` 发送：`Accept-Encoding`、连接复用、代理 TLS 1.2 回退等按 `mp-http` 的规则；
 //!   未传代理时不读环境变量代理。
-//! - 辅助进程只加载资源包，不产生子进程，停止时只清理它自己；浏览器仿真（[`browser`]，工单 #70）另起工作进程，
-//!   由任务池清理整棵进程树。
+//! - 辅助进程只加载资源包，不产生子进程，停止时只清理它自己。内置浏览器已去掉（#118），原来另起的工作进程随之去掉。
 
 mod adapters;
 mod bridge;
-pub mod browser;
 mod conn;
 mod error;
 mod helper_files;
 mod host;
-mod proctree;
 
 pub use adapters::{send_with_mp_http, settings_value};
 pub use bridge::{BridgeState, PROTOCOL_VERSION, SelfCheck, SiteBridge, SiteBridgeSettings};
 pub use error::BridgeError;
-pub use helper_files::{BROWSER_ENTRY, HELPER_ENTRY, HELPER_FILES, install_helper};
+pub use helper_files::{HELPER_ENTRY, HELPER_FILES, install_helper};
 pub use host::{
     BoxFuture, HelperLogLevel, HostError, HostErrorKind, HostServices, HttpRequest, HttpResponse,
     SiteOperReply,

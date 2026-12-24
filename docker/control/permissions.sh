@@ -60,14 +60,9 @@ require_writable_config() {
     return 1
 }
 
-# 配置目录与站点资源目录归运行用户。改不了（只读、网络盘限制）时不在这里失败，由 require_writable_config 判断。
+# 配置目录与站点资源目录归运行用户。旧版放浏览器内核的 .browser 已经不用（#118），原样留给旧版。改不了（只读、网络盘限制）时不在这里失败，由 require_writable_config 判断。
 fix_permissions() {
-    local skip=("${CLOAKBROWSER_CACHE_DIR}")
-    if is_truthy "${MOVIEPILOT_FORCE_CHOWN}"; then
-        log_info "MOVIEPILOT_FORCE_CHOWN 已启用，连同浏览器缓存一起修正所有者"
-        skip=()
-    fi
-    chown_tree "${CONFIG_DIR}" "${skip[@]}" 2> /dev/null ||
+    chown_tree "${CONFIG_DIR}" "${CONFIG_DIR%/}/.browser" 2> /dev/null ||
         log_warn "配置目录里有文件不能修改所有者"
     # 资源包更新在上级目录里准备好新目录再整个换掉，所以上级目录也要可写。
     chown_tree "${SITE_RESOURCE_PARENT}"

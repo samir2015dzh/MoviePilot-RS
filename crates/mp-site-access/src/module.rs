@@ -84,7 +84,7 @@ pub struct AccessDeps {
     pub pool: PgPool,
     /// 站点 HTTP
     pub http: Arc<dyn SiteHttp>,
-    /// 浏览器渲染
+    /// 用 `FlareSolverr` 打开页面
     pub browser: Arc<dyn SiteBrowser>,
     /// 专站爬虫
     pub adapters: AdapterRegistry,
@@ -315,7 +315,7 @@ impl SiteAccess {
         self
     }
 
-    /// 换成另一个浏览器渲染实现。
+    /// 换成另一个打开页面的实现。
     #[must_use]
     pub fn with_browser(mut self, browser: Arc<dyn SiteBrowser>) -> Self {
         self.deps.browser = browser;
@@ -344,7 +344,7 @@ impl SiteAccess {
         &*self.deps.http
     }
 
-    /// 浏览器渲染。
+    /// 用 `FlareSolverr` 打开页面，站点开着 `render` 时用。
     #[must_use]
     pub fn browser(&self) -> &dyn SiteBrowser {
         &*self.deps.browser

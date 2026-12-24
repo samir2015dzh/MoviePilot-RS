@@ -1,13 +1,16 @@
 //! 与原插件逐步对拍（工单 #105）。
 //!
-//! `contracts/signin/scenarios.json` 由 `scripts/export_signin_contract.py` 用 Python 的真实插件运行时加载官方 `AutoSignIn` 3.0.20、
-//! `SiteRefresh` 1.2 与 thsrite 仓的 `AutoSignIn` 2.6.1 导出。名字里带“修正”的场景，原插件的结果不对，这里的结果写在
+//! `contracts/signin/scenarios.json` 由 `scripts/export_signin_contract.py` 用 Python 的真实插件运行时加载官方 `AutoSignIn` 3.0.20
+//! 与 thsrite 仓的 `AutoSignIn` 2.6.1 导出。名字里带“修正”的场景，原插件的结果不对，这里的结果写在
 //! [`corrections_differ_only_where_stated`]；其余场景必须完全一致，只有 [`expected`] 里写明的几处按本插件的写法换算。
 
 use mp_runtime::event::EventType;
 use serde_json::{Map, Value, json};
 
-use crate::support::{CONTRACT, GUARD, REFRESH, SIGN, TOKEN, World, installed};
+use crate::support::{CONTRACT, SIGN, TOKEN, World, installed};
+
+/// Cookie 失效时通知最后写明怎么办，原插件没有。
+pub const RENEW: &str = "Cookie 已失效的站点请用 CookieCloud 同步，或手动更新 Cookie。";
 
 /// 执行一步，返回与契约同形的结果。
 pub async fn perform(world: &World, scene: &Value, step: &Value, wanted: &Value) -> Value {
@@ -24,10 +27,6 @@ pub async fn perform(world: &World, scene: &Value, step: &Value, wanted: &Value)
                 shown = json!({"error": "ValueError"});
             }
             world.settle().await;
-            if step["data"]["action"] == "site_refresh" {
-                // 用例自己发的，不是签到插件发的。
-                world.events.lock().unwrap().clear();
-            }
         }
         "api" => {
             let (status, reply) = world.sign(&step["query"], Some(TOKEN)).await;
@@ -60,7 +59,6 @@ pub async fn perform(world: &World, scene: &Value, step: &Value, wanted: &Value)
         "requests": world.sites.take_requests(),
         "messages": world.take_messages(),
         "events": std::mem::take(&mut *world.events.lock().unwrap()),
-        "logins": world.sites.take_logins(),
         "enabled": enabled,
         "data": data,
         "config": config,
@@ -87,14 +85,35 @@ pub fn differences(ours: &Value, wanted: &Value, at: &str, found: &mut Vec<Strin
     }
 }
 
+/// 站点的开关现在叫「用 `FlareSolverr` 打开」（#118），原来叫浏览器仿真。
+fn renamed(value: &Value) -> Value {
+    let text = value.to_string();
+    let text = text.replace(
+        "请打开站点浏览器仿真",
+        "请打开站点的「用 FlareSolverr 打开」",
+    );
+    serde_json::from_str(&text).unwrap()
+}
+
 /// 原插件的结果换成本插件的写法：
 ///
 /// - 宿主只排标题与段落，字段与页脚分别放进第一段与最后一段；
 /// - 数据页的样式是自己写的，只核对结构、类名与文字；
-/// - 自动登录之前先核对 Cookie，多一次首页请求，也多一份停手记录：两样在登录规则的用例里核对。
+/// - 原插件发现 Cookie 失效时发事件，让“站点自动更新”去登录；这里不发，只在通知最后写明怎么办（#118）。
 fn expected(result: &Value) -> Value {
-    let mut result = result.clone();
+    let mut result = renamed(result);
+    result["events"] = json!([]);
+    if let Some(message) = result["shown"]["message"].as_str()
+        && message.contains("Cookie已失效")
+    {
+        result["shown"]["message"] = json!(format!("{message}。{RENEW}"));
+    }
     for message in result["messages"].as_array_mut().unwrap() {
+        let text = message["text"].as_str().unwrap_or_default();
+        let expired = text.contains("Cookie已失效");
+        if expired {
+            message["text"] = json!(format!("{text}\n{RENEW}"));
+        }
         let rich = &message["rich"];
         if rich.is_null() {
             continue;
@@ -112,7 +131,8 @@ fn expected(result: &Value) -> Value {
         let groups = groups.map(|block| json!({"title": block[0], "text": block[1]}));
         let mut blocks = vec![json!({"text": fields})];
         blocks.extend(groups);
-        blocks.push(json!({"text": rich["footer"]}));
+        let footer = rich["footer"].as_str().unwrap();
+        blocks.push(json!({"text": format!("{footer}{}", if expired { RENEW } else { "" })}));
         message["rich"] = json!({"title": rich["title"], "blocks": blocks});
     }
     plain(&mut result);
@@ -125,11 +145,6 @@ fn plain(result: &mut Value) {
         for part in page.iter_mut().filter(|part| part["component"] == "style") {
             part["text"] = Value::Null;
         }
-    }
-    if let Some(data) = result["data"].get_mut(REFRESH) {
-        data.as_object_mut().unwrap().remove(GUARD);
-        result["requests"] = json!([]);
-        result["statistics"] = json!({});
     }
 }
 
@@ -205,10 +220,6 @@ async fn corrections_differ_only_where_stated() {
     world.finish().await;
 }
 
-fn logins(result: &Value) -> usize {
-    result["logins"].as_array().unwrap().len()
-}
-
 fn check(name: &str, ours: &[Value], original: &[&Value]) {
     let (first, was) = (&ours[0], original[0]);
     match name {
@@ -272,31 +283,6 @@ fn check(name: &str, ours: &[Value], original: &[&Value]) {
             );
             assert_eq!(config["enabled"], false);
         }
-        // 原来匹配不到时用最后一行的账号登录：拿别的站点的账号去试。
-        "修正：没有匹配的账号" => {
-            assert_eq!((logins(first), logins(was)), (0, 1));
-            assert_eq!(was["logins"][0]["username"], "member-b");
-        }
-        // 原来只要是一部分就算匹配，写 `a` 的一行会用在一大半站点上。
-        "修正：域名只对上一部分" => assert_eq!((logins(first), logins(was)), (0, 1)),
-        // 原来不核对，签到页打不开也会去登录。
-        "修正：Cookie 仍然有效" => {
-            assert_eq!((logins(first), logins(was)), (0, 1));
-            assert_eq!(urls(first), ["GET https://alpha.example/"]);
-        }
-        // 原来每收到一次就登录一次，密码不对也一直试。
-        "修正：一天登录很多次" => {
-            assert_eq!(ours.iter().map(logins).collect::<Vec<_>>(), [1, 0, 0]);
-            assert_eq!(
-                original.iter().map(|was| logins(was)).collect::<Vec<_>>(),
-                [1; 3]
-            );
-        }
-        // 原来拆出半截密码去登录，一定失败。
-        "修正：密码里有竖线" => {
-            assert_eq!((logins(first), logins(was)), (0, 1));
-            assert_eq!(was["logins"][0]["password"], "half");
-        }
         name => panic!("没有写期望：{name}"),
     }
 }
@@ -305,8 +291,7 @@ fn check(name: &str, ours: &[Value], original: &[&Value]) {
 async fn manifest_and_form_match_the_original() {
     let world = World::new("form").await;
     let mut scene = scenes()[0].clone();
-    scene["installed"] = json!([SIGN, REFRESH]);
-    (scene["config"], scene["refresh"]) = (json!({}), json!({}));
+    scene["config"] = json!({});
     world.seed(&scene).await;
     let cards = world.runtime.cards("installed").await.unwrap();
     let cards: Vec<Value> = cards
@@ -314,32 +299,33 @@ async fn manifest_and_form_match_the_original() {
         .map(mp_plugin::view::Card::into_value)
         .collect();
     let mut found = Vec::new();
-    for id in [SIGN, REFRESH] {
-        let plugin = &CONTRACT["plugins"][id];
-        let card = cards.iter().find(|card| card["id"] == id).unwrap();
-        for (key, wanted) in plugin["manifest"].as_object().unwrap() {
-            assert_eq!(&card[key], wanted, "{key}");
-        }
-        assert_eq!(card["state"], false);
-        let form = world.runtime.form(id).await.unwrap();
-        assert_eq!(form["model"], plugin["model"]);
-        let mut wanted = plugin["form"].clone();
-        let rows = wanted[0]["content"].as_array_mut().unwrap();
-        if id == SIGN {
-            // “自动优选”靠另外两个没有移植的插件，去掉输入框；它的说明换成自动登录的说明。
-            let inputs = rows[1]["content"].as_array_mut().unwrap();
-            assert_eq!(
-                inputs.pop().unwrap()["content"][0]["props"]["model"],
-                "auto_cf"
-            );
-            let alert = &mut rows[5]["content"][0]["content"][0]["props"]["text"];
-            assert!(alert.as_str().unwrap().starts_with("自动优选："));
-            *alert =
-                form["conf"][0]["content"][5]["content"][0]["content"][0]["props"]["text"].clone();
-        }
-        differences(&form["conf"], &wanted, id, &mut found);
+    let plugin = &CONTRACT["plugins"][SIGN];
+    let card = cards.iter().find(|card| card["id"] == SIGN).unwrap();
+    for (key, wanted) in plugin["manifest"].as_object().unwrap() {
+        assert_eq!(&card[key], wanted, "{key}");
     }
-    // 站点选择框原来没有写宽度；自动更新的说明要写明停手规则。
+    assert_eq!(card["state"], false);
+    let form = world.runtime.form(SIGN).await.unwrap();
+    assert_eq!(form["model"], plugin["model"]);
+    let mut wanted = plugin["form"].clone();
+    let rows = wanted[0]["content"].as_array_mut().unwrap();
+    // “自动优选”靠另外两个没有移植的插件，去掉输入框；它的说明换成 Cookie 失效时怎么办。
+    let inputs = rows[1]["content"].as_array_mut().unwrap();
+    assert_eq!(
+        inputs.pop().unwrap()["content"][0]["props"]["model"],
+        "auto_cf"
+    );
+    let alert = &mut rows[5]["content"][0]["content"][0]["props"]["text"];
+    assert!(alert.as_str().unwrap().starts_with("自动优选："));
+    let ours = &form["conf"][0]["content"][5]["content"][0]["content"][0]["props"]["text"];
+    assert!(
+        ours.as_str()
+            .unwrap()
+            .contains("请用 CookieCloud 同步，或手动更新")
+    );
+    *alert = ours.clone();
+    differences(&form["conf"], &wanted, SIGN, &mut found);
+    // 站点选择框原来没有写宽度。
     let known: Vec<&str> = found
         .iter()
         .map(|line| line.lines().next().unwrap())
@@ -347,7 +333,6 @@ async fn manifest_and_form_match_the_original() {
     let wanted = [
         "AutoSignIn[0].content[2].content[0]",
         "AutoSignIn[0].content[3].content[0]",
-        "SiteRefresh[0].content[2].content[0].content[0].props.text",
     ];
     assert_eq!(known, wanted, "{}", found.join("\n"));
     world.finish().await;

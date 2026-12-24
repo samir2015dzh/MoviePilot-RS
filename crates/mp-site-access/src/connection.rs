@@ -17,7 +17,7 @@ use crate::value::{text_or_empty, truthy};
 /// 默认超时（站点没有配置时）。
 const DEFAULT_TIMEOUT: u64 = 60;
 
-/// 浏览器渲染请求。
+/// 用 `FlareSolverr` 打开页面的请求。
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RenderRequest {
     /// 页面地址
@@ -32,21 +32,19 @@ pub struct RenderRequest {
     pub timeout: u64,
 }
 
-/// 浏览器渲染端口（[`crate::browser::EmulatedBrowser`] 实现）。
+/// 打开页面的端口（[`crate::FlareSolverr`] 实现），站点开着 `render` 时用它。
 pub trait SiteBrowser: Send + Sync {
-    /// 渲染页面并返回源码；打不开时为 `Ok(None)`，能力不可用时为 `Err(说明)`。
+    /// 打开页面并返回源码；打不开时为 `Ok(None)`，没有配置时为 `Err(说明)`。
     fn render(&self, request: RenderRequest) -> BoxFuture<'_, Result<Option<String>, String>>;
 }
 
-/// 没有接入浏览器仿真时的浏览器：一律不可用。
+/// 没有接入 `FlareSolverr` 时的端口：一律说明没有配置。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct UnavailableBrowser;
 
 impl SiteBrowser for UnavailableBrowser {
     fn render(&self, _request: RenderRequest) -> BoxFuture<'_, Result<Option<String>, String>> {
-        Box::pin(async {
-            Err("浏览器仿真功能暂不可用，无法测试该站点".to_owned())
-        })
+        Box::pin(async { Err(crate::flaresolverr::NOT_CONFIGURED.to_owned()) })
     }
 }
 
@@ -184,7 +182,7 @@ impl SiteAccess {
                     if page::under_challenge(&source) {
                         "无法通过Cloudflare！"
                     } else {
-                        "仿真登录失败，Cookie已失效！"
+                        "登录失败，Cookie已失效！"
                     }
                     .to_owned(),
                 );
@@ -213,7 +211,9 @@ impl SiteAccess {
         }
         if !public && !page::is_logged_in(&response.text) {
             if page::under_challenge(&response.text) {
-                return fail("站点被Cloudflare防护，请打开站点浏览器仿真！".to_owned());
+                return fail(
+                    "站点被Cloudflare防护，请打开站点的「用 FlareSolverr 打开」！".to_owned(),
+                );
             }
             if response.status == 200 {
                 return fail("Cookie已失效！".to_owned());

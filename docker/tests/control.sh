@@ -13,7 +13,7 @@ trap 'rm -rf "${WORK}"' EXIT
 FAILED=0
 COUNT=0
 
-for part in env permissions nginx browser cert supervise; do
+for part in env permissions nginx cert supervise; do
     # shellcheck source=/dev/null
     . "${HERE}/control/${part}.sh"
 done
@@ -71,29 +71,29 @@ loaded() {
 test_config() {
     CONFIG_DIR="${WORK}/config"
     mkdir -p "${CONFIG_DIR}"
-    unset PORT NGINX_PORT SSL_DOMAIN PROXY_HOST ENABLE_SSL ACME_ENV_Token ACME_ENV_Key
+    unset PORT NGINX_PORT SSL_DOMAIN DNS_PROVIDER ENABLE_SSL ACME_ENV_Token ACME_ENV_Key
 
     check "没有 app.env 时用默认值" $'PORT=[3001]\nNGINX_PORT=[3000]\nSSL_DOMAIN=[]' \
         "$(loaded PORT NGINX_PORT SSL_DOMAIN)"
 
     printf '%s\r\n' $'\xEF\xBB\xBFPORT='"'4001'" "NGINX_PORT = '4000' " "SSL_DOMAIN=''" \
-        "PROXY_HOST='http://a:b@h:1/#x \\'q\\''" "# 注释" "" "OTHER='忽略'" \
+        "DNS_PROVIDER='http://a:b@h:1/#x \\'q\\''" "# 注释" "" "OTHER='忽略'" \
         "ACME_ENV_Token='t\$(touch ${WORK}/pwned)'" > "${CONFIG_DIR}/app.env"
     check "BOM、CRLF、单引号与转义" \
-        $'PORT=[4001]\nNGINX_PORT=[4000]\nSSL_DOMAIN=[]\nPROXY_HOST=[http://a:b@h:1/#x \'q\']\nOTHER=[未设置]' \
-        "$(loaded PORT NGINX_PORT SSL_DOMAIN PROXY_HOST OTHER)"
+        $'PORT=[4001]\nNGINX_PORT=[4000]\nSSL_DOMAIN=[]\nDNS_PROVIDER=[http://a:b@h:1/#x \'q\']\nOTHER=[未设置]' \
+        "$(loaded PORT NGINX_PORT SSL_DOMAIN DNS_PROVIDER OTHER)"
     check "域名服务商凭据按原文读取" "ACME_ENV_Token=[t\$(touch ${WORK}/pwned)]" "$(loaded ACME_ENV_Token)"
     check "值里的命令不会执行" no "$([ -e "${WORK}/pwned" ] && echo yes || echo no)"
 
     check "环境变量优先，空值也算" $'PORT=[5001]\nNGINX_PORT=[]' \
         "$(PORT=5001 NGINX_PORT="" && loaded PORT NGINX_PORT)"
-    check "环境变量里的命令不会执行" 'PROXY_HOST=[$(id)`id`]' "$(PROXY_HOST='$(id)`id`' && loaded PROXY_HOST)"
+    check "环境变量里的命令不会执行" 'DNS_PROVIDER=[$(id)`id`]' "$(DNS_PROVIDER='$(id)`id`' && loaded DNS_PROVIDER)"
 
-    printf '%s\n' "PORT=4002 # 端口" "NGINX_PORT=#空" "SSL_DOMAIN=a#b" "PROXY_HOST='带 # 号' # 注释" \
+    printf '%s\n' "PORT=4002 # 端口" "NGINX_PORT=#空" "SSL_DOMAIN=a#b" "DNS_PROVIDER='带 # 号' # 注释" \
         "没有等号 s3cret-line" "ACME_ENV_Key=s3cret-value" "NGINX_CLIENT_MAX_BODY_SIZE='1g'" > "${CONFIG_DIR}/app.env"
     check "没有引号的写法与行尾注释" \
-        $'PORT=[4002]\nNGINX_PORT=[]\nSSL_DOMAIN=[a#b]\nPROXY_HOST=[带 # 号]\nNGINX_CLIENT_MAX_BODY_SIZE=[1g]' \
-        "$(loaded PORT NGINX_PORT SSL_DOMAIN PROXY_HOST NGINX_CLIENT_MAX_BODY_SIZE)"
+        $'PORT=[4002]\nNGINX_PORT=[]\nSSL_DOMAIN=[a#b]\nDNS_PROVIDER=[带 # 号]\nNGINX_CLIENT_MAX_BODY_SIZE=[1g]' \
+        "$(loaded PORT NGINX_PORT SSL_DOMAIN DNS_PROVIDER NGINX_CLIENT_MAX_BODY_SIZE)"
     contains "指出写错的行" "第 5 行" "$(cat "${WORK}/log")"
     contains "指出没加引号的键" "ACME_ENV_Key" "$(cat "${WORK}/log")"
     lacks "日志里没有值" "s3cret" "$(cat "${WORK}/log")"
@@ -205,11 +205,18 @@ FAKE
     chmod +x "${WORK}/chown"
     : > "${calls}"
     (PUID=$((PUID + 1)) MOUNTINFO="${WORK}/mounts" PATH="${WORK}:${PATH}" chown_tree "${config}" "${config}/cache[1]") > "${WORK}/out"
-    check "跳过单独挂载的目录与浏览器缓存" "$(printf '%s\n' "${config}" "${config}/app.env" "${config}/logs")" "$(sort "${calls}")"
+    check "跳过单独挂载的目录与指定的目录" "$(printf '%s\n' "${config}" "${config}/app.env" "${config}/logs")" "$(sort "${calls}")"
     contains "日志说明跳过了哪里" "${config}/media lib" "$(cat "${WORK}/out")"
     : > "${calls}"
     (MOUNTINFO="${WORK}/mounts" PATH="${WORK}:${PATH}" chown_tree "${config}") > /dev/null
     check "所有者正确时什么都不改" "" "$(cat "${calls}")"
+
+    # 旧版的浏览器内核目录原样留着，退回旧版时还能用
+    mkdir -p "${WORK}/keep/.browser/cloakbrowser/chrome" "${WORK}/parent"
+    : > "${calls}"
+    (PUID=$((PUID + 1)) CONFIG_DIR="${WORK}/keep" SITE_RESOURCE_PARENT="${WORK}/parent" MOUNTINFO="${WORK}/mounts" \
+        PATH="${WORK}:${PATH}" fix_permissions) > /dev/null
+    check "不动旧版的浏览器内核目录" "$(printf '%s\n' "${WORK}/keep" "${WORK}/parent")" "$(sort "${calls}")"
 
     START_NOGOSU=true CONFIG_DIR="${config}"
     ok "可写的配置目录" require_writable_config
@@ -217,49 +224,6 @@ FAKE
     CONFIG_DIR="${WORK}/missing"
     rejects "不可写的配置目录" require_writable_config
     contains "说明原因" "只读" "$(cat "${WORK}/out")"
-}
-
-test_browser() {
-    START_NOGOSU=true CONFIG_DIR="${WORK}/br" HOME="${WORK}/home" MOUNTINFO="${WORK}/nomounts"
-    mkdir -p "${CONFIG_DIR}/.browser/cloakbrowser" "${HOME}/.cloakbrowser"
-    : > "${MOUNTINFO}"
-    # 解释器替身：目录里有 ready 就算内核已就绪
-    cat > "${WORK}/python" << 'PY'
-#!/bin/bash
-case "$1" in
-    -c) [ -e "${CLOAKBROWSER_CACHE_DIR}/ready" ] ;;
-    -m) printf '%s|%s\n' "$*" "${HTTPS_PROXY-}" >> "${CLOAKBROWSER_CACHE_DIR}/calls"; exit "${INSTALL_STATUS:-0}" ;;
-esac
-PY
-    chmod +x "${WORK}/python"
-    SITEBRIDGE_PYTHON="${WORK}/python"
-    chosen() { (unset CLOAKBROWSER_CACHE_DIR && resolve_browser_cache > /dev/null && printf '%s' "${CLOAKBROWSER_CACHE_DIR}"); }
-    check "新安装放配置目录" "${CONFIG_DIR}/.browser/cloakbrowser" "$(chosen)"
-    printf '1 2 0:1 / %s rw - ext4 a rw\n' "${HOME}/.cloakbrowser" > "${MOUNTINFO}"
-    check "沿用旧位置的挂载" "${HOME}/.cloakbrowser" "$(chosen)"
-    touch "${CONFIG_DIR}/.browser/cloakbrowser/ready"
-    check "配置目录里已有的优先" "${CONFIG_DIR}/.browser/cloakbrowser" "$(chosen)"
-    check "显式设置优先并规范化" "${WORK}/x" "$(CLOAKBROWSER_CACHE_DIR="${WORK}/a/../x/" && resolve_browser_cache > /dev/null && printf '%s' "${CLOAKBROWSER_CACHE_DIR}")"
-    for bad in relative / "${CONFIG_DIR}/" "${HOME}/."; do
-        CLOAKBROWSER_CACHE_DIR="${bad}"
-        rejects "拒绝缓存目录 ${bad}" resolve_browser_cache
-    done
-
-    CLOAKBROWSER_CACHE_DIR="${WORK}/kernel" MOVIEPILOT_BROWSER_DOWNLOAD=true PROXY_HOST=http://u:s3cret@proxy:1
-    mkdir -p "${CLOAKBROWSER_CACHE_DIR}"
-    (unset HTTPS_PROXY https_proxy && download_browser) > "${WORK}/out" 2>&1
-    check "经 PROXY_HOST 下载" "-m cloakbrowser install|${PROXY_HOST}" "$(cat "${CLOAKBROWSER_CACHE_DIR}/calls")"
-    lacks "日志没有代理口令" "s3cret" "$(cat "${WORK}/out")"
-    (export INSTALL_STATUS=1 && download_browser) > "${WORK}/out" 2>&1
-    check "下载失败不影响启动" 0 $?
-    contains "说明会重试" "重试" "$(cat "${WORK}/out")"
-    : > "${CLOAKBROWSER_CACHE_DIR}/calls"
-    MOVIEPILOT_BROWSER_DOWNLOAD=false
-    download_browser > /dev/null
-    MOVIEPILOT_BROWSER_DOWNLOAD=true
-    touch "${CLOAKBROWSER_CACHE_DIR}/ready"
-    download_browser > /dev/null
-    check "关闭或已就绪时不下载" "" "$(cat "${CLOAKBROWSER_CACHE_DIR}/calls")"
 }
 
 # ---------------------------------------------------------------- 托管
@@ -388,7 +352,7 @@ test_files() {
     check "内置插件用到的图标都进镜像" \
         "$(sed -n -e 's/^    icon: "\([^/"]*\)\.png",$/\1/p' -e 's/^        card("\([a-z]*\)", .*/\1/p' "${ROOT}"/crates/mp-plugin-*/src/*.rs |
             LC_ALL=C sort | tr '\n' ' ')" \
-        "$(sed -n 's/^    for file in \(Chrome_A .*\); do.*/\1/p' "${HERE}/Dockerfile" | tr ' ' '\n' | LC_ALL=C sort | tr '\n' ' ')"
+        "$(sed -n 's/^    for file in \(Element_A .*\); do.*/\1/p' "${HERE}/Dockerfile" | tr ' ' '\n' | LC_ALL=C sort | tr '\n' ' ')"
     check "requirements.txt 每个包都有哈希" "$(grep -c == "${HERE}/requirements.txt")" \
         "$(grep -A1 == "${HERE}/requirements.txt" | grep -c -- '--hash=sha256:')"
     check "脚本不使用 eval" "" "$(grep -nE '(^|[^a-z])eval([^a-z]|$)' "${HERE}"/*.sh "${HERE}"/control/*.sh "${HERE}/moviepilot" | grep -v '#')"
@@ -398,7 +362,7 @@ test_files() {
     done
 }
 
-for suite in config validation nginx cert permissions browser supervise files; do
+for suite in config validation nginx cert permissions supervise files; do
     # 每组在子 shell 里跑，互不影响；计数经文件带回。
     (
         COUNT=0 FAILED=0

@@ -120,11 +120,6 @@ impl ListInteraction {
         &self.store
     }
 
-    /// 用户的会话正在等待哪种操作的输入。
-    pub async fn awaiting(&self, context: &Context) -> Option<&'static str> {
-        self.store.current(context)?.state.lock().await.awaiting
-    }
-
     /// 是否是本列表的按钮回调。
     #[must_use]
     pub fn matches(&self, data: &str) -> bool {

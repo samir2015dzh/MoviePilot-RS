@@ -17,9 +17,6 @@ is_truthy() {
 
 # 入口需要的变量与默认值；其余变量由主程序自己读 app.env。
 declare -gA CONTROL_DEFAULTS=(
-    [PROXY_HOST]=""
-    [MOVIEPILOT_FORCE_CHOWN]="false"
-    [MOVIEPILOT_BROWSER_DOWNLOAD]="true"
     [ENABLE_SSL]="false"
     [AUTO_ISSUE_CERT]="false"
     [SSL_DOMAIN]=""

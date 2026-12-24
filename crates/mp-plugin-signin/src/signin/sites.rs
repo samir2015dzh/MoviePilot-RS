@@ -12,7 +12,7 @@ use mp_site::domain::split_netloc;
 use mp_site_access::{SiteAccess, SiteRequest};
 
 use crate::SigninHost;
-use crate::web::{SHORT_TIMEOUT, Site};
+use crate::web::{SHORT_TIMEOUT, Site, host_of};
 
 /// 签到结果：成功时是说明，失败时是原因。
 pub(super) type Outcome = Result<&'static str, String>;
@@ -63,7 +63,7 @@ impl Handler {
             "totheglory.im" => Some(Self::Ttg),
             "u2.dmhy.org" => Some(Self::U2),
             _ => {
-                let host = crate::refresh::host_of(url);
+                let host = host_of(url);
                 (host == "pterclub.net" || host.ends_with(".pterclub.net"))
                     .then_some(Self::Pterclub)
             }

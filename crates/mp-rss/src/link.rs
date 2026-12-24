@@ -39,7 +39,7 @@ pub struct Recipe {
     pub xpath: &'static str,
     /// 获取链接时提交的表单字段
     pub params: Vec<(&'static str, i64)>,
-    /// 是否必须用浏览器打开
+    /// 是否必须用 `FlareSolverr` 打开（页面由脚本生成）
     pub render: bool,
     /// 是否用 GET 读取（默认 POST 提交生成表单）
     pub get: bool,

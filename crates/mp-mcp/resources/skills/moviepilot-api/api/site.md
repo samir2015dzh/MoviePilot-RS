@@ -45,14 +45,6 @@ Identity scope: `admin`; required role: `system_admin`.
 - `query`: none
 - `body`: `cookie*` (string): 可信浏览器登录会话提供的站点 Cookie 请求头; `ua` (string|null): 与已认证浏览器会话对应的浏览器标识
 
-### `site.cookie.update`
-`POST /api/v1/site/cookie/{site_id}`; policy effect: `reversible_write`; MCP tool: `moviepilot_api_write`.
-Purpose: 登录一个站点并刷新保存的认证 Cookie。
-Identity scope: `admin`; required role: `system_admin`.
-- `path_params`: `site_id*` (integer): site.list 返回的持久化站点标识。
-- `query`: none
-- `body`: `code` (string|null): 二步验证码或密钥; `password*` (string): 站点登录密码; `username*` (string): 站点登录用户名
-
 ### `site.cookiecloud.sync`
 `POST /api/v1/site/cookiecloud`; policy effect: `external_side_effect`; MCP tool: `moviepilot_api_write`.
 Purpose: 启动已配置站点的 CookieCloud 同步。

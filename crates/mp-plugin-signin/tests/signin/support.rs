@@ -1,8 +1,8 @@
-//! 用真实的插件运行时、事件总线、定时服务、数据库与接口路由运行两个插件；站点按脚本应答并记下请求，时刻与随机数由用例给出。
+//! 用真实的插件运行时、事件总线、定时服务、数据库与接口路由运行插件；站点按脚本应答并记下请求，时刻与随机数由用例给出。
 
 use std::collections::{HashMap, VecDeque};
 use std::io::Write;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
@@ -19,14 +19,13 @@ use mp_config::{Environment, Settings};
 use mp_http::DetectMode;
 use mp_message::Message;
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
-use mp_plugin::{Host, PluginError, PluginResult, PluginStore};
+use mp_plugin::{Host, PluginStore};
 use mp_plugin_signin::{SigninHost, registrations};
 use mp_resource::service::SitesApi;
 use mp_runtime::clock::SystemClock;
 use mp_runtime::event::{BoxFuture, EventBus, EventHandler, EventType};
 use mp_runtime::progress::ProgressStore;
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
-use mp_site::SiteRecord;
 use mp_site::throttle::RequestRateLimiter;
 use mp_site_access::connection::RenderRequest;
 use mp_site_access::{
@@ -35,7 +34,6 @@ use mp_site_access::{
     SiteResponse,
 };
 use mp_sitebridge::BridgeError;
-use mp_sitebridge::browser::BrowserCredentials;
 use mp_torrent::helper::TokioSleeper;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
@@ -44,9 +42,6 @@ use tower::ServiceExt as _;
 use crate::database::TestDb;
 
 pub const SIGN: &str = "AutoSignIn";
-pub const REFRESH: &str = "SiteRefresh";
-/// 停手记录的数据键，原插件没有。
-pub const GUARD: &str = "login_guard";
 /// 足够让正常情况完成、又不会把卡死拖得太久的上限。
 pub const LIMIT: Duration = Duration::from_mins(1);
 pub const TOKEN: &str = "signin-api-token-000000";
@@ -68,7 +63,7 @@ pub fn scene(group: &Value, name: &str) -> Value {
     found.unwrap_or_else(|| panic!("没有场景 {name}")).clone()
 }
 
-/// 站点、浏览器、验证码识别、登录与时钟的替身。
+/// 站点、`FlareSolverr`、验证码识别与时钟的替身。
 #[derive(Default)]
 pub struct Sites {
     pool: Mutex<Option<PgPool>>,
@@ -80,16 +75,11 @@ pub struct Sites {
     /// 方法与地址到依次给出的应答，最后一个一直沿用。
     web: Mutex<HashMap<String, VecDeque<Value>>>,
     captcha: Mutex<VecDeque<String>>,
-    /// 依次给出的登录结果；`null` 是出错，没有准备时不应登录。
-    pub replies: Mutex<VecDeque<Value>>,
     pub requests: Mutex<Vec<Value>>,
-    pub logins: Mutex<Vec<Value>>,
     /// 没有准备应答的请求。
     pub missing: Mutex<Vec<String>>,
     /// 每个请求要多久才有应答。
     pub slow: Mutex<Duration>,
-    /// 登录一直不结束。
-    pub stuck: AtomicBool,
     pub active: AtomicUsize,
     /// 同时最多有几个请求。
     pub peak: AtomicUsize,
@@ -144,10 +134,6 @@ impl Sites {
 
     pub fn take_requests(&self) -> Vec<Value> {
         std::mem::take(&mut *self.requests.lock().unwrap())
-    }
-
-    pub fn take_logins(&self) -> Vec<Value> {
-        std::mem::take(&mut *self.logins.lock().unwrap())
     }
 
     fn sorted(&self) -> Vec<Value> {
@@ -344,29 +330,6 @@ impl SigninHost for Signing {
     fn ocr_host(&self) -> String {
         OCR.to_owned()
     }
-
-    fn login(
-        &self,
-        site: SiteRecord,
-        credentials: BrowserCredentials,
-    ) -> BoxFuture<'_, PluginResult<bool>> {
-        self.0.logins.lock().unwrap().push(json!({
-            "site": site.id,
-            "username": credentials.username,
-            "password": credentials.password,
-            "code": credentials.two_step_code.unwrap_or_default(),
-        }));
-        Box::pin(async {
-            while self.0.stuck.load(Ordering::SeqCst) {
-                tokio::time::sleep(Duration::from_millis(5)).await;
-            }
-            let reply = Sites::next(&mut self.0.replies.lock().unwrap());
-            match reply.expect("不应登录") {
-                Value::Bool(done) => Ok(done),
-                _ => Err(PluginError::new("浏览器仿真功能不可用")),
-            }
-        })
-    }
 }
 
 /// 记下通知的插件宿主。
@@ -406,7 +369,7 @@ pub struct World {
     pub bus: EventBus,
     pub pool: PgPool,
     pub sites: Arc<Sites>,
-    /// 签到插件发出的自动更新事件。
+    /// 让“站点自动更新”去登录的事件；签到插件不应再发。
     pub events: Arc<Mutex<Vec<Value>>>,
     notices: Arc<Notices>,
     scheduler: Scheduler,
@@ -500,9 +463,7 @@ impl World {
 
     /// 清空上一个场景，按给出的初始内容写好，重新加载插件。
     pub async fn seed(&self, scene: &Value) {
-        for id in [SIGN, REFRESH] {
-            self.runtime.set_enabled(id, false).await.ok();
-        }
+        self.runtime.set_enabled(SIGN, false).await.ok();
         sqlx::raw_sql(
             "DELETE FROM plugindata; DELETE FROM plugininstance; DELETE FROM site; \
              DELETE FROM sitestatistic; DELETE FROM systemconfig WHERE key = 'UserInstalledPlugins'",
@@ -517,7 +478,6 @@ impl World {
         *self.sites.captcha.lock().unwrap() = texts("captcha")
             .map(|text| text.as_str().unwrap().to_owned())
             .collect();
-        *self.sites.replies.lock().unwrap() = texts("logins").cloned().collect();
         *self.sites.apis.lock().unwrap() = scene["apis"].clone();
         let random = usize::try_from(scene["random"].as_u64().unwrap()).unwrap();
         self.sites.random.store(random, Ordering::SeqCst);
@@ -532,15 +492,13 @@ impl World {
             store.save_data(SIGN, key, value).await.unwrap();
         }
         for id in installed(scene) {
-            let config = if id == SIGN { "config" } else { "refresh" };
             store.enable_host(id).await.unwrap();
-            let config = scene[config].as_object().unwrap();
+            let config = scene["config"].as_object().unwrap();
             store.save_config(id, id, config).await.unwrap();
             self.runtime.reload(id).await.unwrap();
         }
         self.take_messages();
         self.sites.take_requests();
-        self.sites.take_logins();
         self.sites.missing.lock().unwrap().clear();
         self.events.lock().unwrap().clear();
     }
@@ -558,16 +516,6 @@ impl World {
         .execute(&self.pool)
         .await
         .unwrap();
-    }
-
-    /// 改站点表里的 Cookie，资源包不变。
-    pub async fn set_cookie(&self, id: i64, cookie: &str) {
-        sqlx::query("UPDATE site SET cookie = $1 WHERE id = $2")
-            .bind(cookie)
-            .bind(id)
-            .execute(&self.pool)
-            .await
-            .unwrap();
     }
 
     /// 设定当前时刻，给出的是程序时区的钟面时间。
@@ -589,13 +537,6 @@ impl World {
             .bus
             .send_event_strict(event, Some(data.clone()), None, None);
         sent.await.is_ok()
-    }
-
-    /// 触发站点自动更新。
-    pub async fn refresh(&self, site: i64) {
-        let data = json!({"action": "site_refresh", "site_id": site});
-        assert!(self.event(EventType::PluginAction, &data).await);
-        self.settle().await;
     }
 
     /// 签到插件登记的定时服务。

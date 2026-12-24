@@ -732,7 +732,7 @@ fn interpreter(code: i32, stdout: &str) -> Arc<dyn ToolRunner> {
 async fn external_components() {
     let platform = r#""tag": "cp314", "system": "linux", "machine": "x86_64""#;
     let healthy = format!("{{{platform}, \"missing\": []}}\n");
-    let incomplete = format!("{{{platform}, \"missing\": [\"cloakbrowser\"]}}\n");
+    let incomplete = format!("{{{platform}, \"missing\": [\"ruamel.yaml\"]}}\n");
     let mut bench = Bench::new();
     let mut ports = bench.ports();
     let mut detail = Vec::new();
@@ -780,12 +780,14 @@ async fn external_components() {
         (false, "解释器 python3.14 无法运行，退出码 0。".to_owned()),
         (
             false,
-            format!("缺少 Python 模块：cloakbrowser；站点资源目录 {site} 缺少文件：{files}。"),
+            format!("缺少 Python 模块：ruamel.yaml；站点资源目录 {site} 缺少文件：{files}。"),
         ),
         (false, format!("站点资源目录 {site} 缺少文件：{files}。")),
         (
             true,
-            format!("解释器：python3.14；模块：cloakbrowser, lxml；站点资源目录：{site}。"),
+            format!(
+                "解释器：python3.14；模块：Crypto, cryptography, requests, ruamel.yaml；站点资源目录：{site}。"
+            ),
         ),
         (false, "站点资源辅助进程未就绪：启动超时。".to_owned()),
     ];

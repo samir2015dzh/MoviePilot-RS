@@ -7,7 +7,7 @@ use std::time::Duration;
 use indexmap::IndexMap;
 use jiff::tz::TimeZone;
 use mp_message::Message;
-use mp_runtime::event::{BoxFuture, EventBus, EventType};
+use mp_runtime::event::BoxFuture;
 use serde_json::{Map, Value};
 use sqlx::PgConnection;
 use tokio::sync::watch;
@@ -36,7 +36,6 @@ pub(crate) struct ContextParts {
     pub(crate) manifest: &'static Manifest,
     pub(crate) instance_id: String,
     pub(crate) store: PluginStore,
-    pub(crate) bus: EventBus,
     pub(crate) host: Arc<dyn Host>,
     pub(crate) scope: Arc<TaskScope>,
     /// 本次构造的对象被替换后，还没开始的延迟任务不再执行。
@@ -127,11 +126,6 @@ impl PluginContext {
     /// 删除一项插件数据。
     pub async fn delete_data(&self, key: &str) -> PluginResult<()> {
         Ok(self.parts.store.delete_data(self.id(), key).await?)
-    }
-
-    /// 发布广播事件。
-    pub fn emit(&self, event: EventType, data: Value) {
-        self.parts.bus.post(event, Some(data), None);
     }
 
     /// 发送通知；没有链接时指向本插件的页面（Python `post_message`）。

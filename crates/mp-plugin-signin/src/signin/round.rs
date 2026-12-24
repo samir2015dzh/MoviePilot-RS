@@ -10,7 +10,7 @@ use mp_message::Message;
 use mp_message::message::MTYPE_SITE;
 use mp_meta::regex::Regex;
 use mp_plugin::{PluginContext, PluginError, PluginResult};
-use mp_runtime::event::{BoxFuture, EventType};
+use mp_runtime::event::BoxFuture;
 use mp_site_access::SiteAccess;
 use serde_json::{Value, json};
 use tracing::{debug, error, info, warn};
@@ -18,7 +18,7 @@ use tracing::{debug, error, info, warn};
 use super::config::{Config, contains, is_all, key};
 use super::history::{self, Action};
 use super::notice::{self, Count, Row};
-use super::visit::{Caller, EXPIRED, SiteResult};
+use super::visit::{Caller, SiteResult};
 use crate::Shared;
 use crate::web::Site;
 
@@ -177,7 +177,6 @@ impl Round<'_> {
         today.executed = executed.collect();
         today.retry.clone_from(&again);
         today.save(self.ctx, action, &day).await?;
-        self.follow_up(&rows).await;
 
         self.report(action, &day, &rows, &again, selected.len())
             .await;
@@ -273,42 +272,6 @@ impl Round<'_> {
             })
         }));
         self.ctx.save_data(&key, &json!(records)).await
-    }
-
-    /// 登录状态已经确认的站点，重新开始计算自动登录次数；Cookie 失效的，触发自动登录。结果已经存好，这里出错只记日志。
-    async fn follow_up(&self, rows: &[Visited<'_>]) {
-        let rows = || rows.iter().filter(|row| !row.reused);
-        let alive = rows().filter(|row| row.result.completed());
-        let alive: Vec<i64> = alive.filter_map(|row| row.site.number()).collect();
-        if let Err(cause) = self.shared.guard.recovered(&alive).await {
-            error!("更新自动登录的停手记录失败：{cause}");
-        }
-        for row in rows() {
-            if let Err(cause) = self.refresh(row).await {
-                error!("触发站点 {} 自动登录失败：{cause}", row.result.name);
-            }
-        }
-    }
-
-    /// Cookie 失效时让站点自动更新插件登录；库里的 Cookie 已经换过时不用。
-    async fn refresh(&self, row: &Visited<'_>) -> PluginResult<()> {
-        let result = row.result;
-        let Some(id) = row.site.number() else {
-            return Ok(());
-        };
-        if result.logged_in || !result.message.contains(EXPIRED) {
-            return Ok(());
-        }
-        let now = self.shared.site(id).await?;
-        let now = now.and_then(|site| site.cookie).unwrap_or_default();
-        if mp_config::py_strip(&now) != row.site.cookie {
-            info!("站点 {} 的 Cookie 刚刚更新过，不触发自动登录", result.name);
-            return Ok(());
-        }
-        info!("触发站点 {} 自动登录更新Cookie和Ua", result.name);
-        let data = json!({"site_id": id, "action": crate::refresh::ACTION});
-        self.ctx.emit(EventType::PluginAction, data);
-        Ok(())
     }
 
     /// 发通知，并回复命令。

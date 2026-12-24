@@ -11,7 +11,7 @@
 //! - 种子缓存存 JSON，与 Python 的 pickle 互不读取（读不出来时记日志并当作空缓存）；
 //! - 忽略报文 XML 声明里的编码（正文已经解码），不展开内部子集声明的实体，发布时间只接受常见写法；
 //! - 续期失败的通知经 [`RssRuntime::set_expired_notice`] 发送，没有接入时只写日志；
-//! - 必须用浏览器打开的站点经 [`mp_site_access::SiteBrowser`] 端口；浏览器不可用时返回端口给出的说明。
+//! - 站点开着「用 `FlareSolverr` 打开」或只能这样打开的页面经 [`mp_site_access::SiteBrowser`] 端口；没有配置时给出说明。
 
 mod date;
 pub mod feed;

@@ -490,6 +490,34 @@ async fn matches_python_contract() {
     diff.finish();
 }
 
+/// 站点要用 `FlareSolverr` 打开却没有配置（#118）：说明原因，不改用普通请求；只能这样打开的站点不提示去关开关。
+#[tokio::test]
+async fn pages_that_need_flaresolverr_say_so() {
+    let contract = contract();
+    let scenario = &contract["scenarios"][0];
+    let db = TestDb::create("rss_solver").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let world = World::new(&pool, &contract, scenario).await;
+    let access = world.access.clone();
+    let access = access.with_browser(Arc::new(mp_site_access::UnavailableBrowser));
+    let link = async |url: &str, render: bool| {
+        let options = FetchOptions::default();
+        helper::site_link(&access, url, "uid=1; pass=FAKE", render, &options).await
+    };
+    let reason = link("https://pt.example.org/", true).await.unwrap_err();
+    assert!(
+        reason.contains(mp_site_access::flaresolverr::NOT_CONFIGURED),
+        "{reason}"
+    );
+    let reason = link("https://zhuque.in/", false).await.unwrap_err();
+    assert!(
+        reason.contains("只能用 FlareSolverr 打开") && !reason.contains("关闭"),
+        "{reason}"
+    );
+    assert!(world.http.requests.lock().unwrap().is_empty());
+}
+
 /// 契约里名为 `name` 的刷新场景。
 fn scenario<'a>(contract: &'a Value, name: &str) -> &'a Value {
     contract["scenarios"]

@@ -68,7 +68,7 @@ FROM fetch AS icons
 ARG PLUGINS_REF=234c794bb95e9f07ec3094792b936eb786bf9af2
 RUN set -eu; \
     base="https://raw.githubusercontent.com/jxxghp/MoviePilot-Plugins/${PLUGINS_REF}/icons"; \
-    for file in Chrome_A Element_A Youtube-dl_B database download seed signin statistic teamwork upload words; do \
+    for file in Element_A Youtube-dl_B database download seed signin statistic teamwork upload words; do \
         python3 /fetch.py "${base}/${file}.png" "/icons/${file}.png"; \
     done
 
@@ -117,10 +117,6 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/* /var/log/apt /var/log/dpkg.log /etc/nginx/sites-enabled/default
 
 COPY --from=venv /opt/venv /opt/venv
-# Chromium 的系统库、字体与 Xvfb，清单由锁定版本的 Playwright 给出；浏览器内核不在这里下载。
-RUN set -eu; \
-    PYTHONDONTWRITEBYTECODE=1 /opt/venv/bin/python3 -m playwright install-deps chromium; \
-    rm -rf /var/lib/apt/lists/* /var/log/apt /var/log/dpkg.log
 
 RUN set -eu; \
     groupadd -r -g 918 moviepilot; \

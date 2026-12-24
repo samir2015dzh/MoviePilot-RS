@@ -17,8 +17,10 @@ use crate::evidence::{
 use crate::web::{Site, Visit};
 use mp_site_access::SiteAccess;
 
-/// Cookie 失效的说法；触发自动登录要看它。
-pub(super) const EXPIRED: &str = "Cookie已失效";
+/// Cookie 失效的说法。
+const EXPIRED: &str = "Cookie已失效";
+/// Cookie 失效时告诉所有者怎么办。
+pub(super) const RENEW: &str = "Cookie 已失效的站点请用 CookieCloud 同步，或手动更新 Cookie。";
 
 /// 一个站点的结果。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +49,11 @@ impl SiteResult {
     /// 至少确认了登录。
     pub(super) const fn completed(&self) -> bool {
         self.success || self.logged_in
+    }
+
+    /// 说明里写着 Cookie 失效。
+    pub(super) fn expired(&self) -> bool {
+        !self.completed() && self.message.contains(EXPIRED)
     }
 
     /// 历史里的样子。
@@ -82,9 +89,11 @@ fn failed(action: &str, message: &str) -> String {
 fn readable(visit: Visit) -> Result<String, String> {
     match visit {
         Visit::Unreachable => Err("，无法打开网站！".to_owned()),
-        Visit::Blocked => Err("，站点被Cloudflare防护，请打开站点浏览器仿真".to_owned()),
+        Visit::Blocked => {
+            Err("，站点被Cloudflare防护，请打开站点的「用 FlareSolverr 打开」".to_owned())
+        }
         Visit::Status(status) => Err(format!("，状态码：{status}！")),
-        Visit::NoBrowser(reason) => Err(format!("：{reason}！")),
+        Visit::NoSolver(reason) => Err(format!("：{reason}！")),
         Visit::Page { away: true, .. } => {
             Err("，网站跳转到了别的地址，没有带上 Cookie，请核对站点地址".to_owned())
         }

@@ -174,10 +174,18 @@ docker run --rm --network <数据库所在的网络> --env-file <与正式容器
 | 其他下载器 | qBittorrent |
 | 网盘与远程存储，以及放在上面的目录设置 | 本地存储 |
 | Bangumi、AniList 等元数据来源的订阅 | TheMovieDb、豆瓣 |
-| 插件市场和安装的插件 | 已经内置的（`AutoSignIn`、`DownloadSiteTag`、`DownloaderHelper`、`EpisodeGroupMeta`、`RemoteIdentifiers`、`SiteRefresh`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用 |
+| 插件市场和安装的插件 | 已经内置的（`AutoSignIn`、`DownloadSiteTag`、`DownloaderHelper`、`EpisodeGroupMeta`、`RemoteIdentifiers`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用 |
 | GitHub 授权登录 | 在 `app.env` 里填 `GITHUB_TOKEN` |
+| 内置浏览器（浏览器仿真） | 用外接的 FlareSolverr 打开（在「设定 → 站点」填写地址，即 `FLARESOLVERR_URL`） |
+| 站点自动更新（`SiteRefresh`）与账号密码登录取 Cookie | CookieCloud 同步，或在站点编辑里手动更新 Cookie |
 
 列出来的功能切换后不能用。换成保留的，或在 Python 版里停用、删除。
+
+有两处标「请人工看一眼」，不处理也能切换：
+
+- **有站点开着浏览器仿真，却没有填 `FLARESOLVERR_URL`**：列出站点名。切换后这些站点的测试、签到和生成 RSS 都会失败并说明原因。用不着的在站点编辑
+  里关掉（新版里叫「用 FlareSolverr 打开」）；用得着的装好 FlareSolverr 再填地址。不看 `BROWSER_EMULATION` 写的是什么。
+- **站点自动更新启用着，还填了账号**：只说有几行，不显示内容。切换后不会再自动登录；原来的设置留着不动，退回旧版后照旧生效。
 
 ### 9. 目录与磁盘空间
 

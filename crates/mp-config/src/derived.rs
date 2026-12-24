@@ -39,8 +39,8 @@ pub struct Proxy {
     pub https: String,
 }
 
-/// 浏览器自动化使用的代理服务器（Python `PROXY_SERVER`）。
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// 交给 `FlareSolverr` 的代理服务器（Python `PROXY_SERVER`）；调试输出不含账号。
+#[derive(Clone, PartialEq, Eq)]
 pub struct ProxyServer {
     /// `scheme://host[:port]`，无法解析时为原文
     pub server: String,
@@ -48,6 +48,12 @@ pub struct ProxyServer {
     pub username: Option<String>,
     /// 密码（原文，不做百分号解码）
     pub password: Option<String>,
+}
+
+impl std::fmt::Debug for ProxyServer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ProxyServer").finish_non_exhaustive()
+    }
 }
 
 /// 重命名格式的媒体类型。
@@ -234,7 +240,7 @@ impl Settings {
         })
     }
 
-    /// 浏览器自动化使用的代理服务器（Python `PROXY_SERVER`），按 `urllib.parse.urlparse` 拆分。
+    /// 交给 `FlareSolverr` 的代理服务器（Python `PROXY_SERVER`），按 `urllib.parse.urlparse` 拆分。
     #[must_use]
     pub fn proxy_server(&self) -> Option<ProxyServer> {
         let raw = self.proxy_host.as_deref()?;

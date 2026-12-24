@@ -1,4 +1,4 @@
-"""验收用的替身：一个进程扮演站点、TMDB 与图床、qBittorrent、Emby 和 Telegram。
+"""验收用的替身：一个进程扮演站点、TMDB 与图床、qBittorrent、Emby、Telegram 和 FlareSolverr。
 
 按 Host 头区分身份，容器网络里用别名把这些域名都指到它。只用标准库。状态留在进程里，主容器停了也在。
 
@@ -25,7 +25,6 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 import catalogue
 
 COOKIE = "uid=1; pass=cookie-000000"
-SITE_PASSWORD = "site-password-000000"
 PASSKEY = "passkey-000000"
 TELEGRAM_TOKEN = "123456:telegram-token-synthetic"
 EMBY_KEY = "emby-test-api-key-0000"
@@ -60,6 +59,7 @@ class World:
         self.sent = []
         self.updates = []
         self.webhooks = []
+        self.solved = []
         self.gates = {}
         self.failures = {}
         self.categories = {}
@@ -446,14 +446,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def send(self, status, body, kind="text/plain; charset=utf-8", headers=None, cookies=()):
+    def send(self, status, body, kind="text/plain; charset=utf-8", headers=None):
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         for name, value in (headers or {}).items():
             self.send_header(name, value)
-        for cookie in cookies:
-            self.send_header("Set-Cookie", f"{cookie}; path=/")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -571,7 +569,9 @@ class Handler(BaseHTTPRequestHandler):
         if host in ("image.tmdb.org", "www.themoviedb.org"):
             return self.send(200, catalogue.png(path), "image/png")
         if host in SITES:
-            return self.site(host, path, args, form)
+            return self.site(host, path, args)
+        if host == "solver.acceptance.test" and path == "/v1":
+            return self.solver(form)
         if host == "qb.acceptance.test":
             if path == "/":
                 return self.html("<html></html>")
@@ -588,7 +588,28 @@ class Handler(BaseHTTPRequestHandler):
             return self.json({"ok": True})
         return self.missing()
 
-    def site(self, host, path, args, form):
+    def solver(self, form):
+        """FlareSolverr：带着给的 Cookie 打开站点页面，把内容放进应答；记下打开过的地址。"""
+        world, url = self.world, urlsplit(form.get("url", ""))
+        if form.get("cmd") != "request.get" or url.hostname not in SITES:
+            return self.missing()
+        world.solved.append(form["url"])
+        page = {}
+        reply, self.html = self.html, lambda text, status=200: page.update(text=text, status=status)
+        given = self.headers["Cookie"]
+        del self.headers["Cookie"]
+        self.headers["Cookie"] = "; ".join(f"{item['name']}={item['value']}" for item in form.get("cookies", []))
+        try:
+            self.site(url.hostname, url.path or "/", {key: values[-1] for key, values in parse_qs(url.query).items()})
+        finally:
+            self.html = reply
+            del self.headers["Cookie"]
+            if given is not None:
+                self.headers["Cookie"] = given
+        return self.json({"status": "ok", "message": "", "solution": {
+            "url": form["url"], "status": page["status"], "response": page["text"], "cookies": [], "userAgent": "solver"}})
+
+    def site(self, host, path, args):
         world = self.world
         if path == "/favicon.ico":
             return self.send(200, catalogue.png(host, 32, 32), "image/png")
@@ -602,8 +623,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, post["content"], "application/x-bittorrent",
                              {"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
         pairs = {pair.strip() for pair in self.headers.get("Cookie", "").split(";")}
-        if path == "/takelogin.php" and form.get("username") == "tester" and form.get("password") == SITE_PASSWORD:
-            return self.send(302, b"", "text/html", {"Location": "/index.php"}, cookies=COOKIE.split("; "))
         if not set(COOKIE.split("; ")) <= pairs:
             return self.html('<html><title>登录</title><form action="takelogin.php" method="post">'
                              '<input type="text" name="username"><input type="password" name="password">'
@@ -655,7 +674,7 @@ class Control(Handler):
                 "tasks": [{key: task[key] for key in ("hash", "name", "save_path", "tags", "category", "finished", "paused")}
                           for task in world.tasks.values()],
                 "added": world.added, "sent": world.sent, "edits": world.edits, "unknown": world.unknown,
-                "webhooks": world.webhooks, "posts": [{key: post[key] for key in ("id", "name", "site", "hash")} for post in world.posts],
+                "webhooks": world.webhooks, "solved": world.solved, "posts": [{key: post[key] for key in ("id", "name", "site", "hash")} for post in world.posts],
                 "pending_updates": len(world.updates)}
         if action == "requests":
             found = [row for row in world.requests if form.get("contains", "") in f"{row[1]}{row[3]}"]

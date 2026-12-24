@@ -4,7 +4,7 @@ MoviePilot 后端的 Rust 重写，基于个人精简版 fork（samir2015dzh/Mov
 
 - 目标：在保持现有数据库结构与前端 API 兼容的前提下，用 Rust 替换 Python 后端，显著降低常驻内存。
 - 前端继续使用 samir2015dzh/MoviePilot-Frontend，不改动。
-- 闭源站点资源包与浏览器仿真由常驻 Python 辅助进程承载（替身模块），其余全部由 Rust 实现。
+- 闭源站点资源包由常驻 Python 辅助进程承载（替身模块），其余全部由 Rust 实现。
 - 数据库只支持 PostgreSQL。
 
 计划、决策与工单记录在私有交接仓库 MoviePilot-handover（`plans/2026-12-07-rust-rewrite-plan.md`）。
@@ -38,10 +38,10 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-site` | 站点仓储与站点管理（工单 #60）：站点键与地址规则（多级例外保留完整主机）、`site`/`siteuserdata`/`siteicon`/`sitestatistic` 四张表的仓储（与 Python 同表同格式，域名准入锁、SQLAlchemy 插入默认值与变更检测）、新增/更新/Cookie/优先级/删除/重置的写入命令与 `SiteUpdated`/`SiteDeleted` 事件、站点请求限流（访问间隔、次数窗口、站点下发冷却），并作为种子下载的站点限流实现；索引定义来自资源包（#63 的 `mp-resource` 注入）；对照 `contracts/site/` 逐例与逐步回放，接口在 `mp-api` 回放 |
 | `mp-resource` | 站点资源服务（工单 #63）：组装闭源资源包辅助进程（`mp-sitebridge`，替身回调读部署配置、#60 的站点表、经 `mp-http` 发请求）、认证等级缓存（接进 `mp-auth` 与新增站点）、用户站点认证（参数规范化、定时任务 `user_auth` 与启动认证、辅助进程重启后重新认证）、资源包更新（清单检查、下载校验、待安装状态，与 Python 同目录同格式；确认安装后先用暂存副本试运行辅助进程自检，通过才替换资源目录并重启辅助进程，失败不替换旧版；定时任务 `system_update_check`）；对照 `contracts/site_resource/` 回放，接口在 `mp-api` 回放 |
 | `mp-lxml` | 与 lxml 结果一致的 HTML 解析与 XPath 1.0 求值（工单 #68）：按 libxml2 的规则处理自动闭合、隐含元素、实体与脚本，供站点用户数据解析器沿用 Python 的定位表达式；对照 `contracts/lxml/` 逐例回放 |
-| `mp-site-access` | 索引器模块与站点访问（工单 #67）：单站搜索与浏览（语言与资源包流控检查、关键词清洗、站点额度、失败分类、访问统计、媒体身份与站点凭据补全）、单页容量与检查点恢复、站点连接测试（逐跳重定向与凭据清除、登录与挑战页判断）、换票与临时下载地址刷新（接到 `mp-torrent` 的端口，错误脱敏）、种子身份与临时地址识别、旧配方换票响应与 NexusPHP 载荷加密；专站爬虫经 `AdapterRegistry` 按解析器名登记：HDWinG 与 API 型站点 ColaPT、FluxTorrent、海胆、HDArea、HDDolby、Milkie、M-Team（工单 #64）、猪猪（Piggo）、Rousi、SunnyPT、TNode、TorrentLeech、Yema（工单 #65），浏览器仿真（工单 #70）：`SiteBrowser` 渲染页面、`SiteLogin` 用账号密码登录取 Cookie，`FlareSolverr` 与验证码识别在本进程，浏览器在 `mp-sitebridge` 的工作进程；站点用户数据（工单 #68）：25 种站点模型的账户、流量、做种与未读消息解析（声明的模型取不到用户时改用三种通用模型），刷新入库、未读消息与低分享率通知（经 `mp-message` 发送）、站点图标缓存、站点更新后的后续处理；对照 `contracts/site_access/`、`contracts/site_api/`、`contracts/site_userdata/`、`contracts/site_data/`、`contracts/browser/` 逐例与逐场景回放，接口在 `mp-api` 回放 |
+| `mp-site-access` | 索引器模块与站点访问（工单 #67）：单站搜索与浏览（语言与资源包流控检查、关键词清洗、站点额度、失败分类、访问统计、媒体身份与站点凭据补全）、单页容量与检查点恢复、站点连接测试（逐跳重定向与凭据清除、登录与挑战页判断）、换票与临时下载地址刷新（接到 `mp-torrent` 的端口，错误脱敏）、种子身份与临时地址识别、旧配方换票响应与 NexusPHP 载荷加密；专站爬虫经 `AdapterRegistry` 按解析器名登记：HDWinG 与 API 型站点 ColaPT、FluxTorrent、海胆、HDArea、HDDolby、Milkie、M-Team（工单 #64）、猪猪（Piggo）、Rousi、SunnyPT、TNode、TorrentLeech、Yema（工单 #65），用 `FlareSolverr` 打开页面的 `SiteBrowser` 与验证码识别（工单 #70，内置浏览器已在 #118 去掉）；站点用户数据（工单 #68）：25 种站点模型的账户、流量、做种与未读消息解析（声明的模型取不到用户时改用三种通用模型），刷新入库、未读消息与低分享率通知（经 `mp-message` 发送）、站点图标缓存、站点更新后的后续处理；对照 `contracts/site_access/`、`contracts/site_api/`、`contracts/site_userdata/`、`contracts/site_data/`、`contracts/flaresolverr/` 逐例与逐场景回放，接口在 `mp-api` 回放 |
 | `mp-cookiecloud` | CookieCloud（工单 #66）：CryptoJS 兼容的 AES 解密（错误文案与 Python 一致）、读取本地密文文件或远端服务并按站点域名归组 Cookie、把 Cookie 同步到站点表（连通的站点不动、失效的更新 Cookie、资源包支持的新站点探测登录后新增，直连失败经代理重试，黑名单）、本地服务的密文存取与有上限的 gzip 解压；`/cookiecloud/` 兼容服务在 `mp-api`，定时任务 `cookiecloud` 与配置热重载在 `moviepilot` 装配；对照 `contracts/cookiecloud/` 逐例与逐场景回放，接口在 `mp-api` 回放 |
 | `mp-lxml` | 与 lxml 结果一致的 HTML 解析与 XPath 1.0 求值（工单 #68）：按 libxml2 的规则处理自动闭合、隐含元素、实体与脚本，供站点用户数据解析器沿用 Python 的定位表达式；对照 `contracts/lxml/` 逐例回放 |
-| `mp-rss` | 站点 RSS 与种子缓存（工单 #69）：订阅报文解析（先按生产使用的 moviepilot-rust 扩展规则，失败时按 lxml 的容错规则解析）、过期提示识别、各站 RSS 链接配方与规范化、缺失地址补全与过期续期（验证通过且配置未变才保存，失败指数退避）、`TorrentsChain` 的站点首页与订阅刷新、媒体识别、按站点合并的 JSON 缓存、删除、清理与重新识别；需要浏览器的站点经 `SiteBrowser` 端口（#70）；`/torrent/cache*` 接口在 `mp-api`，`SiteUpdated` 事件的补全在 `moviepilot` 装配；对照 `contracts/rss/` 逐例与逐场景回放 |
+| `mp-rss` | 站点 RSS 与种子缓存（工单 #69）：订阅报文解析（先按生产使用的 moviepilot-rust 扩展规则，失败时按 lxml 的容错规则解析）、过期提示识别、各站 RSS 链接配方与规范化、缺失地址补全与过期续期（验证通过且配置未变才保存，失败指数退避）、`TorrentsChain` 的站点首页与订阅刷新、媒体识别、按站点合并的 JSON 缓存、删除、清理与重新识别；要用 `FlareSolverr` 打开的站点经 `SiteBrowser` 端口（#70）；`/torrent/cache*` 接口在 `mp-api`，`SiteUpdated` 事件的补全在 `moviepilot` 装配；对照 `contracts/rss/` 逐例与逐场景回放 |
 | `mp-library` | 媒体服务器接入（工单 #76）：按系统配置 `MediaServers` 装配 Emby 并随配置变更重载、媒体库与播放列表查询（图片地址带代理签名）、媒体库条目同步（逐条写 `mediaserveritem`、清理陈旧条目与已停用服务器）与按服务器的周期任务参数、媒体存在性来源 `ExistenceSource` 的生产实现（先 Emby，再按命名模板反推目录检查本地媒体库）；`/mediaserver` 接口在 `mp-api`，`mediaserver_sync` 任务、断线重连与配置热重载在 `moviepilot` 装配；对照 `contracts/mediaserver/` 逐例与逐场景回放 |
 | `mp-image` | 图片代理（工单 #91）：地址检查（允许名单、媒体服务器受信主机、签名地址；拒绝内网、回环、元数据与各种内嵌 IPv4 的地址）、每跳重新检查并固定连接到检查过的地址、换来源即清除 Cookie 与 `Referer`、正文大小与总时限、按内容识别的图片类型、按哈希命名且不跟随符号链接的磁盘缓存、媒体服务器缩略图与 GitHub 镜像地址改写、通知图片签名 |
 | `mp-maintenance` | 数据库备份与数据清理（工单 #94）：用 `pg_dump` 生成自定义格式的备份，先写临时文件、经 `pg_restore --list` 校验后才以 `0600` 发布，同一时间只有一个，超时或停机时结束子进程；口令只经子进程环境传递；保留份数与天数只删名字符合规则的备份，目录里的其他文件与符号链接都不碰；离线还原在单个事务里执行，失败时数据库不变。历史、消息、站点数据、订阅与下载记录、Outbox 和搜索任务按保留天数分批删除，每批一个事务，停机后可以重跑。接口 `/system/database/backups` 在 `mp-api`，定时任务与命令行 `moviepilot database {backup,list,verify,restore}` 在 `moviepilot`；对照 `contracts/maintenance/` 逐例与逐场景回放 |
@@ -61,7 +61,7 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-plugin-downloaderhelper` | 内置插件“下载器助手”（工单 #102，标识 `DownloaderHelper`）：给 qBittorrent 任务自动加 BT/PT、站点与非全选标签，恢复已完成而停着的任务，源文件删掉后删除对应的任务与辅种，另有活动种子与实时速率两类仪表盘；沿用原插件的配置，默认停用。自动删种另有开关，条件比原插件严，分不清时不删；条件表、修正的误删与有意差异见 `src/lib.rs`；对照 `contracts/downloader_helper/` 逐步回放 |
 | `mp-plugin-episodegroup` | 内置插件“TMDB 剧集组刮削”（工单 #103，标识 `EpisodeGroupMeta`）：整理完成一部剧后按 TMDB 剧集组改写 Emby 里各集的标题、简介、评分与分集图，图也可以写进媒体目录；自动匹配或在数据页选剧集组，同一部剧的连续入库合并成一次；沿用原插件的配置与待处理数据，默认停用，只支持 Emby。按集号对应，确定是这部剧、分集列表取全、内容有变化才写，不清空已有内容，不盖掉所有者换的图；写入条件表与有意差异见 `src/lib.rs`；对照 `contracts/episode_group/` 逐步回放 |
 | `mp-plugin-identifiers` | 内置插件：共享识别词（`RemoteIdentifiers`）与识别词单向同步（`USyncIdentifiers`），工单 #101。前者按 cron 拉取共享词表写进全局识别词，后者把订阅自带的识别词同步到全局识别词。只换掉有记录证明是自己写的行，不动手写的识别词；读改写在一个事务里，与设置页保存互相排队；下载失败、网页、空内容或过大时保持原样。原插件误删误改的情形与对应规则见 `src/lib.rs`；对照 `contracts/plugin_identifiers/` 逐步回放 |
-| `mp-plugin-signin` | 内置插件“站点自动签到”（`AutoSignIn`）与“站点自动更新”（`SiteRefresh`），工单 #105。前者按周期给选中的站点签到或打开首页保持登录，六个站点有专用签到，其余走通用签到，看到明确的完成提示才算成功；后者在 Cookie 失效时用配置里的账号登录一次。自动登录有停手规则（一天最多一次、连续三次失败停手），账号只用在主机名相同的站点上，Cookie 不随跳转发到别的主机。沿用原插件 3.0.20 与 2.6.1 的配置与数据，默认停用。站点表、停手规则、切换后的变化与退回办法见 `src/lib.rs`；对照 `contracts/signin/` 逐步回放 |
+| `mp-plugin-signin` | 内置插件“站点自动签到”（`AutoSignIn`），工单 #105。按周期给选中的站点签到或打开首页保持登录，六个站点有专用签到，其余走通用签到，看到明确的完成提示才算成功；Cookie 不随跳转发到别的主机，失效时只提示用 CookieCloud 同步或手动更新（用账号自动登录的 `SiteRefresh` 已在 #118 去掉）。沿用原插件 3.0.20 与 2.6.1 的配置与数据，默认停用。站点表、切换后的变化与退回办法见 `src/lib.rs`；对照 `contracts/signin/` 逐步回放 |
 | `mp-plugin-sitestatistic` | 内置插件“站点数据统计”（工单 #104，标识 `SiteStatistic`）：把站点数据刷新写入的读数做成数据页与仪表盘（汇总、每日增量图、各站点明细），全部站点刷新完后发一条统计通知，内容没有变化不重复发；另有一个按域名刷新单个站点的接口（API 密钥）。沿用原插件的配置与数据，默认停用。原插件在同名站点、同一天多条读数、上传量相同时算错或漏列的情形已修正，逐条见 `src/lib.rs`；对照 `contracts/site_statistic/` 逐步回放 |
 | `mp-plugin-subscribegroup` | 内置插件“订阅规则自动填充”（工单 #100，标识 `SubscribeGroup`）：添加订阅后按二级分类套用规则，电视剧下载后把种子的分辨率、质量、特效、制作组与站点填进订阅里空着的字段；沿用原插件的配置与历史，默认停用。用户自己填的一律保留，事件重复投递不会重复处理，写回不发事件；逐条条件与有意差异见 `src/lib.rs`；对照 `contracts/subscribe_group/` 逐步回放 |
 | `mp-scrape` | 刮削与 NFO：`minidom.toprettyxml` 逐字节一致的 NFO 生成（TMDB 电影/剧集/季/单集、豆瓣、通用刮削器）、TMDB/豆瓣/Fanart 图片清单与补图、模块分派与图片合并、刮削开关（`ScrapingSwitchs`）、图片命名/落盘位置/别名与“同类图片已存在”判断、下载图片的校验与格式规范（JPEG/PNG 原样、WebP 转 PNG、安全的 SVG）、刮削链（文件/目录/原盘/剧集/季/集、元数据刮削事件）与整理批次的刮削事件聚合；允许读写的目录范围（不跟随越界的符号链接）、单项失败继续其余、同一目录树排队与停机中断（工单 #90）；整理后的自动刮削由 `mp-transfer-flow` 按批次发事件、`mp-api` 组装刮削链处理（工单 #113）；对照 `contracts/scraping/` 逐例与逐场景回放 |
@@ -103,21 +103,15 @@ python3 scripts/check_contracts.py
 
 目前不用 sqlx 的查询宏；以后用到时提交 `cargo sqlx prepare --workspace` 生成的 `.sqlx/`，CI 已设 `SQLX_OFFLINE=true`。
 
-`mp-sitebridge` 的测试用系统 `python3`（或 `MP_SITEBRIDGE_TEST_PYTHON`）运行辅助脚本，浏览器换成替身；解释器没有
-`lxml` 时跳过登录识别对拍并注明，改动 `helper/_browser_login.py` 时请在装有 `lxml` 的环境里跑。
+`mp-sitebridge` 的测试用系统 `python3`（或 `MP_SITEBRIDGE_TEST_PYTHON`）运行辅助脚本，只用标准库。
 
-真实 CloakBrowser 内核的验证默认不运行，安装方法与命令见 `crates/mp-sitebridge/tests/real_browser.rs` 文件头；只访问本机页面。
+## 用 FlareSolverr 打开站点
 
-## 浏览器仿真
+没有内置浏览器。站点编辑里的「用 FlareSolverr 打开」（数据库里的 `render`，Python 版叫“浏览器仿真”）打开后，测试站点、签到和生成
+RSS 时把页面交给外接的 [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) 打开，地址在「设定 → 站点」填写（`FLARESOLVERR_URL`）。
+没有填写时这几处都会说明原因，不改用普通请求。`BROWSER_EMULATION` 与 `CLOAKBROWSER_*` 仍能读写、原样留在 `app.env` 里，但不再使用。
 
-渲染页面与仿真登录时，由 `SITEBRIDGE_PYTHON`（默认 `python3.14`）为每个任务单独起一个工作进程，结束、超时、取消或主进程
-退出时连同浏览器整棵清理（依赖 Linux `/proc`）。并发、排队与时限取 `CLOAKBROWSER_*` 配置。解释器环境需要：
-
-- `cloakbrowser==0.6.5`（带 `playwright`）、`lxml`；容器内另需 `pyvirtualdisplay` 与系统的 `Xvfb`；
-- Chromium 的系统依赖库；浏览器内核缓存目录由 `CLOAKBROWSER_CACHE_DIR` 指定，应放在持久卷。
-
-缺少时只有用到浏览器的功能返回说明。站点 Cookie 只发给目标主机，页面引用的外部图片、脚本主机收不到（Python 版会一起发出去）。
-`BROWSER_EMULATION=flaresolverr` 时先请求 `FLARESOLVERR_URL`，没有结果再用本地浏览器。
+不能再用账号密码登录取 Cookie。Cookie 失效时用 CookieCloud 同步，或在站点编辑里手动更新。
 
 ## 重启
 

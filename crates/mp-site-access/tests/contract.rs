@@ -30,6 +30,18 @@ fn contract(name: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+/// 站点的开关现在叫「用 `FlareSolverr` 打开」（#118），连接测试的两处说明随之改写。
+fn renamed(value: &Value) -> Value {
+    let text = value.to_string();
+    let text = text
+        .replace(
+            "请打开站点浏览器仿真",
+            "请打开站点的「用 FlareSolverr 打开」",
+        )
+        .replace("仿真登录失败，Cookie已失效", "登录失败，Cookie已失效");
+    serde_json::from_str(&text).unwrap()
+}
+
 fn text(value: &Value) -> Option<&str> {
     value.as_str()
 }
@@ -288,7 +300,7 @@ async fn flows_match_python_contract() {
             .zip(&results)
             .enumerate()
         {
-            diff.eq(&format!("{name}#{index} 结果"), want, got);
+            diff.eq(&format!("{name}#{index} 结果"), &renamed(want), got);
         }
         let requests = Value::Array(http.requests.lock().unwrap().clone());
         diff.eq(&format!("{name} 请求"), &scenario["requests"], &requests);

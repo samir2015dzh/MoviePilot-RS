@@ -4,10 +4,7 @@
 
 用法：python3 docker/lock_requirements.py <uv.lock 路径> > docker/requirements.txt
 
-只取站点资源包与浏览器仿真直接需要的包及其依赖，版本与 Python 版镜像相同：
-
-- requests、pycryptodome、cryptography、ruamel.yaml：闭源资源包导入（docs/sitebridge-calls.md）；
-- cloakbrowser、pyvirtualdisplay、lxml：浏览器工作进程导入。
+只取站点资源包直接导入的包（docs/sitebridge-calls.md）及其依赖，版本与 Python 版镜像相同。
 """
 
 import re
@@ -15,7 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-WANTED = ("requests", "pycryptodome", "cryptography", "ruamel-yaml", "cloakbrowser", "pyvirtualdisplay", "lxml")
+WANTED = ("requests", "pycryptodome", "cryptography", "ruamel-yaml")
 #: 认识的依赖标记及其在 CPython 上是否成立；遇到没见过的会报错停下，由人判断。
 KNOWN_MARKERS = {
     None: True,

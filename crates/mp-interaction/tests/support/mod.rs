@@ -21,7 +21,7 @@ use mp_interaction::list::ListInteraction;
 use mp_interaction::media::{
     DownloadDir, DownloadRequest, Found, MediaActions, MediaInteraction, Member, SubscribeRequest,
 };
-use mp_interaction::site::{LoginResult, SiteActions, SiteItem, SiteLogin, Sites};
+use mp_interaction::site::{SiteActions, SiteItem, Sites};
 use mp_interaction::subscribe::{SubscribeActions, SubscribeItem, Subscribes};
 use mp_interaction::transfer::{RedoIdentity, TransferActions, TransferInteraction};
 use mp_message::Message;
@@ -534,28 +534,6 @@ impl SiteActions for World {
                 guard(&self.active).insert(id, active);
             }
             Ok(found.map(|site| site.name))
-        })
-    }
-
-    fn update_cookie(
-        &self,
-        id: i64,
-        login: SiteLogin,
-    ) -> BoxFuture<'_, Failure<Option<LoginResult>>> {
-        Box::pin(async move {
-            let sites = SiteActions::list(self).await?;
-            let Some(site) = sites.into_iter().find(|site| site.id == id) else {
-                return Ok(None);
-            };
-            self.call(
-                "cookie",
-                json!({"id": id, "username": login.username, "password": login.password, "code": login.two_step_code}),
-            );
-            let error = (id == 2).then(|| "登录失败".to_owned());
-            Ok(Some(LoginResult {
-                name: site.name,
-                error,
-            }))
         })
     }
 }

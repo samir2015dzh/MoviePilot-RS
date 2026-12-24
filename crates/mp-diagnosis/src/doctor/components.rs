@@ -1,6 +1,6 @@
-//! 外部运行组件：站点资源与浏览器仿真使用的解释器、模块与资源包。
+//! 外部运行组件：站点资源使用的解释器、模块与资源包。
 //!
-//! 对应 Python `_check_dependencies`。Python 检查后端自己的依赖包，本版本没有这些依赖，只剩 `cloakbrowser` 等由独立
+//! 对应 Python `_check_dependencies`。Python 检查后端自己的依赖包，本版本没有这些依赖，只剩站点资源包由独立
 //! 解释器加载的部分。只定位模块，不导入，也不读取资源包内容。
 
 use std::path::PathBuf;
@@ -15,15 +15,18 @@ use super::report::Finding;
 
 /// 解释器的执行时限。
 const PROBE_TIMEOUT: Duration = Duration::from_secs(8);
-/// 浏览器仿真需要的模块。
-const MODULES: [&str; 2] = ["cloakbrowser", "lxml"];
+/// 站点资源包需要的模块。
+const MODULES: [&str; 4] = ["Crypto", "cryptography", "requests", "ruamel.yaml"];
 /// 输出解释器标签、系统、架构与缺少的模块；`-I` 与正式的辅助进程相同，不受当前目录和环境变量影响。
 const SCRIPT: &str = "\
 import importlib.util as u, json, platform, sys, sysconfig
+def absent(n):
+    try: return u.find_spec(n) is None
+    except ImportError: return True
 v = sys.version_info
 t = 't' if sysconfig.get_config_var('Py_GIL_DISABLED') else ''
 print(json.dumps({'tag': f'cp{v[0]}{v[1]}{t}', 'system': platform.system().lower(), 'machine': platform.machine(), \
-'missing': [n for n in sys.argv[1:] if u.find_spec(n) is None]}))";
+'missing': [n for n in sys.argv[1:] if absent(n)]}))";
 
 /// 组件的位置。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,7 +101,7 @@ impl Components {
             "dependencies.core_missing",
             "外部运行组件不可用",
             format!("{}。", problems.join("；")),
-            "站点资源与浏览器仿真会受影响，其他功能照常。请检查 SITEBRIDGE_PYTHON 指定的解释器及其模块，站点资源可在系统设置里更新；Docker 环境建议重新拉取镜像。",
+            "站点索引与认证会受影响，其他功能照常。请检查 SITEBRIDGE_PYTHON 指定的解释器及其模块，站点资源可在系统设置里更新；Docker 环境建议重新拉取镜像。",
         )
         .context(json!({"missing": missing}))
     }
@@ -143,5 +146,30 @@ impl Components {
         parse()
             .filter(|_| output.code == 0)
             .ok_or_else(|| format!("解释器 {python} 无法运行，退出码 {}", output.code))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 真的运行一次检查脚本：上级包都没有的模块（没装 `ruamel` 时的 `ruamel.yaml`）算缺少，不会报错退出。
+    #[test]
+    fn the_script_reports_missing_modules() {
+        let output = std::process::Command::new("python3")
+            .args(["-I", "-B", "-c", SCRIPT])
+            .args([
+                "json",
+                "json.decoder",
+                "mp_missing",
+                "mp_missing.child",
+                "json.child",
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let value: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let missing = json!(["mp_missing", "mp_missing.child", "json.child"]);
+        assert_eq!(value["missing"], missing);
     }
 }

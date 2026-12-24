@@ -689,7 +689,6 @@ impl PluginRuntime {
             manifest: target.registration.manifest,
             instance_id: target.id.clone(),
             store: self.inner.store.clone(),
-            bus: self.inner.bus.clone(),
             host: Arc::clone(&self.inner.host),
             scope: Arc::clone(scope),
             retired,

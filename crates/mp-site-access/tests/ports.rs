@@ -7,6 +7,7 @@ mod support;
 use std::sync::{Arc, Mutex};
 
 use mp_site::throttle::RequestRateLimiter;
+use mp_site_access::flaresolverr::NOT_CONFIGURED;
 use mp_site_access::http::{RedirectPolicy, open_get};
 use mp_site_access::module::SearchOutcome;
 use mp_site_access::{
@@ -252,12 +253,12 @@ async fn missing_resources_never_reach_sites() {
         offline.test_site("example.org").await.unwrap(),
         (false, "站点资源不可用：资源服务未启动！".to_owned())
     );
-    // 浏览器渲染接入前，需要仿真的站点给出明确说明。
+    // 站点要用 FlareSolverr 打开却没有配置：明确说明，不改用普通请求，也不计入站点统计。
     let access = build(pool.clone(), AdapterRegistry::default(), &http)
         .with_browser(Arc::new(UnavailableBrowser));
     let (success, message) = access.test_site("example.org").await.unwrap();
     assert!(!success);
-    assert_eq!(message, "浏览器仿真功能暂不可用，无法测试该站点！");
+    assert_eq!(message, format!("{NOT_CONFIGURED}！"));
     assert!(http.requests.lock().unwrap().is_empty());
     assert_eq!(statistics(&pool).await, json!([]));
     pool.close().await;

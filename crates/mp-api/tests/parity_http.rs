@@ -351,6 +351,15 @@ const REMAINING: &[Remaining] = &[
         ],
     },
     Remaining {
+        title: "所有者裁定不移植：账号密码登录取 Cookie",
+        reason: "2026-12-24 裁定（#118）去掉内置浏览器；Cookie 靠 CookieCloud 同步或手动更新",
+        dropped: true,
+        operations: &[
+            "GET /api/v1/site/cookie/{site_id}",
+            "POST /api/v1/site/cookie/{site_id}",
+        ],
+    },
+    Remaining {
         title: "所有者裁定不移植：版本列表",
         reason: "2026-12-22 裁定",
         dropped: true,

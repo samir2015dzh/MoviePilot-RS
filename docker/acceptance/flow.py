@@ -4,6 +4,7 @@
 """
 
 import json
+import time
 import urllib.parse
 
 from stack import ADMIN, API_KEY, COOKIE, PASSWORD, SECRETS, TELEGRAM_TOKEN
@@ -76,6 +77,38 @@ def configure(stack, report, directories=None):
     kept = {item["name"]: item for item in stack.get("/system/setting/Directories")["value"]}
     report.equal("目录设置读回来不变", {item["name"]: item["library_path"] for item in directories or DIRECTORIES},
                  {name: item["library_path"] for name, item in kept.items()})
+
+
+def solver(stack, report):
+    """站点开着「用 FlareSolverr 打开」：没有填地址时说明原因、不改用普通请求；填了就经 FlareSolverr 打开。"""
+    report.section("用 FlareSolverr 打开站点")
+    site = next(site for site in stack.get("/site/") if site["name"] == "乙站")
+
+    def visits():
+        return len(stack.stand("requests", contains="pt-two.test")["requests"])
+
+    def settle():
+        """保存站点会在后台刷新一次站点数据与图标，等它们过去再清空记录。"""
+        stack.wait("后台的站点刷新结束", lambda: visits() == (time.sleep(2) or visits()), 60)
+
+    def tested():
+        settle()
+        stack.stand("requests", clear=True)
+        found = stack.http("GET", f"/site/test/{site['id']}").json()
+        direct = [row for row in stack.stand("requests")["requests"] if row[1] == "pt-two.test"]
+        return found["success"], found["message"], direct
+
+    stack.put("/site/", {**site, "render": 1})
+    success, message, direct = tested()
+    report.check("没有填地址时说明原因", not success and "没有配置 FlareSolverr" in message, message)
+    report.equal("没有改用普通请求", [], direct)
+    stack.post("/system/env", {"FLARESOLVERR_URL": "http://solver.acceptance.test"})
+    success, message, direct = tested()
+    report.check("填了地址就能打开", success, message)
+    report.equal("只有 FlareSolverr 访问了站点", ([], ["https://pt-two.test/"]), (direct, stack.stand("state")["solved"]))
+    stack.put("/site/", site)
+    success, message, direct = tested()
+    report.check("关掉开关后直接打开", success and direct, message)
 
 
 def publish(stack, name, title, **options):

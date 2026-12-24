@@ -2057,7 +2057,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -2166,7 +2166,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -2190,7 +2190,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -2235,7 +2234,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -2375,7 +2374,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -2484,7 +2483,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -2508,7 +2507,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -2553,7 +2551,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -2804,7 +2802,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "7511aa823289b8428090bec1d11bf304702df04796047de6a74f8ba70539927d",
+           "sha256": "20a8b76fc5ec9f557c619a0091d32cdca18058a82462ce93c586e29d8c5b792b",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -2828,7 +2826,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -3012,7 +3009,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -3121,7 +3118,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -3145,7 +3142,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -3190,7 +3186,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -3335,7 +3331,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -3444,7 +3440,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -3468,7 +3464,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -3513,7 +3508,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -3611,7 +3606,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -3720,7 +3715,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -3744,7 +3739,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -3789,7 +3783,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -3998,7 +3992,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "7511aa823289b8428090bec1d11bf304702df04796047de6a74f8ba70539927d",
+           "sha256": "20a8b76fc5ec9f557c619a0091d32cdca18058a82462ce93c586e29d8c5b792b",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -4022,7 +4016,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -4164,7 +4157,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -4273,7 +4266,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -4297,7 +4290,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -4342,7 +4334,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -10761,7 +10753,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "f50e492c3efa01b120c4f861bcd34f774cf7a55ad29608540c75ab07436fa4bd",
+           "sha256": "0201f0226a47c401d7a08903817cf9b7edf50009392a6e18e9a78e728675f886",
            "operations": [
             "config.public.get",
             "config.user.get",
@@ -12013,7 +12005,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "ecc766ae3d3fb4e8663ecd7de06c18d949a861ab35333a50a09541c5b25bc6f9",
+           "sha256": "4eb1ff7c183419a8ed867ca9517081dd614701a7f6a7ba6e921f7948d33ef264",
            "operations": [
             "config.public.get",
             "config.user.get",
@@ -12053,7 +12045,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "a721823efc38fd2d932a3752a92eaf7f11965ad6002e15eff57d603b7bed6511",
+           "sha256": "0ddd37968f25315afd58a230af6b73137987930b5d04cfb8668532570b970367",
            "operations": [
             "download.add",
             "search.title"
@@ -13235,7 +13227,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "7889846b582c55be85b4eda42b4c8d2a8d2d4143cb89bee4cae3f13143a831d9",
+           "sha256": "f483aac44b7aa598c736e237943f39e5ed7515463f015d334628a8ff61cdad96",
            "operations": [
             "media.search",
             "scheduler.list",
@@ -13253,7 +13245,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "e95ce1ef1d1f52d1805da1317b58bca42a1045603a5219bfec1d76415a011b9c",
+           "sha256": "7151d2e065bfd45157d555df91fe6bb1e596a13467acfb85b57d933cb26d58b9",
            "operations": [
             "scheduler.run"
            ]
@@ -14375,7 +14367,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "22002e111c8542356c22c3dcea5aff0b5510d5db51c06dd68df39c5acc304653",
+           "sha256": "a4853138e993fc72bffc1c7cc0eb0c1e02ee85c2d9aba495d7437d22b041bb66",
            "operations": [
             "config.public.get",
             "config.user.get",
@@ -14423,7 +14415,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "9add6b215e1a99d648f027206c33edff0c2dce5239bbbedad6d7bcdfc8008f6f",
+           "sha256": "ae531145df239e23d6810e6f4e536c80fc612d563b2aa4494fd4f5424dea1922",
            "operations": [
             "download.add",
             "search.title",
@@ -14447,7 +14439,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "e07254549cc55b0327dcee98aa282865867aca66169c23ce5d826ebbd7d355ca",
+           "sha256": "82f8bde5699fc8163e5fd6361746d3b4bcc4cd59663c6d131b7cec3769939761",
            "operations": [
             "subscription.delete",
             "subscription.delete_by_media",
@@ -15698,7 +15690,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "22002e111c8542356c22c3dcea5aff0b5510d5db51c06dd68df39c5acc304653",
+           "sha256": "a4853138e993fc72bffc1c7cc0eb0c1e02ee85c2d9aba495d7437d22b041bb66",
            "operations": [
             "config.public.get",
             "config.user.get",
@@ -16912,7 +16904,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "454fd4138da082951003c9c2edabbae4d5694b958d7e461fcb239a103c1b6d0f",
+           "sha256": "613058ce483c82ae1857e464a93616eaec7ca8d903c17765ed725ea6052cf348",
            "operations": [
             "config.public.get",
             "config.user.get",
@@ -16954,12 +16946,11 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "67d0f1327b07435b9a72f357cafafff492606b8a41876daac310a9e3d2141b2e",
+           "sha256": "f99c121b72f38e3b2ccc70013896cd12a96777413ec0861d62e1e69890bbcb8e",
            "operations": [
             "media.scrape",
             "site.add",
             "site.cookie.set",
-            "site.cookie.update",
             "site.priorities.update",
             "site.resource",
             "site.update",
@@ -16984,7 +16975,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "a97b9aff6c67bd15e266e8b82eed9e7e197f82430aff4176b6004d32deb71df5",
+           "sha256": "300bd8dabdc145ebf942a46813c554e646e0a5636cb6cadb9425eb126e04c9a6",
            "operations": [
             "download.history.delete",
             "site.delete",
@@ -17067,12 +17058,11 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "9c24aa378fa3c7b08f41c12cac826f1dd64127cde9d2d5a39a8d924183bec191",
+           "sha256": "7ecb9082d5426934f17dd30f414e2860596933a9d97d562468013b2c332e3b42",
            "operations": [
             "media.scrape",
             "site.add",
             "site.cookie.set",
-            "site.cookie.update",
             "site.priorities.update",
             "site.resource",
             "site.update",
@@ -18158,7 +18148,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "c3604f8d7b99cb21352988b0d4c747eb985a4ec12f11cef2416aed468b39d01d",
+           "sha256": "5b9e4e908e772fd56dfc9b10e5c1ae831a6e0d0ed3e6140e9d9f501b45772ffd",
            "operations": [
             "download.clients",
             "download.history.list",
@@ -18178,7 +18168,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "61b676039d123cc4496d56a87c9f1eb8b927d5dc2b675bcc94f68d4b20bb5309",
+           "sha256": "e8979b9ab2f66f03c2e42e14439eb75ad976032d830487575bc803f90e1b9872",
            "operations": [
             "download.add",
             "subscription.add"
@@ -18195,7 +18185,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "8331ffed960bd91851d6262687f157e32d6e2fab009a122682ebfd19a930b69c",
+           "sha256": "d04a0b1722ad420b4fe6cff3fc85a58316a884299c92a90d25d864e606873b9f",
            "operations": [
             "download.history.delete"
            ]
@@ -20392,7 +20382,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "95b1e3482c79195e4039e37232ff45e004ace8c13236a735f8ff1777a36d28bb",
+           "sha256": "b4318886477997c9e8e97ca04298aa4d356fac162dd6dc31a422c47265bbfb57",
            "operations": [
             "config.public.get",
             "config.user.get"
@@ -31114,7 +31104,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -31223,7 +31213,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -31247,7 +31237,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -31292,7 +31281,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -31434,7 +31423,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -31543,7 +31532,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -31567,7 +31556,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -31612,7 +31600,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -31799,7 +31787,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -31908,7 +31896,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -31932,7 +31920,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -31977,7 +31964,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -32164,7 +32151,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -32273,7 +32260,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -32297,7 +32284,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -32342,7 +32328,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -32484,7 +32470,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -32593,7 +32579,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -32617,7 +32603,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -32662,7 +32647,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -32804,7 +32789,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -32913,7 +32898,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -32937,7 +32922,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -32982,7 +32966,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -33124,7 +33108,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -33233,7 +33217,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -33257,7 +33241,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -33302,7 +33285,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -33444,7 +33427,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -33553,7 +33536,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -33577,7 +33560,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -33622,7 +33604,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -33764,7 +33746,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -33873,7 +33855,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -33897,7 +33879,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -33942,7 +33923,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -34084,7 +34065,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -34193,7 +34174,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -34217,7 +34198,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -34262,7 +34242,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -34404,7 +34384,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -34513,7 +34493,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -34537,7 +34517,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -34582,7 +34561,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -34769,7 +34748,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -34878,7 +34857,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -34902,7 +34881,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -34947,7 +34925,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -35134,7 +35112,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -35243,7 +35221,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -35267,7 +35245,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -35312,7 +35289,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -35454,7 +35431,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -35563,7 +35540,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -35587,7 +35564,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -35632,7 +35608,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -35774,7 +35750,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -35883,7 +35859,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -35907,7 +35883,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -35952,7 +35927,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -36094,7 +36069,7 @@
           "name": "moviepilot_api_read",
           "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+           "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
            "operations": [
             "config.identifiers.get",
             "config.public.get",
@@ -36203,7 +36178,7 @@
           "name": "moviepilot_api_write",
           "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+           "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
            "operations": [
             "config.identifiers.update",
             "config.system.update",
@@ -36227,7 +36202,6 @@
             "site.add",
             "site.authenticate",
             "site.cookie.set",
-            "site.cookie.update",
             "site.cookiecloud.sync",
             "site.priorities.update",
             "site.resource",
@@ -36272,7 +36246,7 @@
           "name": "moviepilot_api_dangerous",
           "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
           "inputSchema": {
-           "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+           "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
            "operations": [
             "database.backups.delete",
             "download.history.delete",
@@ -36412,7 +36386,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+          "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
           "operations": [
            "config.identifiers.get",
            "config.public.get",
@@ -36521,7 +36495,7 @@
          "name": "moviepilot_api_write",
          "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+          "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
           "operations": [
            "config.identifiers.update",
            "config.system.update",
@@ -36545,7 +36519,6 @@
            "site.add",
            "site.authenticate",
            "site.cookie.set",
-           "site.cookie.update",
            "site.cookiecloud.sync",
            "site.priorities.update",
            "site.resource",
@@ -36590,7 +36563,7 @@
          "name": "moviepilot_api_dangerous",
          "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+          "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
           "operations": [
            "database.backups.delete",
            "download.history.delete",
@@ -36687,7 +36660,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+          "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
           "operations": [
            "config.identifiers.get",
            "config.public.get",
@@ -36856,7 +36829,7 @@
         "name": "moviepilot_api_read",
         "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+         "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
          "operations": [
           "config.identifiers.get",
           "config.public.get",
@@ -36976,7 +36949,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+         "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
          "operations": [
           "config.identifiers.get",
           "config.public.get",
@@ -37092,7 +37065,7 @@
         "name": "moviepilot_api_write",
         "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+         "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
          "operations": [
           "config.identifiers.update",
           "config.system.update",
@@ -37116,7 +37089,6 @@
           "site.add",
           "site.authenticate",
           "site.cookie.set",
-          "site.cookie.update",
           "site.cookiecloud.sync",
           "site.priorities.update",
           "site.resource",
@@ -37172,7 +37144,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+         "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
          "operations": [
           "config.identifiers.update",
           "config.system.update",
@@ -37196,7 +37168,6 @@
           "site.add",
           "site.authenticate",
           "site.cookie.set",
-          "site.cookie.update",
           "site.cookiecloud.sync",
           "site.priorities.update",
           "site.resource",
@@ -37248,7 +37219,7 @@
         "name": "moviepilot_api_dangerous",
         "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+         "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
          "operations": [
           "database.backups.delete",
           "download.history.delete",
@@ -37293,7 +37264,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+         "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
          "operations": [
           "database.backups.delete",
           "download.history.delete",
@@ -37865,7 +37836,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+          "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
           "operations": [
            "config.identifiers.get",
            "config.public.get",
@@ -37974,7 +37945,7 @@
          "name": "moviepilot_api_write",
          "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+          "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
           "operations": [
            "config.identifiers.update",
            "config.system.update",
@@ -37998,7 +37969,6 @@
            "site.add",
            "site.authenticate",
            "site.cookie.set",
-           "site.cookie.update",
            "site.cookiecloud.sync",
            "site.priorities.update",
            "site.resource",
@@ -38043,7 +38013,7 @@
          "name": "moviepilot_api_dangerous",
          "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+          "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
           "operations": [
            "database.backups.delete",
            "download.history.delete",
@@ -38140,7 +38110,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+          "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
           "operations": [
            "config.identifiers.get",
            "config.public.get",
@@ -38309,7 +38279,7 @@
         "name": "moviepilot_api_read",
         "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+         "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
          "operations": [
           "config.identifiers.get",
           "config.public.get",
@@ -38429,7 +38399,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "81711b8a63842c6c8e1765bdae8b472a891ec62acd04f38fdb8e55c51904cb13",
+         "sha256": "b7159fdd93d73aa1d57df30c18ff0aadf4d80330c885b3a96047b105b7628660",
          "operations": [
           "config.identifiers.get",
           "config.public.get",
@@ -38545,7 +38515,7 @@
         "name": "moviepilot_api_write",
         "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+         "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
          "operations": [
           "config.identifiers.update",
           "config.system.update",
@@ -38569,7 +38539,6 @@
           "site.add",
           "site.authenticate",
           "site.cookie.set",
-          "site.cookie.update",
           "site.cookiecloud.sync",
           "site.priorities.update",
           "site.resource",
@@ -38625,7 +38594,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "0a8dcb8365471f66871d0e4e7fb547eb034374e39c40007cebfcb1d8bac013e2",
+         "sha256": "2482ecdc5b2b8f9a5217aa50d0d0252673d0c18da28330c4b518598185f72e5a",
          "operations": [
           "config.identifiers.update",
           "config.system.update",
@@ -38649,7 +38618,6 @@
           "site.add",
           "site.authenticate",
           "site.cookie.set",
-          "site.cookie.update",
           "site.cookiecloud.sync",
           "site.priorities.update",
           "site.resource",
@@ -38701,7 +38669,7 @@
         "name": "moviepilot_api_dangerous",
         "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+         "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
          "operations": [
           "database.backups.delete",
           "download.history.delete",
@@ -38746,7 +38714,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "2a23cebcb4833a692c56d7ccec76c4a6cf60ea4ab256bbbe686242542c711616",
+         "sha256": "b4a9035d165835c0aa353fa7891740a2cd9877c118142bd24b85ed2d9f88ab03",
          "operations": [
           "database.backups.delete",
           "download.history.delete",
@@ -39318,7 +39286,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "f50e492c3efa01b120c4f861bcd34f774cf7a55ad29608540c75ab07436fa4bd",
+          "sha256": "0201f0226a47c401d7a08903817cf9b7edf50009392a6e18e9a78e728675f886",
           "operations": [
            "config.public.get",
            "config.user.get",
@@ -39406,7 +39374,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "f50e492c3efa01b120c4f861bcd34f774cf7a55ad29608540c75ab07436fa4bd",
+          "sha256": "0201f0226a47c401d7a08903817cf9b7edf50009392a6e18e9a78e728675f886",
           "operations": [
            "config.public.get",
            "config.user.get",
@@ -39533,7 +39501,7 @@
         "name": "moviepilot_api_read",
         "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "f50e492c3efa01b120c4f861bcd34f774cf7a55ad29608540c75ab07436fa4bd",
+         "sha256": "0201f0226a47c401d7a08903817cf9b7edf50009392a6e18e9a78e728675f886",
          "operations": [
           "config.public.get",
           "config.user.get",
@@ -39611,7 +39579,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "f50e492c3efa01b120c4f861bcd34f774cf7a55ad29608540c75ab07436fa4bd",
+         "sha256": "0201f0226a47c401d7a08903817cf9b7edf50009392a6e18e9a78e728675f886",
          "operations": [
           "config.public.get",
           "config.user.get",
@@ -40246,7 +40214,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "22002e111c8542356c22c3dcea5aff0b5510d5db51c06dd68df39c5acc304653",
+          "sha256": "a4853138e993fc72bffc1c7cc0eb0c1e02ee85c2d9aba495d7437d22b041bb66",
           "operations": [
            "config.public.get",
            "config.user.get",
@@ -40294,7 +40262,7 @@
          "name": "moviepilot_api_write",
          "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "9add6b215e1a99d648f027206c33edff0c2dce5239bbbedad6d7bcdfc8008f6f",
+          "sha256": "ae531145df239e23d6810e6f4e536c80fc612d563b2aa4494fd4f5424dea1922",
           "operations": [
            "download.add",
            "search.title",
@@ -40318,7 +40286,7 @@
          "name": "moviepilot_api_dangerous",
          "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "e07254549cc55b0327dcee98aa282865867aca66169c23ce5d826ebbd7d355ca",
+          "sha256": "82f8bde5699fc8163e5fd6361746d3b4bcc4cd59663c6d131b7cec3769939761",
           "operations": [
            "subscription.delete",
            "subscription.delete_by_media",
@@ -40357,7 +40325,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "22002e111c8542356c22c3dcea5aff0b5510d5db51c06dd68df39c5acc304653",
+          "sha256": "a4853138e993fc72bffc1c7cc0eb0c1e02ee85c2d9aba495d7437d22b041bb66",
           "operations": [
            "config.public.get",
            "config.user.get",
@@ -40465,7 +40433,7 @@
         "name": "moviepilot_api_read",
         "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "22002e111c8542356c22c3dcea5aff0b5510d5db51c06dd68df39c5acc304653",
+         "sha256": "a4853138e993fc72bffc1c7cc0eb0c1e02ee85c2d9aba495d7437d22b041bb66",
          "operations": [
           "config.public.get",
           "config.user.get",
@@ -40524,7 +40492,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "22002e111c8542356c22c3dcea5aff0b5510d5db51c06dd68df39c5acc304653",
+         "sha256": "a4853138e993fc72bffc1c7cc0eb0c1e02ee85c2d9aba495d7437d22b041bb66",
          "operations": [
           "config.public.get",
           "config.user.get",
@@ -40579,7 +40547,7 @@
         "name": "moviepilot_api_write",
         "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "9add6b215e1a99d648f027206c33edff0c2dce5239bbbedad6d7bcdfc8008f6f",
+         "sha256": "ae531145df239e23d6810e6f4e536c80fc612d563b2aa4494fd4f5424dea1922",
          "operations": [
           "download.add",
           "search.title",
@@ -40614,7 +40582,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "9add6b215e1a99d648f027206c33edff0c2dce5239bbbedad6d7bcdfc8008f6f",
+         "sha256": "ae531145df239e23d6810e6f4e536c80fc612d563b2aa4494fd4f5424dea1922",
          "operations": [
           "download.add",
           "search.title",
@@ -40645,7 +40613,7 @@
         "name": "moviepilot_api_dangerous",
         "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "e07254549cc55b0327dcee98aa282865867aca66169c23ce5d826ebbd7d355ca",
+         "sha256": "82f8bde5699fc8163e5fd6361746d3b4bcc4cd59663c6d131b7cec3769939761",
          "operations": [
           "subscription.delete",
           "subscription.delete_by_media",
@@ -40674,7 +40642,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "e07254549cc55b0327dcee98aa282865867aca66169c23ce5d826ebbd7d355ca",
+         "sha256": "82f8bde5699fc8163e5fd6361746d3b4bcc4cd59663c6d131b7cec3769939761",
          "operations": [
           "subscription.delete",
           "subscription.delete_by_media",
@@ -41876,7 +41844,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "95b1e3482c79195e4039e37232ff45e004ace8c13236a735f8ff1777a36d28bb",
+          "sha256": "b4318886477997c9e8e97ca04298aa4d356fac162dd6dc31a422c47265bbfb57",
           "operations": [
            "config.public.get",
            "config.user.get"
@@ -41914,7 +41882,7 @@
          "name": "moviepilot_api_read",
          "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
          "inputSchema": {
-          "sha256": "95b1e3482c79195e4039e37232ff45e004ace8c13236a735f8ff1777a36d28bb",
+          "sha256": "b4318886477997c9e8e97ca04298aa4d356fac162dd6dc31a422c47265bbfb57",
           "operations": [
            "config.public.get",
            "config.user.get"
@@ -41991,7 +41959,7 @@
         "name": "moviepilot_api_read",
         "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
         "inputSchema": {
-         "sha256": "95b1e3482c79195e4039e37232ff45e004ace8c13236a735f8ff1777a36d28bb",
+         "sha256": "b4318886477997c9e8e97ca04298aa4d356fac162dd6dc31a422c47265bbfb57",
          "operations": [
           "config.public.get",
           "config.user.get"
@@ -42019,7 +41987,7 @@
        "message": "",
        "data": {
         "input_schema": {
-         "sha256": "95b1e3482c79195e4039e37232ff45e004ace8c13236a735f8ff1777a36d28bb",
+         "sha256": "b4318886477997c9e8e97ca04298aa4d356fac162dd6dc31a422c47265bbfb57",
          "operations": [
           "config.public.get",
           "config.user.get"

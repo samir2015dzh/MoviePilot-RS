@@ -21,18 +21,13 @@ ADMIN, PASSWORD = "acceptance", "Acc3pt-test-pass"
 API_KEY = "acceptance-api-key-0123456789"
 DB_PASSWORD = "acceptance-db"
 COOKIE = "uid=1; pass=cookie-000000"
-SITE_PASSWORD = "site-password-000000"
-#: 放着 `chrome` 的目录，代替要从外网下载的浏览器内核；不写时跳过站点自动更新的登录
-BROWSER = os.environ.get("ACCEPTANCE_BROWSER")
-#: 浏览器不读 `SSL_CERT_FILE`，用企业策略信任替身的 CA
-POLICY = "/etc/opt/chrome_for_testing/policies/managed/acceptance.json"
 TELEGRAM_TOKEN = "123456:telegram-token-synthetic"
-SECRETS = [PASSWORD, API_KEY, DB_PASSWORD, "cookie-000000", SITE_PASSWORD, "passkey-000000", "telegram-token-synthetic",
+SECRETS = [PASSWORD, API_KEY, DB_PASSWORD, "cookie-000000", "passkey-000000", "telegram-token-synthetic",
            "emby-test-api-key-0000", "qb-test-password"]
 #: 都指到替身的域名：正式的外部服务与合成的站点、下载器、媒体服务器
 ALIASES = ["api.themoviedb.org", "image.tmdb.org", "www.themoviedb.org", "api.telegram.org", "pt-one.test",
            "pt-two.test", "qb.acceptance.test", "emby.acceptance.test", "auth.acceptance.test",
-           "hook.acceptance.test"]
+           "hook.acceptance.test", "solver.acceptance.test"]
 
 
 class Failed(Exception):
@@ -160,9 +155,6 @@ class Stack:
         openssl("req", "-x509", *new, "-subj", "/CN=acceptance", "-CA", "ca.pem", "-CAkey", "ca-key.pem", "-keyout", "key.pem",
                 "-out", "cert.pem", "-addext", f"subjectAltName={','.join(f'DNS:{alias}' for alias in ALIASES)}",
                 "-addext", "basicConstraints=critical,CA:FALSE")
-        lines = (self.work / "tls/ca.pem").read_text().splitlines()
-        policy = {"CACertificates": ["".join(line for line in lines if not line.startswith("---"))]}
-        (self.work / "tls/policy.json").write_text(json.dumps(policy))
 
     def _own(self):
         for path in (self.media, self.site, self.work / "tls"):
@@ -173,15 +165,15 @@ class Stack:
         return docker("inspect", "-f", f'{{{{(index .NetworkSettings.Networks "{self.name}").IPAddress}}}}', container).strip()
 
     def app_env(self):
-        found = {"PUID": UID, "PGID": GID, "UMASK": "022", "TZ": "Asia/Shanghai", "MOVIEPILOT_BROWSER_DOWNLOAD": "false",
+        found = {"PUID": UID, "PGID": GID, "UMASK": "022", "TZ": "Asia/Shanghai",
                  "DB_POSTGRESQL_HOST": "postgres", "DB_POSTGRESQL_PORT": 5432, "DB_POSTGRESQL_DATABASE": self.database,
                  "DB_POSTGRESQL_USERNAME": "moviepilot", "DB_POSTGRESQL_PASSWORD": DB_PASSWORD,
-                 **({"CLOAKBROWSER_BINARY_PATH": "/browser/chrome"} if BROWSER else {}), "AUTH_SITE": "acceptance", "ACCEPTANCE_UID": "42", "SSL_CERT_FILE": "/tls/ca.pem", **self.extra_env}
+                 "AUTH_SITE": "acceptance", "ACCEPTANCE_UID": "42", "SSL_CERT_FILE": "/tls/ca.pem", **self.extra_env}
         return [part for key, value in found.items() for part in ("-e", f"{key}={value}")]
 
     def app_mounts(self, mode=""):
         return ["-v", f"{self.config}:/config{mode}", "-v", f"{self.media}:/media", "-v", f"{self.site}:/app/app/application/site",
-                "-v", f"{self.work}/tls/ca.pem:/tls/ca.pem:ro", *(["-v", f"{BROWSER}:/browser:ro", "-v", f"{self.work}/tls/policy.json:{POLICY}:ro"] if BROWSER else [])]
+                "-v", f"{self.work}/tls/ca.pem:/tls/ca.pem:ro"]
 
     def create(self, image=None):
         """建立并启动主容器；换镜像时先删掉原来的容器。返回从启动到就绪的秒数。"""

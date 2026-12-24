@@ -79,12 +79,12 @@ docker exec <容器> moviepilot database list
 
 | 位置 | 改动 |
 |---|---|
-| 目录里的全部文件 | 所有者改为 `PUID:PGID`（只改不对的；Python 版也这样）。**单独挂载到 `/config` 下面的目录不进去**，浏览器内核目录默认不进去 |
+| 目录里的全部文件 | 所有者改为 `PUID:PGID`（只改不对的；Python 版也这样）。**单独挂载到 `/config` 下面的目录不进去**，也不进旧版放浏览器内核的 `.browser/` |
 | `app.env` | 写法不规范的值会改写成规范写法并加上单引号（如 `DEBUG=0` 变成 `DEBUG='False'`），与默认值相同的空值可能被删掉；第一次建立管理员时写入 `SUPERUSER`、`API_TOKEN` |
 | `logs/moviepilot.log` 等 | 写日志；与 Python 版同名，会接着写 |
 | `cache/`、`cookies/`、`temp/` | 不存在时建立 |
-| `temp/sitebridge/`、`temp/browser/` | 写入辅助进程的脚本，每次启动覆盖 |
-| `.browser/cloakbrowser/` | 没有浏览器内核时下载（几百 MB） |
+| `temp/sitebridge/` | 写入辅助进程的脚本，每次启动覆盖 |
+| `.browser/` | 不读不改，留给旧版。确定不退回以后可以删掉，能腾出几百 MB |
 | `certs/`、`acme.sh/` | 只在 `ENABLE_SSL=true` 时使用；开了自动签发而 `certs/latest` 是手动放的目录时，改名为 `latest.manual-<时间>` |
 
 要保留原样，先复制一份配置目录和数据库再启动。
@@ -113,11 +113,9 @@ docker exec <容器> moviepilot database list
 | `SSL_DOMAIN`、`SSL_EMAIL` | 空 | 证书的域名与提醒邮箱 |
 | `AUTO_ISSUE_CERT` | `false` | 用 acme.sh 自动签发；为 `false` 时自己把 `fullchain.pem`、`privkey.pem` 放进 `/config/certs/latest` |
 | `DNS_PROVIDER`、`ACME_ENV_*` | 空 | 域名服务商与它的凭据，只在签发时交给 acme.sh |
-| `PROXY_HOST`、`HTTPS_PROXY` | 空 | 代理；下载浏览器内核时也用 |
+| `PROXY_HOST`、`HTTPS_PROXY` | 空 | 代理 |
 | `GITHUB_PROXY`、`GITHUB_TOKEN` | 空 | 主程序更新站点资源包时使用 |
-| `CLOAKBROWSER_CACHE_DIR` | `/config/.browser/cloakbrowser` | 浏览器内核目录；旧位置 `/moviepilot/.cloakbrowser` 有内核或单独挂载时沿用 |
-| `BROWSER_EMULATION`、`CLOAKBROWSER_*` | 同 Python 版 | 由主程序和 cloakbrowser 读取 |
-| `MOVIEPILOT_FORCE_CHOWN` | `false` | 设为 `true` 重启一次，连同浏览器内核目录一起修正所有者。不再处理 `/app` 与 `/public`：它们归 root，运行用户不需要写 |
+| `FLARESOLVERR_URL` | 空 | FlareSolverr 的地址；站点开着「用 FlareSolverr 打开」时用它打开页面，也可以在「设定 → 站点」填写 |
 | `START_NOGOSU` | `false` | 主程序保持 root 运行 |
 | `MALLOC_ARENA_MAX` | `2` | glibc 的内存分配区数量，新增。glibc 默认按核数 × 8，后台线程会轮流撑大各个分配区，用完的内存长期不归还 |
 | `MOVIEPILOT_SECRETS_DIR` | `/run/secrets` | Docker Secrets，由主程序读取；入口用到的变量（端口、证书等）不从这里读，与 Python 版相同 |
@@ -133,7 +131,9 @@ docker exec <容器> moviepilot database list
 | `MOVIEPILOT_DOCKER_SUPERVISOR`、`MOVIEPILOT_SUPERVISOR_PASSWORD` | 不用 supervisor |
 | `MOVIEPILOT_SAFE_MODE` | 没有外部插件，不需要安全模式 |
 | `MOVIEPILOT_SOURCE_CONTROL_DIR` 等控制脚本变量 | 脚本固定用镜像里的，不从 `/app` 载入 |
-| `DISPLAY`、`TERM` | 虚拟显示由浏览器任务自己分配编号 |
+| `BROWSER_EMULATION`、`CLOAKBROWSER_*`、`MOVIEPILOT_BROWSER_DOWNLOAD` | 没有内置浏览器（#118）。写在 `app.env` 里的原样保留；前两类退回旧版还能用，`MOVIEPILOT_BROWSER_DOWNLOAD` 只有更早的 Rust 版镜像认识 |
+| `MOVIEPILOT_FORCE_CHOWN` | 它只用来修正 `/app`、`/public` 与浏览器内核目录的所有者：前两个归 root，运行用户不需要写；后一个不再使用 |
+| `DISPLAY`、`TERM` | 没有内置浏览器，不需要虚拟显示 |
 
 `LD_PRELOAD`、`MALLOC_CONF` 不再预设（没有装 jemalloc）。compose 里写了 `LD_PRELOAD=/usr/local/lib/libjemalloc.so` 的要删掉，否则每个命令都会提示
 找不到文件。
@@ -142,7 +142,6 @@ docker exec <容器> moviepilot database list
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `MOVIEPILOT_BROWSER_DOWNLOAD` | `true` | 设为 `false` 时启动后不预先下载浏览器内核，第一次用到时才下载 |
 | `SITEBRIDGE_PYTHON` | `/opt/venv/bin/python3` | 辅助进程的解释器，一般不用改 |
 | `SITE_RESOURCE_PATH` | `/app/app/application/site` | 站点资源包目录，一般不用改；改了要自己保证运行用户能写它和它的上级目录 |
 | `MOVIEPILOT_RESTART_MANAGED` | 由入口设为 `true` | 让主程序受理网页上的重启 |
@@ -153,8 +152,8 @@ docker exec <容器> moviepilot database list
 
 | 内容 | 处理 | 理由 |
 |---|---|---|
-| Python 3.14（`python:3.14-slim-trixie` 基础镜像） | 保留 | 站点资源包是 CPython 3.14 的扩展；浏览器仿真用 Playwright |
-| Python 依赖（Python 版的锁文件有 120 多个包） | 减到 21 个，约 190 MB | 只有站点资源包和浏览器仿真用到的，版本与哈希锁在 `docker/requirements.txt`；其中 Playwright 约 136 MB |
+| Python 3.14（`python:3.14-slim-trixie` 基础镜像） | 保留 | 站点资源包是 CPython 3.14 的扩展 |
+| Python 依赖（Python 版的锁文件有 120 多个包） | 减到 10 个，约 34 MB | 只有站点资源包用到的，版本与哈希锁在 `docker/requirements.txt` |
 | uv、应用源码、插件目录、`/opt/python` | 去掉 | 主程序是编译好的单个文件，运行时不装包 |
 | nginx | 保留 | 页面、反向代理、HTTPS |
 | supervisor | 去掉 | 由入口脚本托管两个进程，省掉另一份系统 Python |
@@ -162,8 +161,7 @@ docker exec <容器> moviepilot database list
 | gosu | 去掉 | 用系统自带的 `setpriv` |
 | cron、curl | 保留 | 证书续期、下载 acme.sh、健康检查 |
 | PostgreSQL 客户端 16 与 18 | 保留，约 21 MB | 数据库备份与还原；主程序按服务端版本选用 |
-| Chromium 系统库、字体、Xvfb | 保留，约 340 MB | 浏览器仿真；清单由锁定的 Playwright 版本给出，其中 LLVM 与 Mesa 约 170 MB、字体约 90 MB |
-| CloakBrowser 内核 | 不进镜像 | 同 Python 版，下载到配置目录 |
+| Chromium 系统库、字体、Xvfb，CloakBrowser 与 Playwright | 去掉，原来约 500 MB | 没有内置浏览器（#118）；要用浏览器打开的站点交给外接的 FlareSolverr |
 | 站点资源包 | 保留，约 5 MB | 构建时按固定提交从 `jxxghp/MoviePilot-Resources` 下载，不进 git 仓；运行后由主程序更新。重建容器会回到镜像自带的版本，再自动更新 |
 | ffmpeg、ffprobe、`libchromaprint-tools` | 去掉 | Rust 版没有用到：不提取音轨和指纹，通知里的语音转码也没有移植；以后移植时再装 |
 | jemalloc | 去掉 | 限制 glibc 的分配区（`MALLOC_ARENA_MAX`）就够了，对比见 [`p9-acceptance.md`](p9-acceptance.md)「连续运行」 |
@@ -176,8 +174,8 @@ docker exec <容器> moviepilot database list
 
 ### 与 Python 版入口的有意差异
 
-- nginx 图标缓存从 `/tmp` 移到 `/var/cache/nginx`：nginx 会删掉缓存目录里不认识的文件，而 `/tmp` 里有浏览器和主程序的临时文件。
-- 浏览器内核在后台下载，不挡住主程序启动。
+- nginx 图标缓存从 `/tmp` 移到 `/var/cache/nginx`：nginx 会删掉缓存目录里不认识的文件，而 `/tmp` 里有主程序的临时文件。
+- 不下载浏览器内核，也不动旧版已经下载的。
 - 变量不经 `eval`；日志不再打印写法不规范的值，以前可能会把域名服务商的密钥打出来。
 - 健康检查用实际的端口。以前 `PORT` 写在 `app.env` 里时会查错端口。
 - 系统没有 IPv6 时不监听 IPv6 地址。以前 nginx 会因此起不来。

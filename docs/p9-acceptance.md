@@ -4,7 +4,7 @@
 的进程内验收（见 [`p8-acceptance.md`](p8-acceptance.md)）不在这里重复，这里只看合在一起才会出现的问题：镜像里的路径与权限、环境变量、nginx 转发、
 前端与接口的字段、跨进程恢复、长时间运行。
 
-站点、TMDB、qBittorrent、Emby、Telegram 与图片都由 `docker/acceptance/stand.py` 扮演，站点资源包换成合成的扩展。**没有连接过真实的站点、下载器、
+站点、TMDB、qBittorrent、Emby、Telegram、FlareSolverr 与图片都由 `docker/acceptance/stand.py` 扮演，站点资源包换成合成的扩展。**没有连接过真实的站点、下载器、
 媒体服务器或通知渠道，也没有做过真实的站点认证**；那些要在切换演练（#111）里看。
 
 ## 怎样运行
@@ -29,13 +29,17 @@ python3 docker/acceptance/soak.py --summary <记录文件>
 - 容器都在 `--internal` 网络里，访问不到外网；数据库、目录与账号都是一次性的合成值。结束时只删自己建的容器、网络和目录，`--keep` 保留下来供查看。
 - 替身用网络别名冒充外部域名，证书由一次性的 CA 签发。主程序经标准的 `SSL_CERT_FILE` 信任它，没有为验收留后门。
 - 环境变量：`ACCEPTANCE_NAME`（名字前缀）、`ACCEPTANCE_SUBNET`（同时跑几套时要错开）、`ACCEPTANCE_TMP`（目录）、`ACCEPTANCE_OUTPUT`（截图与
-  逐页记录）、`ACCEPTANCE_NEXT_IMAGE`（`lifecycle` 升级到的镜像）、`ACCEPTANCE_BROWSER`（放着 `chrome` 的目录，代替要从外网下载的浏览器内核；
-  不写时跳过站点自动更新的登录）、`PLAYWRIGHT`（Playwright 的安装位置）。
+  逐页记录）、`ACCEPTANCE_NEXT_IMAGE`（`lifecycle` 升级到的镜像）、`PLAYWRIGHT`（Playwright 的安装位置，只有
+  查看页面的两个场景要用）。
 - 浏览器里外部地址一律断开并记下来。
 
 ## 结果
 
 2026-12-23，amd64，4 核 15 GB 的云主机，PostgreSQL 18。除连续运行外都是同一个最终镜像的结果。
+
+**这些结果是去掉内置浏览器（#118，2026-12-24）之前的镜像测的。** 那时还有站点自动更新，一共九个内置插件，现在是八个；去掉之后在新镜像上（换成前端 `7c9d5573`）重新跑过
+主流程、内置插件、逐页查看与主要操作，都通过；主流程多了「用 FlareSolverr 打开站点」：没有填地址时说明原因、不改用普通请求，填了只由 FlareSolverr 的替身
+访问站点。Cookie 失效后重新签到，只有提示，Cookie 不变，也没有登录请求。其余场景（订阅、中途停掉、换镜像、接管 Python 版的库、连续运行）没有重跑。
 
 | 场景 | 结果 |
 |---|---|
@@ -61,7 +65,7 @@ python3 docker/acceptance/soak.py --summary <记录文件>
 | 插件 | 看到的 |
 |---|---|
 | 站点自动签到 | 两个站点都去签到，消息与数据页对；发现乙站的 Cookie 失效 |
-| 站点自动更新 | 收到上面的失效，用浏览器登录乙站的替身，换上新 Cookie，站点恢复可用并通知。浏览器用的是本机的 Chromium，不是 CloakBrowser 的内核 |
+| 站点自动更新（#118 已去掉） | 收到上面的失效，用浏览器登录乙站的替身，换上新 Cookie，站点恢复可用并通知。浏览器用的是本机的 Chromium，不是 CloakBrowser 的内核 |
 | 站点数据统计 | 刷新两站数据，消息、数据页与仪表盘挂件对 |
 | 订阅规则自动填充 | 认证等级到 2 之后加载；按二级分类与种子各填充一次，数据页有记录 |
 | 共享识别词 | 取回远程文件并写入全局识别词 |
@@ -146,8 +150,8 @@ python3 docker/acceptance/soak.py --summary <记录文件>
 | 网页重启到再次就绪 | 0.9 秒 |
 | 停止 | 空闲 0.3–0.4 秒；有 2.5 GB 的文件在复制 4 秒；有卡住的请求 60 秒 |
 | 备份、恢复（11 MB 的库） | 0.2 秒、0.7 秒，备份文件约 140 KB |
-| 镜像 | 1.24 GB，压缩后 327 MB；主程序 81 MB |
-| 配置目录 | 接管后 428 KB；浏览器内核不在内（几百 MB，首次启动时下载） |
+| 镜像 | 554 MB，压缩后（下载量）141 MB；主程序 81 MB。`docker image inspect` 报的大小，在 containerd 存储上连同压缩内容一起算，展开的文件约 413 MB。去掉内置浏览器（#118）之前同样量法是 1.24 GB、327 MB |
+| 配置目录 | 接管后 428 KB；不再下载浏览器内核 |
 | 内存 | 见「连续运行」。装载真实的站点资源包（不做认证）时辅助进程 59 MB，合成的是 41 MB |
 
 演练可以照抄的次序，`<变量>` 是与 Python 版容器相同的 `-e`、`--network`：
@@ -224,7 +228,7 @@ docker stop -t 180 moviepilot && docker rm moviepilot
 
 ## 没有验证的
 
-- 真实的站点、下载器、Emby 与通知渠道，真实的站点认证，CloakBrowser 的内核与它的下载。
+- 真实的站点、下载器、Emby 与通知渠道，真实的站点认证，真实的 FlareSolverr。
 - 企业微信与微信 ClawBot 渠道、豆瓣、其他媒体服务器与下载器；它们只有进程内测试。
 - arm64：镜像自检与主流程在 CI 的 arm64 机器上通过，其余场景没有在 arm64 上跑。
 - HTTPS（`ENABLE_SSL`）下的页面。

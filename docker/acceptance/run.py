@@ -21,6 +21,7 @@ from stack import Report, Stack, main_guard  # noqa: E402
 
 
 def short(stack, report):
+    flow.solver(stack, report)
     flow.main_flow(stack, report)
     flow.existing(stack, report)
     flow.secrets(stack, report)

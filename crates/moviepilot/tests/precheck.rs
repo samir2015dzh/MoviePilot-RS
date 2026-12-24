@@ -702,9 +702,109 @@ async fn every_problem_is_listed_without_any_secret() {
             "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
-            "切换后可用，设置与数据直接沿用：AutoSignIn、DownloadSiteTag、DownloaderHelper、EpisodeGroupMeta、RemoteIdentifiers、SiteRefresh、SiteStatistic、SubscribeGroup、USyncIdentifiers",
+            "切换后可用，设置与数据直接沿用：AutoSignIn、DownloadSiteTag、DownloaderHelper、EpisodeGroupMeta、RemoteIdentifiers、SiteStatistic、SubscribeGroup、USyncIdentifiers",
+            "插件 SiteRefresh（站点自动更新）已经去掉",
         ],
     );
+}
+
+/// 内置浏览器去掉以后（#118）：还开着浏览器仿真的站点与还在自动登录的账号，切换前请人看一眼；账号密码不显示。
+#[tokio::test]
+async fn sites_that_relied_on_the_browser_are_listed() {
+    let role = Role::create().await;
+    let db = python_database("pcbrowser").await;
+    role.grant(&db, "SELECT").await;
+    let mut conn = db.connect().await;
+    exec(
+        &mut conn,
+        "INSERT INTO public.site (name, domain, url, render) VALUES ('甲站', 'a.example', 'https://a.example/', 1), \
+         ('乙站', 'b.example', 'https://b.example/', 0), ('丙站', 'c.example', 'https://c.example/', NULL), \
+         ('丁站', 'd.example', 'https://d.example/', 1)",
+    )
+    .await;
+    let accounts = format!(
+        "a.example|{}|{}\n\n  \nb.example|{}|{}|{}\n",
+        secret(1),
+        secret(2),
+        secret(3),
+        secret(4),
+        secret(5)
+    );
+    let refresh = async |enabled: bool, switched_on: bool, siteconf: &str| {
+        let mut conn = db.connect().await;
+        let config = json!({"enabled": switched_on, "notify": true, "siteconf": siteconf});
+        sqlx::query("DELETE FROM public.plugininstance")
+            .execute(&mut conn)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO public.plugininstance (instance_id, source_plugin_id, is_enabled, config_data, \
+             created_at, updated_at) VALUES ('SiteRefresh', 'SiteRefresh', $1, $2, '', '')",
+        )
+        .bind(enabled)
+        .bind(config)
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    };
+    let review = |settings: &str, label: &str| {
+        let mut site = Site::new(label, settings);
+        site.connect(&db, &role);
+        assert_no_secret(&site.run(&[]));
+        let (_, report) = site.json();
+        assert_eq!(
+            item(&report, "removed")["findings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|finding| finding["level"] == "action")
+                .count(),
+            0,
+            "{report:#}"
+        );
+        texts(&report, "removed", "review")
+    };
+
+    refresh(true, true, &accounts).await;
+    let shown = review(
+        "BROWSER_EMULATION=flaresolverr\nFLARESOLVERR_URL=\n",
+        "browser1",
+    );
+    assert_contains(
+        &shown,
+        &["「甲站」、「丁站」", "填了 2 行账号", "不会再自动登录"],
+    );
+    assert!(
+        !shown.contains("乙站") && !shown.contains("丙站"),
+        "{shown}"
+    );
+
+    // 填了地址就能打开，与仿真方式无关。
+    let shown = review(
+        "BROWSER_EMULATION=cloakbrowser\nFLARESOLVERR_URL=http://solver.example:8191\n",
+        "browser2",
+    );
+    assert!(
+        !shown.contains("甲站") && shown.contains("填了 2 行账号"),
+        "{shown}"
+    );
+
+    // 插件停用、开关没开或没有账号时不提醒。
+    for (index, (enabled, switched_on, siteconf)) in [
+        (false, true, accounts.as_str()),
+        (true, false, &accounts),
+        (true, true, " \n"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        refresh(enabled, switched_on, siteconf).await;
+        let shown = review(
+            "FLARESOLVERR_URL=http://solver.example:8191\n",
+            &format!("browser3{index}"),
+        );
+        assert_eq!(shown, "");
+    }
 }
 
 #[tokio::test]

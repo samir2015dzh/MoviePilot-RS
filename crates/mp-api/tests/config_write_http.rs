@@ -600,6 +600,61 @@ async fn replies_never_echo_secrets() {
     }
 }
 
+/// 内置浏览器去掉以后（#118），它的设置只是不用：读得到、写得进，保存别的设置时原样留在 `app.env` 里，退回旧版还能用。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn unused_browser_settings_are_kept() {
+    let harness = Harness::new("config_write_browser").await;
+    let kept = [
+        ("BROWSER_EMULATION", json!("flaresolverr")),
+        ("CLOAKBROWSER_HUMANIZE", json!(false)),
+        ("CLOAKBROWSER_HUMAN_PRESET", json!("careful")),
+        ("CLOAKBROWSER_MAX_CONCURRENCY", json!(2)),
+        ("CLOAKBROWSER_QUEUE_TIMEOUT", json!(61)),
+        ("CLOAKBROWSER_OPERATION_TIMEOUT", json!(121)),
+        ("CLOAKBROWSER_CLOSE_TIMEOUT", json!(6)),
+    ];
+    // 后两行不是设置项，只有旧镜像的入口脚本会读。
+    let original = "BROWSER_EMULATION='flaresolverr'\nCLOAKBROWSER_HUMANIZE='false'\n\
+        CLOAKBROWSER_HUMAN_PRESET='careful'\nCLOAKBROWSER_MAX_CONCURRENCY='2'\n\
+        CLOAKBROWSER_QUEUE_TIMEOUT='61'\nCLOAKBROWSER_OPERATION_TIMEOUT='121'\n\
+        CLOAKBROWSER_CLOSE_TIMEOUT='6'\nCLOAKBROWSER_BINARY_PATH='/x/chrome'\n\
+        CLOAKBROWSER_CACHE_DIR='/config/.browser'\n";
+    let mut scenario = empty_scenario();
+    scenario["env_file"] = json!(original);
+    harness.reset(&scenario).await;
+    let read = async || {
+        let (status, reply) = harness.call("GET", "/system/env", Value::Null).await;
+        assert_eq!(status, StatusCode::OK);
+        reply["data"].clone()
+    };
+
+    // 页面不再提交 `BROWSER_EMULATION`，保存站点设置不会动它。
+    let page = json!({"FLARESOLVERR_URL": "http://solver.example:8191", "TMDB_LOCALE": "en"});
+    let (status, reply) = harness.call("POST", "/system/env", page).await;
+    assert_eq!((status, &reply["success"]), (StatusCode::OK, &json!(true)));
+    let text = harness.env_file().unwrap();
+    for line in original.lines() {
+        assert!(text.lines().any(|kept| kept == line), "{line}：\n{text}");
+    }
+    assert!(
+        text.contains("FLARESOLVERR_URL='http://solver.example:8191'"),
+        "{text}"
+    );
+    let shown = read().await;
+    for (key, value) in &kept {
+        assert_eq!(&shown[*key], value, "{key}");
+    }
+
+    // 仍然能改。
+    let change = json!({"BROWSER_EMULATION": "cloakbrowser", "CLOAKBROWSER_MAX_CONCURRENCY": 4});
+    let (status, reply) = harness.call("POST", "/system/env", change).await;
+    assert_eq!((status, &reply["success"]), (StatusCode::OK, &json!(true)));
+    let shown = read().await;
+    assert_eq!(shown["BROWSER_EMULATION"], "cloakbrowser");
+    assert_eq!(shown["CLOAKBROWSER_MAX_CONCURRENCY"], 4);
+    assert_eq!(shown["CLOAKBROWSER_QUEUE_TIMEOUT"], 61);
+}
+
 /// 普通用户与管理用户都写不了系统配置和规则，请求也不留下任何改动。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn only_superusers_can_write() {
