@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use mp_config::{Environment, dotenv};
+use mp_config::{Environment, Settings, dotenv};
 use serde_json::{Map, Value};
 use sqlx::PgConnection;
 
@@ -40,13 +40,14 @@ const BUILTIN_PLUGINS: &[&str] = &[
     "DownloaderHelper",  // #102
     "EpisodeGroupMeta",  // #103
     "RemoteIdentifiers", // #101
-    "SiteRefresh",       // #105
     "SiteStatistic",     // #104
     "SubscribeGroup",    // #100
     "USyncIdentifiers",  // #101
 ];
 /// 切换稳定后才做的插件（#107）。
 const LATER_PLUGINS: [&str; 1] = ["AIRecognizerEnhancer"];
+/// 站点自动更新：用保存的账号密码登录取 Cookie，随内置浏览器一起去掉（#118）。
+const SITE_REFRESH: &str = "SiteRefresh";
 
 fn text<'a>(value: &'a Value, key: &str) -> &'a str {
     value[key].as_str().unwrap_or_default()
@@ -109,8 +110,10 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             .join("、")
     };
     let known = |ids: &[&str], id: &String| ids.contains(&id.as_str());
-    let (builtin, rest): (Vec<_>, Vec<_>) =
-        installed.iter().partition(|id| known(BUILTIN_PLUGINS, id));
+    let (builtin, rest): (Vec<_>, Vec<_>) = installed
+        .iter()
+        .filter(|id| *id != SITE_REFRESH)
+        .partition(|id| known(BUILTIN_PLUGINS, id));
     let (later, gone): (Vec<_>, Vec<_>) =
         rest.into_iter().partition(|id| known(&LATER_PLUGINS, id));
     if !gone.is_empty() {
@@ -137,6 +140,72 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             list(builtin)
         ));
     }
+}
+
+/// 配置里的开关，按 Python 的真假判断。
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(value) => *value,
+        Value::Number(number) => number.as_f64() != Some(0.0),
+        Value::String(text) => !text.is_empty(),
+        Value::Array(items) => !items.is_empty(),
+        Value::Object(items) => !items.is_empty(),
+    }
+}
+
+/// 内置浏览器去掉以后（#118）会不一样的站点：只读名称与账号行数，账号密码不进结果。
+async fn sites(
+    conn: &mut PgConnection,
+    item: &mut Item,
+    settings: &Settings,
+    redactor: &Redactor,
+) -> Result<(), sqlx::Error> {
+    let address = settings.flaresolverr_url.as_deref().unwrap_or_default();
+    if address.trim().is_empty() {
+        let names: Vec<String> =
+            sqlx::query_scalar("SELECT name::text FROM public.site WHERE render <> 0 ORDER BY id")
+                .fetch_all(&mut *conn)
+                .await?;
+        if !names.is_empty() {
+            let names: Vec<_> = names.iter().map(|name| redactor.snippet(name)).collect();
+            item.review(
+                format!(
+                    "这些站点开着浏览器仿真，却没有填 FLARESOLVERR_URL：{}。Rust 版没有内置浏览器，只能用 \
+                     FlareSolverr 打开它们，没有时测试站点、签到和生成 RSS 都会失败",
+                    names.join("、")
+                ),
+                "不需要的，在站点编辑里关掉浏览器仿真（Rust 版里叫「用 FlareSolverr 打开」）；需要的，装好 \
+                 FlareSolverr 并填写地址（Rust 版在「设定 → 站点」）",
+            );
+        }
+    }
+
+    let accounts: Vec<Value> = sqlx::query_scalar(
+        "SELECT config_data FROM public.plugininstance \
+         WHERE source_plugin_id = $1 AND is_enabled AND config_data IS NOT NULL",
+    )
+    .bind(SITE_REFRESH)
+    .fetch_all(&mut *conn)
+    .await?;
+    let lines: usize = accounts
+        .iter()
+        .filter(|config| truthy(&config["enabled"]))
+        .map(|config| {
+            let lines = text(config, "siteconf").lines();
+            lines.filter(|line| !line.trim().is_empty()).count()
+        })
+        .sum();
+    if lines > 0 {
+        item.review(
+            format!(
+                "站点自动更新（SiteRefresh）启用着，填了 {lines} 行账号。Rust 版没有这个功能，切换后不会再自动登录换 \
+                 Cookie"
+            ),
+            "改用 CookieCloud 同步，或在 Cookie 失效时手动更新；原来的设置不会被改动",
+        );
+    }
+    Ok(())
 }
 
 /// 环境变量优先，其次 `app.env` 的原文。
@@ -176,6 +245,7 @@ fn settings_leftovers(item: &mut Item, env: &Environment) {
 async fn database(
     conn: &mut PgConnection,
     item: &mut Item,
+    settings: &Settings,
     redactor: &Redactor,
 ) -> Result<(), sqlx::Error> {
     let mut keys: Vec<&str> = SERVICES.iter().map(|service| service.0).collect();
@@ -202,6 +272,10 @@ async fn database(
     .await?;
     installed.extend(instances.iter().map(|id| redactor.clean(id)));
     plugins(item, &installed);
+    if installed.contains(SITE_REFRESH) {
+        item.info("插件 SiteRefresh（站点自动更新）已经去掉，它的设置留着不动，也不再使用");
+    }
+    sites(conn, item, settings, redactor).await?;
 
     let sources: Vec<String> = MEDIA_SOURCES.iter().map(|s| (*s).to_owned()).collect();
     let subscriptions: Vec<(String, String)> = sqlx::query_as(
@@ -237,16 +311,21 @@ async fn database(
     Ok(())
 }
 
-pub async fn check(reader: &mut Reader, env: &Environment, redactor: &Redactor) -> Item {
+pub async fn check(
+    reader: &mut Reader,
+    env: &Environment,
+    settings: &Settings,
+    redactor: &Redactor,
+) -> Item {
     let mut item = Item::new(ITEM.0, ITEM.1);
     settings_leftovers(&mut item, env);
     match reader.begin().await {
         Err(reason) => item.unknown(format!("没能读取数据库里的设置：{reason}"), ""),
         Ok(mut tx) => {
-            match database(&mut tx, &mut item, redactor).await {
+            match database(&mut tx, &mut item, settings, redactor).await {
                 Ok(()) => {
                     item.summary =
-                        "查了通知渠道、媒体服务器、下载器、存储、目录、插件、订阅来源和 GitHub 授权"
+                        "查了通知渠道、媒体服务器、下载器、存储、目录、插件、站点、订阅来源和 GitHub 授权"
                             .into();
                 }
                 Err(error) => item.unknown(

@@ -157,7 +157,13 @@ pub async fn run(env: Environment) -> Report {
         )
         .await,
     );
-    items.push(guarded(removed::ITEM, removed::check(&mut reader, &env, &redactor)).await);
+    items.push(
+        guarded(
+            removed::ITEM,
+            removed::check(&mut reader, &env, &settings, &redactor),
+        )
+        .await,
+    );
     items.push(guarded(storage::ITEM, storage::check(&mut reader, &settings)).await);
     reader.close().await;
     debug_assert!(items.iter().zip(ITEMS).all(|(item, (id, _))| item.id == id));
