@@ -131,7 +131,7 @@ docker exec <容器> moviepilot database list
 | `MOVIEPILOT_DOCKER_SUPERVISOR`、`MOVIEPILOT_SUPERVISOR_PASSWORD` | 不用 supervisor |
 | `MOVIEPILOT_SAFE_MODE` | 没有外部插件，不需要安全模式 |
 | `MOVIEPILOT_SOURCE_CONTROL_DIR` 等控制脚本变量 | 脚本固定用镜像里的，不从 `/app` 载入 |
-| `BROWSER_EMULATION`、`CLOAKBROWSER_*`、`MOVIEPILOT_BROWSER_DOWNLOAD` | 没有内置浏览器（#118）。写在 `app.env` 里的原样保留，退回旧版还能用 |
+| `BROWSER_EMULATION`、`CLOAKBROWSER_*`、`MOVIEPILOT_BROWSER_DOWNLOAD` | 没有内置浏览器（#118）。写在 `app.env` 里的原样保留；前两类退回旧版还能用，`MOVIEPILOT_BROWSER_DOWNLOAD` 只有更早的 Rust 版镜像认识 |
 | `MOVIEPILOT_FORCE_CHOWN` | 它只用来修正 `/app`、`/public` 与浏览器内核目录的所有者：前两个归 root，运行用户不需要写；后一个不再使用 |
 | `DISPLAY`、`TERM` | 没有内置浏览器，不需要虚拟显示 |
 
