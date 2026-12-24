@@ -3,7 +3,7 @@
 #
 #   docker/selftest.sh <镜像> [PostgreSQL 镜像]
 #
-# 网络是 --internal 的，容器访问不到外网：不会连接任何站点、下载器，也不下载浏览器内核。结束时删掉自己建的容器、网络和
+# 网络是 --internal 的，容器访问不到外网：不会连接任何站点、下载器，也不下载东西。结束时删掉自己建的容器、网络和
 # 目录。账号与口令都是合成值。
 # shellcheck disable=SC2015,SC2016,SC2317,SC2329
 set -uo pipefail
@@ -107,8 +107,10 @@ docker run --rm --network none --entrypoint bash "${IMAGE}" -c '
     /usr/lib/postgresql/16/bin/pg_dump --version
     /usr/lib/postgresql/18/bin/pg_dump --version
     nginx -v
-    command -v Xvfb
-    "${SITEBRIDGE_PYTHON}" -c "import lxml.etree, pyvirtualdisplay, cloakbrowser, playwright, requests, Crypto, cryptography, ruamel.yaml, platform; print(\"Python\", platform.python_version())"
+    "${SITEBRIDGE_PYTHON}" -c "import requests, Crypto, cryptography, ruamel.yaml, platform; print(\"Python\", platform.python_version())"
+    # 内置浏览器已去掉，镜像里不该再有它的东西
+    test -z "$("${SITEBRIDGE_PYTHON}" -c "import importlib.util as u; print(*filter(u.find_spec, (\"playwright\", \"cloakbrowser\", \"lxml\")))")"
+    test -z "$(command -v Xvfb)"
     test -s /app/app/application/site/user.sites.v3.bin
     test -s /public/index.html
     test -e /usr/share/zoneinfo/Asia/Shanghai
@@ -128,7 +130,7 @@ mkdir "${WORK}/config" "${WORK}/config/media"
 touch "${WORK}/config/media/keep.mkv"
 # 数据库还在启动也没关系：入口会隔几秒重试。
 docker run -d --name "${NAME}" --network "${NAME}" "${DB_ENV[@]}" -e "PUID=${RUN_UID}" -e "PGID=${RUN_GID}" \
-    -e UMASK=022 -e MOVIEPILOT_BROWSER_DOWNLOAD=false -v "${WORK}/config:/config" \
+    -e UMASK=022 -v "${WORK}/config:/config" \
     -v "${WORK}/config/media:/config/media" "${IMAGE}" > /dev/null || exit 1
 wait_healthy "启动到健康" || {
     FAILED=1

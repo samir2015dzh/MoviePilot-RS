@@ -13,7 +13,7 @@ export CONFIG_DIR PUID PGID
 # shellcheck disable=SC2034 # 由 permissions.sh 使用
 SITE_RESOURCE_PARENT=/app/app/application
 
-for part in env permissions nginx browser cert supervise; do
+for part in env permissions nginx cert supervise; do
     # shellcheck source=/dev/null
     . "${CONTROL_DIR}/control/${part}.sh" || exit 1
 done
@@ -37,10 +37,8 @@ apply_user_ids || {
     log_error "不能按 PUID、PGID 调整运行用户"
     exit 1
 }
-resolve_browser_cache || exit 1
 fix_permissions
 require_writable_config || exit 1
-prepare_browser_cache
 prepare_cert || exit 1
 render_nginx_config "${CONTROL_DIR}/nginx.template.conf" /etc/nginx/nginx.conf || exit 1
 if ! nginx -t -q; then
@@ -50,11 +48,8 @@ fi
 # 健康检查按实际端口访问；PORT 可能写在 app.env 里。
 mkdir -p /run/moviepilot && printf '%s\n' "${PORT}" > /run/moviepilot/port || exit 1
 
-download_browser &
-download_pid=$!
 supervise
 status=$?
-kill "${download_pid}" 2> /dev/null
 if [ "${status}" -eq "${RESTART_EXIT_CODE}" ]; then
     log_info "按请求重新启动"
     exec "$0"

@@ -80,7 +80,7 @@ def prepare():
     save(SECRET / "own.env", "".join(f"{key}={value}\n" for key, value in own.items()))
     fixed = {"DB_POSTGRESQL_HOST": "mpdrill-pg", "DB_POSTGRESQL_PORT": "5432", "DB_POSTGRESQL_DATABASE": name,
              "DB_POSTGRESQL_USERNAME": user, "DB_POSTGRESQL_PASSWORD": password, "NGINX_PORT": "3000", "PORT": "3001",
-             "ENABLE_SSL": "false", "MOVIEPILOT_BROWSER_DOWNLOAD": "false"}
+             "ENABLE_SSL": "false"}
     save(SECRET / "app.env", "".join(f"{key}={value}\n" for key, value in {**own, **fixed}.items()))
     addresses = [f"正式库\t正式库\t{host}:{port}"]
     if settings.get("PROXY_HOST"):
