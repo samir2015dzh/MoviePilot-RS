@@ -23,7 +23,7 @@ pub struct SiteItem {
     pub active: bool,
     /// 是否已配置 Cookie。
     pub has_cookie: bool,
-    /// 是否仿真渲染。
+    /// 是否用 `FlareSolverr` 打开。
     pub render: bool,
     /// 域名。
     pub domain: String,
