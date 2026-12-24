@@ -43,7 +43,7 @@
 //!
 //! # 触发点
 //!
-//! 按 9 个插件的源码逐个核对，框架只接真正用到的：
+//! 按 8 个插件的源码逐个核对，框架只接真正用到的：
 //!
 //! | 工单 | 插件 | 广播事件 | 定时服务 | 命令 | 延迟任务 | 数据页 | 仪表盘 | 自带接口 | 插件数据 | 通知 |
 //! | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -55,13 +55,12 @@
 //! | #103 | `EpisodeGroupMeta` | `TransferComplete` | | | 有 | 有 | | 两个，超级管理员（原插件是登录令牌） | 按媒体存取、遍历 | 有，另有系统消息 |
 //! | #104 | `SiteStatistic` | `SiteRefreshed` | | | 有 | 有 | 一个 | 一个，API 密钥 | `last_notify` | 有 |
 //! | #105 | `AutoSignIn` | `PluginAction`、`SiteDeleted` | 间隔、cron 或随机时刻 | `/site_signin` | 有 | 有 | | 一个，API 密钥 | 签到与登录的历史、`random_schedule` | 有 |
-//! | #105 | `SiteRefresh` | `PluginAction` | | | | | | | `login_guard`（原插件不存） | 有 |
 //!
-//! `AutoSignIn` 还发布 `PluginAction`（[`PluginContext::emit`]），并读另一个插件的配置（[`PluginContext::config_of`]），`DownloaderHelper` 读 #99 的配置。广播事件按登记次序交给
+//! `AutoSignIn` 还读另一个插件的配置（[`PluginContext::config_of`]），`DownloaderHelper` 读 #99 的配置。广播事件按登记次序交给
 //! 启用的插件，一个失败不影响其他插件；经 Outbox 投递的（下载、整理、订阅）失败后重试，插件要能重复处理同一事件。
 //! 子投递按登记信息自动派发，不用另外登记，规则见 `moviepilot` 的 `event_delivery`。
 //!
-//! 没有接的，9 个插件都不用：
+//! 没有接的，8 个插件都不用：
 //!
 //! - 链式事件与模块劫持（`get_module`、`get_actions`）：插件不能拦截或替换主流程，主流程也不必等待插件。
 //! - 智能体工具（`get_agent_tools`）、远程组件与侧栏（`get_render_mode` 的 `vue`、`get_sidebar_nav`）：对应接口恒为空列表。

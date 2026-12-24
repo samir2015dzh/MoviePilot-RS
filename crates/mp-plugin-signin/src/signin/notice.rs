@@ -7,7 +7,7 @@ use indexmap::IndexMap;
 use regex::Regex;
 use serde_json::{Value, json};
 
-use super::visit::SiteResult;
+use super::visit::{RENEW, SiteResult};
 use crate::evidence::{collapse, merge_failures, squeeze};
 
 const REASON_LIMIT: usize = 160;
@@ -209,6 +209,9 @@ pub(super) fn rich(day: &str, action: &str, rows: &[Row<'_>], count: Count) -> V
     if again > 0 {
         footer.push_str("↻ 表示下次执行。");
     }
+    if rows.iter().any(|row| row.result.expired()) {
+        footer.push_str(RENEW);
+    }
     blocks.push(json!({"text": footer}));
     json!({"title": format!("站点自动{action}"), "blocks": blocks})
 }
@@ -240,6 +243,9 @@ pub(super) fn plain(
     lines.push(format!("登录或访问失败: {failed} "));
     let listed = listed.iter();
     lines.extend(listed.map(|result| format!("【{}】{}", result.name, result.message)));
+    if rows.iter().any(|row| row.result.expired()) {
+        lines.push(RENEW.to_owned());
+    }
     lines.join("\n")
 }
 

@@ -2295,7 +2295,7 @@ def _check_plugin_identifiers() -> list[str]:
 
 
 def _check_signin() -> list[str]:
-    """signin/（工单 #105）：计数同 meta 一致，两份插件都写明来源，密钥、Cookie 与账号都是合成的，结果里没有账号密码。"""
+    """signin/（工单 #105）：计数同 meta 一致，两份插件都写明来源，密钥与 Cookie 都是合成的，结果里没有它们。"""
     path = ROOT / "signin" / "scenarios.json"
     if not path.is_file():
         return ["缺少 contracts/signin/scenarios.json"]
@@ -2317,11 +2317,8 @@ def _check_signin() -> list[str]:
     everything = [*scenarios, *old["scenarios"], *old["rollback"]]
     if any(site["cookie"].strip() and "pass=contract-secret-" not in site["cookie"] for scene in everything for site in scene["sites"]):
         errors.append("signin/scenarios.json 含有合成值以外的 Cookie")
-    logins = [login for step in steps for login in step["result"]["logins"]]
-    if not logins or any(login["password"] != "half" and not login["password"].startswith("contract-pw") for login in logins):
-        errors.append("signin/scenarios.json 没有登录的样例，或含有合成值以外的密码")
     shown = [[step["result"][key] for key in ("shown", "messages", "events", "data")] for scene in everything for step in scene["steps"]]
-    if re.search("contract-(pw|secret|api-key)", json.dumps(shown, ensure_ascii=False)):
+    if re.search("contract-(secret|api-key)", json.dumps(shown, ensure_ascii=False)):
         errors.append("signin/scenarios.json 的通知、数据页或插件数据里有凭据")
     return errors
 

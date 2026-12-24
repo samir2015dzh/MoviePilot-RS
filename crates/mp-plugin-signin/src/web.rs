@@ -5,6 +5,7 @@ use mp_resource::fetch::mask_url_credentials;
 use mp_site_access::connection::RenderRequest;
 use mp_site_access::http::{RedirectPolicy, open_get_at, open_post};
 use mp_site_access::{SiteAccess, SiteBody, SiteRequest, SiteResponse};
+use mp_torrent::pyurl::{Netloc, urlsplit_raw};
 use serde_json::Value;
 
 use crate::evidence::is_challenge_page;
@@ -40,6 +41,18 @@ pub(crate) fn truthy(value: &Value) -> bool {
         Value::Array(value) => !value.is_empty(),
         Value::Object(value) => !value.is_empty(),
     }
+}
+
+/// 地址里的主机名：小写，去掉 `www.` 与末尾的点；取不出来时为空。
+pub(crate) fn host_of(address: &str) -> String {
+    let address = mp_config::py_strip(address);
+    let rest = address.split_once("://").map_or(address, |(_, rest)| rest);
+    let host = urlsplit_raw(&format!("//{rest}"))
+        .ok()
+        .and_then(|url| Netloc(&url.netloc.unwrap_or_default()).hostname())
+        .unwrap_or_default();
+    let host = host.trim_end_matches('.');
+    host.strip_prefix("www.").unwrap_or(host).to_owned()
 }
 
 /// 打开一个页面的结果。

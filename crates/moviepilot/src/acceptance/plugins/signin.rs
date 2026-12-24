@@ -1,34 +1,11 @@
-//! 站点自动签到与站点自动更新（工单 #105）：按 `main.rs` 的装配接到站点、浏览器登录、站点表与通知。
-
-use std::sync::Mutex;
-
-use mp_site_access::SiteLogin;
-use mp_site_access::browser::LoginRequest;
-use mp_sitebridge::browser::BrowserLogin;
+//! 站点自动签到（工单 #105）：按 `main.rs` 的装配接到站点、站点表与通知。
 
 use super::*;
 
 const PASSWORD: &str = "member-password-000000";
-const FRESH: &str = "uid=1; pass=cookie-fresh-0";
 
-/// 登录替身：记下请求，给出新的 Cookie。
-#[derive(Default)]
-struct Login(Mutex<Vec<LoginRequest>>);
-
-impl SiteLogin for Login {
-    fn login(&self, request: LoginRequest) -> BoxFuture<'_, Option<BrowserLogin>> {
-        self.0.lock().unwrap().push(request);
-        Box::pin(async {
-            Some(BrowserLogin {
-                cookie: Some(FRESH.to_owned()),
-                ua: Some("fresh-agent/1".to_owned()),
-                message: String::new(),
-            })
-        })
-    }
-}
-
-/// 按 Python 留下的配置加载；签到成功发通知、写历史；Cookie 失效后自动登录一次，新的 Cookie 与 UA 存进站点表；接口签单个站点。
+/// 按 Python 留下的配置加载；签到成功发通知、写历史；Cookie 失效后只提示怎么更新，站点表与
+/// 站点自动更新（已去掉，#118）留下的配置、数据都不变；接口签单个站点。
 async fn signing_in() {
     let world = World::new("acceptance_signin").await;
     world.stand.without_api();
@@ -50,10 +27,14 @@ async fn signing_in() {
     .execute(&pool)
     .await
     .unwrap();
+    sqlx::raw_sql(
+        "INSERT INTO plugindata (plugin_id, key, value) VALUES ('SiteRefresh', 'login_guard', '{\"1\": {\"fails\": 2}}')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
     pool.close().await;
     let app = world.boot(start()).await;
-    let login = Arc::new(Login::default());
-    app.state.set_site_login(login.clone());
     let token = app.admin().await;
     app.plugins_ready(&token).await;
     let signed = |success: bool| {
@@ -64,7 +45,14 @@ async fn signing_in() {
     };
     app.wait("签到成功", &signed(true)).await;
     assert!(app.has_job("AutoSignIn_AutoSignIn"));
-    assert!(login.0.lock().unwrap().is_empty());
+    let kept = "SELECT concat((SELECT row_to_json(i)::text FROM plugininstance i WHERE instance_id = 'SiteRefresh'), \
+                (SELECT row_to_json(d)::text FROM plugindata d WHERE plugin_id = 'SiteRefresh'), \
+                (SELECT value::text FROM systemconfig WHERE key = 'UserInstalledPlugins'), \
+                (SELECT concat(cookie, ua) FROM site WHERE id = 1))";
+    let before = app.text(kept).await.unwrap();
+    for part in [PASSWORD, "login_guard", COOKIE] {
+        assert!(before.contains(part), "{before}");
+    }
 
     // 接口：密钥放在地址里。
     let ask = async |query: &str| {
@@ -78,31 +66,25 @@ async fn signing_in() {
     let (status, _) = ask(&format!("url={url}&apikey=wrong")).await;
     assert_eq!(status, 401);
 
-    // 站点不认 Cookie 了：清掉今天的记录再签一次，自动登录。
+    // 站点不认 Cookie 了：清掉今天的记录再签一次，只提示。
     world.stand.expire();
     let mut again = sign.clone();
     again["clean"] = json!(true);
     let saved = app.plugin("PUT", "AutoSignIn", &token, &again).await;
     assert_eq!(saved["success"], true, "{saved}");
-    let fresh = format!(
-        "SELECT EXISTS (SELECT 1 FROM site WHERE cookie = '{FRESH}' AND ua = 'fresh-agent/1')"
-    );
-    app.wait("保存新的 Cookie", &fresh).await;
+    app.wait("签到失败", &signed(false)).await;
     assert!(app.bus.drain(Some(PATIENCE), false).await);
     assert!(app.state.messages().unwrap().settle(PATIENCE).await);
-    {
-        let requests = login.0.lock().unwrap();
-        assert_eq!(requests.len(), 1);
-        assert!(requests[0].same_host);
-        assert_eq!(requests[0].url, format!("{url}/"));
-        assert_eq!(requests[0].credentials.username, "member-000000");
-        assert_eq!(requests[0].credentials.password, PASSWORD);
-    }
+    assert_eq!(app.text(kept).await.unwrap(), before);
     let sent = app
         .http("GET", "/message/history", &token, "")
         .await
         .to_string();
-    for text in ["确认签到成功", "Cookie已失效", "自动更新Cookie和Ua成功"] {
+    for text in [
+        "确认签到成功",
+        "Cookie已失效",
+        "请用 CookieCloud 同步，或手动更新 Cookie",
+    ] {
         assert!(sent.contains(text), "{text}：{sent}");
     }
     let page = app
@@ -115,7 +97,7 @@ async fn signing_in() {
         .await
         .unwrap();
     for text in [sent, page, one.to_string(), data] {
-        for secret in [COOKIE, FRESH, PASSWORD, "member-000000", "test-api-key"] {
+        for secret in [COOKIE, PASSWORD, "member-000000", "test-api-key"] {
             assert!(!text.contains(secret), "{text}");
         }
     }
@@ -123,6 +105,6 @@ async fn signing_in() {
 }
 
 #[test]
-fn signing_in_refreshes_an_expired_cookie_once() {
+fn signing_in_only_reports_an_expired_cookie() {
     accept(signing_in());
 }

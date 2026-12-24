@@ -17,8 +17,10 @@ use crate::evidence::{
 use crate::web::{Site, Visit};
 use mp_site_access::SiteAccess;
 
-/// Cookie 失效的说法；触发自动登录要看它。
-pub(super) const EXPIRED: &str = "Cookie已失效";
+/// Cookie 失效的说法。
+const EXPIRED: &str = "Cookie已失效";
+/// Cookie 失效时告诉所有者怎么办。
+pub(super) const RENEW: &str = "Cookie 已失效的站点请用 CookieCloud 同步，或手动更新 Cookie。";
 
 /// 一个站点的结果。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +49,11 @@ impl SiteResult {
     /// 至少确认了登录。
     pub(super) const fn completed(&self) -> bool {
         self.success || self.logged_in
+    }
+
+    /// 说明里写着 Cookie 失效。
+    pub(super) fn expired(&self) -> bool {
+        !self.completed() && self.message.contains(EXPIRED)
     }
 
     /// 历史里的样子。

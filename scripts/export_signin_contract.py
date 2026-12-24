@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-导出站点自动签到与站点自动更新的契约（工单 #105）：原 AutoSignIn 3.0.20、SiteRefresh 1.2，以及所有者现用的 AutoSignIn 2.6.1。
+导出站点自动签到的契约（工单 #105）：原 AutoSignIn 3.0.20，以及所有者现用的 AutoSignIn 2.6.1。
 
 必须用 Python 仓的虚拟环境运行，只读各仓，不访问外网，不碰任何真实站点：
 
@@ -14,8 +14,8 @@ PostgreSQL 库里。HTTP 客户端、浏览器仿真、验证码识别、专站�
 
 输出 ``scenarios.json``：
 
-- ``plugins``：两个插件的登记信息与表单；
-- ``scenarios``：3.0.20 与 SiteRefresh 的场景，逐步记录请求、应答、通知、事件、插件数据、配置与访问统计；
+- ``plugins``：插件的登记信息与表单；
+- ``scenarios``：3.0.20 的场景，逐步记录请求、应答、通知、事件、插件数据、配置与访问统计；
 - ``old``：同样形式，由真实的 2.6.1 执行。``rollback`` 里的场景以 3.0.20 写下的配置与数据开始，说明退回去会怎样；
 - ``pages``：页面样本与各项判断的结果；``failures``：失败原因的归类；``schedules``：周期的解析与随机时刻。
 
@@ -37,8 +37,8 @@ from typing import Any
 
 GENERATOR = "scripts/export_signin_contract.py"
 SCRIPTS = Path(__file__).resolve().parent
-SIGN, REFRESH = "AutoSignIn", "SiteRefresh"
-NEW_SOURCES = {SIGN: "plugins.v3/autosignin", REFRESH: "plugins/siterefresh"}
+SIGN = "AutoSignIn"
+NEW_SOURCES = {SIGN: "plugins.v3/autosignin"}
 OLD_SOURCES = {SIGN: "plugins.v2/autosignin"}
 ORIGIN = {"new": "jxxghp/MoviePilot-Plugins", "old": "thsrite/MoviePilot-Plugins"}
 UA = "contract-agent/1.0"
@@ -95,7 +95,6 @@ FAILURES = [
 ON = {"enabled": True, "notify": True, "rich_notify": True, "cron": "0 9 * * *", "onlyonce": False, "queue_cnt": 1, "sign_sites": ["all"], "login_sites": [],
       "retry_keyword": "错误|失败", "auto_cf": 0, "clean": False}
 OLD_ON = {key: value for key, value in ON.items() if key != "rich_notify"}
-OFF = {"enabled": False, "notify": True, "siteconf": ""}
 RUN, PAGE_STEP = {"kind": "run"}, {"kind": "page"}
 COMMAND = {"kind": "event", "event": "PluginAction", "data": {"action": "site_signin", "channel": "Telegram", "user": "10001"}}
 
@@ -128,10 +127,10 @@ def deleted(site_id: Any) -> dict[str, Any]:
 
 
 def scene(name: str, sites: list[Any], pages: dict[str, Any], *steps: dict[str, Any], now: str = "2026-03-05T10:00:00", saved: Any = None, data: Any = None, apis: Any = None,
-          installed: Any = None, refresh: Any = None, random: int = 0, captcha: Any = None, logins: Any = None, custom: Any = None) -> dict[str, Any]:
+          random: int = 0, captcha: Any = None, custom: Any = None) -> dict[str, Any]:
     """``web`` 的键是方法与地址，值是依次给出的应答，最后一个一直沿用：文字是 200 的页面，``None`` 是没有应答。"""
-    return {"name": name, "now": now, "installed": installed or [SIGN], "sites": sites, "web": pages, "config": ON if saved is None else saved, "refresh": refresh or OFF, "custom": custom,
-            "data": data or {}, "apis": apis or {}, "random": random, "captcha": captcha or [], "logins": logins or [], "steps": list(steps)}
+    return {"name": name, "now": now, "installed": [SIGN], "sites": sites, "web": pages, "config": ON if saved is None else saved, "custom": custom,
+            "data": data or {}, "apis": apis or {}, "random": random, "captcha": captcha or [], "steps": list(steps)}
 
 
 def status(code: int, html: str = "<html></html>") -> dict[str, Any]:
@@ -213,11 +212,6 @@ def scenarios(old: dict[str, Any]) -> list[dict[str, Any]]:
              "2月20日": [{"site": "甲站", "status": "签到成功", "type": "签到"}], "2月19日": [{"site": "太早", "status": "签到成功"}]}
     listed = {"enabled": True, "sites": [{"id": 1001, "name": "自定义站"}, {"id": 1002, "name": "甲站"}]}
     old_data, old_config = old["data"], old["config"]
-    conf = {"enabled": True, "notify": True, "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"}
-    failing = {"installed": [REFRESH], "refresh": conf}
-
-    def event(number: Any) -> dict[str, Any]:
-        return {"kind": "event", "event": "PluginAction", "data": {"action": "site_refresh", "site_id": number}}
 
     return [
         scene("三个站点", three, GOOD, RUN, PAGE_STEP, RUN, PAGE_STEP, clock("2026-03-06T10:00:00"), RUN, PAGE_STEP),
@@ -247,16 +241,10 @@ def scenarios(old: dict[str, Any]) -> list[dict[str, Any]]:
         scene("删除站点", [ALPHA, BETA], {}, deleted(1), deleted(2), saved={**ON, "sign_sites": [1, 2], "login_sites": [1, 2]}), scene("删除全部", [ALPHA, BETA], {}, deleted(None), saved={**ON, "sign_sites": [1], "login_sites": [2]}), scene("全部时删除", [ALPHA], {}, deleted(1)),
         scene("接口", [ALPHA, BETA, GAMMA], GOOD, api(url="https://alpha.example/x"), api(url="beta.example"), api(url="https://gamma.example/"), api(url="https://none.example/"), api(url=""), api(), saved={**ON, "enabled": True}),
         *special(),
-        scene("自动更新：登录成功", [ALPHA, BETA], {A_HOME: EXPIRED}, event(1), logins=[True], **failing), scene("自动更新：登录失败", [ALPHA, BETA], {A_HOME: EXPIRED, B_HOME: EXPIRED}, event(1), event(2), logins=[False], **failing),
-        scene("自动更新：不通知", [BETA], {B_HOME: EXPIRED}, event(2), logins=[True], installed=[REFRESH], refresh={**conf, "notify": False}), scene("自动更新：没有配置", [ALPHA], {A_HOME: EXPIRED}, event(1), event(None), event(77), installed=[REFRESH], refresh={**conf, "siteconf": ""}),
-        scene("自动更新：没有启用", [ALPHA], {A_HOME: EXPIRED}, event(1), installed=[REFRESH], refresh={**conf, "enabled": False}), scene("自动更新：别的动作", [ALPHA], {A_HOME: EXPIRED}, {"kind": "event", "event": "PluginAction", "data": {"action": "site_signin", "site_id": 1}}, **failing),
         # 下面的场景里原插件的结果不对。
         scene("修正：接着 2.6.1 的历史", old["sites"], old["web"], RUN, PAGE_STEP, saved=old_config, data=old_data),
         scene("修正：U2 九点以前", [U2], {U2_PAGE: [U2_FORM, U2_DONE], U2_POST: page("x"), "GET https://u2.dmhy.org/": HOME}, RUN, clock("2026-03-05T09:30:00"), RUN, now="2026-03-05T08:59:00"),
         scene("修正：只剩一组站点", [ALPHA, BETA], {}, deleted(1), saved={**ON, "sign_sites": [1], "login_sites": [2]}), scene("修正：全部站点已删", [ALPHA, BETA], {}, deleted("*"), saved={**ON, "sign_sites": [1], "login_sites": [2]}),
-        scene("修正：没有匹配的账号", [GAMMA], {C_HOME: EXPIRED}, event(3), logins=[True], **failing), scene("修正：域名只对上一部分", [ALPHA], {A_HOME: EXPIRED}, event(1), logins=[True], installed=[REFRESH], refresh={**conf, "siteconf": "a|member-x|contract-pw-x"}),
-        scene("修正：Cookie 仍然有效", [ALPHA], {A_HOME: HOME}, event(1), logins=[True], **failing), scene("修正：一天登录很多次", [ALPHA], {A_HOME: EXPIRED}, event(1), event(1), event(1), logins=[False], **failing),
-        scene("修正：密码里有竖线", [ALPHA], {A_HOME: EXPIRED}, event(1), logins=[True], installed=[REFRESH], refresh={**conf, "siteconf": "alpha.example|member-a|half|other-half"}),
     ]
 
 
@@ -420,7 +408,7 @@ def child_plugins(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
     type(settings).USER_AGENT = property(lambda _self: UA)  # type: ignore[assignment]
     background.BackgroundScheduler = OnceScheduler  # type: ignore[misc]
     manager, configured, fake = PluginManager(), get_configured_system_config(), Web()
-    current: dict[str, Any] = {"messages": [], "events": [], "logins": []}
+    current: dict[str, Any] = {"messages": [], "events": []}
 
     def request(self: Any, headers: Any = None, ua: Any = None, cookies: Any = None, timeout: Any = None, referer: Any = None, **_: Any) -> None:
         headers = headers or {}
@@ -474,12 +462,6 @@ def child_plugins(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
 
     class Chain:
         @staticmethod
-        def update_cookie(site_info: Any, username: str, password: str, two_step_code: Any = None) -> tuple[bool, str]:
-            replies = current["replies"]
-            current["logins"].append({"site": site_info.id, "username": username, "password": password, "code": two_step_code or ""})
-            return (replies.pop(0) if len(replies) > 1 else replies[0]), "消息"
-
-        @staticmethod
         def run_module(method: str, site: Any = None, **_: Any) -> Any:
             assert method == "test_site"
             found = current["apis"].get(str(site["id"]))
@@ -526,7 +508,7 @@ def child_plugins(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
         for entry in item["sites"]:
             execute("INSERT INTO site (id, name, domain, url, pri, cookie, ua, apikey, proxy, render, timeout, is_active, public) OVERRIDING SYSTEM VALUE"
                     " VALUES (:id, :name, :domain, :url, :pri, :cookie, :ua, :apikey, :proxy, :render, :timeout, :is_active, :public)", {"apikey": None, **entry})
-        configs = {SIGN: item["config"], REFRESH: item["refresh"], "CustomSites": item["custom"]}
+        configs = {SIGN: item["config"], "CustomSites": item["custom"]}
         for name, value in configs.items():
             if value is None or (name in NEW_SOURCES and name not in item["installed"]):
                 continue
@@ -534,7 +516,7 @@ def child_plugins(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
                     " VALUES (:id, :id, false, true, CAST(:config AS json), :now, :now)", {"id": name, "config": json.dumps(value), "now": "2026-01-01T00:00:00+00:00"})
         for key, value in item["data"].items():
             execute("INSERT INTO plugindata (plugin_id, key, value) VALUES (:id, :key, CAST(:value AS json))", {"id": SIGN, "key": key, "value": json.dumps(value)})
-        current.update(now=item["now"], sites=item["sites"], apis=item["apis"], random=item["random"], replies=list(item["logins"]))
+        current.update(now=item["now"], sites=item["sites"], apis=item["apis"], random=item["random"])
         fake.load(item["web"], item["captcha"])
         OnceScheduler.pending.clear()
         configured.set(SystemConfigKey.UserInstalledPlugins, item["installed"])
@@ -587,7 +569,7 @@ def child_plugins(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
             once()
         else:
             raise AssertionError(kind)
-        taken = {name: list(current[name]) for name in ("messages", "events", "logins")}
+        taken = {name: list(current[name]) for name in ("messages", "events")}
         for name in taken:
             current[name].clear()
         requests, fake.requests = fake.requests, []

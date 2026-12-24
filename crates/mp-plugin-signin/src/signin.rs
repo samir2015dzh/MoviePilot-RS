@@ -245,9 +245,13 @@ impl Inner {
             hour,
         };
         let result = caller.sign(&site).await;
+        let mut message = format!("站点【{}】{}", result.name, result.message);
+        if result.expired() {
+            message = format!("{message}。{}", visit::RENEW);
+        }
         Ok(ApiReply::Reply {
             success: result.success,
-            message: format!("站点【{}】{}", result.name, result.message),
+            message,
             data: json!({"signin_success": result.success, "login_success": result.logged_in}),
         })
     }

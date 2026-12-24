@@ -16,8 +16,7 @@
    "repo": "jxxghp/MoviePilot-Plugins",
    "sha": "234c794bb95e9f07ec3094792b936eb786bf9af2",
    "paths": {
-    "AutoSignIn": "plugins.v3/autosignin",
-    "SiteRefresh": "plugins/siterefresh"
+    "AutoSignIn": "plugins.v3/autosignin"
    }
   },
   "old": {
@@ -27,8 +26,8 @@
     "AutoSignIn": "plugins.v2/autosignin"
    }
   },
-  "scenarios": 91,
-  "steps": 140
+  "scenarios": 80,
+  "steps": 124
  },
  "api_token": "contract-api-token-0000",
  "ua": "contract-agent/1.0",
@@ -374,111 +373,6 @@
      }
     }
    ]
-  },
-  "SiteRefresh": {
-   "manifest": {
-    "plugin_name": "站点自动更新",
-    "plugin_desc": "使用浏览器模拟登录站点获取Cookie和UA。",
-    "plugin_icon": "Chrome_A.png",
-    "plugin_version": "1.2",
-    "plugin_author": "thsrite",
-    "author_url": "https://github.com/thsrite",
-    "plugin_order": 2,
-    "auth_level": 2
-   },
-   "form": [
-    {
-     "component": "VForm",
-     "content": [
-      {
-       "component": "VRow",
-       "content": [
-        {
-         "component": "VCol",
-         "props": {
-          "cols": 12,
-          "md": 6
-         },
-         "content": [
-          {
-           "component": "VSwitch",
-           "props": {
-            "model": "enabled",
-            "label": "启用插件"
-           }
-          }
-         ]
-        },
-        {
-         "component": "VCol",
-         "props": {
-          "cols": 12,
-          "md": 6
-         },
-         "content": [
-          {
-           "component": "VSwitch",
-           "props": {
-            "model": "notify",
-            "label": "开启通知"
-           }
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "component": "VRow",
-       "content": [
-        {
-         "component": "VCol",
-         "props": {
-          "cols": 12
-         },
-         "content": [
-          {
-           "component": "VTextarea",
-           "props": {
-            "model": "siteconf",
-            "label": "站点配置",
-            "rows": 5,
-            "placeholder": "每一行一个站点，配置方式：\n域名domain|用户名|用户密码(|二次验证秘钥)\n"
-           }
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "component": "VRow",
-       "content": [
-        {
-         "component": "VCol",
-         "props": {
-          "cols": 12
-         },
-         "content": [
-          {
-           "component": "VAlert",
-           "props": {
-            "type": "info",
-            "variant": "tonal",
-            "text": "站点签到提示Cookie过期时自动触发。不支持开启两步认证的站点。不是所有站点都支持，失败请手动更新。"
-           }
-          }
-         ]
-        }
-       ]
-      }
-     ]
-    }
-   ],
-   "model": {
-    "enabled": false,
-    "notify": false,
-    "siteconf": ""
-   },
-   "commands": []
   }
  },
  "pages": [
@@ -1465,17 +1359,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -1587,7 +1475,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -3216,7 +3103,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -3396,7 +3282,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -5033,7 +4918,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -5145,7 +5029,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -5357,7 +5240,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -7047,7 +6929,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -7280,17 +7161,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -7402,7 +7277,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -9295,7 +9169,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -9528,7 +9401,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -9766,17 +9638,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -9876,7 +9742,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -10998,7 +10863,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -11179,7 +11043,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -11369,17 +11232,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -11510,7 +11367,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -12721,7 +12577,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -12869,17 +12724,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -12973,7 +12822,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -13076,7 +12924,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -13168,7 +13015,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -13411,17 +13257,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -13625,7 +13465,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -16404,7 +16243,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -16633,17 +16471,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -16706,7 +16538,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -16829,11 +16660,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {
@@ -16848,7 +16674,6 @@
    },
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -16920,7 +16745,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -18355,7 +18179,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -18508,11 +18331,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {
@@ -18523,7 +18341,6 @@
    },
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -18586,7 +18403,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -18734,17 +18550,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -18880,7 +18690,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -19054,17 +18863,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -19160,7 +18963,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -19296,17 +19098,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -19378,7 +19174,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -19511,11 +19306,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {
     "签到-2026-03-05": {
@@ -19575,7 +19365,6 @@
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -19647,7 +19436,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -21049,7 +20837,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -21191,11 +20978,6 @@
     "auto_cf": 0,
     "clean": true
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {
     "签到-2026-03-05": {
@@ -21255,7 +21037,6 @@
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -21335,7 +21116,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -21470,7 +21250,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -21672,17 +21451,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -21794,7 +21567,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22000,7 +21772,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22182,17 +21953,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -22276,7 +22041,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22435,7 +22199,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22576,17 +22339,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -22606,7 +22363,6 @@
       ],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22686,7 +22442,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22804,17 +22559,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -22867,7 +22616,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -22990,17 +22738,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -23072,7 +22814,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23176,17 +22917,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -23197,7 +22932,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23234,7 +22968,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23331,7 +23064,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23397,7 +23129,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23462,7 +23193,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23533,7 +23263,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23637,17 +23366,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -23735,7 +23458,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -23816,7 +23538,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -23882,7 +23603,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -24024,7 +23744,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -24171,11 +23890,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {
     "3月5日": [
@@ -24291,7 +24005,6 @@
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -26672,7 +26385,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -26836,7 +26548,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -29355,7 +29066,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -29535,17 +29245,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -30152,7 +29856,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -30201,7 +29904,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -30246,7 +29948,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -30328,17 +30029,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -30418,7 +30113,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -31816,7 +31510,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -31940,11 +31633,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": {
     "enabled": true,
     "sites": [
@@ -31962,7 +31650,6 @@
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -32780,7 +32467,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -32833,7 +32519,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -33677,7 +33362,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -33763,17 +33447,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -33801,7 +33479,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -33863,17 +33540,11 @@
     "GET https://gamma.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
    },
    "config": {},
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -33895,7 +33566,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -33966,17 +33636,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -33991,7 +33655,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34033,7 +33696,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -34114,17 +33776,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -34139,7 +33795,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -34204,17 +33859,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -34229,7 +33878,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34332,17 +33980,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -34372,7 +34014,6 @@
       ],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34432,7 +34073,6 @@
       ],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34504,7 +34144,6 @@
       ],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34560,7 +34199,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34616,7 +34254,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34668,7 +34305,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34751,17 +34387,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -34833,7 +34463,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -34932,17 +34561,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -35014,7 +34637,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -35113,17 +34735,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -35203,7 +34819,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -35304,17 +34919,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -35394,7 +35003,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -35495,17 +35103,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -35585,7 +35187,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -35686,17 +35287,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -35784,7 +35379,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -35886,17 +35480,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -35976,7 +35564,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -36075,17 +35662,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -36157,7 +35738,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -36257,17 +35837,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -36355,7 +35929,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -36460,17 +36033,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -36558,7 +36125,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -36659,17 +36225,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -36757,7 +36317,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -36858,17 +36417,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -36948,7 +36501,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -37050,17 +36602,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -37150,7 +36696,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -37250,17 +36795,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -37350,7 +36889,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -37449,17 +36987,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -37531,7 +37063,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -37630,17 +37161,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -37720,7 +37245,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -37822,17 +37346,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -37930,7 +37448,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -38035,17 +37552,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -38143,7 +37654,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -38248,17 +37758,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 2,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -38364,7 +37868,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -38464,17 +37967,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 1,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -38588,7 +38085,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -38689,17 +38185,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -38771,7 +38261,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -38871,17 +38360,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -38979,7 +38462,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -39078,17 +38560,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -39168,7 +38644,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -39270,17 +38745,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -39386,7 +38855,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -39488,17 +38956,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -39604,7 +39066,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -39709,17 +39170,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 3,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -39833,7 +39288,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -39938,17 +39392,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -40078,7 +39526,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -40178,17 +39625,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -40326,7 +39767,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -40427,17 +39867,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -40509,7 +39943,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -40608,17 +40041,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -40698,7 +40125,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -40803,17 +40229,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -40927,7 +40347,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -41028,17 +40447,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -41126,7 +40539,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -41234,11 +40646,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -41246,7 +40653,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -41362,7 +40768,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -41471,11 +40876,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -41485,7 +40885,6 @@
     "ABC123",
     "DEF456"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -41653,7 +41052,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -41759,11 +41157,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -41771,7 +41164,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -41983,7 +41375,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -42090,11 +41481,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -42102,7 +41488,6 @@
    "captcha": [
     ""
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -42274,7 +41659,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -42375,17 +41759,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -42457,7 +41835,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -42563,11 +41940,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -42575,7 +41947,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -42691,7 +42062,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -42797,11 +42167,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -42809,7 +42174,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -42933,7 +42297,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -43041,11 +42404,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -43053,7 +42411,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -43177,7 +42534,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -43285,11 +42641,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -43297,7 +42648,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -43421,7 +42771,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -43532,11 +42881,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
@@ -43544,7 +42888,6 @@
    "captcha": [
     "ABC123"
    ],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -43668,7 +43011,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -43769,17 +43111,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -43859,7 +43195,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -43961,17 +43296,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -44107,7 +43436,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -44208,17 +43536,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -44306,7 +43628,6 @@
         }
        }
       ],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -44362,699 +43683,6 @@
         1
        ]
       }
-     }
-    }
-   ]
-  },
-  {
-   "name": "自动更新：登录成功",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    },
-    {
-     "id": 2,
-     "name": "乙站",
-     "domain": "beta.example",
-     "url": "https://beta.example/",
-     "cookie": "uid=2; pass=contract-secret-2",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 2,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    true
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua成功",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "contract-pw-a",
-        "code": "JBSWY3DPEHPK3PXP"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "自动更新：登录失败",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    },
-    {
-     "id": 2,
-     "name": "乙站",
-     "domain": "beta.example",
-     "url": "https://beta.example/",
-     "cookie": "uid=2; pass=contract-secret-2",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 2,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>",
-    "GET https://beta.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    false
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua失败",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "contract-pw-a",
-        "code": "JBSWY3DPEHPK3PXP"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    },
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 2
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 乙站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua失败",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 2,
-        "username": "member-b",
-        "password": "contract-pw-b",
-        "code": ""
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "自动更新：不通知",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 2,
-     "name": "乙站",
-     "domain": "beta.example",
-     "url": "https://beta.example/",
-     "cookie": "uid=2; pass=contract-secret-2",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 2,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://beta.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": false,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    true
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 2
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [],
-      "events": [],
-      "logins": [
-       {
-        "site": 2,
-        "username": "member-b",
-        "password": "contract-pw-b",
-        "code": ""
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": false,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "自动更新：没有配置",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": ""
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [],
-      "events": [],
-      "logins": [],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": ""
-       }
-      },
-      "statistics": {}
-     }
-    },
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": null
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [],
-      "events": [],
-      "logins": [],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": ""
-       }
-      },
-      "statistics": {}
-     }
-    },
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 77
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [],
-      "events": [],
-      "logins": [],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": ""
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "自动更新：没有启用",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [],
-      "events": [],
-      "logins": [],
-      "enabled": {
-       "SiteRefresh": false
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": false,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "自动更新：别的动作",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_signin",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [],
-      "events": [],
-      "logins": [],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
      }
     }
    ]
@@ -45176,11 +43804,6 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {
     "3月4日": [
@@ -45289,7 +43912,6 @@
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -45491,7 +44113,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -48334,7 +46955,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -48634,17 +47254,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -48716,7 +47330,6 @@
        }
       ],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -48782,7 +47395,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -48847,7 +47459,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -48959,17 +47570,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -48984,7 +47589,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": false
       },
@@ -49067,17 +47671,11 @@
     "auto_cf": 0,
     "clean": false
    },
-   "refresh": {
-    "enabled": false,
-    "notify": true,
-    "siteconf": ""
-   },
    "custom": null,
    "data": {},
    "apis": {},
    "random": 0,
    "captcha": [],
-   "logins": [],
    "steps": [
     {
      "step": {
@@ -49094,7 +47692,6 @@
       "requests": [],
       "messages": [],
       "events": [],
-      "logins": [],
       "enabled": {
        "AutoSignIn": true
       },
@@ -49118,615 +47715,6 @@
         "retry_keyword": "错误|失败",
         "auto_cf": 0,
         "clean": false
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "修正：没有匹配的账号",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 3,
-     "name": "丙站",
-     "domain": "gamma.example",
-     "url": "https://gamma.example/",
-     "cookie": "uid=3; pass=contract-secret-3",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 3,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://gamma.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    true
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 3
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 丙站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua成功",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 3,
-        "username": "member-b",
-        "password": "contract-pw-b",
-        "code": ""
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "修正：域名只对上一部分",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "a|member-x|contract-pw-x"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    true
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua成功",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-x",
-        "password": "contract-pw-x",
-        "code": ""
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "a|member-x|contract-pw-x"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "修正：Cookie 仍然有效",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><div id=\"info_block\"><a href=\"userdetails.php?id=1\">member</a> <a href=\"logout.php\">退出</a></div><p>首页</p></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    true
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua成功",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "contract-pw-a",
-        "code": "JBSWY3DPEHPK3PXP"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "修正：一天登录很多次",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    false
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua失败",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "contract-pw-a",
-        "code": "JBSWY3DPEHPK3PXP"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    },
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua失败",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "contract-pw-a",
-        "code": "JBSWY3DPEHPK3PXP"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    },
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua失败",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "contract-pw-a",
-        "code": "JBSWY3DPEHPK3PXP"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|contract-pw-a|JBSWY3DPEHPK3PXP\nbeta.example|member-b|contract-pw-b"
-       }
-      },
-      "statistics": {}
-     }
-    }
-   ]
-  },
-  {
-   "name": "修正：密码里有竖线",
-   "now": "2026-03-05T10:00:00",
-   "installed": [
-    "SiteRefresh"
-   ],
-   "sites": [
-    {
-     "id": 1,
-     "name": "甲站",
-     "domain": "alpha.example",
-     "url": "https://alpha.example/",
-     "cookie": "uid=1; pass=contract-secret-1",
-     "ua": null,
-     "render": 0,
-     "proxy": 0,
-     "timeout": 15,
-     "pri": 1,
-     "is_active": true,
-     "public": 0
-    }
-   ],
-   "web": {
-    "GET https://alpha.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
-   },
-   "config": {
-    "enabled": true,
-    "notify": true,
-    "rich_notify": true,
-    "cron": "0 9 * * *",
-    "onlyonce": false,
-    "queue_cnt": 1,
-    "sign_sites": [
-     "all"
-    ],
-    "login_sites": [],
-    "retry_keyword": "错误|失败",
-    "auto_cf": 0,
-    "clean": false
-   },
-   "refresh": {
-    "enabled": true,
-    "notify": true,
-    "siteconf": "alpha.example|member-a|half|other-half"
-   },
-   "custom": null,
-   "data": {},
-   "apis": {},
-   "random": 0,
-   "captcha": [],
-   "logins": [
-    true
-   ],
-   "steps": [
-    {
-     "step": {
-      "kind": "event",
-      "event": "PluginAction",
-      "data": {
-       "action": "site_refresh",
-       "site_id": 1
-      }
-     },
-     "result": {
-      "shown": null,
-      "requests": [],
-      "messages": [
-       {
-        "mtype": "站点",
-        "title": "站点 甲站 Cookie已失效。",
-        "text": "自动更新Cookie和Ua成功",
-        "channel": null,
-        "userid": null,
-        "rich": null
-       }
-      ],
-      "events": [],
-      "logins": [
-       {
-        "site": 1,
-        "username": "member-a",
-        "password": "half",
-        "code": "other-half"
-       }
-      ],
-      "enabled": {
-       "SiteRefresh": true
-      },
-      "data": {
-       "SiteRefresh": {}
-      },
-      "config": {
-       "SiteRefresh": {
-        "enabled": true,
-        "notify": true,
-        "siteconf": "alpha.example|member-a|half|other-half"
        }
       },
       "statistics": {}
@@ -49864,17 +47852,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -49886,7 +47868,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -50055,7 +48036,6 @@
          }
         }
        ],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -50171,7 +48151,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -50413,7 +48392,6 @@
          }
         }
        ],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -51819,7 +49797,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -52010,17 +49987,11 @@
      "GET https://gamma.example/": "<html><head><title>站点</title></head><body><form action=\"takelogin.php\"><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>"
     },
     "config": {},
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52042,7 +50013,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": false
        },
@@ -52132,17 +50102,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52203,7 +50167,6 @@
          }
         }
        ],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -52345,17 +50308,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52408,7 +50365,6 @@
          }
         }
        ],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -52516,17 +50472,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52555,7 +50505,6 @@
         }
        ],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -52641,17 +50590,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52706,7 +50649,6 @@
         }
        ],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -52798,11 +50740,6 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
@@ -52810,7 +50747,6 @@
     "captcha": [
      "ABC123"
     ],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52883,7 +50819,6 @@
         }
        ],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -52968,17 +50903,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -52998,7 +50927,6 @@
         }
        ],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -53091,17 +51019,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -53136,7 +51058,6 @@
        ],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -53222,17 +51143,11 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {},
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -53247,7 +51162,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": false
        },
@@ -53354,11 +51268,6 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {
      "3月5日": [
@@ -53423,7 +51332,6 @@
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -53963,7 +51871,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -54060,7 +51967,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -54686,7 +52592,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -54850,11 +52755,6 @@
      "auto_cf": 0,
      "clean": false
     },
-    "refresh": {
-     "enabled": false,
-     "notify": true,
-     "siteconf": ""
-    },
     "custom": null,
     "data": {
      "3月5日": [
@@ -54914,7 +52814,6 @@
     "apis": {},
     "random": 0,
     "captcha": [],
-    "logins": [],
     "steps": [
      {
       "step": {
@@ -55560,7 +53459,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },
@@ -55647,7 +53545,6 @@
        "requests": [],
        "messages": [],
        "events": [],
-       "logins": [],
        "enabled": {
         "AutoSignIn": true
        },

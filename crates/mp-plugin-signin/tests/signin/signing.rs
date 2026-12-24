@@ -3,13 +3,11 @@
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use axum::body::Body;
-use axum::http::Request;
 use mp_runtime::event::EventType;
 use serde_json::{Value, json};
 
-use crate::contract::{perform, told, urls};
-use crate::support::{CONTRACT, LIMIT, Log, REFRESH, SIGN, TOKEN, World, scene};
+use crate::contract::{RENEW, perform, told, urls};
+use crate::support::{CONTRACT, LIMIT, Log, SIGN, TOKEN, World, scene};
 
 const DAY: &str = "签到-2026-03-05";
 
@@ -327,47 +325,97 @@ async fn api_only_signs_known_sites() {
     world.finish().await;
 }
 
-/// 账号密码写在配置里，只有超级管理员能读。
+/// 站点自动更新去掉以后（#118）：Cookie 失效只提示，不发事件，也不登录；它留在库里的配置、数据与安装记录一个字都不变。
 #[tokio::test(flavor = "multi_thread")]
-async fn only_superusers_read_the_accounts() {
-    let world = World::new("readers").await;
-    let mut scene = plain("自动更新：登录成功");
-    scene["installed"] = json!([REFRESH]);
+async fn an_expired_cookie_is_only_reported() {
+    let log = Log::install();
+    let world = World::new("expired").await;
+    let scene = plain("三个站点");
     world.seed(&scene).await;
-    let login = |name: &str, password: &str| {
-        let body = format!("username={name}&password={password}");
-        let request = Request::post("/api/v1/login/access-token");
-        let request = request.header("content-type", "application/x-www-form-urlencoded");
-        request.body(Body::from(body)).unwrap()
+    let account = "gamma.example|member-c|contract-pw-c";
+    for (statement, value) in [
+        (
+            "INSERT INTO plugininstance (instance_id, source_plugin_id, is_default_target, is_enabled, config_data, \
+             created_at, updated_at) VALUES ('SiteRefresh', 'SiteRefresh', false, true, CAST($1 AS json), \
+             '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00')",
+            json!({"enabled": true, "notify": true, "siteconf": account}),
+        ),
+        (
+            "INSERT INTO plugindata (plugin_id, key, value) VALUES ('SiteRefresh', 'login_guard', CAST($1 AS json))",
+            json!({"3": {"date": "2026-03-04", "fails": 2, "notified": false}}),
+        ),
+        (
+            "UPDATE systemconfig SET value = CAST($1 AS json) WHERE key = 'UserInstalledPlugins'",
+            json!([SIGN, "SiteRefresh"]),
+        ),
+    ] {
+        sqlx::query(statement)
+            .bind(value.to_string())
+            .execute(&world.pool)
+            .await
+            .unwrap();
+    }
+    let left = async || -> String {
+        sqlx::query_scalar(
+            "SELECT concat((SELECT row_to_json(i)::text FROM plugininstance i WHERE instance_id = 'SiteRefresh'), \
+             (SELECT row_to_json(d)::text FROM plugindata d WHERE plugin_id = 'SiteRefresh'), \
+             (SELECT value::text FROM systemconfig WHERE key = 'UserInstalledPlugins'))",
+        )
+        .fetch_one(&world.pool)
+        .await
+        .unwrap()
     };
-    let admin = world.send(login("admin", "Passw0rd!")).await;
-    let admin = admin.1["access_token"].as_str().unwrap().to_owned();
-    let create = json!({"name": "reader", "email": "reader@example.org", "password": "Passw0rd!", "is_active": true, "is_superuser": false});
-    let request = Request::post("/api/v1/user/")
-        .header("content-type", "application/json")
-        .header("authorization", format!("Bearer {admin}"));
-    let created = world
-        .send(request.body(Body::from(create.to_string())).unwrap())
+    let before = left().await;
+    for part in [account, "login_guard", "SiteRefresh"] {
+        assert!(before.contains(part), "{before}");
+    }
+    world.runtime.reload(SIGN).await.unwrap();
+
+    let first = run(&world, &scene).await;
+    let text = &told(&first)[0];
+    assert!(
+        text.contains("【丙站】签到失败，状态码：404！；Cookie已失效"),
+        "{text}"
+    );
+    assert!(text.ends_with(RENEW), "{text}");
+    let blocks = first["messages"][0]["rich"]["blocks"].as_array().unwrap();
+    let footer = blocks.last().unwrap()["text"].as_str().unwrap();
+    assert!(footer.ends_with(RENEW), "{footer}");
+    assert_eq!(first["events"], json!([]));
+    // 接口签单个站点时也写明。
+    let reply = world
+        .sign(&json!({"url": "https://gamma.example/"}), Some(TOKEN))
         .await;
-    assert_eq!(created.1["success"], true, "{created:?}");
-    let reader = world.send(login("reader", "Passw0rd!")).await;
-    let reader = reader.1["access_token"].as_str().unwrap().to_owned();
-    for path in ["SiteRefresh", "form/SiteRefresh"] {
-        let ask = async |token: Option<&str>| {
-            let mut request = Request::get(format!("/api/v1/plugin/{path}"));
-            if let Some(token) = token {
-                request = request.header("authorization", format!("Bearer {token}"));
-            }
-            world.send(request.body(Body::empty()).unwrap()).await
-        };
-        let (status, body) = ask(Some(&admin)).await;
-        assert_eq!(status, 200, "{path}");
-        assert!(body.to_string().contains("contract-pw-a"), "{path}：{body}");
-        for token in [None, Some(&*reader)] {
-            let (status, body) = ask(token).await;
-            assert!([400, 401, 403].contains(&status), "{path}：{status}");
-            assert!(!body.to_string().contains("contract-pw"), "{path}：{body}");
-        }
+    assert_eq!(reply.1["success"], false);
+    assert!(
+        reply.1["message"].as_str().unwrap().ends_with(RENEW),
+        "{reply:?}"
+    );
+
+    // Cookie 换好以后恢复正常，不再提示。
+    world.set_now("2026-03-06T10:00:00");
+    let good = scene["web"]["GET https://alpha.example/attendance.php"].clone();
+    let mut web = scene["web"].clone();
+    web["GET https://gamma.example/attendance.php"] = good;
+    world.sites.set_web(&web);
+    let next = run(&world, &scene).await;
+    assert!(told(&next)[0].contains("【丙站】签到成功"), "{next}");
+    assert!(!next.to_string().contains(RENEW), "{next}");
+    assert_eq!(next["events"], json!([]));
+
+    // 停用、重新加载签到插件，也不碰它留下的内容。
+    world.runtime.set_enabled(SIGN, false).await.unwrap();
+    world.runtime.set_enabled(SIGN, true).await.unwrap();
+    assert_eq!(left().await, before);
+    let shown = json!([
+        first["messages"],
+        reply.1,
+        next["messages"],
+        world.page().await
+    ]);
+    for secret in ["member-c", "contract-pw-c"] {
+        assert!(!shown.to_string().contains(secret), "{secret}");
+        assert!(!log.text().contains(secret), "{secret}");
     }
     world.finish().await;
 }
