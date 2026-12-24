@@ -16,7 +16,7 @@
 
 | 东西 | 从哪来 |
 |---|---|
-| 新版镜像名与标签 | 所有者给。标签是 `0.1.0-38f1d77`，Docker Hub 用户名由所有者给。不用会变的 `beta`；**正式切换要用同一个标签** |
+| 新版镜像名与标签 | 所有者给。标签是 `0.1.0-0643ef7`，Docker Hub 用户名由所有者给。不用会变的 `beta`；**正式切换要用同一个标签** |
 | 演练脚本 | 本仓库的 `docker/drill/` 目录，所有者给 |
 | 能联网的宿主机 | 要下载新版镜像（压缩后约 141 MB）与一次性 PostgreSQL 镜像 |
 | 所有者在场一次 | 第 6 步用原来的账号从浏览器登录 |
@@ -45,7 +45,7 @@ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}'
 ```bash
 PROD_APP=moviepilot-v3
 D=/volume1/docker/mpdrill
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-0643ef7'
 ```
 
 其余信息自动查出来，写进 `$D/drill.env`：
@@ -74,7 +74,7 @@ cat "$D/drill.env"
 ```text
 D='/volume1/docker/mpdrill'
 PROD_APP='moviepilot-v3'
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-0643ef7'
 PROD_CONFIG='/volume1/docker/moviepilot/config'
 PROD_NET='prodnet'
 RUN_AS='1000:1000'
@@ -190,10 +190,10 @@ echo r1 > "$D/work/round"
 
 ```bash
 docker pull -q "$NEW_IMAGE"
-docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:3edf6210f142538377153111111a94b2d5db2f4576643b64c07c751f7aa6cdb1' || echo "停：镜像摘要对不上"
+docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:e6695960ef9ab9343776d17e768c0997bedab0947b22bc3e51ae5e8f4a7831dd' || echo "停：镜像摘要对不上"
 ```
 
-- **通过**：列出一行以 `@sha256:3edf6210…6cdb1` 结尾的，就是所有者给的那个镜像。
+- **通过**：列出一行以 `@sha256:e6695960…831dd` 结尾的，就是所有者给的那个镜像。
 - 「停：镜像摘要对不上」：下载失败、标签写错，或标签被重新推送过。停下问所有者，不要用这个镜像。
 - 下载时说 `denied`、`unauthorized`、`not found`：先核对用户名和标签；仓库是私有的，就请所有者自己在这台机器上用 root 运行 `docker login`，口令由所有者输入，不要告诉执行者。
 
@@ -530,6 +530,12 @@ r1	切换前检查	0 秒	退出码 0
 - **通过**：「退出码」是 0 或 1，没有「无法判断」。（最后一行计时里的退出码不用看。）
 - 退出码 1：把「需处理」和「请人工看一眼」的逐条记下来，回传给所有者（各项含义见 [`precheck.md`](precheck.md)）。队列没排空不挡演练；
   识别词、规则、模板的问题要在正式切换前到**正式的**旧版里改好，由所有者决定。
+- 第 8 项可能多出下面两条「请人工看一眼」，不挡演练，记下来回传；没有这样的站点或账号就不会出现：
+
+  ```text
+     - [请人工看一眼] 这些站点开着浏览器仿真，却没有填 FLARESOLVERR_URL：「某站」。Rust 版没有内置浏览器，只能用 FlareSolverr 打开它们，没有时测试站点、签到和生成 RSS 都会失败
+     - [请人工看一眼] 站点自动更新（SiteRefresh）启用着，填了 2 行账号。Rust 版没有这个功能，切换后不会再自动登录换 Cookie
+  ```
 - 退出码 2，或数据库一项没有通过：停下，把输出发给所有者。
 
 ### 6.3 起新版
@@ -909,4 +915,5 @@ rm -r /volume1/docker/mpdrill
 - Emby 的媒体库、图片与播放链接；
 - TMDB 识别与刮削；用 FlareSolverr 打开的站点；
 - HTTPS 证书；旧版从插件市场装的插件；
+- 旧版放浏览器内核的 `.browser`：副本里不复制它，演练看不到新版会不会动它（用合成数据在切换流程里验过，权限、所有者、时间与内容都不变）；
 - 真实负载下长时间运行的内存。

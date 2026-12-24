@@ -8,7 +8,7 @@ import os
 import time
 
 import flow
-from stack import docker
+from stack import Failed, docker
 
 #: 业务数据表：恢复与升级前后逐表核对行数
 TABLES = ["user", "systemconfig", "site", "subscribe", "subscribehistory", "downloadhistory", "downloadfiles", "transferhistory",
@@ -44,6 +44,15 @@ def backend(stack):
     found = docker("exec", stack.name, "sh", "-c", "for p in /proc/[0-9]*; do [ \"$(tr '\\0' ' ' < $p/cmdline 2> /dev/null)\" = '/app/moviepilot ' ]"
                    " && echo ${p#/proc/}; done; true").split()
     return found[0] if len(found) == 1 else None
+
+
+def found(stack):
+    """搜得到要找的电影。没有搜到时接口会报错。"""
+    try:
+        results = flow.search(stack, flow.MOVIE)
+    except Failed:
+        return False
+    return any(item["torrent_info"]["title"] == flow.FILM for item in results or [])
 
 
 def run(stack, report):
@@ -120,4 +129,6 @@ def run(stack, report):
         report.equal(f"{what}：页面数据不变", shown, pages(stack))
     report.equal("换来换去没有重复下载或整理", {key: before[key] for key in ("downloadhistory", "transferhistory")},
                  {key: value for key, value in counts(stack).items() if key in ("downloadhistory", "transferhistory")})
-    report.check("还能搜索", flow.pick(flow.search(stack, flow.MOVIE), flow.FILM) is not None)
+    # 站点认证在就绪之后由后台完成，之前搜索会报没有搜到资源。
+    stack.wait("换镜像后能搜到资源", lambda: found(stack), 30)
+    report.check("还能搜索", True)

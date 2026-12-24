@@ -23,7 +23,7 @@
 4. 不把口令、Cookie、Token、`SECRET_KEY` 和 `secret/`、`backup/` 目录的内容发到对话、截图或日志里。
 5. 切换与观察期间，不在前端仓库 `MoviePilot-Frontend` 运行发布：会覆盖 v3.3.1，旧版镜像按版本号下载它，到时退不回去。
 6. 还原数据库之前先停 MoviePilot。
-7. 不用 `beta` 标签：用演练时用过的同一个标签 `0.1.0-38f1d77`。
+7. 不用 `beta` 标签：用演练时用过的同一个标签 `0.1.0-0643ef7`。
 
 8. 对 compose 只用本文写的命令。不带服务名的 `up`、`down`、`restart`、`pull` 会动到数据库等别的服务；`docker compose config` 不加参数会把口令全部显示出来。
 
@@ -51,7 +51,7 @@
 ```bash
 PROD_APP=moviepilot-v3
 W=/volume1/docker/mpcutover
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-0643ef7'
 . "$W/tools/cutover.sh"
 ```
 
@@ -101,10 +101,10 @@ Docker Compose version v5.8.1
 
 ```bash
 docker pull -q "$NEW_IMAGE"
-docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:3edf6210f142538377153111111a94b2d5db2f4576643b64c07c751f7aa6cdb1' || echo "停：镜像摘要对不上"
+docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:e6695960ef9ab9343776d17e768c0997bedab0947b22bc3e51ae5e8f4a7831dd' || echo "停：镜像摘要对不上"
 ```
 
-- **通过**：列出一行以 `@sha256:3edf6210…6cdb1` 结尾的，就是所有者给的那个镜像。
+- **通过**：列出一行以 `@sha256:e6695960…831dd` 结尾的，就是所有者给的那个镜像。
 - 「停：镜像摘要对不上」：下载失败、标签写错，或标签被重新推送过。停下问所有者，不要用这个镜像。
 - 下载时说 `denied`、`unauthorized`、`not found`：先核对用户名和标签；仓库是私有的，就请所有者自己在这台机器上用 root 运行 `docker login`，口令由所有者输入，不要告诉执行者。
 
@@ -220,7 +220,7 @@ echo "回退时："; compose_next "$OLD_IMAGE"
 <     image: <用户名>/moviepilot-v3:${MP_TAG}   # 主程序
 <     pull_policy: always
 ---
->     image: <用户名>/moviepilot-rs:0.1.0-38f1d77
+>     image: <用户名>/moviepilot-rs:0.1.0-0643ef7
 >     stop_grace_period: 3m
 >     pull_policy: missing
 回退时：
@@ -301,6 +301,7 @@ sha256sum "$W/backup/db.dump" | tee -a "$W/report/times.txt"
 ```
 
 - **通过**：`TABLE DATA` 是 35 左右，与演练时相同；备份不是 0 字节。
+- `/config` 里有旧版的浏览器内核 `.browser`（几百 MB）时会一起备份，机械硬盘上这一步要多等一会儿，停用时间随之变长。不要跳过它：回退乙要靠这份备份还原，缺了它旧版要重新下载内核。
 - 第 4 步任何一条不通过：`docker start "$PROD_APP"` 恢复旧版，今天不切换。
 
 ## 第 5 步　检查，起新版（**先问所有者**）
@@ -339,7 +340,7 @@ dc --progress plain --dry-run up -d --no-deps "$C_SERVICE"
 
 ```text
 项目里的服务：
-  moviepilot  <用户名>/moviepilot-rs:0.1.0-38f1d77  ← MoviePilot
+  moviepilot  <用户名>/moviepilot-rs:0.1.0-0643ef7  ← MoviePilot
   postgres  postgres:18
   qbittorrent  <某个镜像>
 停止时限：3m0s
@@ -388,7 +389,7 @@ docker exec "$PROD_APP" moviepilot doctor | tee "$W/report/doctor.txt"
 挂载相同
 变量一个不少
 重启策略 unless-stopped，停止时限 180
-moviepilot-v3	<用户名>/moviepilot-rs:0.1.0-38f1d77	Up 1 second (health: starting)
+moviepilot-v3	<用户名>/moviepilot-rs:0.1.0-0643ef7	Up 1 second (health: starting)
 prod-postgres	postgres:18	Up 12 minutes (healthy)
 prod-qb	<某个镜像>	Up 12 minutes
 1a2
@@ -543,7 +544,7 @@ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
 moviepilot-v3
 与切换前完全相同
 25c25
-<     image: <用户名>/moviepilot-rs:0.1.0-38f1d77
+<     image: <用户名>/moviepilot-rs:0.1.0-0643ef7
 ---
 >     image: moviepilot-python:before-rs
 项目里的服务：
@@ -577,8 +578,8 @@ prod-qb	<某个镜像>	Up 13 minutes
 
 | 内容 | 状态 |
 |---|---|
-| 第 1 步到第 5 步、第 7 步、回退甲与乙 | 在本机用 compose 搭的合成正式环境（PostgreSQL、下载器替身和 MoviePilot 在同一个 compose 文件里）2026-12-23 从头跑过三遍，只换了 1.1 里的变量；compose 文件的写法三遍各不相同（`pull_policy: always`、另外指定变量文件、主文件加 override）。每次停用约 9 秒，数据库容器都没有动 |
-| 正式推送的 `0.1.0-38f1d77` 镜像 | 没有拉取过。上面用的是按同一提交在本机构建、标签相同的镜像，摘要不同；核对摘要的命令用本机镜像的摘要试过 |
+| 第 1 步到第 5 步、第 7 步、回退甲与乙 | 在本机用 compose 搭的合成正式环境（PostgreSQL、下载器替身和 MoviePilot 在同一个 compose 文件里）2026-12-23 从头跑过三遍，只换了 1.1 里的变量；compose 文件的写法三遍各不相同（`pull_policy: always`、另外指定变量文件、主文件加 override）。每次停用约 9 秒，数据库容器都没有动。2026-12-24 用 `0.1.0-0643ef7` 的代码又跑过一遍（单个 compose 文件，`pull_policy: always`），停用 6 秒 |
+| 正式推送的 `0.1.0-0643ef7` 镜像 | 没有拉取过。上面用的是按同一提交在本机构建、标签相同的镜像，摘要不同；核对摘要的命令用本机镜像的摘要试过 |
 | 旧镜像被清理后用 `docker load` 装回来，再回退 | 跑过一次 |
 | 1.4 里各种「停」的处理、`docker compose` 比 v5.8.1 旧的版本 | 「停」的判断试过；处理办法与旧版本没有跑过 |
 | 第 6 步的全部项目 | 演练证明不了，由所有者当场确认 |
