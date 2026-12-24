@@ -193,22 +193,6 @@ pub trait HostServices: Send + Sync {
     /// 发送替身准备好的 HTTP 请求（见 [`crate::send_with_mp_http`]）。
     fn http(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, HostError>>;
 
-    /// 其他回调（浏览器工作进程的验证码识别）；默认不支持。
-    fn callback<'a>(
-        &'a self,
-        method: &'a str,
-        params: &'a Value,
-    ) -> BoxFuture<'a, Result<Value, HostError>> {
-        let _ = params;
-        Box::pin(async move { Err(HostError::unsupported(&format!("回调 {method}"))) })
-    }
-
-    /// 其他通知（浏览器工作进程的阶段与结果）；默认忽略。按收到的先后顺序在读任务里调用，不能阻塞。
-    fn notification(&self, method: &str, params: &Value) {
-        let _ = params;
-        tracing::debug!(target: "sitebridge", "忽略辅助进程通知 {method}");
-    }
-
     /// 扩展与替身的日志；默认写进 `tracing`。
     fn log(&self, level: HelperLogLevel, message: &str) {
         match level {

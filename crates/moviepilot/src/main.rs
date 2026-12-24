@@ -6,7 +6,6 @@
 //! 子命令 `moviepilot database {backup,list,verify,restore}` 管理数据库备份，见 [`database_cli`]；
 //! `moviepilot doctor` 离线自检，见 [`doctor_cli`]。
 
-mod browser;
 mod config_reload;
 mod cookiecloud;
 mod database_cli;
@@ -45,7 +44,7 @@ mod test_db;
 use std::ffi::OsStr;
 use std::net::SocketAddr;
 use std::process::ExitCode;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
 use mp_api::messaging::Messenger;
@@ -56,6 +55,7 @@ use mp_runtime::progress::ProgressStore;
 use mp_runtime::scheduler::{
     CatalogEntry, JobFn, JobSchedule, JobSpec, Scheduler, SchedulerConfig,
 };
+use mp_site_access::{FlareSolverr, HttpSite, SolverSettings};
 use mp_transfer_followup::outbox::HandlerIdSource as _;
 use tokio::net::TcpListener;
 use tracing::{error, info};
@@ -406,9 +406,13 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     if let Some(resources) = &resources {
         state.set_site_resources(resources.clone());
     }
-    // 浏览器仿真（#70）：渲染站点页面与仿真登录。
-    let (browsers, emulation) = browser::assemble(&settings_handle);
-    state.set_browser_emulation(emulation);
+    // 站点开着「用 FlareSolverr 打开」时用它打开页面（#70），地址每次使用时读取。
+    state.set_site_browser(Arc::new(FlareSolverr::new(Arc::new(HttpSite), {
+        let settings = Arc::clone(&settings_handle);
+        Arc::new(move || {
+            SolverSettings::from_settings(&settings.read().unwrap_or_else(PoisonError::into_inner))
+        })
+    })));
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
@@ -547,7 +551,6 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown({
-        let browsers = browsers.clone();
         let database = Arc::clone(&database);
         let restart = Arc::clone(&restart);
         let draining = Arc::clone(&draining);
@@ -561,8 +564,6 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
             // 备份可能要几十分钟：立即结束 pg_dump 并清掉临时文件；清理在当前批次后结束。
             database.stop();
             draining.send_replace(true);
-            // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
-            browsers.begin_shutdown();
             // TMDB 关系查找最长三分钟，同样立即取消，等待中的请求得到 503。
             mapping_tasks.close();
             // 资源搜索与订阅搜索立即停止，未完成的订阅任务交还队列；搜索事件流可能持续几分钟，日志与进度的实时流没有尽头，同样提前结束。
@@ -597,7 +598,6 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 业务都停下之后再停消息服务：先发完已决定立即发送的通知。
     messenger.service().stop().await;
     bus.stop().await;
-    browsers.shutdown().await;
     if let Some(resources) = resources {
         resources.shutdown().await;
     }

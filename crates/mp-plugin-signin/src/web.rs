@@ -63,8 +63,8 @@ pub(crate) enum Visit {
     Blocked,
     /// 状态码不是 200。
     Status(u16),
-    /// 浏览器仿真不能用。
-    NoBrowser(String),
+    /// 站点要用 `FlareSolverr` 打开，却没有配置。
+    NoSolver(String),
     /// 页面；`away` 为真说明途中被带到了别的地址，Cookie 没有带过去。空页面也在这里。
     Page { html: String, away: bool },
 }
@@ -108,7 +108,7 @@ impl Site {
         }
     }
 
-    /// 用浏览器打开页面；打不开时为空文本，浏览器不能用时是原因。
+    /// 用 `FlareSolverr` 打开页面；打不开时为空文本，没有配置时是原因。
     async fn render(&self, access: &SiteAccess, url: &str) -> Result<String, String> {
         let request = RenderRequest {
             url: url.to_owned(),
@@ -121,12 +121,12 @@ impl Site {
         page.map(Option::unwrap_or_default)
     }
 
-    /// 打开一个页面，按站点设置决定用不用浏览器。
+    /// 打开一个页面，按站点设置决定用不用 `FlareSolverr`。
     pub(crate) async fn visit(&self, access: &SiteAccess, url: &str) -> Visit {
         if self.render {
             return match self.render(access, url).await {
                 Ok(html) => Visit::Page { html, away: false },
-                Err(reason) => Visit::NoBrowser(reason),
+                Err(reason) => Visit::NoSolver(reason),
             };
         }
         let request = self.request(access, url, self.timeout.unwrap_or(PAGE_TIMEOUT));

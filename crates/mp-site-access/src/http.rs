@@ -85,6 +85,11 @@ impl SiteResponse {
     }
 }
 
+/// 响应可用（Python `requests.Response` 的真值：状态码小于 400）。
+pub(crate) fn usable(response: SiteResponse) -> Option<SiteResponse> {
+    (response.status < 400).then_some(response)
+}
+
 /// 没有拿到响应。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum HttpError {

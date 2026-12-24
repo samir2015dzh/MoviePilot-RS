@@ -121,9 +121,12 @@ fn interpret(
     )
 }
 
+/// 配方要求用 `FlareSolverr` 打开，却没有配置时的说明。
+const NEEDS_SOLVER: &str = "该站点的 RSS 页面只能用 FlareSolverr 打开，请在「设定 → 站点」填写 FlareSolverr 服务地址，或手工填写 RSS 地址";
+
 /// `RssHelper.get_rss_link`：按站点配方生成 RSS 链接。
 ///
-/// `render` 为真或配方要求时经浏览器端口打开；浏览器不可用时返回端口给出的说明。
+/// `render` 为真或配方要求时用 `FlareSolverr` 打开；没有配置时返回说明，不改用普通请求。
 ///
 /// # Errors
 ///
@@ -152,11 +155,11 @@ pub async fn site_link(
             proxy: options.proxy,
             timeout: options.timeout(60),
         };
-        access
-            .browser()
-            .render(request)
-            .await
-            .map_err(|e| hide(&e))?
+        let page = access.browser().render(request).await;
+        page.map_err(|reason| {
+            // 站点自己没有打开开关，关不掉，只能填地址或手工填写。
+            hide(if render { &reason } else { NEEDS_SOLVER })
+        })?
     } else {
         let mut request = options.request(access, &recipe.url);
         if recipe.get {

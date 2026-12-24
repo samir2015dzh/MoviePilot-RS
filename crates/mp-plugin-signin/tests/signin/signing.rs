@@ -4,6 +4,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use mp_runtime::event::EventType;
+use mp_site_access::flaresolverr::NOT_CONFIGURED;
 use serde_json::{Value, json};
 
 use crate::contract::{RENEW, perform, told, urls};
@@ -322,6 +323,39 @@ async fn api_only_signs_known_sites() {
         json!(true)
     );
     assert_eq!(world.sites.take_requests(), [json!(null); 0]);
+    world.finish().await;
+}
+
+/// 站点要用 `FlareSolverr` 打开却没有配置（#118）：通用签到与专用签到都说明原因，不改用普通请求。
+#[tokio::test(flavor = "multi_thread")]
+async fn sites_that_need_flaresolverr_say_so() {
+    let world = World::new("solver").await;
+    let mut scene = plain("浏览器仿真");
+    let missing = json!([{"error": NOT_CONFIGURED}]);
+    let web = scene["web"].as_object_mut().unwrap();
+    for host in ["a.example", "b.example", "c.example", "pt.btschool.club"] {
+        for page in ["", "/", "/attendance.php"] {
+            web.insert(format!("RENDER https://{host}{page}"), missing.clone());
+        }
+    }
+    world.seed(&scene).await;
+    let result = run(&world, &scene).await;
+    let text = &told(&result)[0];
+    for site in ["仿真站", "仿真登录", "仿真验证", "学校"] {
+        let line = text
+            .split('【')
+            .find(|line| line.starts_with(&format!("{site}】")));
+        let line = line.unwrap_or_else(|| panic!("{text}"));
+        assert!(
+            line.contains("签到失败") && line.contains(NOT_CONFIGURED),
+            "{line}"
+        );
+    }
+    let requests = result["requests"].as_array().unwrap();
+    assert!(
+        requests.iter().all(|request| request["method"] == "RENDER"),
+        "{result}"
+    );
     world.finish().await;
 }
 

@@ -1,13 +1,9 @@
 //! 天空：取验证码图片识别后提交。站点明确说验证码不对时才换一张图重来，最多提交三次；其他结果一律不再提交。
 
-use std::sync::Arc;
 use std::time::Duration;
 
-use mp_site_access::browser::captcha_port;
-use mp_site_access::http::{RedirectPolicy, open_get};
-use mp_site_access::{HttpError, SiteHttp, SiteRequest, SiteResponse};
-use mp_sitebridge::browser::{CaptchaPort, CaptchaRequest};
-use mp_torrent::transport::BoxFuture;
+use mp_site_access::SiteRequest;
+use mp_site_access::ocr::recognize;
 use serde_json::{Map, Value};
 use tokio::time::Instant;
 use tracing::{info, warn};
@@ -29,27 +25,12 @@ const FETCHES: usize = 4;
 /// 验证码的位数。
 const LENGTH: usize = 6;
 
-const BLOCKED: &str = "签到失败，站点被Cloudflare防护，请打开站点浏览器仿真";
+const BLOCKED: &str = "签到失败，站点被Cloudflare防护，请打开站点的「用 FlareSolverr 打开」";
 const NO_CODE: &str = "签到失败：未获取到验证码";
-
-/// 验证码图片要带 Cookie 取，跳转到别的主机时不能带过去；`captcha_port` 让客户端自己跟随跳转，这里改成逐跳跟随。
-struct Careful(Arc<dyn SiteHttp>);
-
-impl SiteHttp for Careful {
-    fn send(&self, request: SiteRequest) -> BoxFuture<'_, Result<SiteResponse, HttpError>> {
-        Box::pin(async move {
-            if request.post || request.cookie.is_none() {
-                return self.0.send(request).await;
-            }
-            let reply = open_get(&*self.0, request, RedirectPolicy::Page).await;
-            reply.ok_or(HttpError::NoResponse)
-        })
-    }
-}
 
 struct Hdsky<'a> {
     visitor: &'a Visitor<'a>,
-    captcha: CaptchaPort,
+    ocr_host: String,
     deadline: Instant,
     late: String,
 }
@@ -135,12 +116,14 @@ impl Hdsky<'_> {
                 break;
             }
             *used += 1;
-            let request = CaptchaRequest {
+            let request = SiteRequest {
                 url: format!("https://hdsky.me/image.php?action=regimage&imagehash={image}"),
-                cookie: self.visitor.site.cookie.clone(),
-                ua: self.visitor.site.ua.clone(),
+                cookie: Some(self.visitor.site.cookie.clone()),
+                ua: Some(self.visitor.site.ua.clone()),
+                ..SiteRequest::default()
             };
-            let text = (self.captcha)(request).await.unwrap_or_default();
+            let text = recognize(self.visitor.access.http(), &self.ocr_host, request).await;
+            let text = text.unwrap_or_default();
             if text.chars().count() == LENGTH {
                 return Some(text);
             }
@@ -234,10 +217,9 @@ pub(super) async fn sign(visitor: &Visitor<'_>) -> Outcome {
     if shows(&home, &["已签到"], false) {
         return Ok(ALREADY);
     }
-    let http = visitor.access.clone().into_deps().http;
     let signin = Hdsky {
         visitor,
-        captcha: captcha_port(Arc::new(Careful(http)), &visitor.host.ocr_host()),
+        ocr_host: visitor.host.ocr_host(),
         deadline,
         late: format!("签到失败，单站签到超时（超过 {budget} 秒）"),
     };

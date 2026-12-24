@@ -85,13 +85,23 @@ pub fn differences(ours: &Value, wanted: &Value, at: &str, found: &mut Vec<Strin
     }
 }
 
+/// 站点的开关现在叫「用 `FlareSolverr` 打开」（#118），原来叫浏览器仿真。
+fn renamed(value: &Value) -> Value {
+    let text = value.to_string();
+    let text = text.replace(
+        "请打开站点浏览器仿真",
+        "请打开站点的「用 FlareSolverr 打开」",
+    );
+    serde_json::from_str(&text).unwrap()
+}
+
 /// 原插件的结果换成本插件的写法：
 ///
 /// - 宿主只排标题与段落，字段与页脚分别放进第一段与最后一段；
 /// - 数据页的样式是自己写的，只核对结构、类名与文字；
 /// - 原插件发现 Cookie 失效时发事件，让“站点自动更新”去登录；这里不发，只在通知最后写明怎么办（#118）。
 fn expected(result: &Value) -> Value {
-    let mut result = result.clone();
+    let mut result = renamed(result);
     result["events"] = json!([]);
     if let Some(message) = result["shown"]["message"].as_str()
         && message.contains("Cookie已失效")

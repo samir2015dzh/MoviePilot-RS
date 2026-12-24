@@ -345,7 +345,7 @@ pub struct AppState {
     site_access: Arc<OnceLock<Arc<mp_site_access::SiteAccess>>>,
     /// 专站爬虫；全进程一份，爬虫内的令牌与结果缓存才能跨请求复用
     site_adapters: mp_site_access::AdapterRegistry,
-    /// 浏览器渲染（工单 #70 注入，未注入时不可用）
+    /// 用 `FlareSolverr` 打开页面（工单 #70 注入，未注入时说明没有配置）
     site_browser: PortSlot<dyn mp_site_access::SiteBrowser>,
     /// RSS 地址恢复与种子缓存的共用状态
     rss: mp_rss::RssRuntime,
@@ -705,12 +705,12 @@ impl AppState {
         ))
     }
 
-    /// 注入浏览器仿真（只生效一次）：站点连接测试、RSS 链接获取与签到渲染页面都用它。
-    pub fn set_browser_emulation(&self, browser: mp_site_access::EmulatedBrowser) {
-        self.site_browser.set(Arc::new(browser));
+    /// 注入 `FlareSolverr`（只生效一次）：站点连接测试、获取 RSS 链接与签到都用它打开页面。
+    pub fn set_site_browser(&self, browser: Arc<dyn mp_site_access::SiteBrowser>) {
+        self.site_browser.set(browser);
     }
 
-    /// 浏览器渲染端口；未注入时一律返回不可用。
+    /// 打开页面的端口；未注入时一律说明没有配置。
     #[must_use]
     pub fn site_browser(&self) -> Arc<dyn mp_site_access::SiteBrowser> {
         self.site_browser
