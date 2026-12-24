@@ -162,7 +162,7 @@ docker exec <容器> moviepilot database list
 | cron、curl | 保留 | 证书续期、下载 acme.sh、健康检查 |
 | PostgreSQL 客户端 16 与 18 | 保留，约 21 MB | 数据库备份与还原；主程序按服务端版本选用 |
 | Chromium 系统库、字体、Xvfb，CloakBrowser 与 Playwright | 去掉，原来约 500 MB | 没有内置浏览器（#118）；要用浏览器打开的站点交给外接的 FlareSolverr |
-| 站点资源包 | 保留，约 5 MB | 构建时按固定提交从 `jxxghp/MoviePilot-Resources` 下载，不进 git 仓；运行后由主程序更新。重建容器会回到镜像自带的版本，再自动更新 |
+| 站点资源包 | 保留，约 5 MB | 构建时按固定提交从 `jxxghp/MoviePilot-Resources` 下载，不进 git 仓；运行后每 6 小时检查一次，有新版在页面上提醒，确认后下载安装，不用重启。重建容器会回到镜像自带的版本，要再更新一次 |
 | ffmpeg、ffprobe、`libchromaprint-tools` | 去掉 | Rust 版没有用到：不提取音轨和指纹，通知里的语音转码也没有移植；以后移植时再装 |
 | jemalloc | 去掉 | 限制 glibc 的分配区（`MALLOC_ARENA_MAX`）就够了，对比见 [`p9-acceptance.md`](p9-acceptance.md)「连续运行」 |
 | git、gh、ripgrep、jq、nano、less、lsof、rsync、openssh-client、sshpass、netcat、iproute2、wget、procps、busybox | 去掉 | 给插件、AI 助手和人工排查用，主程序不调用 |
