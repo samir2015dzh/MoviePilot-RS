@@ -1,6 +1,7 @@
 //! 站点自动签到（工单 #105）：按 `main.rs` 的装配接到站点、站点表与通知。
 
 use super::*;
+use crate::acceptance::COOKIE as SITE_COOKIE;
 
 const PASSWORD: &str = "member-password-000000";
 
@@ -50,7 +51,7 @@ async fn signing_in() {
                 (SELECT value::text FROM systemconfig WHERE key = 'UserInstalledPlugins'), \
                 (SELECT concat(cookie, ua) FROM site WHERE id = 1))";
     let before = app.text(kept).await.unwrap();
-    for part in [PASSWORD, "login_guard", COOKIE] {
+    for part in [PASSWORD, "login_guard", SITE_COOKIE] {
         assert!(before.contains(part), "{before}");
     }
 
@@ -97,7 +98,7 @@ async fn signing_in() {
         .await
         .unwrap();
     for text in [sent, page, one.to_string(), data] {
-        for secret in [COOKIE, PASSWORD, "member-000000", "test-api-key"] {
+        for secret in ["cookie-000000", PASSWORD, "member-000000", "test-api-key"] {
             assert!(!text.contains(secret), "{text}");
         }
     }
