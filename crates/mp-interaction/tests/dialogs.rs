@@ -44,6 +44,28 @@ async fn play(case: &Value) -> Vec<Value> {
     outputs
 }
 
+/// 站点列表里没有“更新 Cookie”的按钮与说明（#118），其余与 Python 相同。
+fn without_login(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => items
+            .iter()
+            .filter(|item| {
+                let data = item["callback_data"].as_str().unwrap_or_default();
+                !(data.starts_with("sites:") && data.ends_with(":cookie"))
+            })
+            .map(without_login)
+            .collect(),
+        Value::Object(items) => items
+            .iter()
+            .map(|(key, value)| (key.clone(), without_login(value)))
+            .collect(),
+        Value::String(text) => {
+            json!(text.replace("`cookie <id> <username> <password> [2fa]`、", ""))
+        }
+        _ => value.clone(),
+    }
+}
+
 #[tokio::test]
 async fn dialogs_match_python() {
     let contract = contract("dialogs");
@@ -53,13 +75,14 @@ async fn dialogs_match_python() {
         let actual = play(case).await;
         for (step, actual) in case["steps"].as_array().unwrap().iter().zip(actual) {
             steps += 1;
+            let wanted = without_login(step);
             for key in ["output", "result"] {
-                if step.get(key) != actual.get(key) {
+                if wanted.get(key) != actual.get(key) {
                     failures.push(format!(
                         "{} {:?}\n  Python {}\n  Rust   {}",
                         case["name"],
                         step.get("text").or(step.get("callback")),
-                        step[key],
+                        wanted[key],
                         actual[key]
                     ));
                 }
@@ -179,7 +202,7 @@ async fn site_logins_are_not_recorded_or_searched() {
         &[
             text("/sites cookie 1 user hunter2"),
             json!({"callback": "sites:{id}:cookie"}),
-            text("1 user hunter2 123456"),
+            text("cookie 1 user hunter2 123456"),
             text("cookie x user hunter2"),
             text("退出"),
             text("cookie 1 user hunter2"),
@@ -188,16 +211,17 @@ async fn site_logins_are_not_recorded_or_searched() {
     .await;
     for (index, output) in outputs.iter().enumerate() {
         for item in output.as_array().unwrap() {
-            let executed = item["call"]["name"] == "cookie";
-            assert!(
-                executed || !item.to_string().contains("hunter2"),
-                "{index} {item}"
-            );
+            assert!(!item.to_string().contains("hunter2"), "{index} {item}");
+            assert!(item.get("call").is_none(), "{index} {item}");
         }
     }
-    assert_eq!(outputs[0][1]["call"]["password"], "hunter2");
-    assert_eq!(outputs[2][1]["call"]["code"], "123456");
-    assert_eq!(title(&outputs[5]), "站点交互已失效，请重新发送 /sites");
+    // 照旧写法发来的只得到说明；从前消息里留下的按钮只是重新显示列表。
+    let hint = "已不支持用账号密码更新 Cookie，请用 CookieCloud 同步，或在站点编辑里粘贴 Cookie";
+    for index in [0, 2, 3, 5] {
+        assert!(outputs[index].to_string().contains(hint), "{index}");
+    }
+    assert!(!outputs[1].to_string().contains("password"));
+    assert_eq!(title(&outputs[5]), hint);
     // 普通成员误发时也不会当作片名搜索。
     let member = json!({"status": "approved", "admin": false, "permissions": {"search": true}});
     let stage = Stage::new(&scene("Telegram", &member, &json!({})));

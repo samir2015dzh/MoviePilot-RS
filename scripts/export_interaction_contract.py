@@ -219,14 +219,12 @@ def list_scenes() -> list[dict[str, Any]]:
     return [
         *everywhere("站点", "/sites", *site_words, "退出", "n", sites=SITES),
         *everywhere("站点：翻页", "/sites", "p", "n", "n", "n", "p", sites=MANY_SITES), scene("站点：没有", "/sites", "n"),
-        scene("站点：按钮", "/sites", tap("sites:{id}:enable"), "2", tap("sites:{id}:disable"), "1 3", tap("sites:{id}:cookie"), tap("sites:{id}:refresh"), "1",
+        scene("站点：按钮", "/sites", tap("sites:{id}:enable"), "2", tap("sites:{id}:disable"), "1 3", tap("sites:{id}:refresh"), "1",
               tap("sites:{id}:enable"), tap("sites:{id}:page-next"), tap("sites:{id}:page-prev"), tap("sites:{id}:other"), tap("sites:{id}:close"),
               tap("sites:{id}:refresh"), sites=MANY_SITES),
         scene("站点：等待输入优先", "/sites", tap("sites:{id}:enable"), "禁用 1", tap("sites:{id}:enable"), "abc", "abc", tap("sites:{id}:enable"), "取消", "1", sites=SITES),
         scene("站点：带参数", "/sites 禁用 1", "/sites   启用   1  2", "/sites 刷新", "/sites 退出", "n", "/sites 随便", sites=SITES),
         scene("站点：编辑失败改为新消息", "/sites", tap("sites:{id}:refresh"), tap("sites:{id}:close"), sites=SITES, edit=False),
-        scene("站点：更新账号", "/sites", tap("sites:{id}:cookie"), "1 user pass", "cookie 2 user pass 123456", "更新cookie 3 user pass", "更新 Cookie 9 user pass", "cookie 1 user",
-              "cookie x user pass", "cookie 1 a b c d", sites=SITES, history=False),
         *everywhere("订阅列表", "/subscribes", *sub_words, "关闭", "n", subs=SUBS), *everywhere("订阅列表：翻页", "/subscribes", "n", "n", subs=MANY_SUBS),
         scene("订阅列表：没有", "/subscribes", "搜索 all"),
         scene("订阅列表：按钮", "/subscribes", tap("subscribes:{id}:search"), "全部", tap("subscribes:{id}:search"), "1", tap("subscribes:{id}:search"), "x",
@@ -473,10 +471,6 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
 
     site_repository = SimpleNamespace(list=lambda: list(sites.values()), get=sites.get, update=update_site)
 
-    def update_cookie(site_info: Any, username: str, password: str, two_step_code: Any = None) -> Any:
-        call("cookie", id=site_info.id, username=username, password=password, code=two_step_code)
-        return (False, "登录失败") if site_info.id == 2 else (True, "")  # noqa: PLR2004
-
     class Deleting:
         def execute(self, subscribe_id: int, actor: Any) -> bool:
             assert actor.is_superuser
@@ -497,7 +491,6 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
         call("search_subscribe", id=sid)
 
     subscribe_chain.search = search_subscribe
-    message_module.SiteChain.update_cookie = lambda self, **kwargs: update_cookie(**kwargs)  # noqa: ARG005
 
     def init_chain(self: Any, *_args: Any, **_kwargs: Any) -> None:
         self.eventmanager, self.messageoper = bus, SimpleNamespace(add=record)

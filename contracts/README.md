@@ -203,14 +203,14 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `api_docs/schema.json` | 请求体模型 `MediaInfo` 与 `TransferRegistrationAudit` 的校验结构，Rust 在运行时按它校验 | 同上 | 5e9c74d |
 | `message/units.json` | 消息通知（工单 #87）：真实的模板渲染 49 例（默认模板、自定义、坏模板与原始对象）、发送时段 23 组配置（跨午夜、坏数据）、按开关路由 224 例、通知开关 9 组、三个渠道的筛选与发送目标 94 例、Telegram 正文转换 17 例、网页实时消息 4 组；渠道客户端是记录器，时钟固定 | `export_message_contract.py` | 5e9c74d |
 | `message/api.json` | 消息历史、通知中心与渠道管理的 6 个接口（工单 #87）：一次性 PostgreSQL 上的 20 个场景、101 个请求（权限、分页、可见范围、清理时间的新旧格式、渠道配置的规整与校验、改名后登录缓存的迁移、管理动作的错误路径），逐请求记录响应、`ConfigChanged`、系统配置与登录缓存；联网的管理动作不在契约里，由 Rust 测试用本机替身验证 | 同上 | 5e9c74d |
-| `interaction/dialogs.json` | 聊天交互（工单 #88）：真实的消息链、媒体交互、`/sites` 与 `/subscribes`、整理交互和命令在四个渠道（Telegram、企业微信、微信 `ClawBot`、网页）上的 152 组对话、707 步（申请与关联码、权限、搜索订阅下载、按钮与翻页、会话过期与他人的会话、命令），逐步记录发出的消息、业务动作与事件；业务动作、授权与消息出口是记录器 | `export_interaction_contract.py` | 5e9c74d |
+| `interaction/dialogs.json` | 聊天交互（工单 #88）：真实的消息链、媒体交互、`/sites` 与 `/subscribes`、整理交互和命令在四个渠道（Telegram、企业微信、微信 `ClawBot`、网页）上的 151 组对话、697 步（申请与关联码、权限、搜索订阅下载、按钮与翻页、会话过期与他人的会话、命令），逐步记录发出的消息、业务动作与事件；业务动作、授权与消息出口是记录器 | `export_interaction_contract.py` | 5e9c74d |
 | `interaction/titles.json` | 片名判断 67 条、按钮回调数据解析 22 条、命令清单与渠道菜单；重启记录的位置与文件内容（十六进制），以及之后两次启动各自发出的通知 | 同上 | 5e9c74d |
 | `interaction/api.json` | `/message/`、`/message/web`、`/message/commands`、`/message/commands/run` 与 `/webhook/` 的 7 个接口、60 个请求（工单 #88）：企业微信回调地址校验、令牌与权限、网页消息的文本与图片、命令执行与校验错误、媒体服务器回调的表单与参数；消息链与回调链是记录器，记录交给它们的内容 | 同上 | 5e9c74d |
 | `user/schema.json` | 用户管理与渠道授权（工单 #86）：5 个请求体模型的 JSON Schema，渠道成员的能力清单、支持的渠道、需要能力的操作与公开操作 | `export_user_contract.py` | 5e9c74d |
 | `user/api.json` | 用户写接口 7 个与 `/authorization` 4 个（工单 #86）：一次性 PostgreSQL 上的 14 个场景、161 个请求与 115 次授权服务调用（权限、请求校验、最后一个超级管理员、头像、个人配置、申请、审批、关联码、渠道停用与账号变更的影响），逐步记录响应或错误、私发的消息与各数据表的变化；时钟固定，密码哈希与关联码不写入 | 同上 | 5e9c74d |
 | `mcp/keys_schema.json`、`keys.json` | 个人 MCP 密钥与 MCP 请求体（工单 #95）：请求体的 JSON Schema；一次性 PostgreSQL 上的 7 个场景、137 个请求（创建、查看、吊销、管理员审计、权限与校验错误），逐步记录响应与数据表变化；密钥、编号与时钟是固定的合成值 | `export_mcp_contract.py` | 5e9c74d |
-| `mcp/catalog.json`、`api_schema.json` | MCP 的操作目录与参数合同（工单 #95），编译进 `mp-mcp`：184 个业务操作的接口、级别、影响、恢复方式与确认要求，9 个工具，45 个服务动作；`api_schema.json` 的 `schema` 是 Python 由业务 OpenAPI 生成的输入合同原文。`mp-mcp` 按 `src/catalog.rs` 的名单去掉 17 个 | 同上 | 5e9c74d |
-| `mcp/core.json` | MCP 的策略与处理规则（工单 #95）：网页权限 193 例、参数校验 1067 例、按级别与权限裁剪的合同、确认令牌（固定密钥与时钟）、脱敏 2377 例、结果封装与截断 79 例 | 同上 | 5e9c74d |
+| `mcp/catalog.json`、`api_schema.json` | MCP 的操作目录与参数合同（工单 #95），编译进 `mp-mcp`：184 个业务操作的接口、级别、影响、恢复方式与确认要求，9 个工具，45 个服务动作；`api_schema.json` 的 `schema` 是 Python 由业务 OpenAPI 生成的输入合同原文。`mp-mcp` 按 `src/catalog.rs` 的名单去掉 18 个 | 同上 | 5e9c74d |
+| `mcp/core.json` | MCP 的策略与处理规则（工单 #95）：网页权限 192 例、参数校验 1061 例、按级别与权限裁剪的合同、确认令牌（固定密钥与时钟）、脱敏 2377 例、结果封装与截断 79 例 | 同上 | 5e9c74d |
 | `mcp/protocol.json` | MCP 协议（工单 #95）：真实的 `/mcp` 处理函数，35 组 725 个 JSON-RPC 请求（协议版本、批量与非法请求、目录、确认、限流、资料检索、资源、各主体的权限）和 6 个主体的 228 个 REST 请求；业务接口、资料服务与服务工具是记录器，长文本以 `{字符:次数}` 与摘要表示 | 同上 | 5e9c74d |
 | `mcp/database.json` | 数据库工具（工单 #95）：SQL 词法判断 63 例，一次性 PostgreSQL 上的 53 步执行（列类型、行数上限、写入、凭据表、错误）；Python 只把 `systemconfig` 当作凭据表，Rust 版的名单更长（工单 #114），拒绝说明的差异列在 `tests/database_contract.rs`，工具说明的改写列在 `src/catalog.rs` 的 `REWORDED` | 同上 | 5e9c74d |
 | `mcp/services.json` | 下载器与媒体服务器工具（工单 #95）：真实脚本 `mp-downloader.py`、`mp-mediaserver.py` 对本地模拟服务的 122 与 81 个用例，含请求与应答原文；只有合成的地址与凭据 | 同上 | 5e9c74d |
@@ -223,7 +223,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `episode_group/scenarios.json` | TMDB 剧集组刮削（工单 #103）：真实的 `EpisodeGroupMeta` 插件（jxxghp/MoviePilot-Plugins 234c794，3.2.5 版）与真实的 Emby 客户端接到有状态的模拟 Emby，79 个场景、93 步，逐步记录对 Emby 的请求与内容、下载的图片、分集条目、媒体目录里的文件、插件数据、通知、系统消息与接口应答 | `export_episode_group_contract.py` | 5e9c74d |
 | `episode_group/config.json` | 同一插件的登记信息、自带接口、13 组配置的解析结果、8 种旧数据的迁移、6 种数据的数据页、5 段去抖过程与配置表单 | 同上 | 5e9c74d |
 | `plugin_identifiers/scenarios.json` | 识别词同步两件插件（工单 #101）：Python 真实的插件运行时加载原 `RemoteIdentifiers` 2.4.1 与 `USyncIdentifiers` 1.0.0，31 个场景、100 步（定时更新、立即运行、下载失败、订阅事件、改配置，以及 15 个原插件会出错的场景），逐步记录全局识别词、插件数据、配置与收到的请求；另有登记信息与表单 | `export_plugin_identifiers_contract.py` | 5e9c74d |
-| `signin/scenarios.json` | 站点自动签到与站点自动更新（工单 #105）：Python 真实的插件运行时加载官方 `AutoSignIn` 3.0.20 与 `SiteRefresh` 1.2（jxxghp/MoviePilot-Plugins 234c794），91 个场景、140 步（通用签到、六个专用签到、登录组、API 检测、浏览器仿真、历史接续、重试、时段、命令、接口、删除站点、自动登录），另有页面判断、失败归类与周期写法的样例；`old` 是所有者现用的 `AutoSignIn` 2.6.1（thsrite/MoviePilot-Plugins becff73）：它留下的配置、当天历史与按日明细，以及它读回 3.0.20 写下的配置与数据 |
+| `signin/scenarios.json` | 站点自动签到（工单 #105）：Python 真实的插件运行时加载官方 `AutoSignIn` 3.0.20（jxxghp/MoviePilot-Plugins 234c794），80 个场景、124 步（通用签到、六个专用签到、登录组、API 检测、浏览器仿真、历史接续、重试、时段、命令、接口、删除站点）。站点自动更新（`SiteRefresh`）已去掉（#118），它的 11 个场景随之删除，其余没有改动，另有页面判断、失败归类与周期写法的样例；`old` 是所有者现用的 `AutoSignIn` 2.6.1（thsrite/MoviePilot-Plugins becff73）：它留下的配置、当天历史与按日明细，以及它读回 3.0.20 写下的配置与数据 |
 | `site_statistic/scenarios.json` | 站点数据统计（工单 #104）：Python 真实的插件运行时加载原 `SiteStatistic` 1.9.7（jxxghp/MoviePilot-Plugins 234c794），读一次性 PostgreSQL 里的 `siteuserdata`，30 个场景、149 步（零值、缺项、停用与删除的站点、跨零点、只有一天、往前找读数、疑似舍入的 PB 读数、单位边界、重复事件、旧配置、单站刷新接口，以及 6 个原插件结果不对的场景），逐步记录数据页、仪表盘、通知、接口应答、插件数据与配置；另有登记信息与表单 | `export_site_statistic_contract.py` | 5e9c74d |
 | `subscribe_group/scenarios.json` | 订阅规则自动填充（工单 #100）：真实的 `SubscribeGroup` 插件（thsrite/MoviePilot-Plugins becff73，3.0.0 版）在一次性 PostgreSQL 上的 49 个场景、54 步，逐步记录事件之后的订阅字段、操作历史、已处理标记与识别调用；下载事件的识别信息由真实 `MetaInfo` 得出 | `export_subscribe_group_contract.py` | 5e9c74d |
 | `subscribe_group/config.json` | 同一插件的登记信息、13 组配置的解析结果与清理开关、55 段识别文字到规则的换算、4 种历史的数据页与配置表单 | 同上 | 5e9c74d |
@@ -375,7 +375,8 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **聊天交互**（`interaction/`）：不需要数据库，时钟固定。随机的会话编号换成 `<id>`，步骤里的 `{id}` 是最近一次输出里的编号；业务动作（搜索、下载、订阅、
   站点、整理）与授权按契约内 `world` 应答并记录。`api.json` 只比对接口行为：`calls` 里的 `process`、`web`、`webhook` 是交给两条链的内容，Rust 的
   网页消息由 `routes/message.rs` 的单元测试比对，重启记录由 `restart_notice.rs` 的单元测试逐字节比对，Emby 回调由 `crates/mp-api/tests/interaction_http.rs` 用本机替身验证；损坏的 multipart 表单
-  Python 为 500，Rust 为 400。Rust 回放在 `crates/mp-interaction/tests/dialogs.rs` 与 `crates/mp-api/tests/interaction_http.rs`；有意的差异见
+  Python 为 500，Rust 为 400。Rust 回放在 `crates/mp-interaction/tests/dialogs.rs` 与 `crates/mp-api/tests/interaction_http.rs`；站点列表里“更新 Cookie”的按钮、说明与登录步骤已去掉（#118），
+  回放时由 `without_login` 从期望里去掉按钮与说明；其余有意的差异见
   `crates/mp-interaction/src/lib.rs`，由各自的测试断言。渠道的验签、去重、停止与重载在 `crates/mp-message/tests/receive.rs`。
 - **订阅仓储与规则**（`subscribe/`）：`repository.json` 与 `api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上生成，墙上时钟固定为
   `2026-12-10T08:00:00Z`（`Asia/Shanghai` 16:00；本地时刻列回放时换成本进程时区的写法）。随机标识（32 位十六进制）按场景结束时在四张表中首次
@@ -449,10 +450,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   远程文件由本机的替身代理应答，地址都是合成的；“3 秒后运行一次”在配置保存后立即执行，重试的等待只记秒数（`waits`）。每个场景写明开始时的识别词、配置、数据、订阅与
   远程文件，每一步记录全局识别词、插件数据、已保存的配置与收到的请求。名字里带“修正”的场景里，原插件会误删、误改手写内容或写入不是识别词的东西，Rust 的结果不同，
   逐条写在 `crates/mp-plugin-identifiers/tests/identifiers/contract.rs` 的 `corrected`、`corrected_data` 与 `requests` 里（后者另有一处：令牌不发给 GitHub 以外的地址），其余必须一致。
-- **站点自动签到与自动更新**（`signin/`）：需要一次性 PostgreSQL 与两个插件仓的本地副本，不访问外网。HTTP、浏览器、验证码识别与登录都是替身，页面是自己合成的；时刻与随机数由场景给出
+- **站点自动签到**（`signin/`）：需要一次性 PostgreSQL 与两个插件仓的本地副本，不访问外网。HTTP、浏览器与验证码识别都是替身，页面是自己合成的；时刻与随机数由场景给出
   （`now`、`random`）。`web` 的键是方法与地址，值依次给出，最后一个一直沿用；请求记下方法、地址、Cookie、UA、来源页、超时与表单，验证码图片与识别合记为 `CAPTCHA`。依次用三个进程：真实的 2.6.1
   跑出所有者的库，3.0.20 接着它跑，2.6.1 再读 3.0.20 写下的。数据页的样式文字不记。名字里带“修正”的场景里原插件的结果不对，Rust 的结果逐条写在
-  `crates/mp-plugin-signin/tests/signin/contract.rs` 的 `check` 里；其余必须一致，只有通知的字段与页脚按宿主的排版换算（`expected`），自动登录多出的复核请求在 `login.rs` 里核对。
+  `crates/mp-plugin-signin/tests/signin/contract.rs` 的 `check` 里；其余必须一致，只有通知的字段与页脚按宿主的排版换算（`expected`）。
+  原插件发现 Cookie 失效时发事件让 `SiteRefresh` 去登录，本版本不发，改在通知最后写明用 CookieCloud 同步或手动更新，也由 `expected` 换算。
 - **站点数据统计**（`site_statistic/`）：需要一次性 PostgreSQL 与插件仓的本地副本，不访问外网。插件源码由真实的插件运行时加载，不放进本仓；来源提交写在 `meta.plugin`。
   插件看到的当前时刻是场景里写明的钟面时间（`now` 与 `clock` 步骤），与导出的日期无关；`refreshable` 是单站刷新的结果，空值表示没有取到数据；“3 秒后运行一次”在配置保存后立即执行，
   只记全部刷新的次数（`refreshed`）。“各种情形”三个场景的读数由固定种子生成。接口步骤的 `user` 表示密钥放在哪里：地址里、请求头里、两处都放、写错或不放。
@@ -1051,7 +1053,7 @@ TMDB 剧集组刮削（工单 #103，同上；另需插件仓 jxxghp/MoviePilot-
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
-站点自动签到与自动更新（工单 #105，同上，另需两个插件仓的本地副本，只读）：
+站点自动签到（工单 #105，同上，另需两个插件仓的本地副本，只读）：
 
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_signin_contract.py \

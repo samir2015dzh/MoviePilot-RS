@@ -9,9 +9,11 @@ use std::sync::LazyLock;
 
 use serde_json::{Map, Value};
 
-/// 已裁定不移植的操作：插件市场（安装、卸载、来源、版本、评分、统计、多实例清理与默认目标）与 GitHub 版本列表。
-pub const REMOVED: [&str; 17] = [
+/// 已裁定不移植的操作：插件市场（安装、卸载、来源、版本、评分、统计、多实例清理与默认目标）、GitHub 版本列表，以及用账号密码
+/// 登录站点取 Cookie（#118；直接保存 Cookie 的 `site.cookie.set` 照旧）。
+pub const REMOVED: [&str; 18] = [
     "system.versions",
+    "site.cookie.update",
     "plugin.market",
     "plugin.market.sync_wiki",
     "plugin.install",

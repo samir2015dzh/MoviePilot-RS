@@ -27,7 +27,7 @@ use mp_interaction::list::ListInteraction;
 use mp_interaction::media::{
     DownloadDir, DownloadRequest, Found, MediaActions, MediaInteraction, SubscribeRequest,
 };
-use mp_interaction::site::{LoginResult, SiteActions, SiteItem, SiteLogin, Sites};
+use mp_interaction::site::{SiteActions, SiteItem, Sites};
 use mp_interaction::subscribe::{SubscribeActions, SubscribeItem, Subscribes};
 use mp_interaction::transfer::{RedoIdentity, TransferActions, TransferInteraction};
 use mp_message::MessageService;
@@ -38,7 +38,6 @@ use mp_runtime::clock::Clock;
 use mp_runtime::event::{BoxFuture, EventBus};
 use mp_search::MediaSearchPlan;
 use mp_site::repository::{self, SiteMutation};
-use mp_sitebridge::browser::BrowserCredentials;
 use mp_subscribe::SubscriptionActor;
 use mp_subscribe::create::AddRequest;
 use mp_subscribe::repository::SubscriptionFilter;
@@ -55,7 +54,6 @@ use crate::response::ApiError;
 use crate::restart_notice;
 use crate::routes::download::{classified_directories, save_location};
 use crate::routes::download_submit::tmdb_recognize_source;
-use crate::routes::site::save_login;
 use crate::routes::system::frontend_version;
 use crate::routes::transfer_ai_queue::ai_queue_service;
 use crate::subscribe_ports::ApiBatchHooks;
@@ -412,33 +410,6 @@ impl SiteActions for ApiActions {
                 .map_err(|error| failure(&error))?;
             tx.commit().await.map_err(|error| failure(&error))?;
             Ok(Some(site.name))
-        })
-    }
-
-    fn update_cookie(
-        &self,
-        id: i64,
-        login: SiteLogin,
-    ) -> BoxFuture<'_, Outcome<Option<LoginResult>>> {
-        Box::pin(async move {
-            let mut conn = self.connection().await?;
-            let site = repository::get(&mut conn, id).await;
-            let Some(site) = site.map_err(|error| failure(&error))? else {
-                return Ok(None);
-            };
-            drop(conn);
-            let name = site.name.clone();
-            let credentials = BrowserCredentials {
-                username: login.username,
-                password: login.password,
-                two_step_code: login.two_step_code,
-            };
-            let update = save_login(&self.state, site, credentials, false).await;
-            let update = update.map_err(api_failure)?;
-            Ok(Some(LoginResult {
-                name,
-                error: (!update.success).then_some(update.message),
-            }))
         })
     }
 }

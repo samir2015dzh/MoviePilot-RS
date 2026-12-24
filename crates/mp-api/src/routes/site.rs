@@ -8,7 +8,6 @@
 //! | `GET /site/{site_id}` | 管理用户 | 站点详情 |
 //! | `DELETE /site/{site_id}` | 管理用户 | 删除站点 |
 //! | `POST /site/priorities` | 管理用户 | 批量更新优先级 |
-//! | `GET\|POST /site/cookie/{site_id}` | 管理用户 | 用账号密码仿真登录，更新 Cookie 与 User-Agent（#70） |
 //! | `POST /site/cookie/{site_id}/set` | 管理用户 | 直接保存 Cookie 与 User-Agent |
 //! | `GET /site/mapping` | 超级用户 | 域名到站点名的映射 |
 //! | `GET /site/statistic` | 令牌 | 站点访问统计（兼容分页） |
@@ -60,7 +59,6 @@ use crate::response::{
 use crate::routes::history::content_type;
 use crate::routes::system::system_config;
 use mp_resource::auth::normalize_site_auth_params;
-use mp_sitebridge::browser::BrowserCredentials;
 
 const PLAIN: CollectionMode = CollectionMode::Plain {
     page: None,
@@ -76,11 +74,6 @@ const RESOURCE_MODE: CollectionMode = CollectionMode::Plain {
 /// 登记的路由。
 #[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
-    const COOKIE: &[Param] = &[
-        Param::required_str("username"),
-        Param::required_str("password"),
-        Param::str("code"),
-    ];
     const USERDATA: &[Param] = &[
         Param::str("workdate"),
         Param::PAGE,
@@ -141,20 +134,6 @@ pub fn routes() -> Vec<Route> {
             manage,
             &[],
             post(update_priorities),
-        ),
-        route(
-            Method::GET,
-            "/site/cookie/{site_id}",
-            manage,
-            COOKIE,
-            get(update_cookie),
-        ),
-        route(
-            Method::POST,
-            "/site/cookie/{site_id}",
-            manage,
-            &[],
-            post(update_cookie_by_body),
         ),
         route(
             Method::POST,
@@ -1113,126 +1092,6 @@ async fn update_site(
     Ok(outcome_response(&outcome))
 }
 
-/// 登录站点并保存 Cookie。放进独立任务：浏览器登录可能要几分钟，客户端提前断开时仍完成保存（同 Python）。
-async fn login_and_save(
-    state: &AppState,
-    site_id: i64,
-    credentials: BrowserCredentials,
-) -> Result<Response, ApiError> {
-    let site = site_by_id(state, site_id).await.map_err(|error| {
-        if error.status == StatusCode::NOT_FOUND {
-            ApiError::new(StatusCode::NOT_FOUND, format!("站点 {site_id} 不存在！"))
-        } else {
-            error
-        }
-    })?;
-    let outcome = save_login(state, site, credentials, false).await?;
-    Ok(response::reply(
-        outcome.success,
-        &outcome.message,
-        Value::Null,
-    ))
-}
-
-/// 去掉文字里的账号；太短的值不替换，免得把普通文字换掉。
-fn without<'a>(text: &str, typed: impl Iterator<Item = &'a String>) -> String {
-    typed
-        .filter(|value| value.chars().count() >= 3)
-        .fold(text.to_owned(), |text, value| {
-            text.replace(value.as_str(), "[已隐藏]")
-        })
-}
-
-/// 用账号登录一个站点并保存 Cookie，成功后补全 RSS 链接。`same_host` 见 [`mp_site_access::LoginRequest::same_host`]。
-pub(crate) async fn save_login(
-    state: &AppState,
-    site: SiteRecord,
-    credentials: BrowserCredentials,
-    same_host: bool,
-) -> Result<mp_site_access::cookie::CookieUpdate, ApiError> {
-    let service = state.auth()?;
-    let login = state.site_login();
-    let state = state.clone();
-    // 站点给出的失败原因里可能带着刚填写的账号，不能写进日志。
-    let typed = [
-        Some(credentials.username.clone()),
-        Some(credentials.password.clone()),
-        credentials.two_step_code.clone(),
-    ];
-    tokio::spawn(async move {
-        let outcome = mp_site_access::cookie::update_cookie(
-            service.pool(),
-            login.as_ref(),
-            &site,
-            credentials,
-            same_host,
-        )
-        .await;
-        match &outcome {
-            Ok(update) if update.success => {
-                tracing::info!("站点【{}】Cookie&UA更新成功", site.name);
-            }
-            Ok(update) => {
-                let reason = without(&update.message, typed.iter().flatten());
-                tracing::error!("站点【{}】Cookie&UA更新失败：{reason}", site.name);
-            }
-            Err(_) => {}
-        }
-        // 新 Cookie 保存后补全缺失的 RSS 链接（Python `ensure_site_rss`），失败只写日志。
-        if let Ok(Some(domain)) = outcome.as_ref().map(|update| update.rss_domain.as_deref()) {
-            let access = state.site_access(&service);
-            state.rss().recovery.ensure(&access, domain, None).await;
-        }
-        outcome
-    })
-    .await
-    .map_err(|e| ApiError::internal(&e))?
-    .map_err(|e| site_error(&e))
-}
-
-/// `GET /site/cookie/{site_id}`：账号密码放在查询参数。
-async fn update_cookie(
-    State(state): State<AppState>,
-    Path(site_id): Path<String>,
-    ctx: Ctx,
-) -> Result<Response, ApiError> {
-    let text = |name: &str| ctx.query.str(name).map(str::to_owned);
-    let credentials = BrowserCredentials {
-        username: text("username").unwrap_or_default(),
-        password: text("password").unwrap_or_default(),
-        two_step_code: text("code"),
-    };
-    login_and_save(&state, path_site_id(&site_id)?, credentials).await
-}
-
-/// `POST /site/cookie/{site_id}`：账号密码放在请求体。
-async fn update_cookie_by_body(
-    State(state): State<AppState>,
-    Path(site_id): Path<String>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Result<Response, ApiError> {
-    let site_id = path_site_id(&site_id)?;
-    let mut fields = Fields::parse_json_body(&body, content_type(&headers));
-    let username = fields.required_str("username");
-    let password = fields.required_str("password");
-    let code = if fields.body_ok() {
-        fields.optional_str("code")
-    } else {
-        Some(None)
-    };
-    fields.finish()?;
-    let (Some(username), Some(password), Some(two_step_code)) = (username, password, code) else {
-        return Err(ApiError::internal(&"请求体解析失败"));
-    };
-    let credentials = BrowserCredentials {
-        username,
-        password,
-        two_step_code,
-    };
-    login_and_save(&state, site_id, credentials).await
-}
-
 /// `POST /site/cookie/{site_id}/set`：直接保存 Cookie 与 User-Agent。
 async fn set_cookie(
     State(state): State<AppState>,
@@ -1597,19 +1456,6 @@ async fn reset_sites(State(state): State<AppState>) -> Result<Response, ApiError
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn typed_accounts_stay_out_of_reasons() {
-        let typed = ["member-a", "pw-secret", "ab"].map(str::to_owned);
-        let clean = |text: &str| without(text, typed.iter());
-        assert_eq!(
-            clean("用户 member-a 的密码 pw-secret 不对"),
-            "用户 [已隐藏] 的密码 [已隐藏] 不对"
-        );
-        // 两个字的用户名不替换，免得把普通文字换掉。
-        assert_eq!(clean("Cannot open tab"), "Cannot open tab");
-        assert_eq!(clean("网络连接失败"), "网络连接失败");
-    }
 
     #[test]
     fn rss_site_ids() {

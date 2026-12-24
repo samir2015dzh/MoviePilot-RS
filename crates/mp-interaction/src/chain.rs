@@ -359,9 +359,8 @@ impl MessageChain {
             return Ok(());
         }
         let commands = &self.parts.commands;
-        let login = commands.sites().awaiting(context).await == Some("cookie");
         let open = commands.sites().store().current(context).is_some();
-        let hidden = site::redacted(text, open).or_else(|| login.then(site::masked_input));
+        let hidden = site::redacted(text, open);
         let recorded = hidden.as_deref().unwrap_or(text);
         self.parts.gateway.record(context, recorded).await;
         let typing = self.parts.gateway.processing(context);
@@ -378,7 +377,7 @@ impl MessageChain {
         }
         if hidden.is_some() {
             // 没有站点会话时，账号密码不能当作片名搜索，也不能随事件发出。
-            self.say(context, "站点交互已失效，请重新发送 /sites").await;
+            self.say(context, site::NO_LOGIN).await;
             return Ok(());
         }
         if !self.parts.media.text(context, text, limited).await? {
