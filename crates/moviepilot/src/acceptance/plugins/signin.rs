@@ -74,6 +74,9 @@ async fn signing_in() {
     let saved = app.plugin("PUT", "AutoSignIn", &token, &again).await;
     assert_eq!(saved["success"], true, "{saved}");
     app.wait("签到失败", &signed(false)).await;
+    // 先存记录、后发通知，等通知入库。
+    let told = "SELECT EXISTS (SELECT 1 FROM message WHERE text LIKE '%Cookie已失效%')";
+    app.wait("失效通知", told).await;
     assert!(app.bus.drain(Some(PATIENCE), false).await);
     assert!(app.state.messages().unwrap().settle(PATIENCE).await);
     assert_eq!(app.text(kept).await.unwrap(), before);
