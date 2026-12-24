@@ -130,7 +130,7 @@ impl MediaServerItemStore {
         Ok(false)
     }
 
-    /// 删除指定服务器本轮没有更新的条目，返回数量。
+    /// 删除指定服务器本轮没有更新的条目，返回数量；官方版同步的音乐条目不删。
     ///
     /// # Errors
     ///
@@ -138,7 +138,8 @@ impl MediaServerItemStore {
     pub async fn delete_stale(&self, server: &str, sync_time: &str) -> Result<u64, sqlx::Error> {
         sqlx::query(
             "DELETE FROM mediaserveritem \
-             WHERE server = $1 AND (lst_mod_date IS NULL OR lst_mod_date <> $2)",
+             WHERE server = $1 AND (lst_mod_date IS NULL OR lst_mod_date <> $2) \
+             AND item_type IS DISTINCT FROM '音乐'",
         )
         .bind(server)
         .bind(sync_time)

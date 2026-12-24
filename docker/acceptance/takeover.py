@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""镜像直接接管 Python 版的库：真实迁移建库并写入数据与没做完的队列 → 切换前检查 → 启动 → 队列做完 → Python 版读回。
+"""镜像直接接管官方版的库：真实迁移建库并写入数据与没做完的队列 → 切换前检查 → 启动 → 队列做完 → 官方版读回。
 
-    python3 docker/acceptance/takeover.py <镜像> <Python 仓> [--keep] [--trace]
+    python3 docker/acceptance/takeover.py <镜像> <官方版镜像> [--keep] [--trace]
 
-Python 仓只读，用它的 `.venv/bin/python`。
+官方版镜像要带固定的版本号（如 `jxxghp/moviepilot-v3:3.3.9`），只用它里面的代码，不启动它的服务。
 """
 
 import json
 import os
-import subprocess
 import sys
 
 sys.dont_write_bytecode = True
@@ -20,18 +19,16 @@ from stack import DB_PASSWORD, GID, HERE, UID, Failed, Report, Stack, docker, ma
 EPISODE = "library/电视剧/长夜列车 (2023)/Season 1/长夜列车 - S01E01 - 第 1 集.mkv"
 
 
-def python(stack, repository, command, *args):
-    """在本机直接运行 Python 版代码，连一次性库。"""
-    config = stack.work / "python"
-    config.mkdir(exist_ok=True)
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(config), "PYTHONPATH": repository, "PYTHONDONTWRITEBYTECODE": "1", "CONFIG_DIR": str(config),
-           "DB_TYPE": "postgresql", "DB_POSTGRESQL_HOST": stack._ip(f"{stack.name}-pg"), "DB_POSTGRESQL_PORT": "5432",
-           "DB_POSTGRESQL_DATABASE": stack.database, "DB_POSTGRESQL_USERNAME": "moviepilot", "DB_POSTGRESQL_PASSWORD": DB_PASSWORD,
-           "TZ": "Asia/Shanghai"}
-    result = subprocess.run([f"{repository}/.venv/bin/python", HERE / "python_library.py", command, *map(str, args)], env=env, cwd=config,
-                            capture_output=True, text=True)
+def python(stack, official, command, *args):
+    """用官方版镜像里的代码连一次性库；容器在验收的隔离网络里，用完即删。"""
+    env = {"PYTHONPATH": "/app", "PYTHONDONTWRITEBYTECODE": "1", "CONFIG_DIR": "/tmp/config", "HOME": "/tmp", "DB_TYPE": "postgresql",
+           "DB_POSTGRESQL_HOST": "postgres", "DB_POSTGRESQL_PORT": "5432", "DB_POSTGRESQL_DATABASE": stack.database,
+           "DB_POSTGRESQL_USERNAME": "moviepilot", "DB_POSTGRESQL_PASSWORD": DB_PASSWORD, "TZ": "Asia/Shanghai"}
+    result = docker("run", "--rm", "--network", stack.name, *(part for key, value in env.items() for part in ("-e", f"{key}={value}")),
+                    "-v", f"{HERE}:/acceptance:ro", "-v", f"{stack.media}:/media:ro", "--entrypoint", "/opt/venv/bin/python3", official,
+                    "/acceptance/python_library.py", command, *args, check=False)
     if result.returncode:
-        raise Failed(f"Python 版 {command} 失败：{(result.stdout + result.stderr)[-1500:]}")
+        raise Failed(f"官方版 {command} 失败：{(result.stdout + result.stderr)[-1500:]}")
     return json.loads(result.stdout.strip().splitlines()[-1])
 
 
@@ -41,8 +38,8 @@ def precheck(stack):
     return result.returncode, json.loads(result.stdout)
 
 
-def prepare(stack, report, repository):
-    report.section("Python 版的库")
+def prepare(stack, report, official):
+    report.section("官方版的库")
     film = stack.media / "downloads/movie/Distant.Lights.2022.1080p.BluRay.x264-GRP2.mkv"
     source = stack.media / f"downloads/tv/{flow.FIRST}.mkv"
     for path, size in ((film, 2 << 20), (source, 3 << 20)):
@@ -52,7 +49,7 @@ def prepare(stack, report, repository):
     os.link(source, stack.media / EPISODE)
     for path in (stack.media, *stack.media.rglob("*")):
         os.chown(path, UID, GID)
-    python(stack, repository, "build", film)
+    python(stack, official, "build", "/media/" + str(film.relative_to(stack.media)))
     (stack.config / "app.env").write_text("TMDB_API_KEY='" + "0" * 32 + "'\nSUPERUSER='acceptance'\nAPI_TOKEN='acceptance-api-key-0123456789'\n"
                                           "SUBSCRIBE_SEARCH=true\nREMOVED_SETTING='x'\n")
     report.note(f"队列：{stack.sql('SELECT topic, status FROM outboxmessage')} 搜索 {stack.sql('SELECT state FROM subscriptionsearchtask')} "
@@ -60,8 +57,8 @@ def prepare(stack, report, repository):
     flow.publish(stack, flow.SECOND, f"{flow.SHOW} 第2集", size=2 << 20)
 
 
-def run(stack, report, repository):
-    prepare(stack, report, repository)
+def run(stack, report, official):
+    prepare(stack, report, official)
     before = lifecycle.counts(stack)
     report.section("切换前检查")
     code, found = precheck(stack)
@@ -86,8 +83,10 @@ def run(stack, report, repository):
     report.equal("过滤规则组", ["日常"], [item["name"] for item in rules])
 
     report.section("做完旧库里的队列")
-    quiet = "SELECT count(*) FROM {} WHERE {}"
-    stack.wait("后台消息投递完", lambda: stack.value(quiet.format("outboxmessage", "status <> 'completed'")) == "0", 120)
+    # 官方版的订阅统计上报，Rust 版不做，也不改动没发完的
+    unsent = "SELECT count(*) FROM outboxmessage WHERE status <> 'completed' AND topic NOT LIKE '%.report'"
+    reports = "SELECT count(*) FROM outboxmessage WHERE status = 'pending' AND topic LIKE '%.report'"
+    stack.wait("后台消息投递完", lambda: stack.value(unsent) == "0", 120)
     notices = [row for row in stack.stand("state")["sent"] if "来自旧库" in row["text"]]
     report.equal("新增订阅的通知只发一次", 1, len(notices))
     movie = "电影/远山灯火 (2022)/远山灯火 (2022) - 1080p.mkv"
@@ -99,24 +98,26 @@ def run(stack, report, repository):
     report.check("只下载缺的第 2 集", len(names) == 1 and flow.SECOND in names[0], names)
     flow.finish_and_transfer(stack, 57, "第 2 集入库")
     stack.wait("订阅完成", lambda: stack.value("SELECT count(*) FROM subscribe") == "0", 60)
-    stack.wait("后台消息投递完", lambda: stack.value(quiet.format("outboxmessage", "status <> 'completed'")) == "0", 120)
+    stack.wait("后台消息投递完", lambda: stack.value(unsent) == "0", 120)
     after = lifecycle.counts(stack)
     report.note(f"行数变化：{ {key: (before[key], after[key]) for key in before if before[key] != after[key]} }")
     report.equal("旧插件的数据没有动", {"旧插件": [1, 2, 3]}, json.loads(stack.value("SELECT value FROM plugindata WHERE plugin_id = 'RemovedPlugin'")))
 
-    report.section("Python 版读回")
+    report.equal("没发完的统计上报原样留着", "1", stack.value(reports))
+
+    report.section("官方版读回")
     code, seconds = stack.stop()
     report.equal("停止时正常退出", "0", code)
     report.note(f"停止用时 {seconds} 秒")
     report.check("停止后没有占着的租约", stack.value("SELECT count(*) FROM transferpending WHERE lease_token IS NOT NULL") == "0")
-    back = python(stack, repository, "read")
+    back = python(stack, official, "read")
     report.check("版本核对与迁移都通过，口令还能校验", back["password"])
-    report.equal("Python 版读到的行数与数据库一致", {key: int(value) for key, value in lifecycle.counts(stack).items()},
+    report.equal("官方版读到的行数与数据库一致", {key: int(value) for key, value in lifecycle.counts(stack).items()},
                  {key: back["counts"][key] for key in lifecycle.TABLES})
     report.check("读到 Rust 版写的整理历史", {flow.MOVIE, flow.SHOW} <= {row[0] for row in back["history"]}, back["history"])
     report.equal("订阅已完成", [], back["subscriptions"])
-    report.check("后台消息都已完成", all(status == "completed" for _, status in back["outbox"]), back["outbox"])
-    report.note(f"Python 版逐行读过的表：{ {key: value for key, value in back['counts'].items() if value} }")
+    report.check("后台消息都已完成", all(status == "completed" for topic, status in back["outbox"] if not topic.endswith(".report")), back["outbox"])
+    report.note(f"官方版逐行读过的表：{ {key: value for key, value in back['counts'].items() if value} }")
 
 
 def main():

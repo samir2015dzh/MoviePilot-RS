@@ -136,13 +136,15 @@ SIGTERM 与 SIGINT 走同一套停机流程，正常停止时退出码为 0。�
 
 | 库的状态 | 处理 |
 |---|---|
-| 空库 | 全新安装：执行 `0001_baseline`，写 `alembic_version` = 基线 revision，写入与 Python 版全新安装相同的初始数据（`crates/mp-db/sql/fresh_install_seed.sql`） |
-| `alembic_version` = 基线 revision（`contracts/schema/baseline.revision`），sqlx 未登记 | 只登记 `0001_baseline`，不执行 SQL |
+| 空库 | 全新安装：执行全部迁移，写 `alembic_version` = 基线 revision，写入与官方版全新安装对应的初始数据（`crates/mp-db/sql/fresh_install_seed.sql`） |
+| `alembic_version` = 基线 revision（`contracts/schema/baseline.revision`），sqlx 未登记 | 只登记 `0001_baseline`，不执行它的 SQL；再执行之后的迁移 |
 | sqlx 已登记 | 执行之后的迁移，并要求 `alembic_version` 仍为基线 revision |
-| 其他 revision、多条版本记录、有业务表却没有版本记录 | 拒绝启动，提示先用 Python 版升级到基线 revision |
+| 其他 revision、多条版本记录、有业务表却没有版本记录 | 拒绝启动，说明版本相差多少、该怎么办 |
 
-`alembic_version` 一直保留，Python 版仍可在同一个库上启动（可回退切换）。`crates/mp-db/migrations/0001_baseline.sql`
-必须与 `contracts/schema/baseline.sql` 逐字节一致（编译期校验）；基线一经发布不能再改，否则已接管的库校验和不符、拒绝启动。
+基线是官方版 v3.3.7–v3.3.9 的数据库结构（`f3a7c1d9e2b4`，工单 #120）。官方版以后的发布可能再改结构，那时要重新核对并更换基线，在此之前拒绝接管。
+`0002_rust_additions` 补上官方版没有、Rust 版自己要用的 `transferaiqueue` 表和 `mcpapikey.operations` 列。接管之后的迁移**只允许新增**表、索引和可空（或有默认值）的列，
+不改动官方版已有的表、列和数据：`alembic_version` 一直保留，官方版仍可在同一个库上启动（可回退切换）。`crates/mp-db/migrations/0001_baseline.sql`
+必须与 `contracts/schema/baseline.sql` 逐字节一致（编译期校验）；已经用它接管过正式库之后不能再改，否则那些库校验和不符、拒绝启动。
 
 本地运行（配置目录默认是可执行文件旁的 `config/`，secrets 目录默认 `/run/secrets`，本地建议显式指定）：
 

@@ -9,8 +9,7 @@ use std::sync::LazyLock;
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use mp_config::{RenameKind, Settings};
-use mp_message::literal;
-use mp_message::template::{RenderContext, RenderEnv, render_template, template_for};
+use mp_message::template::{RenderContext, RenderEnv, Template, render_template, template_for};
 use mp_meta::{MediaType, MetaInfo, ParseOptions, parse_metainfo};
 use mp_naming::category::CategoryResolver;
 use mp_naming::{NamingContext, jinja, naming_dict};
@@ -254,15 +253,16 @@ fn notice_context(kind: RenameKind, full: bool) -> RenderContext {
     }
 }
 
-/// 检查一条通知模板；没有问题时为空。
+/// 检查一条按旧写法（字典字面量）保存的通知模板；没有问题时为空。
 #[must_use]
 pub fn check_notice_template(template: &str) -> Vec<Finding> {
-    let fields = match literal::parse(template) {
-        Ok(Value::Object(fields)) if !fields.is_empty() => fields,
-        parsed => {
-            let reason = parsed
-                .err()
-                .unwrap_or_else(|| "最外层不是带内容的 { }".into());
+    check_notice(&Template::parse(template))
+}
+
+fn check_notice(template: &Result<Template, String>) -> Vec<Finding> {
+    let template = match template {
+        Ok(template) => template,
+        Err(reason) => {
             return vec![finding(
                 Level::Action,
                 format!("不是有效的模板：{reason}。这一类通知会退回到没有模板的样子"),
@@ -276,7 +276,7 @@ pub fn check_notice_template(template: &str) -> Vec<Finding> {
         hostname: INSTANCE.to_owned(),
     };
     let mut found: Vec<Finding> = Vec::new();
-    for text in fields.values().filter_map(Value::as_str) {
+    for text in template.fields().values().filter_map(Value::as_str) {
         for problem in source_findings(text) {
             if !found.contains(&problem) {
                 found.push(problem);
@@ -302,22 +302,36 @@ fn record(item: &mut Item, label: &str, findings: Vec<Finding>) {
     }
 }
 
+fn text_field(value: &Value, name: &str) -> bool {
+    value[name]
+        .as_str()
+        .is_some_and(|text| !text.trim().is_empty())
+}
+
 fn notices(item: &mut Item, redactor: &Redactor, templates: &Value) -> usize {
     let mut checked = 0;
     for ctype in templates.as_object().into_iter().flat_map(Map::keys) {
-        let Some(template) = template_for(templates, ctype) else {
+        // 省略的字段用默认模板，不必检查；官方版没改过的类型是空对象。
+        if templates[ctype].as_object().is_some_and(Map::is_empty) {
             continue;
+        }
+        let template = match template_for(templates, ctype) {
+            Ok(None) => continue,
+            Ok(Some(template)) => Ok(template),
+            Err(reason) => Err(reason),
         };
         checked += 1;
         let name = NOTICES.iter().find(|(key, _)| key == ctype).map_or_else(
             || redactor.snippet(ctype),
             |(_, name)| format!("「{name}」"),
         );
-        record(
-            item,
-            &format!("通知模板{name}"),
-            check_notice_template(template),
-        );
+        record(item, &format!("通知模板{name}"), check_notice(&template));
+        if text_field(&templates[ctype], "rich_message") {
+            item.review(
+                format!("通知模板{name}设置了 Telegram 富文本，Rust 版不支持，改发标题和正文"),
+                "看一下标题和正文是否够用",
+            );
+        }
     }
     checked
 }

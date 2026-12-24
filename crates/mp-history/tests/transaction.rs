@@ -239,3 +239,41 @@ async fn enqueue_unique_conflict_keeps_caller_transaction() {
     let (_, queue, outbox) = counts(&pool).await;
     assert_eq!((queue, outbox), (1, 2));
 }
+
+/// 官方版留下的音乐任务不会被认领，也不占名额。
+#[tokio::test]
+async fn music_admissions_are_left_alone() {
+    let db = TestDb::create("pending_music").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    for (index, planning) in [
+        json!({"media_type": "音乐"}),
+        json!({"mediainfo": {"type": "音乐"}}),
+        json!({"options": {"_meta_kind": "MetaMusic"}}),
+        json!({"media_type": "电影"}),
+        json!({"mediainfo": null, "options": null}),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        sqlx::query(
+            "INSERT INTO transferpending (task_id, storage, src_path, created_at, state, updated_at, input_version, \
+             planning_input, input_fingerprint, attempt_count, execution_state, retry_generation, retry_count, \
+             settlement_revision, manual_review_revision) \
+             VALUES ($1, 'local', $1, $2, 'accepted', $2, 1, $3, 'f', 0, 'not_started', 0, 0, 0, 0)",
+        )
+        .bind(format!("t{index}"))
+        .bind(NOW)
+        .bind(planning)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    let mut conn = pool.acquire().await.unwrap();
+    let states = ["accepted".to_owned()];
+    let rows = mp_history::pending::list_claimable_candidates(&mut conn, &states, EXPIRES, 2, None)
+        .await
+        .unwrap();
+    let ids: Vec<&str> = rows.iter().map(|row| row.0.as_str()).collect();
+    assert_eq!(ids, ["t3", "t4"]);
+}

@@ -833,7 +833,7 @@ def _worker(python_repo: str, output_file: str) -> None:  # noqa: C901 - 导出�
     tg_scenarios: list[dict[str, Any]] = [
         {"name": "init-getme", "responses": [me_ok], "steps": [{"op": "new", "config": tg_config}, {"op": "bot_username"}]},
         {"name": "init-getme-failure", "responses": [tg_err(401, "Unauthorized")], "steps": [{"op": "new", "config": tg_config}, {"op": "bot_username"}]},
-        {"name": "config-incomplete", "responses": [], "steps": [{"op": "new", "config": {"TELEGRAM_TOKEN": tg_token, "API_URL": "{mock}"}},
+        {"name": "config-incomplete", "responses": [], "steps": [{"op": "new", "config": {"TELEGRAM_CHAT_ID": tg_config["TELEGRAM_CHAT_ID"], "API_URL": "{mock}"}},
                                                                 {"op": "send_msg", "title": "x"}, {"op": "delete_msg", "message_id": 1}]},
         {"name": "send-plain", "responses": [me_ok, tg_msg(11)],
          "steps": [{"op": "new", "config": tg_config}, {"op": "send_msg", "title": "下载完成\n", "text": "流浪地球2 *粗体* _x_", "link": "https://mp.example/a?b=1&c=~", "parse_mode": "plain"}]},

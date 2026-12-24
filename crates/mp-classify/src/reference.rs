@@ -2,6 +2,7 @@
 //! （`validate_directory_classification_references`），以及写入载荷里分类 ID 与兼容路径快照的解析
 //! （`ClassificationCategoryResolver.resolve`、`normalize_classification_reference_payload`）。
 
+use mp_meta::identity::MUSIC_TYPE;
 use serde_json::{Map, Value, json};
 
 use crate::model::{Issue, Policy, ValidationResult};
@@ -73,6 +74,10 @@ fn directory_references(raw: &Value) -> (Vec<DirectoryReference>, Vec<Issue>) {
             continue;
         }
         let raw_media_type = item.get("media_type");
+        // 官方版的音乐目录指向读取时略去的音乐分类，不归这里检查。
+        if raw_media_type.and_then(Value::as_str) == Some(MUSIC_TYPE) {
+            continue;
+        }
         let media_type = classification_media_type(raw_media_type);
         if let Some(raw) = raw_media_type.filter(|v| truthy(v))
             && media_type.is_none()

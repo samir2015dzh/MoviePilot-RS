@@ -9,6 +9,7 @@ use std::sync::{Arc, LazyLock};
 
 use indexmap::IndexMap;
 use mp_media::text::{py_strip, truthy};
+use mp_meta::identity::MUSIC_TYPE;
 use mp_recognize::MediaInfo;
 use mp_storage::fileitem::split_uri;
 use mp_storage::instances::{StorageRecord, StorageSnapshot, is_same_storage};
@@ -278,6 +279,8 @@ fn normalize_download_path(raw: &str, storage: &str) -> Result<DownloadPath, &'s
 #[derive(Clone)]
 pub struct DirectoryHelper {
     dirs: Vec<DirectoryConf>,
+    /// 官方版的音乐目录：不参与匹配，只用来认出落在其中的文件。
+    music: Vec<DirectoryConf>,
     storages: Vec<StorageRecord>,
     references: IndexMap<String, String>,
     resolver: CategoryResolver,
@@ -303,8 +306,12 @@ impl DirectoryHelper {
         topology: Arc<dyn DiskTopology>,
     ) -> Self {
         let references = StorageSnapshot::new(&storages).references();
+        let (music, dirs) = dirs
+            .into_iter()
+            .partition(|dir| dir.media_type.as_deref() == Some(MUSIC_TYPE));
         Self {
             dirs,
+            music,
             storages,
             references,
             resolver,
@@ -318,7 +325,24 @@ impl DirectoryHelper {
         &self.resolver
     }
 
-    /// 全部目录（配置顺序）。
+    /// 文件是否落在官方版的音乐下载目录里：与其他下载目录嵌套时以最具体的为准。
+    #[must_use]
+    pub fn in_music_dir(&self, storage: &str, path: &str) -> bool {
+        let depth = |dirs: &[DirectoryConf]| {
+            dirs.iter()
+                .filter(|dir| {
+                    let own = nonempty(dir.storage.as_ref()).unwrap_or(LOCAL);
+                    self.reference(own) == self.reference(storage)
+                })
+                .filter_map(|dir| nonempty(dir.download_path.as_ref()))
+                .filter(|root| mp_storage::pathutil::is_relative_to(path, root))
+                .map(|root| std::path::Path::new(root).components().count())
+                .max()
+        };
+        depth(&self.music).is_some_and(|music| depth(&self.dirs).is_none_or(|own| music >= own))
+    }
+
+    /// 全部目录（配置顺序），不含音乐目录。
     #[must_use]
     pub fn dirs(&self) -> &[DirectoryConf] {
         &self.dirs
@@ -829,4 +853,32 @@ impl DirectoryHelper {
 #[must_use]
 pub fn has_media_type(media: &MediaInfo) -> bool {
     truthy(media.get("type"))
+}
+
+#[cfg(test)]
+mod music_tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn music_directories_are_recognised_but_never_matched() {
+        let dirs = DirectoryConf::list(&json!([
+            {"name": "音乐", "download_path": "/dl/music", "library_path": "/m/music", "media_type": "音乐"},
+            {"name": "混合", "download_path": "/dl", "library_path": "/m"},
+            {"name": "演唱会", "download_path": "/dl/music/live", "library_path": "/m", "media_type": "电影"},
+        ]));
+        let helper = DirectoryHelper::new(
+            dirs,
+            Vec::new(),
+            CategoryResolver::default(),
+            Arc::new(DeviceTopology),
+        );
+        assert_eq!(helper.download_dirs().len(), 2);
+        assert_eq!(helper.library_dirs().len(), 2);
+        assert!(helper.in_music_dir("local", "/dl/music/a.flac"));
+        assert!(!helper.in_music_dir("local", "/dl/a.mkv"));
+        assert!(!helper.in_music_dir("local", "/dl/music/live/a.mkv"));
+        assert!(!helper.in_music_dir("other", "/dl/music/a.flac"));
+    }
 }

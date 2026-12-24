@@ -13,7 +13,7 @@ mod chain_support;
 mod scenario;
 mod subscribe_files;
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -37,7 +37,7 @@ use mp_runtime::scheduler::{CatalogEntry, JobFn, JobSpec, Scheduler, SchedulerCo
 use scenario::{FixedClock, localize, mask, reset, tables};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::TestDb;
+use test_db::TestDb;
 use tower::ServiceExt;
 use tracing_subscriber::layer::{Context, SubscriberExt};
 

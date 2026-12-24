@@ -34,6 +34,8 @@
 //!   `FOR UPDATE` 与 revision 比较保证。
 //! - 事实补充 provider 目前只有 TMDB（插件 provider 随插件系统移植）；TMDB provider 复用识别链的异步
 //!   TMDB 客户端与响应缓存（Python 走同步客户端，库默认请求头不同）。
+//! - 官方版策略里的音乐部分读取时略去、发布时并回（[`music`]）；`media.title` 可用，`media.keywords` 只登记
+//!   （识别链不取关键词），用到它的规则不会命中。
 //! - `MediaChain` 的补图与 `supplement_media_info` 不在本工单范围，识别链只在完整识别结果上收口分类。
 
 pub mod analysis;
@@ -43,6 +45,7 @@ pub mod execution;
 pub mod facts;
 pub mod legacy;
 pub mod model;
+pub mod music;
 pub mod pyval;
 pub mod reference;
 pub mod runtime;

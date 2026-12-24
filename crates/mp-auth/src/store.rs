@@ -307,7 +307,8 @@ fn local_now() -> String {
         .to_string()
 }
 
-/// 用户的启用凭证，按主键排序；`window` 为 `(page, count)` 时分页。
+/// 用户的启用凭证，按主键排序；官方版 App 的原生凭证（`rp_id` 不为空）不能用于网页登录，这里和下面几个查询都不取。
+/// `window` 为 `(page, count)` 时分页。
 pub async fn passkeys_by_user(
     pool: &PgPool,
     user_id: i64,
@@ -324,7 +325,7 @@ pub async fn passkeys_by_user(
     let rows = sqlx::query(concat!(
         "SELECT ",
         passkey_columns!(),
-        " FROM passkey WHERE user_id = $1 AND is_active IS TRUE ORDER BY id OFFSET $2 LIMIT $3"
+        " FROM passkey WHERE user_id = $1 AND is_active IS TRUE AND rp_id IS NULL ORDER BY id OFFSET $2 LIMIT $3"
     ))
     .bind(user_id)
     .bind(offset)
@@ -339,15 +340,17 @@ pub async fn count_passkeys_by_user(pool: &PgPool, user_id: i64) -> DbResult<i64
     let Some(user_id) = to_i32(user_id) else {
         return Ok(0);
     };
-    sqlx::query_scalar("SELECT count(*) FROM passkey WHERE user_id = $1 AND is_active IS TRUE")
-        .bind(user_id)
-        .fetch_one(pool)
-        .await
+    sqlx::query_scalar(
+        "SELECT count(*) FROM passkey WHERE user_id = $1 AND is_active IS TRUE AND rp_id IS NULL",
+    )
+    .bind(user_id)
+    .fetch_one(pool)
+    .await
 }
 
 /// 表里是否有任何凭证（Python `bool(PassKeyOper().list())`，不区分启用状态）。
 pub async fn any_passkey(pool: &PgPool) -> DbResult<bool> {
-    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM passkey)")
+    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM passkey WHERE rp_id IS NULL)")
         .fetch_one(pool)
         .await
 }
@@ -360,7 +363,7 @@ pub async fn passkey_by_credential_id(
     let row = sqlx::query(concat!(
         "SELECT ",
         passkey_columns!(),
-        " FROM passkey WHERE credential_id = $1 AND is_active IS TRUE ORDER BY id LIMIT 1"
+        " FROM passkey WHERE credential_id = $1 AND is_active IS TRUE AND rp_id IS NULL ORDER BY id LIMIT 1"
     ))
     .bind(credential_id)
     .fetch_optional(pool)

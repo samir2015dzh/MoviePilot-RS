@@ -332,6 +332,10 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let prepared = async {
         let db = mp_db::connect(&settings).await?;
         mp_db::prepare_database(&db).await?;
+        // 官方版的渠道设置另存一处，读取通知渠道之前先折算过来。
+        if let Some(count) = mp_message::channel_settings::import(&db).await? {
+            info!("已从官方版的渠道设置导入 {count} 个通知渠道");
+        }
         Ok::<_, mp_db::DbError>(db)
     };
     let db = tokio::select! {

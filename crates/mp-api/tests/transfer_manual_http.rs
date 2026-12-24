@@ -348,8 +348,9 @@ async fn seed(pool: &PgPool, seed: &Value) {
 async fn tables(pool: &PgPool, root: &str) -> Value {
     let mut out = Map::new();
     for table in TABLES {
+        let columns = support::contract_columns(pool, table).await.join(", ");
         let raw: String = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
-            "SELECT coalesce(json_agg(t ORDER BY t.id), '[]')::text FROM {table} t"
+            "SELECT coalesce(json_agg(t ORDER BY t.id), '[]')::text FROM (SELECT {columns} FROM {table}) t"
         )))
         .fetch_one(pool)
         .await

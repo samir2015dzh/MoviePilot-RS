@@ -11,7 +11,7 @@
 #![allow(clippy::too_many_lines, clippy::float_cmp)]
 
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 mod scenario;
 
@@ -45,7 +45,7 @@ use mp_subscribe::{
 use scenario::{FixedClock, TABLES, fixed_now, localize, mask, reset, tables};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::TestDb;
+use test_db::TestDb;
 
 fn load(name: &str) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -386,7 +386,10 @@ fn views_and_schedules() {
         };
         assert_eq!(actual, case["expected"], "{case}");
     }
-    for case in cases(&contract, "identity_keys") {
+    // 身份键按官方版 v3.3.9 计算（工单 #120），契约里 `identity_keys` 的旧算法不再使用。
+    let official: Vec<Value> =
+        serde_json::from_str(include_str!("data/official_identity.json")).unwrap();
+    for case in &official {
         let actual = repository::identity_key(case["values"].as_object().unwrap());
         assert_eq!(json!(actual), case["expected"], "{case}");
     }

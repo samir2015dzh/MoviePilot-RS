@@ -140,6 +140,14 @@ pub fn normalize_item_type(item_type: Option<&str>) -> &'static str {
     }
 }
 
+/// 媒体服务器上的音乐条目：Rust 版不同步，已有的行留着不清理。
+fn is_music(item_type: Option<&str>) -> bool {
+    matches!(
+        item_type.unwrap_or_default().trim().to_lowercase().as_str(),
+        "音乐" | "music" | "musicalbum" | "artist" | "album" | "track" | "audio" | "song"
+    )
+}
+
 fn name_text(name: Option<&String>) -> &str {
     name.map_or("None", String::as_str)
 }
@@ -353,8 +361,9 @@ impl LibrarySync {
                 if host.stopped() {
                     return Ok(false);
                 }
-                let Some(item) =
-                    item.filter(|item| item.item_id.as_ref().is_some_and(|id| !id.is_empty()))
+                let Some(item) = item
+                    .filter(|item| item.item_id.as_ref().is_some_and(|id| !id.is_empty()))
+                    .filter(|item| !is_music(item.item_type.as_deref()))
                 else {
                     continue;
                 };
@@ -462,4 +471,19 @@ pub fn sync_schedules(configs: &[MediaServerConf], default_hours: i64) -> Vec<Sy
         });
     }
     schedules
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_music;
+
+    #[test]
+    fn music_items_are_not_movies() {
+        for kind in ["MusicAlbum", " audio ", "音乐", "track"] {
+            assert!(is_music(Some(kind)), "{kind}");
+        }
+        for kind in [Some("Movie"), Some("show"), Some("musicvideo"), None] {
+            assert!(!is_music(kind), "{kind:?}");
+        }
+    }
 }

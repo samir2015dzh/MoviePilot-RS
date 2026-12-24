@@ -262,3 +262,36 @@ async fn linked_account_limits_the_member() {
     set(|user| user.is_active = false).await;
     assert_eq!(message(admin().await), "渠道成员关联的账号不存在或已停用");
 }
+
+/// 官方版授予的能力（`agent_chat`）改动后还在，但不能凭空加上。
+#[tokio::test]
+async fn official_scopes_are_kept_not_granted() {
+    let f = Fixture::new("authz_scopes").await;
+    let code = f.code(2).await;
+    let member = f.bind("1", &code).await.unwrap();
+    let change = |scopes: &[&str]| MemberChange {
+        status: "approved".into(),
+        role: "member".into(),
+        scopes: scopes.iter().map(|scope| (*scope).to_owned()).collect(),
+    };
+    let refused = f
+        .service
+        .update(&member.id, &change(&["agent_chat"]), 1)
+        .await;
+    assert_eq!(message(refused), "包含未知的授权能力");
+    sqlx::query("UPDATE channelauthorization SET scopes = '[\"agent_chat\", \"search\"]'")
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    f.service
+        .update(&member.id, &change(&["download"]), 1)
+        .await
+        .unwrap();
+    let (scopes, aliases): (serde_json::Value, serde_json::Value) =
+        sqlx::query_as("SELECT scopes, aliases FROM channelauthorization")
+            .fetch_one(&f.pool)
+            .await
+            .unwrap();
+    assert_eq!(scopes, json!(["agent_chat", "download"]));
+    assert_eq!(aliases, json!([]));
+}

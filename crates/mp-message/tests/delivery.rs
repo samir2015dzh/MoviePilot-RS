@@ -334,6 +334,39 @@ async fn channel_failures_are_isolated() {
     assert!(!logs.contains("不应进日志"));
 }
 
+/// 官方版的 Telegram 渠道可以没有默认会话（工单 #120）：绑定了账号的照常收到，其余的不发，也不当作失败重试。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn telegram_works_without_a_default_chat() {
+    let h = Harness::new("nochat", switch("admin,user")).await;
+    let mut telegram = h.platform.telegram("");
+    let config = telegram["config"].as_object_mut().unwrap();
+    config.remove("TELEGRAM_CHAT_ID");
+    h.config("Notifications", &json!([telegram])).await;
+    h.messages.reload_channels(None).await.unwrap();
+    // 管理员没有绑定，也没有默认会话
+    assert_eq!(
+        h.post(message(Some("alice"))).await,
+        targets(&[("telegram", "tg-alice")])
+    );
+    sqlx::query(
+        "UPDATE \"user\" SET settings = '{\"telegram_userid\": \"tg-admin\"}' WHERE name = 'admin'",
+    )
+    .execute(&h.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        h.post(message(Some("alice"))).await,
+        targets(&[("telegram", "tg-admin"), ("telegram", "tg-alice")])
+    );
+    h.config("NotificationSwitchs", &switch("all")).await;
+    h.messages
+        .post_message_strict(message(Some("alice")), "event-all")
+        .await
+        .unwrap();
+    assert_eq!(h.platform.take_targets(), targets(&[]));
+    h.messages.stop().await;
+}
+
 /// 持久通知：未确认时报错重试，只重发未确认的渠道，历史只写一条；重启后同一事件的历史也不重复。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn durable_retries_do_not_duplicate() {
@@ -622,4 +655,53 @@ fn admitted_messages_are_left_to_the_caller() {
     assert_eq!(queue.held(), 1);
     clock.set("2026-03-05T22:30:00Z".parse().unwrap());
     assert!(queue.admit(delivery(false)).is_some());
+}
+
+/// 官方版渠道设置的导入：只在内容变化时覆盖 `Notifications`，不改 `ChannelSettings`。
+#[tokio::test]
+async fn official_channel_settings_are_imported_once_per_change() {
+    use mp_message::channel_settings::import;
+    let db = TestDb::create("channel_import").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let save = async |key: &str, value: Value| {
+        sqlx::query(
+            "INSERT INTO systemconfig (key, value) VALUES ($1, $2) \
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+        )
+        .bind(key)
+        .bind(value)
+        .execute(&pool)
+        .await
+        .unwrap();
+    };
+    let load = async |key: &str| -> Value {
+        sqlx::query_scalar("SELECT value FROM systemconfig WHERE key = $1")
+            .bind(key)
+            .fetch_one(&pool)
+            .await
+            .unwrap()
+    };
+    let settings = |name: &str| {
+        json!({"connections": {"c1": {"id": "c1", "name": name, "provider": "telegram", "enabled": true}},
+               "notifications": {"c1": {"enabled": true, "message_types": ["站点"]}}, "interactions": {}})
+    };
+    assert_eq!(import(&pool).await.unwrap(), None, "没有官方版设置");
+    save("Notifications", json!([{"name": "旧值"}])).await;
+    save("ChannelSettings", settings("甲")).await;
+    assert_eq!(import(&pool).await.unwrap(), Some(1));
+    assert_eq!(load("Notifications").await[0]["name"], "甲");
+    // 在 Rust 版里改过之后重启，不再覆盖。
+    save("Notifications", json!([{"name": "自己改的"}])).await;
+    assert_eq!(import(&pool).await.unwrap(), None);
+    assert_eq!(load("Notifications").await[0]["name"], "自己改的");
+    // 退回官方版改过设置后再切换。
+    save("ChannelSettings", settings("乙")).await;
+    assert_eq!(import(&pool).await.unwrap(), Some(1));
+    assert_eq!(load("Notifications").await[0]["name"], "乙");
+    assert_eq!(load("ChannelSettings").await, settings("乙"));
+    // 内容不是官方版的格式时不动现有渠道。
+    save("ChannelSettings", json!([])).await;
+    assert_eq!(import(&pool).await.unwrap(), None);
+    assert_eq!(load("Notifications").await[0]["name"], "乙");
 }

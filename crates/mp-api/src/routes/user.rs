@@ -127,6 +127,9 @@ fn strict_bool(value: &Value) -> Result<bool, ApiError> {
         .map_err(|e| ApiError::internal(&format!("用户权限字段校验失败: {}", e.0)))
 }
 
+/// 页面能看到的权限分类。
+const PERMISSION_KEYS: [&str; 4] = ["search", "subscribe", "manage", "admin"];
+
 /// `UserPermissions`（`TypedDict(total=False)`）：按声明顺序输出已知键，丢弃未知键。
 fn permissions_json(value: Option<&Value>) -> Result<Value, ApiError> {
     let object = match value {
@@ -139,7 +142,7 @@ fn permissions_json(value: Option<&Value>) -> Result<Value, ApiError> {
         Some(_) => return Err(ApiError::internal(&"用户权限不是对象")),
     };
     let mut out = Map::new();
-    for key in ["search", "subscribe", "manage", "admin"] {
+    for key in PERMISSION_KEYS {
         if let Some(item) = object.get(key) {
             out.insert(key.to_owned(), Value::Bool(strict_bool(item)?));
         }
@@ -281,8 +284,21 @@ fn apply_profile(user: &mut UserRecord, fields: &Map<String, Value>, avatar: Opt
     user.is_superuser = flag("is_superuser", false);
     user.is_otp = flag("is_otp", false);
     user.avatar = avatar;
-    user.permissions = object("permissions");
+    user.permissions = object("permissions")
+        .map(|permissions| keep_unknown_permissions(permissions, user.permissions.as_ref()));
     user.settings = object("settings");
+}
+
+/// 官方版另有 `discovery`、`agent` 等权限，页面上看不到；保存时原样带回去，退回官方版后授权还在。
+fn keep_unknown_permissions(mut next: Value, saved: Option<&Value>) -> Value {
+    if let (Value::Object(next), Some(Value::Object(saved))) = (&mut next, saved) {
+        for (key, value) in saved {
+            if !PERMISSION_KEYS.contains(&key.as_str()) && key != "features" {
+                next.entry(key).or_insert_with(|| value.clone());
+            }
+        }
+    }
+    next
 }
 
 /// 写入失败：可以提示的按失败信封返回，其余为 500（渠道内部账号同 Python）。
@@ -575,5 +591,17 @@ mod tests {
         );
         assert!(permissions_json(Some(&json!({"search": "maybe"}))).is_err());
         assert_eq!(permissions_json(Some(&json!([]))).unwrap(), json!({}));
+    }
+
+    /// 页面保存账号时，官方版另有的权限留着，已知的权限以提交为准。
+    #[test]
+    fn official_permissions_survive_an_edit() {
+        let saved = json!({"search": true, "manage": true, "discovery": true, "agent": false, "features": {"x": true}});
+        let next = keep_unknown_permissions(json!({"search": false}), Some(&saved));
+        assert_eq!(
+            next,
+            json!({"search": false, "discovery": true, "agent": false})
+        );
+        assert_eq!(keep_unknown_permissions(json!({}), None), json!({}));
     }
 }

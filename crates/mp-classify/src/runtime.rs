@@ -144,11 +144,7 @@ impl ClassificationRuntime {
     ) -> Result<Self, RuntimeError> {
         let runtime = Self::new(pool, clock);
         if let Some(value) = store::raw_policy(&runtime.pool).await? {
-            let parsed = if value.is_null() {
-                None
-            } else {
-                PolicyState::parse(&legacy::discard_removed_source_fallbacks(&value)).ok()
-            };
+            let parsed = store::decode(&value).ok().flatten();
             let mut inner = runtime.write();
             match parsed {
                 Some(state) => {

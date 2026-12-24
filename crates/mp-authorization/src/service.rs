@@ -402,8 +402,8 @@ impl ChannelAuthorization {
         };
         sqlx::query(
             "INSERT INTO channelauthorization (id, notification_id, channel, sender_id, display_name, status, role, \
-             scopes, user_id, user_identity, created_at, updated_at, origin) \
-             VALUES ($1, $2, $3, $4, $5, 'pending', 'member', $6::json, $7, $8, $9, $9, 'request')",
+             scopes, user_id, user_identity, created_at, updated_at, origin, aliases) \
+             VALUES ($1, $2, $3, $4, $5, 'pending', 'member', $6::json, $7, $8, $9, $9, 'request', '[]')",
         )
         .bind(&id)
         .bind(&conf.id)
@@ -438,10 +438,28 @@ impl ChannelAuthorization {
             return invalid("授权状态或角色不正确");
         }
         let scopes: BTreeSet<&str> = change.scopes.iter().map(String::as_str).collect();
-        if scopes.iter().any(|scope| !SCOPES.contains(scope)) {
+        let mut tx = self.pool.begin().await?;
+        // 官方版另有的能力（如 `agent_chat`）在 Rust 版里不起作用；已经保存在这个成员上的允许原样留着。
+        let saved: Option<Value> =
+            sqlx::query_scalar("SELECT scopes FROM channelauthorization WHERE id = $1 FOR UPDATE")
+                .bind(member_id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        let foreign: BTreeSet<&str> = saved
+            .as_ref()
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|scope| !SCOPES.contains(scope))
+            .collect();
+        if scopes
+            .iter()
+            .any(|scope| !SCOPES.contains(scope) && !foreign.contains(scope))
+        {
             return invalid("包含未知的授权能力");
         }
-        let mut tx = self.pool.begin().await?;
+        let scopes: BTreeSet<&str> = scopes.union(&foreign).copied().collect();
         let updated = sqlx::query(
             "UPDATE channelauthorization SET status = $2, role = $3, scopes = $4::json, updated_at = $5, \
              reviewed_by = $6 WHERE id = $1",
@@ -709,7 +727,7 @@ impl ChannelAuthorization {
             return invalid("原业务归属已失效，无法关联");
         };
         if account_type == "channel" {
-            transfer_ownership(conn, &name, &user.name)
+            transfer_ownership(conn, &name, &user.name, &user.identity)
                 .await
                 .map_err(|error| {
                     let conflict = error.as_database_error().is_some_and(|error| {
@@ -786,9 +804,10 @@ async fn transfer_ownership(
     conn: &mut PgConnection,
     previous: &str,
     current: &str,
+    identity: &str,
 ) -> Result<(), sqlx::Error> {
     let rows = sqlx::query(
-        "SELECT id, type, media_source, media_id, season, episode_group FROM subscribe \
+        "SELECT id, type, media_source, media_id, season, episode_group, music_type FROM subscribe \
          WHERE username = $1 ORDER BY id FOR UPDATE",
     )
     .bind(previous)
@@ -797,7 +816,14 @@ async fn transfer_ownership(
     for row in rows {
         let mut values = Map::new();
         values.insert("username".to_owned(), json!(current));
-        for name in ["type", "media_source", "media_id", "episode_group"] {
+        values.insert("owner_identity".to_owned(), json!(identity));
+        for name in [
+            "type",
+            "media_source",
+            "media_id",
+            "episode_group",
+            "music_type",
+        ] {
             values.insert(
                 name.to_owned(),
                 json!(row.try_get::<Option<String>, _>(name)?),
@@ -807,20 +833,23 @@ async fn transfer_ownership(
             "season".to_owned(),
             json!(row.try_get::<Option<i32>, _>("season")?),
         );
-        sqlx::query("UPDATE subscribe SET username = $2, identity_key = $3 WHERE id = $1")
+        sqlx::query("UPDATE subscribe SET username = $2, identity_key = $3, owner_identity = $4 WHERE id = $1",
+        )
             .bind(row.try_get::<i32, _>("id")?)
             .bind(current)
             .bind(identity_key(&values))
+            .bind(identity)
             .execute(&mut *conn)
             .await?;
     }
     for sql in [
-        "UPDATE subscribehistory SET username = $2 WHERE username = $1",
-        "UPDATE downloadhistory SET username = $2 WHERE username = $1",
+        "UPDATE subscribehistory SET username = $2, owner_identity = $3 WHERE username = $1",
+        "UPDATE downloadhistory SET username = $2, owner_identity = $3 WHERE username = $1",
     ] {
         sqlx::query(sql)
             .bind(previous)
             .bind(current)
+            .bind(identity)
             .execute(&mut *conn)
             .await?;
     }

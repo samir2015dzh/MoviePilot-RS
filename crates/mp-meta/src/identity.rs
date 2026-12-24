@@ -10,6 +10,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::regex::Regex;
 
+/// 官方版的音乐类型。Rust 版不处理音乐，接管官方版的库后，这类记录和目录一律跳过、原样保留（工单 #120）。
+pub const MUSIC_TYPE: &str = "音乐";
+
 /// 媒体识别类型，序列化取值与 Python `MediaType` 中文值一致。
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
 pub enum MediaType {

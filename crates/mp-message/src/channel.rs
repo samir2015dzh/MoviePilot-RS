@@ -258,6 +258,11 @@ impl Channel {
     pub(crate) async fn send(&self, message: &Message) -> bool {
         let userid = match resolve_target(message, self.kind) {
             Target::User(userid) => Some(userid),
+            // 官方版的 Telegram 渠道可以没有默认会话；重试也没有地方可发，不算失败
+            Target::Default if self.lacks_default(message) => {
+                tracing::warn!("渠道 {} 没有默认会话，消息未发送", self.name());
+                return true;
+            }
             Target::Default => None,
             Target::Missing => {
                 tracing::warn!("用户没有指定 {} 用户ID，消息无法发送", self.kind.module().1);
@@ -272,6 +277,12 @@ impl Channel {
             confirmed &= self.send_part(&part, userid.as_deref()).await;
         }
         confirmed
+    }
+
+    /// Telegram 没有配置默认会话，消息也没有写明会话。
+    fn lacks_default(&self, message: &Message) -> bool {
+        matches!(&self.instance.client, NotifyClient::Telegram(client) if !client.has_default_chat())
+            && filled(message.original_chat_id.as_deref()).is_none()
     }
 
     async fn send_part(&self, message: &Message, userid: Option<&str>) -> bool {

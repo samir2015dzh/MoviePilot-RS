@@ -68,9 +68,41 @@ pub(crate) fn setting_value(key: &str, value: &Value) -> Result<Value, String> {
     let title = entry["title"]
         .as_str()
         .ok_or_else(|| format!("系统设置 {key} 没有登记校验结构"))?;
-    check(&entry["schema"], value)
+    let checked = check(&entry["schema"], &known_policies(key, value))
         .map_err(|issues| error_text(title, &issues))
-        .map(|value| value.unwrap_or(Value::Null))
+        .map(|value| value.unwrap_or(Value::Null))?;
+    Ok(restore_policies(key, checked, value))
+}
+
+/// 官方版刮削开关另有的策略（页面的「覆盖」与音乐歌词的「质量升级」），契约导出的结构里没有。
+const OFFICIAL_POLICIES: [&str; 2] = ["overwrite", "upgrade"];
+
+fn is_official_policy(key: &str, value: &Value) -> bool {
+    key == "ScrapingSwitchs"
+        && value
+            .as_str()
+            .is_some_and(|text| OFFICIAL_POLICIES.contains(&text))
+}
+
+/// 校验前把官方版另有的策略换成结构认识的值。
+fn known_policies(key: &str, value: &Value) -> Value {
+    let mut value = value.clone();
+    for policy in value.as_object_mut().into_iter().flat_map(Map::values_mut) {
+        if is_official_policy(key, policy) {
+            *policy = json!("always");
+        }
+    }
+    value
+}
+
+/// 校验后换回提交的策略。
+fn restore_policies(key: &str, mut checked: Value, submitted: &Value) -> Value {
+    for (name, policy) in checked.as_object_mut().into_iter().flatten() {
+        if is_official_policy(key, &submitted[name.as_str()]) {
+            *policy = submitted[name.as_str()].clone();
+        }
+    }
+    checked
 }
 
 /// 首个校验问题的文案；通过时为 `None`。`path` 为结构内的下标路径（用于列表项模型）。
@@ -860,6 +892,18 @@ mod tests {
                 ),
             }
         }
+    }
+
+    /// 官方版页面能选的「覆盖」与「质量升级」原样保存，退回官方版后还是同一个选择；不认识的照样拒绝。
+    #[test]
+    fn official_scraping_policies_are_kept() {
+        let value =
+            json!({"movie_nfo": "overwrite", "movie_poster": "always", "tv_nfo": "upgrade"});
+        let saved = setting_value("ScrapingSwitchs", &value).unwrap();
+        for (name, policy) in value.as_object().unwrap() {
+            assert_eq!(&saved[name.as_str()], policy, "{name}");
+        }
+        assert!(setting_value("ScrapingSwitchs", &json!({"movie_nfo": "sometimes"})).is_err());
     }
 
     /// 校验失败的提示不带提交的值。

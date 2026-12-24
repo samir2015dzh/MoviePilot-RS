@@ -32,13 +32,7 @@ impl Clock for FixedClock {
 pub async fn tables(pool: &PgPool) -> Value {
     let mut out = Map::new();
     for table in TABLES {
-        let columns: Vec<String> = sqlx::query_scalar(
-            "SELECT column_name::text FROM information_schema.columns WHERE table_name = $1 ORDER BY ordinal_position",
-        )
-        .bind(table)
-        .fetch_all(pool)
-        .await
-        .unwrap();
+        let columns: Vec<String> = crate::test_db::contract_columns(pool, table).await;
         let select = columns
             .iter()
             .map(|c| format!("{c}::text"))
@@ -50,7 +44,7 @@ pub async fn tables(pool: &PgPool) -> Value {
         .fetch_all(pool)
         .await
         .unwrap();
-        let rows: Vec<Value> = rows
+        let mut rows: Vec<Value> = rows
             .iter()
             .map(|row| {
                 (0..columns.len())
@@ -58,9 +52,49 @@ pub async fn tables(pool: &PgPool) -> Value {
                     .collect()
             })
             .collect();
+        if table == "subscribe" {
+            contract_identities(pool, &columns, &mut rows).await;
+        }
         out.insert(table.to_owned(), json!({"columns": columns, "rows": rows}));
     }
     Value::Object(out)
+}
+
+/// 契约里的订阅身份键是旧算法，库里存官方版的算法（工单 #120）：先核对库里的值与该行一致，再换成旧算法的值供比较。
+/// 种子直接写入的占位值原样保留。
+async fn contract_identities(pool: &PgPool, columns: &[String], rows: &mut [Value]) {
+    let raw: Vec<String> =
+        sqlx::query_scalar("SELECT row_to_json(s)::text FROM subscribe s ORDER BY id::text")
+            .fetch_all(pool)
+            .await
+            .unwrap();
+    let key = columns.iter().position(|name| name == "identity_key");
+    for (raw, row) in raw.iter().zip(rows) {
+        let stored: Map<String, Value> = serde_json::from_str(raw).unwrap();
+        let current = &stored["identity_key"];
+        if current.as_str().is_none_or(|text| text.len() != 64) {
+            continue;
+        }
+        assert_eq!(
+            current,
+            &json!(mp_subscribe::repository::identity_key(&stored)),
+            "{raw}"
+        );
+        let legacy: Vec<Value> = [
+            "username",
+            "type",
+            "media_source",
+            "media_id",
+            "season",
+            "episode_group",
+        ]
+        .iter()
+        .map(|field| stored[*field].clone())
+        .collect();
+        row[key.unwrap()] = json!(mp_outbox::sha256_hex(
+            Value::Array(legacy).to_string().as_bytes()
+        ));
+    }
 }
 
 /// 文本里的 32 位十六进制标识。
@@ -127,18 +161,29 @@ pub fn localize(value: &Value) -> Value {
     serde_json::from_str(&text).unwrap()
 }
 
+/// 契约里的种子语句；官方版的 `downloadtask` 引用下载历史，清空时要带 `CASCADE`。
+pub fn seed_sql(statement: &Value) -> String {
+    let sql = statement.as_str().unwrap();
+    let cascade = if sql.starts_with("TRUNCATE ") {
+        " CASCADE"
+    } else {
+        ""
+    };
+    format!("{sql}{cascade}")
+}
+
 /// 清空四张表并执行场景的种子语句。
 pub async fn reset(pool: &PgPool, scenario: &Value) {
     for table in TABLES {
         sqlx::query(sqlx::AssertSqlSafe(format!(
-            "TRUNCATE {table} RESTART IDENTITY"
+            "TRUNCATE {table} RESTART IDENTITY CASCADE"
         )))
         .execute(pool)
         .await
         .unwrap();
     }
     for statement in scenario["seed"].as_array().unwrap() {
-        sqlx::query(sqlx::AssertSqlSafe(statement.as_str().unwrap().to_owned()))
+        sqlx::query(sqlx::AssertSqlSafe(seed_sql(statement)))
             .execute(pool)
             .await
             .unwrap();

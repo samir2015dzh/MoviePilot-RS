@@ -271,6 +271,10 @@ impl Names {
                     self.compare(e, &actual[key], now, &format!("{at}.{key}"));
                 }
             }
+            // 有意差异（工单 #120）：只含未知分类的密钥什么都不允许，Python 当成不限制。
+            (Value::Null, Value::Array(actual)) if at.ends_with(".scopes") => {
+                assert!(actual.is_empty(), "{at}");
+            }
             _ => assert_eq!(expected, actual, "{at}"),
         }
     }

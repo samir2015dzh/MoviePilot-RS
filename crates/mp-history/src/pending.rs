@@ -246,6 +246,8 @@ pub type ClaimCursor = (String, i32);
 
 /// `list_claimable_candidates`：按稳定游标列出未租用或租约已过期、且执行状态可接管的任务。
 ///
+/// 官方版留下的音乐任务不列出：Rust 版恢复不了它们，每轮都重试还会占满名额，挡住后面的任务。
+///
 /// 返回候选不等于取得租约，调用方必须继续执行 [`claim_task`] 并以受影响行数决定胜负。
 pub async fn list_claimable_candidates(
     conn: &mut PgConnection,
@@ -263,6 +265,9 @@ pub async fn list_claimable_candidates(
          AND execution_state IN ('not_started', 'running', 'retry_wait', 'settling') \
          AND (execution_state != 'retry_wait' OR (retry_due_at IS NOT NULL AND retry_due_at <= $2)) \
          AND (lease_token IS NULL OR lease_expires_at IS NULL OR lease_expires_at <= $2) \
+         AND coalesce(planning_input->>'media_type', '') <> '音乐' \
+         AND coalesce(planning_input#>>'{mediainfo,type}', '') <> '音乐' \
+         AND coalesce(planning_input#>>'{options,_meta_kind}', '') <> 'MetaMusic' \
          AND ($4::boolean IS NOT TRUE OR coalesce(created_at, '') > $5 \
               OR (coalesce(created_at, '') = $5 AND id > $6)) \
          ORDER BY coalesce(created_at, '') ASC, id ASC LIMIT $3",

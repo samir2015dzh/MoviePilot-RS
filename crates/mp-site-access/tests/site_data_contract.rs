@@ -70,14 +70,7 @@ async fn execute(pool: &PgPool, sql: &str) {
 
 /// 一张表各行的文本形式；当天写入的日期与时间写成占位。
 async fn table(pool: &PgPool, name: &str) -> Value {
-    let columns: Vec<String> = sqlx::query_scalar(
-        "SELECT column_name::text FROM information_schema.columns \
-         WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position",
-    )
-    .bind(name)
-    .fetch_all(pool)
-    .await
-    .unwrap();
+    let columns: Vec<String> = db::contract_columns(pool, name).await;
     let select: Vec<String> = columns.iter().map(|c| format!("\"{c}\"::text")).collect();
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {} FROM {name} ORDER BY id",

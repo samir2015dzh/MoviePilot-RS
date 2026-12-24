@@ -157,6 +157,7 @@ impl SubscribeChain {
             repository::list(&mut conn, &SubscriptionFilter::default(), None, None).await?;
         found.retain(|subscribe| {
             matches!(subscribe.state.as_str(), "R" | "P")
+                && !repository::is_music(subscribe)
                 && mtype.is_none_or(|mtype| subscribe.media_type.as_deref() == Some(mtype))
         });
         Ok(found)

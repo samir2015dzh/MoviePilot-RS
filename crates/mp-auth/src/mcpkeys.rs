@@ -237,6 +237,10 @@ pub async fn create(
         )));
     }
     let operations = normalize_operations(new.operations.as_deref()).map_err(invalid)?;
+    let scopes = normalize_scopes(new.scopes.as_deref());
+    if scopes.as_ref().is_some_and(Vec::is_empty) {
+        return Err(invalid("权限范围不正确".to_owned()));
+    }
     let id = uuid4();
     let secret = format!(
         "{MCP_API_KEY_PREFIX}{id}.{}",
@@ -246,7 +250,7 @@ pub async fn create(
         name: name.to_owned(),
         key_prefix: format!("{MCP_API_KEY_PREFIX}{}...", &id[..8]),
         read_only: new.read_only,
-        scopes: owned(normalize_scopes(new.scopes.as_deref())),
+        scopes: owned(scopes),
         operations,
         created_at: now,
         // 天数不超过 3650，乘积可以精确表示。

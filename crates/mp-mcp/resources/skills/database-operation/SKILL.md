@@ -72,7 +72,9 @@ Statements that touch a credential table are rejected until you add
 `show_secrets=true` and confirm, in read and write mode alike. The credential tables are
 `systemconfig`, `site`, `user`, `userconfig`, `passkey`, `mcpapikey`, `channelbinding`,
 `plugindata`, `plugininstance`, `outboxmessage`, `message`, `downloadfailure`,
-`subscriptionsearchtask`, `subscriptionsearchbatch`, `subscriptionsitebudget`.
+`subscriptionsearchtask`, `subscriptionsearchbatch`, `subscriptionsitebudget`,
+`webpushsubscription`, `widgetregistration`, `agentchat`, `agenttask`, `agenttaskrun`,
+`agentinvocation`, `channelinboundreceipt`, `channelruletaskgrant`, `workflow`.
 The gate is per table, not per column, so even a count over one of them needs the flag.
 Prefer `moviepilot-api` operations for settings, sites, and users: they redact secrets
 for you. Pass the flag only for an explicitly authorized inspection or repair.
@@ -127,7 +129,7 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores per-instance channel authorization, approval state, scopes, and immutable business ownership.
 - Useful queries: Inspecting requests, member capabilities, suspension, and legacy whitelist migration.
 - Write boundary: Owned by channel authorization; never bypass approval, account linking, or live revocation with direct writes.
-- Columns: `id`, `notification_id`, `channel`, `sender_id`, `display_name`, `status`, `role`, `scopes`, `user_id`, `user_identity`, `linked_user_id`, `created_at`, `updated_at`, `origin`, `reviewed_by`
+- Columns: `id`, `notification_id`, `channel`, `sender_id`, `display_name`, `status`, `role`, `scopes`, `user_id`, `user_identity`, `linked_user_id`, `created_at`, `updated_at`, `origin`, `reviewed_by`, `aliases`
 
 ### `channelbinding`
 - Purpose: Stores web-initiated one-time channel binding digests and their five-minute expiry.
@@ -151,7 +153,7 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores media identity, torrent, downloader, user, and recognition context for submitted downloads.
 - Useful queries: Reviewing download history or tracing a media identity or hash back to its source.
 - Write boundary: Written by the download use case; delete or correct records through the download-history API.
-- Columns: `id`, `path`, `type`, `title`, `year`, `media_source`, `media_id`, `seasons`, `episodes`, `image`, `poster`, `downloader`, `download_hash`, `torrent_name`, `torrent_description`, `torrent_site`, `userid`, `username`, `channel`, `date`, `note`, `media_category_id`, `media_category`, `classification_rule_id`, `classification_policy_revision`, `classification_source`, `episode_group`, `custom_words`
+- Columns: `id`, `path`, `type`, `title`, `year`, `media_source`, `media_id`, `seasons`, `episodes`, `image`, `poster`, `downloader`, `download_hash`, `torrent_name`, `torrent_description`, `torrent_site`, `userid`, `username`, `channel`, `date`, `note`, `media_category_id`, `media_category`, `classification_rule_id`, `classification_policy_revision`, `classification_source`, `episode_group`, `custom_words`, `music_type`, `owner_identity`, `task_reference`
 
 ### `downloadpending`
 - Purpose: Stores recovery state for download submissions accepted by a downloader but not yet confirmed as a visible task.
@@ -169,7 +171,7 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores the local index and canonical media identity projected from media-server libraries.
 - Useful queries: Checking library presence, server/library/path placement, and season information.
 - Write boundary: This is a rebuildable projection; writes and cleanup belong to media-server synchronization.
-- Columns: `id`, `server`, `library`, `item_id`, `item_type`, `title`, `original_title`, `year`, `media_source`, `media_id`, `path`, `seasoninfo`, `note`, `lst_mod_date`
+- Columns: `id`, `server`, `library`, `item_id`, `item_type`, `title`, `original_title`, `year`, `media_source`, `media_id`, `path`, `seasoninfo`, `note`, `lst_mod_date`, `title_initial`
 
 ### `message`
 - Purpose: Stores inbound and outbound messages, channels, content, attachments, users, and timestamps.
@@ -181,13 +183,13 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores externally visible side-effect intents committed atomically with business transactions.
 - Useful queries: Diagnosing pending/processing/failed state, leases, attempts, and the last error.
 - Write boundary: Owned by the Outbox Dispatcher state machine; never mark completion or delete undelivered events manually.
-- Columns: `id`, `event_key`, `topic`, `payload_version`, `payload`, `status`, `attempt`, `next_retry_at`, `lease_until`, `last_error`, `created_at`, `completed_at`
+- Columns: `id`, `event_key`, `topic`, `payload_version`, `payload`, `status`, `attempt`, `next_retry_at`, `lease_until`, `last_error`, `created_at`, `completed_at`, `notification_progress`
 
 ### `passkey`
 - Purpose: Stores WebAuthn/PassKey credentials, public keys, signature counters, and activation state.
 - Useful queries: Authorized authentication diagnostics such as ownership, activation, and last use.
 - Write boundary: Security-sensitive; manage it only through the PassKey API and never disclose credential material.
-- Columns: `id`, `user_id`, `credential_id`, `public_key`, `sign_count`, `name`, `aaguid`, `created_at`, `last_used_at`, `is_active`, `transports`
+- Columns: `id`, `user_id`, `credential_id`, `public_key`, `sign_count`, `name`, `aaguid`, `created_at`, `last_used_at`, `is_active`, `transports`, `rp_id`, `platform`, `user_handle`
 
 ### `plugindata`
 - Purpose: Stores plugin-owned JSON values isolated by plugin_id and key.
@@ -247,7 +249,7 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores active movie or TV subscriptions, filters, progress, and download targets.
 - Useful queries: Inspecting state, missing episodes, quality rules, site scope, and match progress.
 - Write boundary: Create, update, search, or delete through the subscription API to preserve state-machine consistency.
-- Columns: `id`, `activity_key`, `identity_key`, `name`, `year`, `type`, `search_interval`, `keyword`, `media_source`, `media_id`, `season`, `poster`, `backdrop`, `vote`, `description`, `filter`, `include`, `exclude`, `quality`, `resolution`, `effect`, `total_episode`, `start_episode`, `lack_episode`, `note`, `state`, `last_search`, `last_update`, `date`, `username`, `sites`, `downloader`, `best_version`, `best_version_full`, `current_priority`, `episode_priority`, `save_path`, `search_imdbid`, `manual_total_episode`, `custom_words`, `media_category_id`, `media_category`, `filter_groups`, `episode_group`
+- Columns: `id`, `activity_key`, `identity_key`, `name`, `year`, `type`, `search_interval`, `keyword`, `media_source`, `media_id`, `season`, `poster`, `backdrop`, `vote`, `description`, `filter`, `include`, `exclude`, `quality`, `resolution`, `effect`, `total_episode`, `start_episode`, `lack_episode`, `note`, `state`, `last_search`, `last_update`, `date`, `username`, `sites`, `downloader`, `best_version`, `best_version_full`, `current_priority`, `episode_priority`, `save_path`, `search_imdbid`, `manual_total_episode`, `custom_words`, `media_category_id`, `media_category`, `filter_groups`, `episode_group`, `music_type`, `total_tracks`, `downloaded_tracks`, `audio_quality`, `audio_format`, `min_bitrate`, `min_bit_depth`, `min_sample_rate`, `current_audio_format`, `current_bitrate`, `current_bit_depth`, `current_sample_rate`, `owner_identity`
 
 ### `subscribeactivity`
 - Purpose: Structured subscription business events and resumable search-round progress, recorded after the feature upgrade.
@@ -260,7 +262,7 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores snapshots of completed or archived subscriptions and their final filter state.
 - Useful queries: Auditing historical subscriptions, media identity, completion criteria, and filter configuration.
 - Write boundary: Generated by subscription completion and archival; restore or delete through its business API.
-- Columns: `id`, `activity_key`, `name`, `year`, `type`, `search_interval`, `keyword`, `media_source`, `media_id`, `season`, `poster`, `backdrop`, `vote`, `description`, `filter`, `include`, `exclude`, `quality`, `resolution`, `effect`, `total_episode`, `start_episode`, `date`, `username`, `sites`, `best_version`, `best_version_full`, `current_priority`, `episode_priority`, `save_path`, `search_imdbid`, `custom_words`, `media_category_id`, `media_category`, `classification_rule_id`, `classification_policy_revision`, `classification_source`, `filter_groups`, `episode_group`
+- Columns: `id`, `activity_key`, `name`, `year`, `type`, `search_interval`, `keyword`, `media_source`, `media_id`, `season`, `poster`, `backdrop`, `vote`, `description`, `filter`, `include`, `exclude`, `quality`, `resolution`, `effect`, `total_episode`, `start_episode`, `date`, `username`, `sites`, `best_version`, `best_version_full`, `current_priority`, `episode_priority`, `save_path`, `search_imdbid`, `custom_words`, `media_category_id`, `media_category`, `classification_rule_id`, `classification_policy_revision`, `classification_source`, `filter_groups`, `episode_group`, `music_type`, `total_tracks`, `audio_quality`, `audio_format`, `min_bitrate`, `min_bit_depth`, `min_sample_rate`, `current_audio_format`, `current_bitrate`, `current_bit_depth`, `current_sample_rate`, `owner_identity`
 
 ### `subscriptionsearchbatch`
 - Purpose: Stores durable subscription search batches, source, aggregate state, counts, and cancellation requests.
@@ -302,7 +304,7 @@ for you. Pass the flag only for an explicitly authorized inspection or repair.
 - Purpose: Stores transfer source, destination, mode, media identity, download linkage, and outcome.
 - Useful queries: Reviewing success/failure history, destination paths, media classification, and download linkage.
 - Write boundary: Written by transfer settlement or the external registration API; never insert history rows directly. External rows preserve administrator audit and file verification evidence; actor_id is the authoritative identity and actor_name is a bounded display snapshot. Old rows have unknown origin.
-- Columns: `id`, `transfer_task_id`, `transfer_settlement_revision`, `origin`, `registration`, `src`, `src_storage`, `src_fileitem`, `dest`, `dest_storage`, `dest_fileitem`, `mode`, `type`, `media_category_id`, `category`, `classification_rule_id`, `classification_policy_revision`, `classification_source`, `title`, `year`, `media_source`, `media_id`, `seasons`, `episodes`, `image`, `downloader`, `download_hash`, `status`, `errmsg`, `retry_count`, `auto_paused`, `failure_stage`, `recovery_action`, `cleanup_status`, `cleanup_error`, `date`, `files`, `episode_group`
+- Columns: `id`, `transfer_task_id`, `transfer_settlement_revision`, `origin`, `registration`, `src`, `src_storage`, `src_fileitem`, `dest`, `dest_storage`, `dest_fileitem`, `mode`, `type`, `media_category_id`, `category`, `classification_rule_id`, `classification_policy_revision`, `classification_source`, `title`, `year`, `media_source`, `media_id`, `seasons`, `episodes`, `image`, `downloader`, `download_hash`, `status`, `errmsg`, `retry_count`, `auto_paused`, `failure_stage`, `recovery_action`, `cleanup_status`, `cleanup_error`, `date`, `files`, `episode_group`, `music_type`, `total_tracks`, `audio_format`, `audio_lossless`, `bit_depth`, `sample_rate`, `bitrate`, `episode_format`, `episode_detail`, `episode_offset`, `episode_part`
 
 ### `transferpending`
 - Purpose: Durably stores pending transfer input, plans, checkpoints, leases, retries, manual review state, and one short-lived pending manual identity authorization.
@@ -404,3 +406,20 @@ MoviePilot only runs on PostgreSQL:
 
 - Connection failure: run `system.doctor` on `moviepilot_api_read`.
 - Table not found: call `tables`, then inspect the table with `schema`.
+
+## Tables of the Official Release
+
+These tables belong to features this version does not have. It neither reads nor writes them and keeps the rows,
+so the official release still finds them after switching back. Do not modify them.
+
+- `agentchat` (agent conversations): `id`, `session_id`, `client_session_id`, `user_id`, `username`, `channel`, `source`, `original_chat_id`, `title`, `preview`, `agent_messages`, `display_messages`, `message_count`, `created_at`, `updated_at`, `display_epoch`, `display_revision`, `history_key`, `history_protected`, `history_turns`, `history_pending_count`
+- `agentinvocation` (agent invocation receipts): `id`, `principal_id`, `session_id`, `invocation_id`, `tool_name`, `arguments_digest`, `claim_token`, `status`, `summary`, `created_at`, `updated_at`
+- `agenttask` (agent task definitions): `id`, `name`, `content`, `trigger_type`, `cron_expression`, `run_at`, `enabled`, `user_id`, `username`, `session_id`, `channel`, `source`, `original_chat_id`, `last_status`, `last_run_at`, `last_result`, `last_run_id`, `run_count`, `created_at`, `updated_at`, `execution_user_id`, `execution_user_identity`, `execution_authorization_id`
+- `agenttaskrun` (agent task runs): `id`, `run_id`, `task_id`, `trigger_source`, `name`, `content`, `trigger_type`, `cron_expression`, `run_at`, `user_id`, `username`, `session_id`, `channel`, `message_source`, `original_chat_id`, `status`, `started_at`, `finished_at`, `result`, `execution_user_id`, `execution_user_identity`, `execution_authorization_id`
+- `channelinboundreceipt` (inbound channel message receipts): `id`, `expires_at`
+- `channelruletaskgrant` (temporary channel grants): `id`, `member_id`, `member_version`, `policy_revision`, `scopes`
+- `downloadtask` (download task bindings): `id`, `downloader`, `download_hash`, `owner_identity`, `history_id`
+- `musicartistalias` (music artist aliases): `id`, `musicbrainz_artist_id`, `canonical_name`, `alias_name`, `alias_key`, `alias_locale`, `alias_type`, `alias_primary`, `display_name`
+- `webpushsubscription` (Web Push subscriptions): `id`, `endpoint_digest`, `endpoint`, `p256dh`, `auth`, `user_id`, `owner`, `revision`
+- `widgetregistration` (home screen widget credentials): `id`, `registration_id`, `installation_id`, `user_id`, `owner`, `secret_digest`, `expires_at`
+- `workflow` (workflows): `id`, `name`, `description`, `timer`, `trigger_type`, `event_type`, `event_conditions`, `state`, `current_action`, `result`, `run_count`, `actions`, `flows`, `context`, `execution_config`, `execution_state`, `add_time`, `last_time`, `definition_revision`

@@ -2,7 +2,7 @@
 //! 每一步比较返回值与四张表的全部列。需要环境变量 `MOVIEPILOT_TEST_PG_URL`。
 
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 mod common;
 mod world;
@@ -13,7 +13,7 @@ use common::{Mask, TABLES, contract, reset, tables};
 use jiff::Timestamp;
 use mp_subscribe_queue::QueueError;
 use serde_json::{Value, json};
-use support::TestDb;
+use test_db::TestDb;
 use world::{World, resolve};
 
 #[tokio::test]

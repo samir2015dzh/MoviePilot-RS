@@ -207,8 +207,9 @@ pub async fn table_rows(pool: &PgPool, table: &str) -> Value {
     } else {
         "t.id"
     };
+    let columns = db::contract_columns(pool, table).await.join(", ");
     let raw: String = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
-        "SELECT coalesce(json_agg(t ORDER BY {order}), '[]')::text FROM {table} t"
+        "SELECT coalesce(json_agg(t ORDER BY {order}), '[]')::text FROM (SELECT {columns} FROM {table}) t"
     )))
     .fetch_one(pool)
     .await

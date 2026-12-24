@@ -36,6 +36,9 @@ use jiff::tz::TimeZone;
 use mp_auth::lax::py_truthy;
 use mp_auth::service::AuthService;
 use mp_config::{PyValue, Settings, py_strip};
+use mp_message::config::TEMPLATES_KEY;
+use mp_message::template::{editable, storable};
+use mp_meta::identity::MUSIC_TYPE;
 use mp_runtime::event::EventType;
 use serde_json::{Map, Value, json};
 use std::sync::Arc;
@@ -449,10 +452,10 @@ pub(crate) async fn write_system_config(
     } else {
         let current = tx.lock(key).await?;
         let value = next(&current.value)?;
-        let value = if key == "Storages" {
-            normalize_storages(&value, &current.value)?
-        } else {
-            value
+        let value = match key {
+            "Storages" => normalize_storages(&value, &current.value)?,
+            TEMPLATES_KEY => storable(value),
+            _ => value,
         };
         (current, value)
     };
@@ -498,6 +501,11 @@ fn normalize_directories(
             Value::Object(object) => object.clone(),
             _ => return Err(format!("第 {position} 项目录配置必须是对象")),
         };
+        // 官方版的音乐目录：Rust 版不使用，原样保存，不因它挡住其他目录。
+        if directory.get("media_type").and_then(Value::as_str) == Some(MUSIC_TYPE) {
+            normalized.push(Value::Object(directory));
+            continue;
+        }
         if let Some(raw) = directory
             .get("media_type")
             .filter(|raw| py_truthy(raw))
@@ -876,12 +884,10 @@ async fn update_database_setting(
 ) -> Result<Written, WriteError> {
     let key = spec_str(spec, "systemconfig_key");
     // 读出的存储配置总是补齐标识后的写法，修订标识与旧值都按它计算。
-    let shown = |value: &Value| {
-        if key == "Storages" {
-            normalize_storages(value, &Value::Null).unwrap_or_else(|_| value.clone())
-        } else {
-            value.clone()
-        }
+    let shown = |value: &Value| match key {
+        "Storages" => normalize_storages(value, &Value::Null).unwrap_or_else(|_| value.clone()),
+        TEMPLATES_KEY => editable(value),
+        _ => value.clone(),
     };
     let candidate = |current: &Value| -> Result<Value, WriteError> {
         let next = next_value(spec, current, update)?;
@@ -894,7 +900,8 @@ async fn update_database_setting(
         return Ok(written);
     }
     let mut tx = ConfigTx::begin(service.pool()).await?;
-    let current = shown(&tx.lock(key).await?.value);
+    let stored = tx.lock(key).await?.value;
+    let current = shown(&stored);
     check_revision(key, &current, update.expected_revision.as_deref())?;
     if let Some(expected) = &update.expected_value
         && !py_eq(&comparable(key, &current), &comparable(key, expected))
@@ -903,11 +910,17 @@ async fn update_database_setting(
             "系统设置 {key} 已被其他会话更新，请重新加载后再保存"
         )));
     }
-    let value = candidate(&current)?;
+    let mut value = candidate(&current)?;
+    let changed = if key == TEMPLATES_KEY {
+        value = storable(value);
+        !py_eq(&stored, &value)
+    } else {
+        !py_eq(&current, &value)
+    };
     tx.set(key, &value).await?;
     tx.commit().await?;
     Ok(Written {
-        changed: !py_eq(&current, &value),
+        changed,
         previous: current,
         value,
     })

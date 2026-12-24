@@ -13,6 +13,7 @@ use mp_core::pyjson::truncate_chars;
 use mp_history::clock::{add_seconds, local_text_at};
 use mp_history::download_pending::{DownloadPendingSnapshot, DownloadPendingWrite};
 use mp_history::py::{py_int, py_text};
+use mp_meta::identity::MUSIC_TYPE;
 use mp_meta::{MediaType, MetaInfo, ParseOptions, parse_metainfo};
 use serde_json::{Map, Value, json};
 
@@ -593,6 +594,17 @@ pub struct RestoredMedia {
     pub poster_path: Option<String>,
     /// 背景图。
     pub backdrop_path: Option<String>,
+}
+
+/// 是否为官方版提交的音乐下载。
+#[must_use]
+pub fn is_music(record: &DownloadPendingSnapshot) -> bool {
+    let media = mapping_field(record.payload.as_ref(), "media");
+    record.media_type.as_deref() == Some(MUSIC_TYPE)
+        || media
+            .and_then(|media| media.get("type"))
+            .and_then(Value::as_str)
+            == Some(MUSIC_TYPE)
 }
 
 /// 从待确认记录与快照重建最小媒体（Python `_restore_media_from_record`）。

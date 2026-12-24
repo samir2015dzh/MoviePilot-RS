@@ -134,6 +134,7 @@ impl SubscribeChain {
         let mut subscribes =
             repository::list(&mut conn, &SubscriptionFilter::default(), None, None).await?;
         drop(conn);
+        subscribes.retain(|subscribe| !repository::is_music(subscribe));
         if let Some(mtype) = mtype {
             subscribes.retain(|subscribe| subscribe.media_type.as_deref() == Some(mtype));
         }

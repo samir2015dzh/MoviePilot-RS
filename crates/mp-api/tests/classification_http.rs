@@ -325,6 +325,43 @@ fn query_string(query: &Map<String, Value>) -> String {
     out.finish()
 }
 
+/// 官方版后来增加的两个字段不在契约里（工单 #120）：核对定义，再从字段列表里去掉。
+fn without_official_fields(fields: &mut Vec<Value>) {
+    let text = json!([
+        "equals",
+        "not_equals",
+        "in",
+        "not_in",
+        "contains",
+        "starts_with",
+        "ends_with",
+        "exists",
+        "not_exists"
+    ]);
+    let index = fields.iter().position(|field| field["id"] == "media.title");
+    let title = fields.remove(index.unwrap());
+    assert_eq!(index, Some(2));
+    assert_eq!(
+        title,
+        json!({
+            "id": "media.title", "label": "媒体标题", "group": "通用",
+            "description": "标准媒体标题，可配合包含、前缀、后缀等条件按标题关键词分类",
+            "value_type": "string", "operators": text, "media_types": ["电影", "电视剧"],
+            "options": [], "source_options": {}, "allow_custom_values": true,
+            "source_support": {"themoviedb": "native", "douban": "native"},
+            "selectable": true, "replacement_field": null
+        })
+    );
+    let keywords = fields.pop().unwrap();
+    assert_eq!(keywords["id"], "media.keywords");
+    assert_eq!(keywords["value_type"], "string_list");
+    assert_eq!(keywords["options"], json!([]));
+    assert_eq!(
+        keywords["source_support"],
+        json!({"themoviedb": "unavailable", "douban": "unavailable"})
+    );
+}
+
 #[tokio::test]
 async fn classification_api_matches_python_contract() {
     let contract = contract();
@@ -399,7 +436,10 @@ async fn classification_api_matches_python_contract() {
                 );
             }
             actual.insert("json".into(), json);
-            let actual = Value::Object(actual);
+            let mut actual = Value::Object(actual);
+            if let Some(fields) = actual.pointer_mut("/json/data/fields") {
+                without_official_fields(fields.as_array_mut().unwrap());
+            }
             if &actual != expected {
                 problems.push(format!(
                     "{name} #{index} {} {uri}\n  期望 {expected}\n  实际 {actual}",

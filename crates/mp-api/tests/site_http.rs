@@ -129,14 +129,7 @@ async fn execute(pool: &PgPool, sql: String) {
 async fn snapshot(pool: &PgPool) -> Map<String, Value> {
     let mut out = Map::new();
     for table in TABLES {
-        let names: Vec<String> = sqlx::query_scalar(
-            "SELECT column_name::text FROM information_schema.columns \
-             WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position",
-        )
-        .bind(table)
-        .fetch_all(pool)
-        .await
-        .unwrap();
+        let names: Vec<String> = support::contract_columns(pool, table).await;
         let select = names
             .iter()
             .map(|n| format!("\"{n}\"::text"))
