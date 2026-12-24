@@ -4,6 +4,7 @@
 """
 
 import json
+import time
 import urllib.parse
 
 from stack import ADMIN, API_KEY, COOKIE, PASSWORD, SECRETS, TELEGRAM_TOKEN
@@ -83,7 +84,15 @@ def solver(stack, report):
     report.section("用 FlareSolverr 打开站点")
     site = next(site for site in stack.get("/site/") if site["name"] == "乙站")
 
+    def visits():
+        return len(stack.stand("requests", contains="pt-two.test")["requests"])
+
+    def settle():
+        """保存站点会在后台刷新一次站点数据与图标，等它们过去再清空记录。"""
+        stack.wait("后台的站点刷新结束", lambda: visits() == (time.sleep(2) or visits()), 60)
+
     def tested():
+        settle()
         stack.stand("requests", clear=True)
         found = stack.http("GET", f"/site/test/{site['id']}").json()
         direct = [row for row in stack.stand("requests")["requests"] if row[1] == "pt-two.test"]

@@ -63,8 +63,9 @@ def run(stack, report, browser=None):
     second = next(site for site in stack.get("/site/") if site["name"] == "乙站")
     stack.put("/site/", {**second, "cookie": "uid=1; pass=expired"})
     stack.put("/plugin/AutoSignIn", {**stack.get("/plugin/AutoSignIn"), "onlyonce": True, "clean": True})
-    told = stack.wait("Cookie 失效的提示", lambda: sent("乙站", "Cookie已失效", "CookieCloud"), 120, 1)
-    report.note("失效提示：" + told[0]["text"][:300].replace("\n", " / "))
+    told = stack.wait("第二次签到的消息", lambda: sent("自动签到")[1:], 120, 1)[0]["text"]
+    report.note("失效提示：" + told[:500].replace("\n", " / "))
+    report.check("提示失效与更新办法", all(word in told for word in ("登录状态异常：乙站", "Cookie 已失效", "CookieCloud")), told)
     report.equal("Cookie 没有被改动", "uid=1; pass=expired", stack.value("SELECT cookie FROM site WHERE name = '乙站'"))
     report.equal("没有尝试登录", [], stack.stand("requests", contains="takelogin")["requests"])
     stack.put("/site/", second)
