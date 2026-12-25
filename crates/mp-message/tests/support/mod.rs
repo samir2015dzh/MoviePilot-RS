@@ -74,7 +74,8 @@ impl Platform {
         Self { base, state }
     }
 
-    /// 该渠道接下来的 `times` 次发送返回失败；`confirm` 是 Telegram 确认更新的请求。
+    /// 该渠道接下来的 `times` 次发送返回失败；`confirm` 是 Telegram 确认更新的请求，`gettoken` 是企业微信取凭据时
+    /// 直接断开连接。
     pub fn fail(&self, channel: &'static str, times: usize) {
         self.state.lock().unwrap().failing.insert(channel, times);
     }
@@ -230,6 +231,9 @@ fn canned(path: &str) -> Option<Value> {
 async fn serve(mut stream: TcpStream, state: Arc<Mutex<State>>) {
     let mut buffer = Vec::new();
     while let Some((path, body)) = read_request(&mut stream, &mut buffer).await {
+        if path.contains("/cgi-bin/gettoken") && state.lock().unwrap().fails("gettoken") {
+            return;
+        }
         if let Some(reply) = canned(&path) {
             respond(&mut stream, 200, &reply).await;
             continue;

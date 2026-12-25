@@ -490,7 +490,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         resources: resources.as_ref(),
     });
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
-    config_reload::ConfigReload {
+    let channel_retry = config_reload::ConfigReload {
         state: state.clone(),
         auth: Arc::clone(&auth),
         bus: bus.clone(),
@@ -499,7 +499,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         downloader,
         mediaserver: mediaserver_job.clone(),
     }
-    .register();
+    .register(config_reload::RetryIntervals::default());
     // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自各自的运行时。
     let search = mp_api::search::SearchRuntime::default();
     let search_stop = search.stop.clone();
@@ -575,6 +575,8 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
             // 刮削一个目录可能要下载很多图片，立即中断；写到一半的文件不会留在媒体库里。
             scrapes.stop();
             live_streams.stop();
+            // 停机途中不再重连通知渠道，否则会重新开始接收消息。
+            channel_retry.abort();
             // 不再接收渠道消息，并向平台确认已处理的位置，重启后不会再收到同一条命令；已开始处理的在下面等待。
             receiver.stop().await;
         }

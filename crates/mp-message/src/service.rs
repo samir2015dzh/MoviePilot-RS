@@ -10,7 +10,8 @@ use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use mp_notify::config::{
-    ClientDeps, InitFailure, NotifyClient, build_clients, parse_notification_configs,
+    ClientDeps, InitFailure, NotificationConf, NotifyClient, build_clients,
+    parse_notification_configs,
 };
 use mp_runtime::clock::Clock;
 use mp_runtime::event::{BoxFuture, EventBus, EventType};
@@ -57,6 +58,10 @@ struct Channels {
     list: Vec<Channel>,
     /// 上次创建时没有建成的启用实例。
     failures: Vec<InitFailure>,
+    /// 创建时用的启用配置，决定渠道的顺序。
+    confs: Vec<NotificationConf>,
+    /// 每次按配置重建加一；重试期间配置变了就丢弃重试结果。
+    generation: u64,
 }
 
 struct Inner {
@@ -251,12 +256,72 @@ impl MessageService {
             .clients
             .write()
             .unwrap_or_else(PoisonError::into_inner) = deps;
-        *self
+        let mut channels = self
             .inner
             .channels
             .write()
-            .unwrap_or_else(PoisonError::into_inner) = Channels { list, failures };
+            .unwrap_or_else(PoisonError::into_inner);
+        *channels = Channels {
+            list,
+            failures,
+            confs: unique,
+            generation: channels.generation + 1,
+        };
         Ok(())
+    }
+
+    /// 重试因网络等原因没有建成的渠道，已建成的渠道不受影响；返回是否有渠道恢复。
+    pub async fn retry_failed_channels(&self) -> bool {
+        let same = |failure: &InitFailure, conf: &NotificationConf| {
+            conf.kind.as_deref() == Some(failure.kind.as_str()) && conf.name == failure.name
+        };
+        let (pending, generation) = {
+            let channels = self
+                .inner
+                .channels
+                .read()
+                .unwrap_or_else(PoisonError::into_inner);
+            let failures = channels.failures.iter().filter(|f| f.retryable);
+            let pending: Vec<_> = failures
+                .filter_map(|failure| channels.confs.iter().find(|conf| same(failure, conf)))
+                .cloned()
+                .collect();
+            (pending, channels.generation)
+        };
+        if pending.is_empty() {
+            return false;
+        }
+        let built = build_clients(&pending, &self.client_deps()).await;
+        let recovered: Vec<_> = built
+            .instances
+            .into_iter()
+            .filter_map(|instance| Channel::new(Arc::new(instance)))
+            .collect();
+        let mut channels = self
+            .inner
+            .channels
+            .write()
+            .unwrap_or_else(PoisonError::into_inner);
+        if channels.generation != generation {
+            return false;
+        }
+        channels.failures.retain(|failure| !failure.retryable);
+        channels.failures.extend(built.failures);
+        if recovered.is_empty() {
+            return false;
+        }
+        for channel in &recovered {
+            tracing::info!("通知渠道 {} 已恢复", channel.name());
+        }
+        channels.list.extend(recovered);
+        let Channels { list, confs, .. } = &mut *channels;
+        list.sort_by_key(|channel| {
+            let conf = &channel.instance.conf;
+            confs
+                .iter()
+                .position(|item| item.kind == conf.kind && item.name == conf.name)
+        });
+        true
     }
 
     /// 是否有启用的渠道没有建成，重新保存相同配置时据此重试。

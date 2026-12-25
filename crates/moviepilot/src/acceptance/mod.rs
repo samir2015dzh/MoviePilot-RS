@@ -562,7 +562,7 @@ impl App {
             downloader,
             mediaserver: MediaServerJob::new(mediaserver, Arc::clone(&auth)),
         }
-        .register();
+        .register(crate::config_reload::RetryIntervals::default());
         // 内置插件需要的最高等级。
         let level = tokio::sync::watch::channel(2).1;
         let plugins = crate::plugins::assemble(

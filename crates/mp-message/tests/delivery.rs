@@ -482,6 +482,51 @@ async fn channels_reload() {
     h.messages.stop().await;
 }
 
+/// 启动时连不上企业微信：其余渠道照常，网络恢复后重试即接上，顺序与配置一致；配置问题不重试。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn unreachable_channels_recover() {
+    let h = Harness::new("recover", switch("admin")).await;
+    let mut bot = h.platform.wechat();
+    bot["id"] = json!("id-bot");
+    bot["name"] = json!("智能机器人");
+    bot["config"] = json!({"WECHAT_MODE": "bot"});
+    let configs = json!([h.platform.wechat(), h.platform.telegram("chat-admin"), bot]);
+    h.config("Notifications", &configs).await;
+    let names = || -> Vec<String> {
+        let channels = h.messages.channels();
+        channels.iter().map(|c| c.name().to_owned()).collect()
+    };
+    let failures = || -> Vec<(Option<String>, bool)> {
+        let failures = h.messages.init_failures().into_iter();
+        failures.map(|f| (f.name, f.retryable)).collect()
+    };
+    let bot_failure = (Some("智能机器人".to_owned()), false);
+
+    h.platform.fail("gettoken", usize::MAX);
+    h.messages.reload_channels(None).await.unwrap();
+    assert_eq!(names(), ["电报"]);
+    let telegram = Arc::as_ptr(&h.messages.channels()[0].instance);
+    assert_eq!(
+        failures(),
+        [(Some("企微".to_owned()), true), bot_failure.clone()]
+    );
+    assert!(!h.messages.retry_failed_channels().await);
+    assert_eq!(names(), ["电报"]);
+    assert_eq!(failures().len(), 2);
+
+    h.platform.fail("gettoken", 0);
+    assert!(h.messages.retry_failed_channels().await);
+    assert_eq!(names(), ["企微", "电报"]);
+    assert_eq!(failures(), [bot_failure]);
+    assert_eq!(
+        Arc::as_ptr(&h.messages.channels()[1].instance),
+        telegram,
+        "正常的渠道不重建"
+    );
+    assert!(!h.messages.retry_failed_channels().await);
+    h.messages.stop().await;
+}
+
 /// 用户模板在沙箱里渲染：读不到文件，死循环与超大结果会中止，也不能改接收人；失败时消息保持原样。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn templates_are_sandboxed() {

@@ -6,7 +6,7 @@
 //! - 识别与媒体来源：识别词、制作组、占位符、内容变体、媒体扩展名、TMDB、豆瓣、图片、代理与共享识别的设置变更时
 //!   重建识别链、图片来源与下载提交链，并更新下载器的识别选项；
 //! - 通知：`Notifications`、代理与访问域名变更时重建渠道，`NotificationSendTime` 变更时更新发送时段；重新保存相同的
-//!   渠道配置时只重试没有建成的渠道。通知开关与通知模板每次发送时读取；
+//!   渠道配置时只重试没有建成的渠道；因网络等原因没有连上的渠道另有后台任务定时重试。通知开关与通知模板每次发送时读取；
 //! - 日志：级别、大小、份数与格式；
 //! - 订阅里的规则组引用：`UserFilterRuleGroups` 变更时清理已不存在的名称。
 //!
@@ -15,6 +15,7 @@
 //! 设置每次使用时读取，保存后直接生效。仍需重启的设置见 `mp-api` 的 `config_write` 模块文档。
 
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 use mp_api::AppState;
 use mp_api::config_write::MODULE_CONFIG_HANDLER_ID;
@@ -28,6 +29,7 @@ use mp_runtime::clock::Clock;
 use mp_runtime::event::{EventBus, EventHandler, EventType, HandlerError};
 use serde_json::Value;
 use tokio::sync::Mutex;
+use tokio::task::JoinHandle;
 use tracing::info;
 
 use crate::mediaserver::MediaServerJob;
@@ -143,6 +145,24 @@ impl EnrichmentProvider for LiveTmdbEnrichment {
     }
 }
 
+/// 重试通知渠道的间隔：从 `first` 开始，一直没有恢复时逐次加倍，不超过 `max`。
+#[derive(Debug, Clone, Copy)]
+pub struct RetryIntervals {
+    /// 第一次重试前的等待。
+    pub first: Duration,
+    /// 最长等待。
+    pub max: Duration,
+}
+
+impl Default for RetryIntervals {
+    fn default() -> Self {
+        Self {
+            first: Duration::from_secs(30),
+            max: Duration::from_mins(5),
+        }
+    }
+}
+
 /// 重载要用到的运行时。
 #[derive(Clone)]
 pub struct ConfigReload {
@@ -164,7 +184,9 @@ pub struct ConfigReload {
 
 impl ConfigReload {
     /// 登记全部处理器。同一处理器内的重载逐个执行，后保存的配置不会被先读到的旧值盖掉。
-    pub fn register(self) {
+    ///
+    /// 返回通知渠道的重连任务，停机时中止。
+    pub fn register(self, intervals: RetryIntervals) -> JoinHandle<()> {
         let bus = self.bus.clone();
         let reload = Arc::new(self);
         let lock = Arc::new(Mutex::new(()));
@@ -197,6 +219,7 @@ impl ConfigReload {
         )
         .with_class("app.runtime.state.SystemHelper");
 
+        let recovery = Arc::clone(&reload);
         let this = reload;
         let references = EventHandler::asynchronous(
             "app.chain.subscribe.SubscribeChain.reconcile_rule_group_references",
@@ -219,6 +242,34 @@ impl ConfigReload {
 
         for handler in [modules, logging, references] {
             bus.add_listener(EventType::ConfigChanged, handler, None);
+        }
+        tokio::spawn(async move { recovery.recover_channels(&lock, intervals).await })
+    }
+
+    /// 定时重试没有连上的通知渠道。官方版要等重新保存配置或重启才会再连；这里网络恢复后自行接上。
+    ///
+    /// 建立连接可能要一分多钟，期间不占用重载的锁，保存配置不必等它。
+    async fn recover_channels(&self, lock: &Mutex<()>, intervals: RetryIntervals) {
+        let mut wait = intervals.first;
+        loop {
+            tokio::time::sleep(wait).await;
+            let Some(messenger) = self.state.messenger() else {
+                continue;
+            };
+            let messages = messenger.service();
+            if !messages.init_failures().iter().any(|f| f.retryable) {
+                wait = intervals.first;
+                continue;
+            }
+            if messages.retry_failed_channels().await {
+                let _guard = lock.lock().await;
+                if let Ok(interaction) = self.state.interaction() {
+                    interaction.reload(messages).await;
+                }
+                wait = intervals.first;
+            } else {
+                wait = (wait * 2).min(intervals.max);
+            }
         }
     }
 
