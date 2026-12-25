@@ -1,8 +1,6 @@
 # 生产库副本演练操作文档（#111）
 
 把正在用的 MoviePilot（官方版，v3.3.7 起，下称旧版）的数据库和配置**复制一份**，在与外界隔开的网络里换成 Rust 版（下称新版），再换回来，连做两遍。
-镜像标签与摘要要等含工单 #120 的新镜像推送之后更新；现在写着的 `0.1.0-0643ef7` 接管不了官方版的库，不要用。
-
 要回答三个问题：数据对不对、要停多久、能不能退回去。正式的 MoviePilot 全程照常运行，不停、不改。
 
 ## 开始之前
@@ -18,7 +16,7 @@
 
 | 东西 | 从哪来 |
 |---|---|
-| 新版镜像名与标签 | 所有者给。标签是 `0.1.0-0643ef7`，Docker Hub 用户名由所有者给。不用会变的 `beta`；**正式切换要用同一个标签** |
+| 新版镜像名与标签 | 所有者给。标签是 `0.1.0-1524724`，Docker Hub 用户名由所有者给。不用会变的 `beta`；**正式切换要用同一个标签** |
 | 演练脚本 | 本仓库的 `docker/drill/` 目录，所有者给 |
 | 能联网的宿主机 | 要下载新版镜像（压缩后约 141 MB）与一次性 PostgreSQL 镜像 |
 | 所有者在场一次 | 第 6 步用原来的账号从浏览器登录 |
@@ -47,7 +45,7 @@ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}'
 ```bash
 PROD_APP=moviepilot-v3
 D=/volume1/docker/mpdrill
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-0643ef7'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-1524724'
 ```
 
 其余信息自动查出来，写进 `$D/drill.env`：
@@ -76,7 +74,7 @@ cat "$D/drill.env"
 ```text
 D='/volume1/docker/mpdrill'
 PROD_APP='moviepilot-v3'
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-0643ef7'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-1524724'
 PROD_CONFIG='/volume1/docker/moviepilot/config'
 PROD_NET='prodnet'
 RUN_AS='1000:1000'
@@ -192,10 +190,10 @@ echo r1 > "$D/work/round"
 
 ```bash
 docker pull -q "$NEW_IMAGE"
-docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:e6695960ef9ab9343776d17e768c0997bedab0947b22bc3e51ae5e8f4a7831dd' || echo "停：镜像摘要对不上"
+docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:640d002fe9d896b013413c49e004880e14bb6301c2369588057c7b09050b3a45' || echo "停：镜像摘要对不上"
 ```
 
-- **通过**：列出一行以 `@sha256:e6695960…831dd` 结尾的，就是所有者给的那个镜像。
+- **通过**：列出一行以 `@sha256:640d002f…b3a45` 结尾的，就是所有者给的那个镜像。
 - 「停：镜像摘要对不上」：下载失败、标签写错，或标签被重新推送过。停下问所有者，不要用这个镜像。
 - 下载时说 `denied`、`unauthorized`、`not found`：先核对用户名和标签；仓库是私有的，就请所有者自己在这台机器上用 root 运行 `docker login`，口令由所有者输入，不要告诉执行者。
 
