@@ -9,7 +9,7 @@
 //! 仓储部分需要环境变量 `MOVIEPILOT_TEST_PG_URL`。
 
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 mod common;
 mod world;
@@ -39,7 +39,7 @@ use mp_subscribe_queue::observability::{
 use mp_subscribe_queue::queue::EnqueueRequest;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::TestDb;
+use test_db::TestDb;
 use world::{World, int, maybe, resolve, text};
 
 const ACTIVITY: &str = "subscribeactivity";

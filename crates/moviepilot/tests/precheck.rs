@@ -891,6 +891,99 @@ async fn wrong_databases_are_explained() {
     );
 }
 
+/// 版本号对得上还不够：缺列、类型或可空性不同都要指出来；多出来的列只有挡住写入时才算问题。
+#[tokio::test]
+async fn structure_differences_are_listed() {
+    let role = Role::create().await;
+    let db = python_database("pccolumns").await;
+    let mut site = Site::new("columns", "");
+    site.connect(&db, &role);
+    role.grant(&db, "SELECT").await;
+    let (_, report) = site.json();
+    assert_eq!(item(&report, "database")["status"], "pass");
+    assert_contains(
+        &texts(&report, "database", "info"),
+        &[
+            "类型和可空性都对",
+            "官方版没有表 transferaiqueue、列 mcpapikey.operations，Rust 版第一次启动时会自动补上",
+        ],
+    );
+
+    let mut conn = db.connect().await;
+    for sql in [
+        "ALTER TABLE public.site DROP COLUMN rss",
+        "ALTER TABLE public.subscribe ALTER COLUMN name TYPE text",
+        "ALTER TABLE public.downloadpending ALTER COLUMN target_key DROP NOT NULL",
+        "ALTER TABLE public.message ADD COLUMN must integer NOT NULL",
+        "ALTER TABLE public.message ADD COLUMN spare text",
+        "ALTER TABLE public.message ADD COLUMN filled integer NOT NULL DEFAULT 0",
+    ] {
+        exec(&mut conn, sql).await;
+    }
+    let (code, report) = site.json();
+    assert_eq!(code, 1);
+    assert_contains(
+        &texts(&report, "database", "action"),
+        &[
+            "有 4 列和 Rust 版要求的结构不同",
+            "缺少 site.rss",
+            "subscribe.name 的类型是 text，应为 character varying",
+            "downloadpending.target_key 是可空，应为不可空",
+            "message.must 是多出来的，不可空又没有默认值",
+        ],
+    );
+    assert_contains(
+        &texts(&report, "database", "info"),
+        &["多出来的列，Rust 版不使用，原样保留：message.filled、message.spare"],
+    );
+}
+
+/// 官方版独有的功能：音乐与「关键词」分类条件。
+#[tokio::test]
+async fn official_only_features_are_listed() {
+    let role = Role::create().await;
+    let db = python_database("pcofficial").await;
+    let mut site = Site::new("official", "");
+    let mut conn = db.connect().await;
+    exec(
+        &mut conn,
+        "INSERT INTO public.subscribe (name, type, state) VALUES ('甲', '音乐', 'R'), ('乙', '电影', 'R')",
+    )
+    .await;
+    let media = site.root.join("media").display().to_string();
+    let directory = |kind: &str| {
+        json!({"name": kind, "storage": "local", "media_type": kind,
+               "download_path": media, "library_path": media, "library_storage": "local"})
+    };
+    save(
+        &mut conn,
+        "Directories",
+        &json!([directory("电影"), directory("音乐")]),
+    )
+    .await;
+    let category = |id: &str, field: &str| {
+        json!({"id": id, "name": id, "kind": "category", "media_types": ["电影"],
+               "when": {"all": [{"field": field, "operator": "exists", "value": null}]},
+               "target": {"category_id": null, "labels": []}})
+    };
+    save(
+        &mut conn,
+        "MediaClassificationPolicy",
+        &json!({"active": {"rules": [category("一", "media.keywords"), category("二", "media.title")]}}),
+    )
+    .await;
+    role.grant(&db, "SELECT").await;
+    site.connect(&db, &role);
+    let (_, report) = site.json();
+    assert_contains(
+        &texts(&report, "removed", "action"),
+        &[
+            "音乐订阅 1 条、音乐目录 1 条",
+            "有 1 条分类规则用了「关键词」条件",
+        ],
+    );
+}
+
 #[test]
 fn sqlite_and_broken_settings_stop_early() {
     let mut site = Site::new("sqlite", "");

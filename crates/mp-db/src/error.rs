@@ -33,8 +33,9 @@ pub enum DbError {
     /// Alembic revision 不是结构基线（更旧或更新）。
     #[error(
         "数据库的 Alembic revision 为 {found}，不是 Rust 版的结构基线 {baseline}，拒绝启动。\
-         请先用 Python 版 MoviePilot（迁移链 head 为 {baseline} 的版本）把数据库升级到 revision {baseline}，\
-         再启动 Rust 版；已被更新的 Python 版升级到 {baseline} 之后的库不能由 Rust 版接管"
+         比它旧时，先用迁移链 head 为 {baseline} 的 Python 版 MoviePilot（官方 v3.3.7 到 v3.3.9）启动一次，\
+         把数据库升级到 revision {baseline}，再启动 Rust 版；已被更新的 Python 版升级到 {baseline} 之后的库不能接管，\
+         要换用按新版本对齐过的 Rust 版"
     )]
     UnsupportedRevision {
         /// 库中的 revision
@@ -106,22 +107,22 @@ mod tests {
         let tables: Vec<String> = (1..=7).map(|i| format!("t{i}")).collect();
         let message = DbError::Unversioned {
             tables,
-            baseline: "29ece6065139",
+            baseline: "f3a7c1d9e2b4",
         }
         .to_string();
         assert!(message.contains("t1, t2, t3, t4, t5 等 7 张"), "{message}");
-        assert!(message.contains("29ece6065139"));
+        assert!(message.contains("f3a7c1d9e2b4"));
     }
 
     #[test]
     fn unsupported_revision_names_both_revisions() {
         let message = DbError::UnsupportedRevision {
             found: "c3e8b5a1d942".to_owned(),
-            baseline: "29ece6065139",
+            baseline: "f3a7c1d9e2b4",
         }
         .to_string();
         assert!(message.contains("c3e8b5a1d942"));
-        assert!(message.contains("请先用 Python 版 MoviePilot"));
-        assert!(message.contains("升级到 revision 29ece6065139"));
+        assert!(message.contains("官方 v3.3.7 到 v3.3.9"));
+        assert!(message.contains("升级到 revision f3a7c1d9e2b4"));
     }
 }

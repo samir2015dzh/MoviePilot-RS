@@ -131,6 +131,11 @@ impl ScrapingOption {
         let policy = match value {
             Value::Bool(true) => ScrapingPolicy::MissingOnly,
             Value::Bool(false) => ScrapingPolicy::Skip,
+            // 官方版的写法：`always` 是覆盖的旧名；`upgrade` 只在音质提升时替换，影视没有对应的判断，按仅缺失处理。
+            Value::String(text) if text == "always" => ScrapingPolicy::Overwrite,
+            Value::String(text) if text.eq_ignore_ascii_case("upgrade") || text == "质量升级" => {
+                ScrapingPolicy::MissingOnly
+            }
             Value::String(text) => ScrapingPolicy::parse(text)?,
             other => {
                 tracing::error!(
@@ -244,7 +249,10 @@ impl ScrapingConfig {
         }
         let mut policies = IndexMap::new();
         for (key, value) in merged {
-            if let Some((item, metadata)) = key.split_once('_') {
+            // 官方版的音乐开关（`music_nfo` 等）用不到，跳过。
+            if let Some((item, metadata)) = key.split_once('_')
+                && item != "music"
+            {
                 let option = ScrapingOption::parse(item, metadata, &value)?;
                 policies.insert((item.to_owned(), metadata.to_owned()), option);
             }
@@ -272,5 +280,37 @@ impl ScrapingConfig {
             .get(&(item.to_owned(), metadata.to_owned()))
             .copied()
             .unwrap_or(fallback))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    /// 官方版保存的开关不会让整份配置失效。
+    #[test]
+    fn official_switches_are_understood() {
+        let switches = json!({"music_lyrics": "upgrade", "music_nfo": "覆盖", "movie_nfo": "always",
+            "movie_poster": "overwrite", "tv_nfo": "upgrade", "tv_poster": "skip"});
+        let config = ScrapingConfig::from_value(Some(&switches)).unwrap();
+        let policy = |target, metadata| config.option(target, metadata).policy;
+        assert_eq!(
+            policy(ScrapingTarget::Movie, ScrapingMetadata::Nfo),
+            ScrapingPolicy::Overwrite
+        );
+        assert_eq!(
+            policy(ScrapingTarget::Movie, ScrapingMetadata::Poster),
+            ScrapingPolicy::Overwrite
+        );
+        assert_eq!(
+            policy(ScrapingTarget::Tv, ScrapingMetadata::Nfo),
+            ScrapingPolicy::MissingOnly
+        );
+        assert_eq!(
+            policy(ScrapingTarget::Tv, ScrapingMetadata::Poster),
+            ScrapingPolicy::Skip
+        );
     }
 }

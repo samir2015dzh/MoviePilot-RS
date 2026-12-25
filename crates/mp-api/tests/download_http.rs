@@ -242,9 +242,11 @@ async fn seed(pool: &PgPool, rows: &[Value]) {
 }
 
 async fn history(pool: &PgPool, root: &str) -> Value {
-    let raw: String = sqlx::query_scalar(
-        "SELECT coalesce(json_agg(t ORDER BY t.id), '[]')::text FROM downloadhistory t",
-    )
+    let columns = support::contract_columns(pool, "downloadhistory").await;
+    let raw: String = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT coalesce(json_agg(t ORDER BY t.id), '[]')::text FROM (SELECT {} FROM downloadhistory) t",
+        columns.join(", ")
+    )))
     .fetch_one(pool)
     .await
     .unwrap();

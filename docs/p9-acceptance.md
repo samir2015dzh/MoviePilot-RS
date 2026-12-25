@@ -19,8 +19,8 @@ python3 docker/acceptance/run.py <镜像> short subscription lifecycle
 python3 docker/acceptance/run.py <镜像> crash                         # 约 45 分钟，大半在等租约过期
 python3 docker/acceptance/run.py <镜像> short browser                 # 需要 node、Playwright 与 Chromium
 python3 docker/acceptance/run.py <镜像> short plugins-browser
-# 接管 Python 版建的库；Python 仓要有装好依赖的 .venv，只读
-python3 docker/acceptance/takeover.py <镜像> <Python 仓>
+# 接管官方版建的库；第二个参数是官方版镜像，只用里面的代码
+python3 docker/acceptance/takeover.py <镜像> <官方版镜像>
 # 连续运行 3 小时，每分钟记录一行
 python3 docker/acceptance/soak.py <镜像> 3 <记录文件>
 python3 docker/acceptance/soak.py --summary <记录文件>
@@ -93,6 +93,9 @@ python3 docker/acceptance/soak.py --summary <记录文件>
 排队的搜索、没开始的整理）。镜像直接接上：就绪 0.8 秒，用旧口令登录，各页都能看；三种队列都做完，通知只发一次、整理只做一次、只下载缺的一集。
 最终镜像上连续接管 6 次都通过；之前有一次没开始的整理反复重来、做不完，已修好（见「发现并修好的问题」）。
 停止后 Python 版的代码核对版本、校验口令、逐行读出全部 31 张表，行数一致。这份库只有 11 MB，大库的用时要在 #111 里看。
+
+工单 #120（2026-12-24）起改为接管**官方版**的库：用官方镜像 v3.3.9 里的迁移建库（结构版本 `f3a7c1d9e2b4`）并写入同样的数据，通知渠道用它的新格式。
+就绪 0.8 秒，三种队列都做完，通知只发一次；官方版的「统计上报」新版不处理，原样留着；停止后官方版的代码核对版本、校验口令、读回数据，都通过。
 
 ### 页面
 

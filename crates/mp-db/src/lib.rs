@@ -12,8 +12,8 @@ pub use connect::{connect, connect_options, pool_options};
 pub use error::DbError;
 pub use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 pub use takeover::{
-    BASELINE_VERSION, MIGRATOR, SQLX_MIGRATIONS_TABLE, Takeover, baseline_tables, inspect_takeover,
-    prepare_database, verify_database_revision,
+    BASELINE_VERSION, MIGRATOR, SQLX_MIGRATIONS_TABLE, Takeover, baseline_columns, baseline_tables,
+    inspect_takeover, prepare_database, verify_database_revision,
 };
 
 /// Alembic head 的规范化结构（`contracts/schema/baseline.sql`），即 sqlx 的 `0001_baseline`。

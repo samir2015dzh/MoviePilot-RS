@@ -633,6 +633,29 @@ async fn section(
     Value::Array(rows)
 }
 
+/// 重算过的订阅身份键按官方版的算法核对，契约里是旧算法（工单 #120）；种子写的 `key-…` 仍与契约比较。
+async fn official_identities(harness: &Harness, expected: &mut Value, actual: &mut Value) {
+    let rows = harness
+        .rows(
+            "SELECT owner_identity, username, type, media_source, media_id, season, episode_group, \
+             music_type FROM subscribe ORDER BY id",
+        )
+        .await;
+    let (expected, actual) = (
+        expected.as_array_mut().unwrap(),
+        actual.as_array_mut().unwrap(),
+    );
+    for ((expected, actual), row) in expected.iter_mut().zip(actual).zip(&rows) {
+        let old = &mut expected["identity_key"];
+        if old.as_str().is_none_or(|key| key.starts_with("key-")) {
+            continue;
+        }
+        let official = mp_subscribe::repository::identity_key(row.as_object().unwrap());
+        assert_eq!(actual["identity_key"], json!(official), "{row}");
+        *old = json!(official);
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn replies_match_python() {
     let contract = contract("api");
@@ -714,9 +737,14 @@ async fn replies_match_python() {
                 if let Some(changed) = step["changes"].get(name) {
                     state.insert(name, changed.clone());
                 }
-                let actual = section(&harness, name, sql, password.as_deref(), &mut known).await;
-                if !names.same(&state[name], &actual) {
-                    problem(name, &state[name], &actual);
+                let mut actual =
+                    section(&harness, name, sql, password.as_deref(), &mut known).await;
+                let mut expected = state[name].clone();
+                if name == "subscribes" {
+                    official_identities(&harness, &mut expected, &mut actual).await;
+                }
+                if !names.same(&expected, &actual) {
+                    problem(name, &expected, &actual);
                 }
             }
         }

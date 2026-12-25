@@ -11,6 +11,7 @@
 //! | [`channel`] | `app/modules/__init__.py` 的 `_MessageBase` 与三个渠道模块的 `post_message` |
 //! | [`manage`]、[`config`] | `app/api/endpoints/notification.py`、`WechatClawBotModule.channel_manage` |
 //! | [`receive`]、[`typing`] | 各渠道模块的 `message_parser`、轮询线程与处理状态（工单 #88） |
+//! | [`channel_settings`] | `app/application/messaging/channel/catalog.py`（只导入） |
 //! | [`history`] | `app/db/oper/message.py`、`app/db/models/message.py` |
 //! | [`system`] | `MessageHelper`（网页实时消息） |
 //! | [`clawbot_store`] | `FileCache()` 中的 `ClawBot` 登录状态 |
@@ -44,6 +45,7 @@
 //! 语音文件暂按文字发送，语音编码由智能体相关工单接入。
 
 pub mod channel;
+pub mod channel_settings;
 pub mod clawbot_store;
 pub mod config;
 pub mod history;

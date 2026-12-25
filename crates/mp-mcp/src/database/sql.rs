@@ -27,6 +27,9 @@ use regex::Regex;
 /// | `message` | 种子列表的附件带有站点 Cookie 与下载地址；对话原文可能含有口令 |
 /// | `downloadfailure` | 资源键取自下载地址的路径，可能带有 passkey；失败原因是原始错误 |
 /// | `subscriptionsearchtask`、`subscriptionsearchbatch`、`subscriptionsitebudget` | Python 版写入的失败原因是原始错误，可能带有请求地址 |
+/// | `webpushsubscription`、`widgetregistration` | 官方版的推送订阅密钥与桌面小组件凭据 |
+/// | `agentchat`、`agenttask`、`agenttaskrun`、`agentinvocation`、`workflow` | 官方版的智能体对话、任务与工作流，原文可能含有口令 |
+/// | `channelinboundreceipt`、`channelruletaskgrant` | 官方版的渠道回执与临时授权 |
 ///
 /// | 不列入 | 理由 |
 /// | --- | --- |
@@ -35,11 +38,12 @@ use regex::Regex;
 /// | `subscribe`、`subscribehistory`、`subscribeactivity` | 订阅条件与处理结果，不存地址 |
 /// | `transferhistory`、`transferpending`、`transferexecutionstep`、`transfersettlementreceipt`、`transferaiqueue` | 本机文件的整理过程；其中的租约与认领令牌只用来排除过期的执行者，不能用来登录 |
 /// | `mediaserveritem` | 媒体库条目与路径 |
+/// | `downloadtask`、`musicartistalias` | 官方版的任务归属与音乐人别名 |
 /// | `siteicon`、`sitestatistic`、`siteuserdata` | 图标、访问耗时与账号数据统计 |
 /// | `channelauthorization` | 渠道成员的平台标识与权限 |
 /// | `pluginidentity`、`plugininstallation` | 插件来源仓库与安装过程 |
 /// | `alembic_version`、`_sqlx_migrations` | 结构版本 |
-pub(super) const SECRET_TABLES: [&str; 15] = [
+pub(super) const SECRET_TABLES: [&str; 24] = [
     "systemconfig",
     "site",
     "user",
@@ -55,6 +59,15 @@ pub(super) const SECRET_TABLES: [&str; 15] = [
     "subscriptionsearchtask",
     "subscriptionsearchbatch",
     "subscriptionsitebudget",
+    "webpushsubscription",
+    "widgetregistration",
+    "agentchat",
+    "agenttask",
+    "agenttaskrun",
+    "agentinvocation",
+    "channelinboundreceipt",
+    "channelruletaskgrant",
+    "workflow",
 ];
 /// 其中同时是关键字或常用别名的名称：单凭出现过这个词不能断定在查这张表（如 `SELECT user`），只由表锁判断。
 const COMMON_WORDS: [&str; 3] = ["site", "user", "message"];

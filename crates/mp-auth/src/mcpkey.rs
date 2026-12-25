@@ -89,7 +89,9 @@ pub fn is_valid_owner(owner: &str) -> bool {
             .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// 归一化作用域：只保留网页权限分类，按固定顺序输出；为空时 `None`（不限制）。
+/// 归一化作用域：只保留网页权限分类，按固定顺序输出；没有任何条目时 `None`（不限制）。
+///
+/// 只写了 Rust 版不认识的分类（如官方版的 `discovery`）时为空列表，表示什么都不允许：当成不限制会放大密钥的权限。
 #[must_use]
 pub fn normalize_scopes(raw: Option<&[String]>) -> Option<Vec<&'static str>> {
     let raw = raw?;
@@ -97,7 +99,8 @@ pub fn normalize_scopes(raw: Option<&[String]>) -> Option<Vec<&'static str>> {
         .into_iter()
         .filter(|category| raw.iter().any(|item| item == category))
         .collect();
-    (!selected.is_empty()).then_some(selected)
+    let limited = raw.iter().any(|item| !mp_config::py_strip(item).is_empty());
+    (!selected.is_empty() || limited).then_some(selected)
 }
 
 /// 数据库里逗号分隔的作用域（各项去首尾空白）。
@@ -439,4 +442,32 @@ pub enum McpKeyError {
     /// 用户停用或归属变化。
     #[error("个人 MCP API 密钥已失效，请检查账号状态或重新生成")]
     Inactive,
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    /// 只有官方版新增分类的密钥不能变成不受限制。
+    #[test]
+    fn unknown_scopes_never_widen_a_key() {
+        let scopes = |items: &[&str]| {
+            let items: Vec<String> = items.iter().map(|item| (*item).to_owned()).collect();
+            normalize_scopes(Some(&items))
+        };
+        assert_eq!(scopes(&["discovery", "agent"]), Some(Vec::new()));
+        assert_eq!(scopes(&["agent", "search"]), Some(vec!["search"]));
+        assert_eq!(scopes(&["", " "]), None);
+        assert_eq!(normalize_scopes(None), None);
+        let limited = ["discovery".to_owned()];
+        let permissions = json!({"search": true, "subscribe": true, "manage": true});
+        let (admin, granted) =
+            effective_mcp_permissions(true, Some(&permissions), false, Some(&limited));
+        assert!(!admin);
+        for category in WEB_PERMISSION_CATEGORIES {
+            assert_eq!(granted[category], Value::Bool(false), "{category}");
+        }
+    }
 }

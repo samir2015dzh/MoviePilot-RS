@@ -29,12 +29,14 @@ fn contract() -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+/// 契约里有的列及其类型，按名称排序。
 async fn columns(pool: &PgPool, table: &str) -> Vec<(String, String)> {
     sqlx::query_as(
         "SELECT column_name::text, data_type::text FROM information_schema.columns \
-         WHERE table_schema = 'public' AND table_name = $1 ORDER BY column_name",
+         WHERE table_schema = 'public' AND table_name = $1 AND column_name = ANY($2) ORDER BY column_name",
     )
     .bind(table)
+    .bind(support::contract_columns(pool, table).await)
     .fetch_all(pool)
     .await
     .unwrap()

@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 
 use mp_config::RenameKind;
-use mp_message::template::{RenderContext, RenderEnv, render_template};
+use mp_message::template::{RenderContext, RenderEnv, Template, render_template};
 use mp_meta::{MediaType, MetaInfo, ParseOptions, PreparedWords, parse_metainfo};
 use mp_naming::category::CategoryResolver;
 use mp_naming::{jinja, naming_dict};
@@ -273,7 +273,9 @@ fn notice_templates() {
                 episodes: None,
                 extra: Map::new(),
             };
-            render_template(template, &context, &env).map(Value::Object)
+            Template::parse(template)
+                .and_then(|template| render_template(&template, &context, &env))
+                .map(Value::Object)
         });
         judge.judge("notices", case, &outcome, &check_notice_template(template));
     }

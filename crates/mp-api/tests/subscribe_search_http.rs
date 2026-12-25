@@ -9,7 +9,7 @@
 #[path = "../../mp-subscribe-queue/tests/common/mod.rs"]
 mod common;
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
@@ -28,7 +28,7 @@ use mp_runtime::progress::ProgressStore;
 use mp_runtime::scheduler::{CatalogEntry, JobFn, JobSpec, Scheduler, SchedulerConfig};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::TestDb;
+use test_db::TestDb;
 use tower::ServiceExt;
 
 const PASSWORD: &str = "Passw0rd!";

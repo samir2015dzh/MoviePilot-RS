@@ -176,13 +176,18 @@ async fn files_match_python_contract() {
     let mut compared = 0;
     for scenario in contract["scenarios"].as_array().unwrap() {
         let name = &scenario["name"];
-        sqlx::query("TRUNCATE subscribe, downloadhistory, downloadfiles RESTART IDENTITY")
+        sqlx::query("TRUNCATE subscribe, downloadhistory, downloadfiles RESTART IDENTITY CASCADE")
             .execute(&pool)
             .await
             .unwrap();
         for statement in scenario["seed"].as_array().unwrap() {
-            let statement = sqlx::AssertSqlSafe(statement.as_str().unwrap().to_owned());
-            sqlx::query(statement).execute(&pool).await.unwrap();
+            let sql = statement.as_str().unwrap();
+            // 官方版的 `downloadtask` 引用下载历史，清空时要带 `CASCADE`。
+            let sql = sql.replace("RESTART IDENTITY", "RESTART IDENTITY CASCADE");
+            sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+                .execute(&pool)
+                .await
+                .unwrap();
         }
         for exchange in scenario["exchanges"].as_array().unwrap() {
             let request = &exchange["request"];

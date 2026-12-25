@@ -1,6 +1,6 @@
 # 切换前检查：`moviepilot precheck`
 
-从 Python 版换到 Rust 版之前，用这条命令检查现有的数据库和设置能不能直接用。它只看、不改：
+从 Python 版（官方版 v3.3.7 起）换到 Rust 版之前，用这条命令检查现有的数据库和设置能不能直接用。它只看、不改：
 
 - 不改数据库，不写任何文件，不建目录，不写日志；
 - 不联网，不连接下载器、媒体服务器和站点；
@@ -97,10 +97,13 @@ docker run --rm --network <数据库所在的网络> --env-file <与正式容器
 | 能不能连上 | 按提示核对地址、库名、用户名和口令 |
 | 是不是 PostgreSQL | Rust 版不支持 SQLite。先在 Python 版里迁移到 PostgreSQL |
 | 主版本 | 只在 16 和 18 上测试过；其他版本会提示「请人工看一眼」，先用副本试运行 |
-| 数据库版本（`alembic_version`）是否正好是要求的那个 | 低于要求：先把 Python 版升级到对应版本并启动一次。高于要求：换用更新的 Rust 版 |
+| 数据库版本（`alembic_version`）是否正好是要求的那个 | 低于要求：先把 Python 版升级到对应版本并启动一次。不认识的版本：多半是 Python 版更新过，换用跟上它的 Rust 版 |
 | 业务表是否齐全 | 缺表说明库没有恢复完整，重新制作副本或用备份恢复 |
+| 每一列在不在、类型和可空性对不对 | 先不要切换，把列出来的几行交给 Rust 版的维护者 |
 
-表只核对有没有，不核对每一列。
+- 版本号相同不等于结构相同，所以版本对了还会逐列核对；版本不对时不核对列。
+- 多出来的列只要写入时可以不填，就只作说明：Rust 版不使用它，也不改动它。
+- 「官方版没有表 `transferaiqueue`、列 `mcpapikey.operations`」是正常的：这是 Rust 版自己要用的，第一次启动时自动补上。
 
 ### 3. 任务队列是否排空
 
@@ -174,6 +177,9 @@ docker run --rm --network <数据库所在的网络> --env-file <与正式容器
 | 其他下载器 | qBittorrent |
 | 网盘与远程存储，以及放在上面的目录设置 | 本地存储 |
 | Bangumi、AniList 等元数据来源的订阅 | TheMovieDb、豆瓣 |
+| 音乐（订阅、目录、刮削） | 电影、电视剧。音乐的设置与记录原样留着，不处理也不删除 |
+| 分类规则的「关键词」条件 | 标题、风格、地区、语言等其他条件 |
+| 通知渠道的投递规则 | 只发给绑定的账号和一个默认目标，由消息类型开关和统一的发送时段决定；用到了规则的渠道逐条列出 |
 | 插件市场和安装的插件 | 已经内置的（`AutoSignIn`、`DownloadSiteTag`、`DownloaderHelper`、`EpisodeGroupMeta`、`RemoteIdentifiers`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用 |
 | GitHub 授权登录 | 在 `app.env` 里填 `GITHUB_TOKEN` |
 | 内置浏览器（浏览器仿真） | 用外接的 FlareSolverr 打开（在「设定 → 站点」填写地址，即 `FLARESOLVERR_URL`） |
@@ -196,6 +202,6 @@ docker run --rm --network <数据库所在的网络> --env-file <与正式容器
 ## 没有检查的
 
 - 站点、下载器、媒体服务器能不能连上，密钥是否有效（需要联网）。换过去之后用 `moviepilot doctor` 和界面上的测试按钮检查。
-- 表里每一列的类型，以及数据内容是否正确。
+- 索引、约束与默认值，以及数据内容是否正确。
 - 手动整理用的集数定位规则（`EpisodeFormatRuleTable`）。
 - 没有列在上面的正则差异。「请人工看一眼」只覆盖与 Python 实际对照过的写法。

@@ -100,8 +100,24 @@ fn validation_cases() {
         let name = case["name"].as_str().unwrap();
         let policy = named_policy(&domain, &case["policy"]);
         let result = validate(&policy, &fields(&case["extra_fields"]));
-        assert_eq!(to_value(&result), case["result"], "{name}");
+        assert_eq!(to_value(&result), with_title(&case["result"]), "{name}");
     }
+}
+
+/// 契约导出时 `media.title` 还没有登记，官方版后来加上了（工单 #120）：去掉为此报的「未登记字段」。
+fn with_title(expected: &Value) -> Value {
+    let mut expected = expected.clone();
+    let issues = expected["issues"].as_array_mut().unwrap();
+    issues.retain(|issue| issue["message"] != "条件引用了未登记字段 media.title");
+    // 自定义字段的序号接在标准字段之后，标准字段多了片名与关键词两个。
+    for issue in issues.iter_mut() {
+        if issue["path"][0] == "extra_fields" {
+            issue["path"][1] = Value::from(issue["path"][1].as_u64().unwrap() + 2);
+        }
+    }
+    let valid = issues.iter().all(|issue| issue["severity"] != "error");
+    expected["valid"] = Value::Bool(valid);
+    expected
 }
 
 #[test]

@@ -176,10 +176,17 @@ pub async fn stage_completion(
         return Err(SubscribeError::CompletionConflict(subscribe_id));
     }
     let values = insert_values(patch, now);
-    let rows: Vec<(String, Kind, Value)> = values
+    let mut rows: Vec<(String, Kind, Value)> = values
         .into_iter()
         .filter_map(|(name, value)| history_field(&name).map(|kind| (name, kind, value)))
         .collect();
+    let owner: Option<String> =
+        sqlx::query_scalar("SELECT owner_identity FROM subscribe WHERE id = $1")
+            .bind(subscribe_id)
+            .fetch_optional(&mut *conn)
+            .await?
+            .flatten();
+    rows.push(("owner_identity".into(), Kind::Text, Value::from(owner)));
     let mut builder = sql::insert_builder("subscribehistory", &rows)?;
     builder.push(" RETURNING id");
     let id: i32 = builder.build_query_scalar().fetch_one(&mut *conn).await?;

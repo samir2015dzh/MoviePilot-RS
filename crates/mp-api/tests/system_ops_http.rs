@@ -862,7 +862,7 @@ fn instances(module: &str, items: &Value, server: &str) -> (&'static str, Value)
         ("TelegramModule", "up") => {
             json!({"TELEGRAM_TOKEN": format!("1:{SECRET}"), "TELEGRAM_CHAT_ID": "1", "API_URL": server})
         }
-        ("TelegramModule", _) => json!({"TELEGRAM_TOKEN": format!("1:{SECRET}")}),
+        ("TelegramModule", _) => json!({"TELEGRAM_CHAT_ID": "1", "API_URL": server}),
         ("WechatModule", _) => {
             json!({"WECHAT_CORPID": state, "WECHAT_APP_SECRET": SECRET, "WECHAT_APP_ID": "1", "WECHAT_PROXY": server})
         }

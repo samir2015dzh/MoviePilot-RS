@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use mp_download::{DOWNLOADER_TASK_LOCKS, DownloaderRuntime};
 use mp_downloader::model::DownloaderTorrent;
 use mp_meta::MediaType;
+use mp_meta::identity::MUSIC_TYPE;
 use mp_naming::DirectoryConf;
 use mp_recognize::MediaInfo;
 use mp_storage::FileItem;
@@ -365,7 +366,7 @@ impl TransferFlow {
             let Some(fileitem) = self.build_transfer_fileitem(torrent, &download_dirs).await else {
                 continue;
             };
-            self.transfer_downloader_task(link.as_ref(), torrent, fileitem, &name)
+            self.transfer_downloader_task(&env, link.as_ref(), torrent, fileitem, &name)
                 .await;
             progress(
                 callback,
@@ -380,6 +381,7 @@ impl TransferFlow {
     /// 按下载历史识别后把已完成任务交给整理（`process` 循环体与 `_transfer_downloader_task`）。
     async fn transfer_downloader_task(
         self: &Arc<Self>,
+        env: &FlowEnv,
         link: Option<&DownloaderLink>,
         torrent: &DownloaderTorrent,
         fileitem: FileItem,
@@ -389,6 +391,17 @@ impl TransferFlow {
             Some(hash) => self.download_history_by_hash(hash).await,
             None => None,
         };
+        let music = history
+            .as_ref()
+            .is_some_and(|history| history.media_type == MUSIC_TYPE)
+            || path_text(&fileitem).is_some_and(|path| {
+                let storage = fileitem.storage.as_deref().unwrap_or("local");
+                env.directories.in_music_dir(storage, &path)
+            });
+        if music {
+            tracing::info!("{name} 是官方版下载的音乐，不整理");
+            return;
+        }
         let (mediainfo, mtype) = match &history {
             Some(history) => {
                 let mtype = match MediaType::from_zh(&history.media_type) {

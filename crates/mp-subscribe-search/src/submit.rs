@@ -91,6 +91,7 @@ impl SearchScheduler {
         let targets = if let Some(id) = subscribe_id {
             let found = repository::get(&mut conn, id).await?.filter(|row| {
                 actor.can_access(row.username.as_deref())
+                    && !repository::is_music(row)
                     && mtype.is_none_or(|mtype| row.media_type.as_deref() == Some(mtype))
             });
             if found.is_none() {
@@ -127,7 +128,9 @@ impl SearchScheduler {
         let mut conn = self.pool.acquire().await?;
         let subscribe = repository::get(&mut conn, subscribe_id).await?;
         drop(conn);
-        let Some(subscribe) = subscribe.filter(|row| row.state == "N") else {
+        let Some(subscribe) =
+            subscribe.filter(|row| row.state == "N" && !repository::is_music(row))
+        else {
             return Ok(());
         };
         let now = self.clock.now();

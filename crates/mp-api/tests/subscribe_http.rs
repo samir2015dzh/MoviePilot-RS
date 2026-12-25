@@ -12,7 +12,7 @@
 #[path = "../../mp-subscribe/tests/scenario/mod.rs"]
 mod scenario;
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -36,7 +36,7 @@ use mp_subscribe::view::ExecutionStatusSource;
 use scenario::{FixedClock, localize, mask, reset, tables};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::TestDb;
+use test_db::TestDb;
 use tower::ServiceExt;
 
 const PASSWORD: &str = "Passw0rd!";

@@ -10,7 +10,7 @@
 //! 需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 
 #[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
+mod test_db;
 
 mod chain_support;
 mod scenario;
@@ -34,7 +34,7 @@ use mp_subscribe::{SubscribeError, SubscriptionService, SubscriptionSnapshot};
 use scenario::{FixedClock, localize, mask, reset, tables};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use support::TestDb;
+use test_db::TestDb;
 use tracing_subscriber::layer::SubscriberExt as _;
 
 fn contract() -> Value {
@@ -209,6 +209,12 @@ async fn execute(
     }
 }
 
+/// 去掉进度。官方版的音乐订阅（种子里的「坏类型」）不更新，Python 会把它算进进度（工单 #120）。
+fn without_progress(calls: &[String]) -> Vec<&String> {
+    let other = |call: &&String| !call.starts_with("[\"progress\"");
+    calls.iter().filter(other).collect()
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn subscribe_chain_matches_python_contract() {
     let contract = contract();
@@ -249,6 +255,11 @@ async fn subscribe_chain_matches_python_contract() {
             }
             let want = comparable(&localize(&step["calls"]));
             let got = comparable(&masked(&calls));
+            if name == "check_update" && matches!(index, 0 | 3) {
+                assert_eq!(without_progress(&got), without_progress(&want), "{at}");
+                assert!(!json!(got).to_string().contains("坏类型"), "{at}");
+                continue;
+            }
             if want != got {
                 let first = want.iter().zip(&got).position(|(want, got)| want != got);
                 let first = first.unwrap_or_else(|| want.len().min(got.len()));

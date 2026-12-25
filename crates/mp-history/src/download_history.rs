@@ -362,8 +362,10 @@ pub async fn add(
          episodes, image, poster, downloader, download_hash, torrent_name, torrent_description, \
          torrent_site, userid, username, channel, date, note, media_category_id, media_category, \
          classification_rule_id, classification_policy_revision, classification_source, episode_group, \
-         custom_words) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, \
-         $17, $18, $19, $20::json, $21, $22, $23, $24, $25, $26, $27) RETURNING id",
+         custom_words, owner_identity) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, \
+         $17, $18, $19, $20::json, $21, $22, $23, $24, $25, $26, $27, \
+         (SELECT min(NULLIF(notification_identity, '')) FROM \"user\" WHERE name = $17 HAVING count(*) = 1)) \
+         RETURNING id",
     )
     .bind(&history.path)
     .bind(&history.media_type)

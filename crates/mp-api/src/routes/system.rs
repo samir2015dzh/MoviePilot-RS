@@ -334,10 +334,10 @@ pub fn legacy_storage_id(kind: Option<&str>, ordinal: usize) -> String {
 /// 读取系统配置；`Storages` 按 Python 读取视图补齐 ID。
 pub async fn system_config(service: &AuthService, key: &str) -> Result<Value, ApiError> {
     let value = crate::store::system_config(service.pool(), key).await?;
-    Ok(if key == "Storages" {
-        normalize_storages(value)
-    } else {
-        value
+    Ok(match key {
+        "Storages" => normalize_storages(value),
+        mp_message::config::TEMPLATES_KEY => mp_message::template::editable(&value),
+        _ => value,
     })
 }
 

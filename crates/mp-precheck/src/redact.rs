@@ -134,7 +134,7 @@ mod tests {
             r"(?<=S01)E\d{2,3}|[\[【]片名",
             "Show-Name-S01E02-1080p",
             "subscriptionsearchbatch、transfersettlementreceipt",
-            "29ece6065139",
+            "f3a7c1d9e2b4",
             "第 <> 集 >> EP+1",
             "/config/logs",
         ] {

@@ -58,12 +58,48 @@ pub static VOCABULARY: LazyLock<Vocabulary> = LazyLock::new(|| {
         genre_key_aliases: from_normalized(raw["genre_key_aliases"].clone()),
         country_code_aliases: from_normalized(raw["country_code_aliases"].clone()),
         value_type_operators: from_normalized(raw["value_type_operators"].clone()),
-        standard_fields: from_normalized(raw["standard_fields"].clone()),
+        standard_fields: with_official_fields(from_normalized(raw["standard_fields"].clone())),
         country_options: raw["country_options"].clone(),
         default_policy: from_normalized(raw["default_policy"].clone()),
         raw,
     }
 });
+
+/// 契约导出之后官方版（v3.3.7 起）增加的影视字段：片名与关键词。识别链不取关键词，来源支持标为不可用。
+fn with_official_fields(mut fields: Vec<FieldDefinition>) -> Vec<FieldDefinition> {
+    let like = |id: &str| {
+        let found = fields.iter().find(|field| field.id == id);
+        found.expect("标准字段齐全").clone()
+    };
+    let support = |level: &str| {
+        ["themoviedb", "douban"]
+            .map(|source| (source.to_owned(), level.to_owned()))
+            .into_iter()
+            .collect()
+    };
+    let title = FieldDefinition {
+        id: "media.title".to_owned(),
+        label: "媒体标题".to_owned(),
+        description: Some("标准媒体标题，可配合包含、前缀、后缀等条件按标题关键词分类".to_owned()),
+        options: Vec::new(),
+        source_support: support("native"),
+        ..like("media.language")
+    };
+    let keywords = FieldDefinition {
+        id: "media.keywords".to_owned(),
+        label: "关键词".to_owned(),
+        description: Some("当前版本不获取关键词，使用此条件的规则不会命中".to_owned()),
+        source_support: support("unavailable"),
+        ..like("media.companies")
+    };
+    let after_type = fields
+        .iter()
+        .position(|field| field.id == "media.type")
+        .map_or(0, |index| index + 1);
+    fields.insert(after_type, title);
+    fields.push(keywords);
+    fields
+}
 
 impl Vocabulary {
     /// 原始 JSON（契约测试比较用）。

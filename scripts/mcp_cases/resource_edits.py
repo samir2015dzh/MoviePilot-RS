@@ -3,6 +3,7 @@
 每条改动都要求原文中恰好出现一次；原文变化时导出会失败，由人重新核对。
 """
 
+import re
 import textwrap
 from collections.abc import Callable
 
@@ -20,7 +21,76 @@ DOCS = ("channel-authorization", "external-agent-guide", "mcp-api", "media-serve
 SECRET_TABLES = (
     "systemconfig", "site", "user", "userconfig", "passkey", "mcpapikey", "channelbinding", "plugindata", "plugininstance",
     "outboxmessage", "message", "downloadfailure", "subscriptionsearchtask", "subscriptionsearchbatch", "subscriptionsitebudget",
+    "webpushsubscription", "widgetregistration", "agentchat", "agenttask", "agenttaskrun", "agentinvocation",
+    "channelinboundreceipt", "channelruletaskgrant", "workflow",
 )
+
+
+# 官方版（v3.3.9，结构基线 f3a7c1d9e2b4）比导出文档时的 Python 仓多出来的列与表（工单 #120）。
+OFFICIAL_COLUMNS = {
+    "channelauthorization": "aliases",
+    "downloadhistory": "music_type owner_identity task_reference",
+    "mediaserveritem": "title_initial",
+    "outboxmessage": "notification_progress",
+    "passkey": "rp_id platform user_handle",
+    "subscribe": (
+        "music_type total_tracks downloaded_tracks audio_quality audio_format min_bitrate min_bit_depth min_sample_rate "
+        "current_audio_format current_bitrate current_bit_depth current_sample_rate owner_identity"
+    ),
+    "subscribehistory": (
+        "music_type total_tracks audio_quality audio_format min_bitrate min_bit_depth min_sample_rate current_audio_format "
+        "current_bitrate current_bit_depth current_sample_rate owner_identity"
+    ),
+    "transferhistory": (
+        "music_type total_tracks audio_format audio_lossless bit_depth sample_rate bitrate episode_format episode_detail "
+        "episode_offset episode_part"
+    ),
+}
+OFFICIAL_TABLES = {
+    "agentchat": ("agent conversations", (
+        "id session_id client_session_id user_id username channel source original_chat_id title preview agent_messages "
+        "display_messages message_count created_at updated_at display_epoch display_revision history_key history_protected "
+        "history_turns history_pending_count"
+    )),
+    "agentinvocation": ("agent invocation receipts", "id principal_id session_id invocation_id tool_name arguments_digest claim_token status summary created_at updated_at"),
+    "agenttask": ("agent task definitions", (
+        "id name content trigger_type cron_expression run_at enabled user_id username session_id channel source original_chat_id "
+        "last_status last_run_at last_result last_run_id run_count created_at updated_at execution_user_id "
+        "execution_user_identity execution_authorization_id"
+    )),
+    "agenttaskrun": ("agent task runs", (
+        "id run_id task_id trigger_source name content trigger_type cron_expression run_at user_id username session_id channel "
+        "message_source original_chat_id status started_at finished_at result execution_user_id execution_user_identity "
+        "execution_authorization_id"
+    )),
+    "channelinboundreceipt": ("inbound channel message receipts", "id expires_at"),
+    "channelruletaskgrant": ("temporary channel grants", "id member_id member_version policy_revision scopes"),
+    "downloadtask": ("download task bindings", "id downloader download_hash owner_identity history_id"),
+    "musicartistalias": ("music artist aliases", "id musicbrainz_artist_id canonical_name alias_name alias_key alias_locale alias_type alias_primary display_name"),
+    "webpushsubscription": ("Web Push subscriptions", "id endpoint_digest endpoint p256dh auth user_id owner revision"),
+    "widgetregistration": ("home screen widget credentials", "id registration_id installation_id user_id owner secret_digest expires_at"),
+    "workflow": ("workflows", (
+        "id name description timer trigger_type event_type event_conditions state current_action result run_count actions flows "
+        "context execution_config execution_state add_time last_time definition_revision"
+    )),
+}
+
+
+def _names(columns: str) -> str:
+    return ", ".join(f"`{name}`" for name in columns.split())
+
+
+def official_schema(text: str) -> str:
+    """各表的列名补上官方版多出来的，末尾列出只有官方版使用的表。"""
+    for table, columns in OFFICIAL_COLUMNS.items():
+        text, count = re.subn(rf"(### `{table}`\n(?:- .*\n)*?- Columns: .*)\n", lambda found, added=columns: f"{found[1]}, {_names(added)}\n", text)
+        assert count == 1, (count, table)
+    tables = "".join(f"- `{table}` ({purpose}): {_names(columns)}\n" for table, (purpose, columns) in OFFICIAL_TABLES.items())
+    return text.rstrip("\n") + (
+        "\n\n## Tables of the Official Release\n\n"
+        "These tables belong to features this version does not have. It neither reads nor writes them and keeps the rows,\n"
+        "so the official release still finds them after switching back. Do not modify them.\n\n" + tables
+    )
 
 
 def _wrapped(names: tuple[str, ...]) -> str:
@@ -211,6 +281,7 @@ EDITS: dict[str, list[Edit]] = {
         swap("- Missing dependency: run inside the MoviePilot project environment so SQLAlchemy and database drivers are available.\n", ""),
         swap("verify MoviePilot config with `moviepilot doctor`.", "run `system.doctor` on `moviepilot_api_read`."),
         swap("run `python scripts/mp-db.py tables`, then inspect", "call `tables`, then inspect"),
+        official_schema,
     ],
     "skills/organize-files/SKILL.md": [
         swap("moviepilot_api_dangerous execute_command ask_user_choice send_message", "moviepilot_api_dangerous downloader_operation send_message"),

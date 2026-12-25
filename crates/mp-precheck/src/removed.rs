@@ -3,10 +3,12 @@
 use std::collections::BTreeSet;
 
 use mp_config::{Environment, Settings, dotenv};
+use mp_message::channel_settings::{self, CHANNEL_SETTINGS_KEY};
+use mp_message::config::NOTIFICATIONS_KEY;
 use serde_json::{Map, Value};
 use sqlx::PgConnection;
 
-use crate::reader::{Reader, describe, system_configs};
+use crate::reader::{Configs, Reader, describe, system_configs};
 use crate::redact::Redactor;
 use crate::report::{Item, Level};
 
@@ -46,6 +48,8 @@ const BUILTIN_PLUGINS: &[&str] = &[
 ];
 /// 切换稳定后才做的插件（#107）。
 const LATER_PLUGINS: [&str; 1] = ["AIRecognizerEnhancer"];
+/// 分类策略的配置键。
+const CLASSIFICATION_KEY: &str = "MediaClassificationPolicy";
 /// 站点自动更新：用保存的账号密码登录取 Cookie，随内置浏览器一起去掉（#118）。
 const SITE_REFRESH: &str = "SiteRefresh";
 
@@ -84,6 +88,24 @@ fn services(item: &mut Item, redactor: &Redactor, value: &Value, index: usize) {
     }
 }
 
+/// 企业微信智能机器人模式还没有移植，切换后这个渠道收发都不行。
+fn wechat_bots(item: &mut Item, redactor: &Redactor, value: &Value) {
+    for entry in value.as_array().into_iter().flatten() {
+        if text(entry, "type") == "wechat"
+            && entry["enabled"] == true
+            && text(&entry["config"], "WECHAT_MODE") == "bot"
+        {
+            item.action(
+                format!(
+                    "通知渠道{}是企业微信智能机器人模式，Rust 版还不支持，切换后不能收发消息",
+                    redactor.snippet(text(entry, "name"))
+                ),
+                "改用企业微信应用模式，或换成 Telegram、微信 ClawBot",
+            );
+        }
+    }
+}
+
 fn directories(item: &mut Item, redactor: &Redactor, value: &Value) {
     for entry in value.as_array().into_iter().flatten() {
         for (key, label) in [("storage", "下载目录"), ("library_storage", "媒体库目录")] {
@@ -100,6 +122,47 @@ fn directories(item: &mut Item, redactor: &Redactor, value: &Value) {
             }
         }
     }
+}
+
+/// 官方版的音乐功能与关键词分类条件，Rust 版都没有。
+async fn official_only(
+    conn: &mut PgConnection,
+    item: &mut Item,
+    configs: &Configs,
+) -> Result<(), sqlx::Error> {
+    let subscriptions: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM public.subscribe WHERE type = '音乐'")
+            .fetch_one(conn)
+            .await?;
+    let directories = configs.get("Directories").as_array();
+    let directories = directories
+        .into_iter()
+        .flatten()
+        .filter(|entry| text(entry, "media_type") == "音乐")
+        .count();
+    if subscriptions > 0 || directories > 0 {
+        item.action(
+            format!(
+                "用到了官方版的音乐功能（音乐订阅 {subscriptions} 条、音乐目录 {directories} 条），Rust 版不处理音乐"
+            ),
+            "确认可以先不用；这些设置和记录都留着不动，退回官方版后照常使用",
+        );
+    }
+    let rules = configs.get(CLASSIFICATION_KEY)["active"]["rules"].as_array();
+    let keywords = rules
+        .into_iter()
+        .flatten()
+        .filter(|rule| rule["when"].to_string().contains("\"media.keywords\""))
+        .count();
+    if keywords > 0 {
+        item.action(
+            format!(
+                "有 {keywords} 条分类规则用了「关键词」条件，Rust 版不获取关键词，它们不会命中"
+            ),
+            "改用标题、风格等条件，或确认这些媒体可以落到后面的规则和兜底分类",
+        );
+    }
+    Ok(())
 }
 
 fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
@@ -249,13 +312,36 @@ async fn database(
     redactor: &Redactor,
 ) -> Result<(), sqlx::Error> {
     let mut keys: Vec<&str> = SERVICES.iter().map(|service| service.0).collect();
-    keys.extend(["Directories", "UserInstalledPlugins"]);
+    keys.extend([
+        "Directories",
+        "UserInstalledPlugins",
+        CHANNEL_SETTINGS_KEY,
+        CLASSIFICATION_KEY,
+    ]);
     let configs = system_configs(conn, &keys).await?;
     configs.report_broken(item);
+    // 官方版 v3.3 起渠道以 ChannelSettings 为准，启动时折算成 Notifications；旧的 Notifications 不再更新。
+    let settings_of_channels = configs.get(CHANNEL_SETTINGS_KEY);
+    let channels = channel_settings::project(settings_of_channels).map(Value::Array);
     for (index, service) in SERVICES.iter().enumerate() {
-        services(item, redactor, configs.get(service.0), index);
+        let value = match &channels {
+            Some(channels) if service.0 == NOTIFICATIONS_KEY => channels,
+            _ => configs.get(service.0),
+        };
+        if service.0 == NOTIFICATIONS_KEY {
+            wechat_bots(item, redactor, value);
+        }
+        services(item, redactor, value, index);
+    }
+    for (name, limit) in channel_settings::limits(settings_of_channels) {
+        item.review(
+            format!("通知渠道{}{limit}", redactor.snippet(&name)),
+            "确认可以接受；不能接受就先在官方版里改成对应的设置",
+        );
     }
     directories(item, redactor, configs.get("Directories"));
+
+    official_only(&mut *conn, item, &configs).await?;
 
     let mut installed: BTreeSet<String> = configs
         .get("UserInstalledPlugins")

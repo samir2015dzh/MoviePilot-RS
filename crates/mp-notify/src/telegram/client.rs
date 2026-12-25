@@ -223,7 +223,8 @@ impl Telegram {
             user_chat_mapping: Mutex::new(HashMap::new()),
             rate: Mutex::new(RateState::default()),
         };
-        let (Some(token), Some(_)) = (client.token.clone(), client.chat_id.clone()) else {
+        // 同官方版：只要有令牌就能用。没有默认会话时照常收消息，也能发给绑定的账号
+        let Some(token) = client.token.clone() else {
             tracing::error!(target: "mp_notify", "Telegram配置不完整！");
             return client;
         };
@@ -264,6 +265,12 @@ impl Telegram {
         self.api.is_some()
     }
 
+    /// 是否配置了默认会话。
+    #[must_use]
+    pub fn has_default_chat(&self) -> bool {
+        self.chat_id.as_deref().is_some_and(|chat| !chat.is_empty())
+    }
+
     fn md(&self) -> &dyn MarkdownRenderer {
         self.deps.markdown.as_ref()
     }
@@ -275,7 +282,7 @@ impl Telegram {
     }
 
     fn configured(&self) -> bool {
-        self.token.is_some() && self.chat_id.is_some()
+        self.token.is_some()
     }
 
     fn rate(&self) -> std::sync::MutexGuard<'_, RateState> {

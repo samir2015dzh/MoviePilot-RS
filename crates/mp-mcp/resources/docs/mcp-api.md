@@ -623,7 +623,7 @@ Emby 的目录、条目、搜索、季集和活动查询支持内层可选 `quer
 
 `file` 指 MoviePilot 运行环境中的 SQL 文件，不是客户端本地文件；外部接入通常直接传 `sql`。工具自行读取 MoviePilot 数据库配置，不接受任意连接串或数据库密码。
 
-以下表存有凭据：`systemconfig`、`site`、`user`、`userconfig`、`passkey`、`mcpapikey`、`channelbinding`、`plugindata`、`plugininstance`、`outboxmessage`、`message`、`downloadfailure`、`subscriptionsearchtask`、`subscriptionsearchbatch`、`subscriptionsitebudget`。
+以下表存有凭据：`systemconfig`、`site`、`user`、`userconfig`、`passkey`、`mcpapikey`、`channelbinding`、`plugindata`、`plugininstance`、`outboxmessage`、`message`、`downloadfailure`、`subscriptionsearchtask`、`subscriptionsearchbatch`、`subscriptionsitebudget`、`webpushsubscription`、`widgetregistration`、`agentchat`、`agenttask`、`agenttaskrun`、`agentinvocation`、`channelinboundreceipt`、`channelruletaskgrant`、`workflow`。
 语句只要读写其中任何一张（含引号标识符、视图、函数和 CTE 写法）就被拒绝，除非显式传 `show_secrets=true` 并确认；其余表可直接查询。该门禁按表生效，因此计数或只取键名也需要开启；宿主会把这类读取判定为敏感读取并要求确认，回执中不保留结果内容。读取普通设置仍应使用 `config.system.*`。
 
 读取行时使用必要字段和有限窗口；写入前核对目标与条件，完成后只读核验。普通设置修改使用 `config.system.*`，避免绕过配置校验、事件通知和专用业务流程。更多约束见[数据库操作参考](moviepilot://skills/database-operation/SKILL.md)。

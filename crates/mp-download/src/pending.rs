@@ -29,8 +29,8 @@ use tracing::{debug, error, info, warn};
 
 use crate::locks::DOWNLOADER_TASK_LOCKS;
 use crate::records::pending::{
-    build_pending_target_key, deserialize_episode_selection, restore_channel, restore_media,
-    restore_meta, restore_torrent, strict_int_list,
+    build_pending_target_key, deserialize_episode_selection, is_music, restore_channel,
+    restore_media, restore_meta, restore_torrent, strict_int_list,
 };
 use crate::submission::chain::{Accepted, SettleArgs};
 use crate::submission::context::record_media;
@@ -234,9 +234,11 @@ impl DownloadSubmitter {
         target_keys: Option<&[String]>,
         subscription_id: Option<i64>,
     ) -> Result<PendingReconciliationResult, SubmissionError> {
-        let candidates = self
+        let mut candidates = self
             .list_pending_downloads(target_keys, subscription_id)
             .await;
+        // 官方版提交的音乐下载还原不出媒体，转正会记成电影，留着不动。
+        candidates.retain(|record| !is_music(record));
         let mut result = PendingReconciliationResult::default();
         if candidates.is_empty() {
             return Ok(result);

@@ -21,8 +21,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `openapi/routes.json` | 354 个操作的路由清单：响应类型（sse/binary/stream/html/empty/text/json）、统一信封、认证方式、分页头 | `openapi_snapshot.py` | c67684a |
 | `corpus/recognition/` | 标题与路径（81）、制作组（194）、测试调用录制（478）、识别词（88）；每条含夹具期望与 Python 回退、生产两个后端的实际结果 | `recognition_corpus.py` | c67684a |
 | `corpus/filter/` | 规则解析（89）、规则矩阵（204）、规则组优先级（23）、附加过滤（19 + 20） | `filter_corpus.py` | c67684a |
-| `schema/baseline.sql` | Alembic head 的规范化结构（203 个对象，`pg_dump --schema-only`，PostgreSQL 16），作为 sqlx `0001_baseline` | `schema_baseline.py compare` | 00a69a6 |
-| `schema/baseline.revision` | 基线对应的 Alembic revision（`29ece6065139`） | 同上 | 00a69a6 |
+| `schema/baseline.sql` | 官方版 v3.3.7–v3.3.9 的规范化结构（PostgreSQL 16），作为 sqlx `0001_baseline` | 正式库的结构转储（工单 #120，见下） | 官方 v3.3.9 |
+| `schema/baseline.revision` | 基线对应的 Alembic revision（`f3a7c1d9e2b4`） | 同上 | 官方 v3.3.9 |
 | `config/fields.json` | `Settings` 字段全集（174 个）：名称、顺序、类型、默认值、`ge`/`le`、`SettingPolicy`、说明；派生属性与方法清单 | 本仓 `export_config_contract.py` | 4a7a361 |
 | `config/load_cases.json` | 58 个加载场景：来源优先级、类型转换与回写、secrets 目录、python-dotenv 语法、`DB_TYPE` 检查、`update_setting(s)`；记录字段值（相对默认场景的差异）、受保护字段、`app.env` 结果与权限、新建目录 | 同上 | 4a7a361 |
 | `config/units.json` | `generic_type_converter`（87）、pydantic 宽松校验（95）、`dotenv_values`（20）、`set_key`/`unset_key`（14）、`str`/`repr`/`json.dumps`（29）、派生属性（26 组） | 同上 | 4a7a361 |
@@ -1092,6 +1092,24 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
 ```
 
 `schema_baseline.py` 只能连一次性实例（会建删临时库）。
+
+### 结构基线（工单 #120）
+
+`schema/` 不再由我方 Python 仓导出：正式机跑的是官方版，结构与精简版不同。现在的基线是正式库只含结构的转储
+（Alembic head `f3a7c1d9e2b4`，交接仓 `surveys/2026-12-25-prod-schema-f3a7c1d9e2b4.sql`），载入 PostgreSQL 16 后按 `schema_baseline.py` 的规则规范化；
+它是一路升级上来的库。官方镜像 v3.3.9 在空库上新建的库（v3.3.7、v3.3.8 是同一个 head），表、列、类型与可空性和它相同；
+不同的是部分列的次序、八张表 `id` 的生成方式（自增列或序列）以及 `agentchat.display_epoch`、`mcpapikey.read_only` 有没有默认值。
+写入时不要依赖这些：两种库都要能用（正式库的结构由本基线与演练覆盖，新建的库由 `docker/acceptance/takeover.py` 覆盖）。
+
+其余目录仍由精简版（结构版本 `29ece6065139`）导出，行为以它们为准。整表比较时用 `crates/mp-db/tests/support/contract_columns.json` 里那时的列名与次序；
+官方版多出来的列，以及下面几处以官方版为准的行为，由各自的测试核对，不看契约里的旧值：
+
+- 订阅的身份键多算了归属账号与音乐类型（`crates/mp-subscribe/tests/data/official_identity.json`，由官方镜像算出）；
+- 分类字段多了 `media.title`、`media.keywords`；默认策略样例见 `crates/mp-classify/tests/data/official_policy.json`；
+- MCP 数据库说明多列了官方版的表与列（改动在 `scripts/mcp_cases/resource_edits.py`，`mcp/resources.json` 里两份文件的大小与摘要随之更新）；
+- 音乐订阅不更新元数据（Python 会把它算进进度）；
+- MCP 密钥只含未知权限分类时全部拒绝（Python 当成不限制）；
+- Telegram 渠道没有默认会话也能用，只发给绑定的账号（`notify/telegram/client.json` 的 `config-incomplete` 因此改用没有令牌的配置）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 

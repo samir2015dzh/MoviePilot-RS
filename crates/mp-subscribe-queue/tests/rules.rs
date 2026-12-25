@@ -1,6 +1,8 @@
 //! 规则契约对拍：退避时长、等待汇总、执行准入、检查点编解码与状态投影（`contracts/subscribe_execution/rules.json`）。
 
 mod common;
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod test_db;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

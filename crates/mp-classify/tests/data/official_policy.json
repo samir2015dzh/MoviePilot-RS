@@ -1,0 +1,623 @@
+{
+ "active": {
+  "schema_version": 2,
+  "revision": 1,
+  "mode": "first_match",
+  "enrichment_mode": "primary_only",
+  "categories": [
+   {
+    "id": "movie.animation",
+    "media_type": "电影",
+    "name": "动画电影",
+    "path": [
+     "动画电影"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "movie.chinese",
+    "media_type": "电影",
+    "name": "华语电影",
+    "path": [
+     "华语电影"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "movie.foreign",
+    "media_type": "电影",
+    "name": "外语电影",
+    "path": [
+     "外语电影"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "movie.uncategorized",
+    "media_type": "电影",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.dongman.cn",
+    "media_type": "电视剧",
+    "name": "国漫",
+    "path": [
+     "国漫"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.dongman.jp",
+    "media_type": "电视剧",
+    "name": "日番",
+    "path": [
+     "日番"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.animation.other",
+    "media_type": "电视剧",
+    "name": "其他动画",
+    "path": [
+     "其他动画"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.documentary",
+    "media_type": "电视剧",
+    "name": "纪录片",
+    "path": [
+     "纪录片"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.kids",
+    "media_type": "电视剧",
+    "name": "儿童",
+    "path": [
+     "儿童"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.variety",
+    "media_type": "电视剧",
+    "name": "综艺",
+    "path": [
+     "综艺"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.chinese",
+    "media_type": "电视剧",
+    "name": "国产剧",
+    "path": [
+     "国产剧"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.western",
+    "media_type": "电视剧",
+    "name": "欧美剧",
+    "path": [
+     "欧美剧"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.asian",
+    "media_type": "电视剧",
+    "name": "亚洲剧",
+    "path": [
+     "亚洲剧"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.uncategorized",
+    "media_type": "电视剧",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "music.uncategorized",
+    "media_type": "音乐",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "music.album",
+    "media_type": "音乐",
+    "name": "Album",
+    "path": [
+     "Album"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "music.compilation",
+    "media_type": "音乐",
+    "name": "Album / Compilation",
+    "path": [
+     "Album",
+     "Compilation"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "music.ep",
+    "media_type": "音乐",
+    "name": "EP",
+    "path": [
+     "EP"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "music.single",
+    "media_type": "音乐",
+    "name": "Single",
+    "path": [
+     "Single"
+    ],
+    "enabled": true,
+    "labels": []
+   }
+  ],
+  "rules": [
+   {
+    "id": "movie.animation.default",
+    "name": "动画电影",
+    "kind": "category",
+    "enabled": true,
+    "priority": 0,
+    "media_types": [
+     "电影"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "animation"
+     ]
+    },
+    "target": {
+     "category_id": "movie.animation",
+     "labels": []
+    }
+   },
+   {
+    "id": "movie.chinese.default",
+    "name": "华语电影",
+    "kind": "category",
+    "enabled": true,
+    "priority": 1,
+    "media_types": [
+     "电影"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.language",
+     "operator": "in",
+     "value": [
+      "zh",
+      "cn",
+      "bo",
+      "za"
+     ]
+    },
+    "target": {
+     "category_id": "movie.chinese",
+     "labels": []
+    }
+   },
+   {
+    "id": "movie.foreign.default",
+    "name": "外语电影",
+    "kind": "category",
+    "enabled": true,
+    "priority": 2,
+    "media_types": [
+     "电影"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.language",
+     "operator": "not_in",
+     "value": [
+      "zh",
+      "cn",
+      "bo",
+      "za"
+     ]
+    },
+    "target": {
+     "category_id": "movie.foreign",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.kids.default",
+    "name": "儿童",
+    "kind": "category",
+    "enabled": true,
+    "priority": 3,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "kids"
+     ]
+    },
+    "target": {
+     "category_id": "tv.kids",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.dongman.cn.default",
+    "name": "国漫",
+    "kind": "category",
+    "enabled": true,
+    "priority": 4,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "all": [
+      {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN",
+        "TW",
+        "HK"
+       ]
+      }
+     ],
+     "any": null,
+     "not": null
+    },
+    "target": {
+     "category_id": "tv.dongman.cn",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.dongman.jp.default",
+    "name": "日番",
+    "kind": "category",
+    "enabled": true,
+    "priority": 5,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "all": [
+      {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "JP"
+       ]
+      }
+     ],
+     "any": null,
+     "not": null
+    },
+    "target": {
+     "category_id": "tv.dongman.jp",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.animation.other.default",
+    "name": "其他动画",
+    "kind": "category",
+    "enabled": true,
+    "priority": 6,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "animation"
+     ]
+    },
+    "target": {
+     "category_id": "tv.animation.other",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.documentary.default",
+    "name": "纪录片",
+    "kind": "category",
+    "enabled": true,
+    "priority": 7,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "documentary"
+     ]
+    },
+    "target": {
+     "category_id": "tv.documentary",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.variety.default",
+    "name": "综艺",
+    "kind": "category",
+    "enabled": true,
+    "priority": 8,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "reality",
+      "talk"
+     ]
+    },
+    "target": {
+     "category_id": "tv.variety",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.chinese.default",
+    "name": "国产剧",
+    "kind": "category",
+    "enabled": true,
+    "priority": 9,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "CN",
+      "TW",
+      "HK"
+     ]
+    },
+    "target": {
+     "category_id": "tv.chinese",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.western.default",
+    "name": "欧美剧",
+    "kind": "category",
+    "enabled": true,
+    "priority": 10,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "US",
+      "CA",
+      "FR",
+      "GB",
+      "DE",
+      "ES",
+      "IT",
+      "NL",
+      "PT",
+      "RU",
+      "IE",
+      "BE",
+      "CH",
+      "AT",
+      "SE",
+      "NO",
+      "DK",
+      "FI",
+      "IS",
+      "PL",
+      "CZ",
+      "HU",
+      "GR",
+      "RO",
+      "UA"
+     ]
+    },
+    "target": {
+     "category_id": "tv.western",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.asian.default",
+    "name": "亚洲剧",
+    "kind": "category",
+    "enabled": true,
+    "priority": 11,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "JP",
+      "KP",
+      "KR",
+      "TH",
+      "IN",
+      "SG"
+     ]
+    },
+    "target": {
+     "category_id": "tv.asian",
+     "labels": []
+    }
+   },
+   {
+    "id": "music.compilation.default",
+    "name": "音乐精选集",
+    "kind": "category",
+    "enabled": true,
+    "priority": 12,
+    "media_types": [
+     "音乐"
+    ],
+    "sources": [],
+    "when": {
+     "field": "music.secondary_types",
+     "operator": "contains_any",
+     "value": [
+      "Compilation"
+     ]
+    },
+    "target": {
+     "category_id": "music.compilation",
+     "labels": []
+    }
+   },
+   {
+    "id": "music.ep.default",
+    "name": "音乐EP",
+    "kind": "category",
+    "enabled": true,
+    "priority": 13,
+    "media_types": [
+     "音乐"
+    ],
+    "sources": [],
+    "when": {
+     "field": "music.album_type",
+     "operator": "equals",
+     "value": "EP"
+    },
+    "target": {
+     "category_id": "music.ep",
+     "labels": []
+    }
+   },
+   {
+    "id": "music.single.default",
+    "name": "音乐Single",
+    "kind": "category",
+    "enabled": true,
+    "priority": 14,
+    "media_types": [
+     "音乐"
+    ],
+    "sources": [],
+    "when": {
+     "field": "music.album_type",
+     "operator": "equals",
+     "value": "Single"
+    },
+    "target": {
+     "category_id": "music.single",
+     "labels": []
+    }
+   },
+   {
+    "id": "music.album.default",
+    "name": "音乐Album",
+    "kind": "category",
+    "enabled": true,
+    "priority": 15,
+    "media_types": [
+     "音乐"
+    ],
+    "sources": [],
+    "when": {
+     "field": "music.album_type",
+     "operator": "equals",
+     "value": "Album"
+    },
+    "target": {
+     "category_id": "music.album",
+     "labels": []
+    }
+   }
+  ],
+  "fallbacks": {
+   "电影": "movie.uncategorized",
+   "电视剧": "tv.uncategorized",
+   "音乐": "music.uncategorized"
+  },
+  "field_aliases": {},
+  "updated_at": "2026-12-24T22:32:45.988566Z"
+ },
+ "history": []
+}

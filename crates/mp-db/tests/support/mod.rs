@@ -184,3 +184,23 @@ pub async fn schema_fingerprint(conn: &mut PgConnection) -> Vec<String> {
     out.sort();
     out
 }
+
+/// 表的列名，次序与契约导出时相同。
+///
+/// 契约由精简版（Alembic `29ece6065139`）导出；基线换成官方版结构后（工单 #120），这些表多了列、次序也不同。
+/// 官方版独有的列不在契约里，由各自的测试核对。
+pub async fn contract_columns(pool: &PgPool, table: &str) -> Vec<String> {
+    let listed: serde_json::Value =
+        serde_json::from_str(include_str!("contract_columns.json")).unwrap();
+    if let Some(columns) = listed.get(table) {
+        return serde_json::from_value(columns.clone()).unwrap();
+    }
+    sqlx::query_scalar(
+        "SELECT column_name::text FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position",
+    )
+    .bind(table)
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}

@@ -1,6 +1,8 @@
 # 生产库副本演练操作文档（#111）
 
-把正在用的 MoviePilot（Python 版，下称旧版）的数据库和配置**复制一份**，在与外界隔开的网络里换成 Rust 版（下称新版），再换回来，连做两遍。
+把正在用的 MoviePilot（官方版，v3.3.7 起，下称旧版）的数据库和配置**复制一份**，在与外界隔开的网络里换成 Rust 版（下称新版），再换回来，连做两遍。
+镜像标签与摘要要等含工单 #120 的新镜像推送之后更新；现在写着的 `0.1.0-0643ef7` 接管不了官方版的库，不要用。
+
 要回答三个问题：数据对不对、要停多久、能不能退回去。正式的 MoviePilot 全程照常运行，不停、不改。
 
 ## 开始之前
@@ -30,7 +32,7 @@
 5. 第 4 步的隔离确认没有通过之前，不启动任何一版 MoviePilot。
 6. 不把演练的容器接到别的网络（第 6 步的页面代理除外），不挂载真实的媒体目录、下载目录和 `docker.sock`。
 7. 不让两个版本同时连同一个库。
-8. 不在前端仓库 `MoviePilot-Frontend` 运行发布：会覆盖 v3.3.1，旧版镜像按这个版本号下载它。
+8. 演练到正式切换之间不更新旧版：官方版的下一个版本会改数据库结构，结构一变就要重新演练。它自带的自动更新也要先关掉。
 
 ## 第 1 步　填写本机信息
 
@@ -108,8 +110,8 @@ echo "Docker：$(docker version -f '{{.Server.Version}}')，$(uname -m)"
 预期输出：
 
 ```text
-旧版镜像：<用户名>/moviepilot-v3:v3.3.0
-旧版镜像编号：sha256:ab935311c729…
+旧版镜像：jxxghp/moviepilot-v3:latest
+旧版镜像编号：sha256:f77f04bf9348…
 端口：3000/tcp -> 0.0.0.0:13300
 重启策略：unless-stopped
 停止时限：<nil>
@@ -147,7 +149,7 @@ compose 文件：/volume1/docker/stack/mp-stack.yaml
 -rw-r--r-- 1 root root 1247 Dec 23 22:54 /volume1/docker/stack/mp-stack.yaml
 Docker Compose version v5.8.1
 同一个项目里的服务：
-moviepilot  <用户名>/moviepilot-v3:v3.3.0
+moviepilot  jxxghp/moviepilot-v3:latest
 postgres  postgres:18
 qbittorrent  <某个镜像>
 与切换有关的几种设置（行号与内容）：
@@ -257,7 +259,7 @@ df -h "$D"
 
 ```text
 PostgreSQL 版本：18.7 (Debian 18.7-1.pgdg13+5)
-数据库结构版本：29ece6065139
+数据库结构版本：f3a7c1d9e2b4
 数据库大小：76 MB
 扩展：plpgsql
 要复制的配置：1 MB
@@ -266,7 +268,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 ```
 
 - **通过**：
-  - 数据库结构版本正好是 `29ece6065139`；
+  - 数据库结构版本正好是 `f3a7c1d9e2b4`；
   - 扩展只有 `plpgsql`；
   - `$D` 所在磁盘的剩余空间大于「6 倍数据库大小 + 8 倍配置大小 + 8 GB」（两遍各两份库、一份备份、三份配置，外加数据库自己的日志和镜像）。
 - **停下问所有者**：结构版本不同（旧版要先升级）；还有别的扩展；空间不够；主版本不是 16 或 18（新版只在这两个版本上测试过）。
@@ -297,14 +299,14 @@ ls -lh "$D/seed"
 
 ```text
 r1	导出正式库	1 秒	退出码 0
-35
+45
 tar 退出码 0
 total 2.2M
 -rw------- 1 root root  364 Dec 23 17:43 config.tar.gz
 -rw------- 1 root root 2.2M Dec 23 17:43 db.dump
 ```
 
-- **通过**：`TABLE DATA` 的条数是 35 左右；`tar` 退出码是 0 或 1（1 表示复制时有文件正好在变，不要紧）；两个文件都不是 0 字节。
+- **通过**：`TABLE DATA` 的条数是 45 左右；`tar` 退出码是 0 或 1（1 表示复制时有文件正好在变，不要紧）；两个文件都不是 0 字节。
 
 列出要用空目录代替的挂载：
 
@@ -349,7 +351,7 @@ r1	还原副本库	3 秒	退出码 0
 配置副本与空的媒体目录已就绪
 已在副本库里建立临时管理员
 已记录 report/r1-db-0-seed.txt
-库版本 29ece6065139
+库版本 f3a7c1d9e2b4
 表 alembic_version 1 b5789ee4857c
 表 channelauthorization 0 -
 副本库大小：70 MB
@@ -438,7 +440,7 @@ proddb psql -XAtc "SELECT '正式库的连接来自：' || string_agg(DISTINCT c
 预期输出：
 
 ```text
-r1	启动旧版到就绪	24 秒	退出码 0
+r1	启动旧版到就绪	21 秒	退出码 0
 副本库的连接来自：172.31.250.3
 旧版容器的地址：172.31.250.3
 正式库的连接来自：10.77.0.4
@@ -463,21 +465,21 @@ compare db 0-seed 1-old
 ```text
 用户 3 301901df405a
 站点 2 b05a89042a0f
-订阅 1 bd6eb633d21e
+订阅 2 bc955b1d8e30
 …
-整理历史总数 60061
+整理历史总数 60062
 失败的整理总数 6006
-r1 旧版：283.4MiB / 15.71GiB
-  284 MB  MoviePilot
+r1 旧版：334.9MiB / 15.71GiB
+  329 MB  MoviePilot
   33 MB  /usr/bin/python3 /usr/bin/supervisord -n -c /etc/supervisor/
   …
-r1	停止	5 秒	退出码 0
+r1	停止	3 秒	退出码 0
 容器退出码 0
 已记录 report/r1-db-1-old.txt
-11c11
-< 表 message 64 ef33e59ab56e
+18c18
+< 表 message 61 ca570539c02d
 ---
-> 表 message 65 6b10705955d8
+> 表 message 62 96ff0e375bad
 ```
 
 每行是「名称 条数 摘要」；摘要相同，内容就相同。用户比正式的多一个，是临时管理员。
@@ -510,13 +512,16 @@ timed "切换前检查" precheck
 2. 【通过】数据库
    连接目标：mpdrill-pg:5432，库名 moviepilot
    - [说明] PostgreSQL 主版本：18
-   - [说明] 34 张业务表都在
+   - [说明] 44 张业务表都在
+   - [说明] 44 张业务表的 714 列都在，类型和可空性都对
+   - [说明] 官方版没有表 transferaiqueue、列 mcpapikey.operations，Rust 版第一次启动时会自动补上；只增加，不改动已有的表和数据
 
 3. 【需处理】任务队列是否排空
    整理 0 条未完成，下载确认 0 条未完成，订阅搜索 0 条未完成，后台消息 1 条未完成
    - [需处理] 后台消息队列有 1 条多次失败，已经放弃（状态 dead）
    …
 8. 【需处理】已经去掉的功能
+   - [需处理] 用到了官方版的音乐功能（音乐订阅 1 条、音乐目录 0 条），Rust 版不处理音乐
    - [需处理] Rust 版没有插件市场，也不能安装插件，这些插件切换后不可用：RemovedPlugin
    …
 9. 【通过】目录与磁盘空间
@@ -555,20 +560,22 @@ compare pages 1-old 2-new
 r1	启动新版到就绪	1 秒	退出码 0
 已记录 report/r1-db-2-new.txt
 1a2
-> 表 _sqlx_migrations 1 a46a4c31800e
-11c12
-< 表 message 65 6b10705955d8
+> 表 _sqlx_migrations 2 155647fef651
+18c19
+< 表 message 62 96ff0e375bad
 ---
-> 表 message 66 c7c567d5f9b2
+> 表 message 63 a0bf3c8b6a02
+37a39
+> 表 transferaiqueue 0 -
 用户 3 301901df405a
 …
-整理历史总数 60061
+整理历史总数 60062
 失败的整理总数 6006
 两次完全相同
 ```
 
 - **通过**：
-  - 新增一张 `_sqlx_migrations`，1 行；
+  - 新增两张表：`_sqlx_migrations` 2 行，`transferaiqueue` 0 行；
   - `user`、`site`、`subscribe`、`subscribehistory`、`transferhistory`、`downloadhistory`、`plugindata` 的行数没有变；
   - 页面的比较是「两次完全相同」。
 - 其他表有变化时，把上面的输出原样记进结果表。
@@ -585,7 +592,7 @@ memory "新版"
 
 ```text
 汇总: total=14 error=0 warn=2 advisory=2 fixed=0
-r1 新版：61.51MiB / 15.71GiB
+r1 新版：67.2MiB / 15.71GiB
   58 MB  /opt/venv/bin/python3 -I /config/temp/sitebridge/sitebridge_
   55 MB  /app/moviepilot
   9 MB  nginx: master process /usr/sbin/nginx -g daemon off;
@@ -631,9 +638,9 @@ memory "新版写入后"
 识别词从 2 条加到 3 条
 设置：备份保留天数从 30 改成 31
 站点 1：超时改成 16 秒
-删除一条整理历史（编号 61），还剩 60060 条
+删除一条整理历史（编号 61），还剩 60061 条
 暂停订阅 1
-手动备份 moviepilot_v3.3.0_postgresql_20261224_013743.dump
+手动备份 moviepilot_v3.3.0_postgresql_20261225_072747.dump
 通过  识别词
 通过  备份保留天数
 通过  备份在列表里
@@ -642,7 +649,7 @@ memory "新版写入后"
 通过  订阅仍是暂停
 通过  备份校验
 通过  新用户能登录
-r1 新版写入后：63.19MiB / 15.71GiB
+r1 新版写入后：71.86MiB / 15.71GiB
 ```
 
 - **通过**：`verify` 全部是「通过」。
@@ -700,7 +707,7 @@ compare pages 1-old 4-back
 r1	停止	0 秒	退出码 0
 容器退出码 0
 已记录 report/r1-db-3-new-stopped.txt
-r1	启动旧版到就绪	25 秒	退出码 0
+r1	启动旧版到就绪	23 秒	退出码 0
 通过  识别词
 …（8 项都通过）
 1c1
@@ -709,9 +716,9 @@ r1	启动旧版到就绪	25 秒	退出码 0
 > 用户 4 bc473c6cb79d
 …
 14c14
-< 整理历史总数 60061
+< 整理历史总数 60062
 ---
-> 整理历史总数 60060
+> 整理历史总数 60061
 ```
 
 - **通过**：
@@ -755,13 +762,13 @@ stop_app
 预期输出：
 
 ```text
-r1	还原到切换前	3 秒	退出码 0
+r1	还原到切换前	2 秒	退出码 0
 已记录 report/r1-db-6-restored.txt
 两次完全相同
-r1	启动旧版到就绪	26 秒	退出码 0
+r1	启动旧版到就绪	22 秒	退出码 0
 …
 两次完全相同
-r1	停止	4 秒	退出码 0
+r1	停止	3 秒	退出码 0
 容器退出码 0
 ```
 
@@ -811,7 +818,7 @@ grep -rnEi 'cookie=|passkey=|token=|password|secret_key=' "$D/report" | cut -c1-
 | `precheck` 退出码、「需处理」几条、「请人工看一眼」几条 | | |
 | 新版启动到就绪（秒） | | |
 | 停机到可用：停旧版＋备份＋`precheck`＋起新版（秒） | | |
-| 切换后除 `_sqlx_migrations` 外有变化的表 | | |
+| 切换后除 `_sqlx_migrations`、`transferaiqueue` 外有变化的表 | | |
 | `doctor` 的汇总行 | | |
 | 所有者用原账号从浏览器登录新版 | | |
 | 写库操作 `verify`：新版 | | |
@@ -827,20 +834,20 @@ grep -rnEi 'cookie=|passkey=|token=|password|secret_key=' "$D/report" | cut -c1-
 
 | 项目 | 第一遍 | 第二遍 |
 |---|---|---|
-| 旧版启动到就绪、停止 | 24 秒、5 秒 | 25 秒、4 秒 |
-| 备份副本库 | 1 秒，2.2 MB | 相同 |
-| `precheck` | 退出码 1，2 处需处理（合成数据故意留的） | 相同 |
-| 新版启动到就绪 | 1 秒 | 2 秒 |
-| 停旧版＋备份＋`precheck`＋起新版 | 约 8 秒 | 约 8 秒 |
-| 除 `_sqlx_migrations` 外有变化的表 | `message` 多一条（断网时的认证提示） | 相同 |
+| 旧版启动到就绪、停止 | 21 秒、3 秒 | 23 秒、3 秒 |
+| 备份副本库 | 1 秒，786 KB | 相同 |
+| `precheck` | 退出码 1，2 处需处理（音乐订阅和一个插件，合成数据故意留的）；第 2 项数据库通过 | 相同 |
+| 新版启动到就绪 | 1 秒 | 不到 1 秒 |
+| 停旧版＋备份＋`precheck`＋起新版 | 约 4 秒 | 约 5 秒 |
+| 除 `_sqlx_migrations`、`transferaiqueue` 外有变化的表 | `message` 多一条（断网时的认证提示） | 相同 |
 | `doctor` | `error=0 warn=2` | 相同 |
 | 写库操作：新版、换回旧版、再切到新版 | 各 8 项全部通过 | 相同 |
-| 换回旧版启动 | 25 秒 | 26 秒 |
-| 还原到切换前 | 3 秒，与切换前完全相同 | 相同 |
-| 内存：旧版 | 283 MB | 284 MB |
-| 内存：新版（主程序约 56，辅助进程约 58，两者有共用的部分） | 62 MB | 63 MB |
+| 换回旧版启动 | 23 秒 | 28 秒 |
+| 还原到切换前 | 2 秒，与切换前完全相同 | 相同 |
+| 内存：旧版 | 335 MB | 334 MB |
+| 内存：新版（主程序约 55，辅助进程约 58，两者有共用的部分） | 67 MB，写入后 72 MB | 62 MB，写入后 64 MB |
 
-旧版用的是按 5e9c74d 构建的真实镜像。跑的机器没有 IPv6，旧版的 nginx 因此起不来，只为这一点去掉了它监听 IPv6 的一行；一般的机器不用改。
+旧版用的是官方镜像 `jxxghp/moviepilot-v3`（v3.3.9），数据库按正式库的真实结构（`f3a7c1d9e2b4`）建，数据是合成的。跑的机器没有 IPv6，旧版的 nginx 因此起不来，只为这一点去掉了它监听 IPv6 的一行；一般的机器不用改。
 
 ## 第 13 步　收尾（**先问所有者**）
 

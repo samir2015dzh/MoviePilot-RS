@@ -175,6 +175,7 @@ impl SubscriptionSearch {
             for id in ids {
                 found.extend(repository::get(&mut conn, id).await?);
             }
+            found.retain(|item| !repository::is_music(item));
             return Ok(found);
         }
         let state = request.state.as_deref().filter(|state| !state.is_empty());
@@ -183,6 +184,7 @@ impl SubscriptionSearch {
             ..SubscriptionFilter::default()
         };
         let mut found = repository::list(&mut conn, &filter, None, None).await?;
+        found.retain(|item| !repository::is_music(item));
         if let Some(interval) = interval {
             let (now, tz) = (self.now(), self.search.deps().clock.tz());
             found.retain(|item| subscription_search_due(item, interval, now, &tz));

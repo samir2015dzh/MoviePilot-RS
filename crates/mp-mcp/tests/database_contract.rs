@@ -38,14 +38,16 @@ fn secret_tables(message: &str) -> Vec<&str> {
 /// 普通表：媒体、订阅、整理与统计，不带 `show_secrets` 也能直接读写。
 ///
 /// 新增数据表时，这里与 `database/sql.rs` 的名单必须选一边。
-const OPEN_TABLES: [&str; 21] = [
+const OPEN_TABLES: [&str; 23] = [
     "_sqlx_migrations",
     "alembic_version",
     "channelauthorization",
     "downloadfiles",
     "downloadhistory",
     "downloadpending",
+    "downloadtask",
     "mediaserveritem",
+    "musicartistalias",
     "pluginidentity",
     "plugininstallation",
     "searchsession",
@@ -481,10 +483,13 @@ async fn foreign_keys_count_as_access() {
     .await
     .unwrap();
     let expected = [
+        "downloadtask → downloadhistory",
         "mcpapikey → \"user\"",
         "passkey → \"user\"",
         "transferexecutionstep → transferpending",
         "userconfig → \"user\"",
+        "webpushsubscription → \"user\"",
+        "widgetregistration → \"user\"",
     ];
     assert_eq!(keys, expected);
     execute(

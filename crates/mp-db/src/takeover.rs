@@ -11,8 +11,9 @@
 //! | 0001 已登记 | 已接管：校验 `alembic_version` 仍为基线 revision |
 //! | `alembic_version` 是其他 revision、多条记录，或有业务表却没有版本记录 | 拒绝启动，库不做任何改动 |
 //!
-//! 事务提交后再由 sqlx 执行 0001 之后的迁移（目前没有），最后确认 `alembic_version` 仍为基线
-//! revision。`alembic_version` 表一直保留且不改动（全新安装时写入基线 revision），因此 Python
+//! 事务提交后再由 sqlx 执行 0001 之后的迁移：`0002_rust_additions.sql` 补上 Rust 版需要、官方版没有的表和列。最后确认
+//! `alembic_version` 仍为基线 revision。这些迁移只增加、不改动已有结构：新增的列必须可空或有默认值，
+//! 官方版不认识它们也能照常读写。`alembic_version` 表一直保留且不改动（全新安装时写入基线 revision），因此 Python
 //! 版仍可在同一个库上启动（D5 可回退切换）；它不认识的 `_sqlx_migrations` 表不影响它。
 
 use sqlx::migrate::{Migrate, Migration, Migrator};
@@ -201,7 +202,7 @@ pub async fn inspect_takeover(conn: &mut PgConnection) -> Result<Takeover, DbErr
     classify(&inspect(conn).await?)
 }
 
-/// 结构基线定义的业务表名，按基线中的顺序；不含 `alembic_version`。
+/// 结构基线（官方版）定义的业务表名，按基线中的顺序；不含 `alembic_version` 和 0002 补建的表。
 #[must_use]
 pub fn baseline_tables() -> Vec<&'static str> {
     crate::BASELINE_SQL
@@ -211,6 +212,55 @@ pub fn baseline_tables() -> Vec<&'static str> {
         .map(|(name, _)| name.trim_matches('"'))
         .filter(|name| *name != "alembic_version")
         .collect()
+}
+
+/// 结构基线里的一列。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct BaselineColumn {
+    /// 表名。
+    pub table: &'static str,
+    /// 列名。
+    pub name: &'static str,
+    /// 类型，写法同 PostgreSQL 的 `format_type`。
+    pub kind: &'static str,
+    /// 是否 `NOT NULL`。
+    pub not_null: bool,
+}
+
+/// 结构基线定义的全部业务列，按基线中的顺序；不含 `alembic_version` 和 0002 补上的列。
+#[must_use]
+pub fn baseline_columns() -> Vec<BaselineColumn> {
+    let mut table = None;
+    let mut columns = Vec::new();
+    for line in crate::BASELINE_SQL.lines() {
+        if let Some(rest) = line.strip_prefix("CREATE TABLE public.") {
+            table = rest.strip_suffix(" (").map(|name| name.trim_matches('"'));
+            continue;
+        }
+        let Some(name) = table.filter(|_| !line.starts_with(')')) else {
+            table = None;
+            continue;
+        };
+        let line = line.trim().trim_end_matches(',');
+        let Some((column, rest)) = line.split_once(' ') else {
+            continue;
+        };
+        if column == "CONSTRAINT" || name == "alembic_version" {
+            continue;
+        }
+        let end = [" DEFAULT ", " NOT NULL", " GENERATED "]
+            .iter()
+            .filter_map(|mark| rest.find(mark))
+            .min()
+            .unwrap_or(rest.len());
+        columns.push(BaselineColumn {
+            table: name,
+            name: column.trim_matches('"'),
+            kind: &rest[..end],
+            not_null: rest.contains(" NOT NULL"),
+        });
+    }
+    columns
 }
 
 /// 接管数据库并执行迁移，完成后库位于最新 sqlx 迁移、`alembic_version` 为基线 revision。
@@ -256,11 +306,33 @@ mod tests {
     #[test]
     fn baseline_tables_are_listed() {
         let tables = baseline_tables();
-        assert_eq!(tables.len(), 34);
+        assert_eq!(tables.len(), 44);
         assert!(tables.contains(&"user") && tables.contains(&"outboxmessage"));
+        assert!(!tables.contains(&"transferaiqueue"));
         assert!(!tables.contains(&"alembic_version"));
         let created = crate::BASELINE_SQL.matches("CREATE TABLE ").count();
         assert_eq!(created, tables.len() + 1);
+    }
+
+    #[test]
+    fn baseline_columns_are_parsed() {
+        let columns = baseline_columns();
+        let tables: std::collections::BTreeSet<_> = columns.iter().map(|c| c.table).collect();
+        assert_eq!(tables, baseline_tables().into_iter().collect());
+        let find = |table, name| {
+            let found = columns.iter().find(|c| c.table == table && c.name == name);
+            found.map(|c| (c.kind, c.not_null))
+        };
+        assert_eq!(
+            find("channelauthorization", "aliases"),
+            Some(("json", true))
+        );
+        assert_eq!(
+            find("subscribe", "owner_identity").map(|c| c.1),
+            Some(false)
+        );
+        assert_eq!(find("mcpapikey", "read_only"), Some(("boolean", true)));
+        assert_eq!(find("mcpapikey", "operations"), None);
     }
 
     #[test]

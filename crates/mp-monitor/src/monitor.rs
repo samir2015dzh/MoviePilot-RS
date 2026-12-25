@@ -574,6 +574,10 @@ impl Monitor {
                 warn!("跳过监控配置 {download}：未设置媒体库目录");
                 continue;
             }
+            if dir.is_music() {
+                info!("跳过监控配置 {download}：不处理音乐目录");
+                continue;
+            }
             if dir.conf.monitor_type.as_deref() != Some("monitor") {
                 debug!(
                     "跳过监控配置 {download}：监控类型为 {}",

@@ -84,7 +84,12 @@ pub fn build_sized_tree(root: &std::path::Path, entries: &[Value], mtime: f64) {
 
 /// 表的全部行（`json_agg` 按主键排序）。
 pub async fn table_rows(pool: &PgPool, table: &str) -> Vec<Value> {
-    let sql = format!("SELECT coalesce(json_agg(t ORDER BY t.id), '[]')::text FROM {table} t");
+    let columns = crate::support::contract_columns(pool, table)
+        .await
+        .join(", ");
+    let sql = format!(
+        "SELECT coalesce(json_agg(t ORDER BY t.id), '[]')::text FROM (SELECT {columns} FROM {table}) t"
+    );
     let text: String = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .fetch_one(pool)
         .await

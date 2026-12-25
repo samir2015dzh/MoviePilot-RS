@@ -18,6 +18,16 @@ async fn exec(conn: &mut PgConnection, sql: &str) {
         .unwrap_or_else(|e| panic!("执行失败：{e}\n{sql}"));
 }
 
+/// 回放基线之后的迁移，得到 Rust 版期望的完整结构。
+async fn replay_additions(db: &TestDb) {
+    let mut conn = db.connect().await;
+    for migration in MIGRATOR.iter().skip(1) {
+        conn.execute(AssertSqlSafe(migration.sql.as_str().to_owned()))
+            .await
+            .unwrap();
+    }
+}
+
 /// 直接回放结构基线（相当于 Python 版建好的库，但 `alembic_version` 为空）。
 async fn replay_baseline(db: &TestDb) {
     let mut conn = db.connect().await;
@@ -45,6 +55,7 @@ async fn python_database(label: &str, revision: &str) -> TestDb {
 async fn reference_fingerprint() -> Vec<String> {
     let reference = TestDb::create("reference").await;
     replay_baseline(&reference).await;
+    replay_additions(&reference).await;
     schema_fingerprint(&mut reference.connect().await).await
 }
 
@@ -53,6 +64,18 @@ async fn alembic(conn: &mut PgConnection) -> Vec<String> {
         .fetch_all(conn)
         .await
         .unwrap()
+}
+
+async fn column_exists(conn: &mut PgConnection, table: &str, column: &str) -> bool {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2)",
+    )
+    .bind(table)
+    .bind(column)
+    .fetch_one(conn)
+    .await
+    .unwrap()
 }
 
 async fn table_exists(conn: &mut PgConnection, name: &str) -> bool {
@@ -81,6 +104,17 @@ async fn systemconfig(conn: &mut PgConnection) -> Vec<(i32, String, String)> {
         .unwrap()
 }
 
+/// 版本、描述与是否由 sqlx 真正执行（只登记的耗时为 -1）。
+fn versions(applied: &[(i64, String, bool, Vec<u8>, i64)]) -> Vec<(i64, &str, bool)> {
+    applied
+        .iter()
+        .map(|(version, name, success, _, time)| {
+            assert!(*success);
+            (*version, name.as_str(), *time >= 0)
+        })
+        .collect()
+}
+
 fn baseline_checksum() -> Vec<u8> {
     MIGRATOR.iter().next().unwrap().checksum.to_vec()
 }
@@ -100,16 +134,13 @@ async fn fresh_install_applies_baseline_and_marks_alembic_head() {
     assert_eq!(schema_fingerprint(&mut conn).await, expected);
     assert_eq!(alembic(&mut conn).await, [baseline_revision()]);
     let applied = sqlx_migrations(&mut conn).await;
-    assert_eq!(applied.len(), 1);
-    let (version, description, success, checksum, execution_time) = &applied[0];
     assert_eq!(
-        (*version, description.as_str(), *success),
-        (1, "baseline", true)
+        versions(&applied),
+        [(1, "baseline", true), (2, "rust additions", true)]
     );
-    assert_eq!(*checksum, baseline_checksum());
-    assert!(*execution_time >= 0);
+    assert_eq!(applied[0].3, baseline_checksum());
 
-    // 初始数据与 Python 版全新安装一致：4 行 systemconfig，id 1–4，序列停在 4。
+    // 初始数据：4 行 systemconfig，id 1–4，序列停在 4。
     let rows = systemconfig(&mut conn).await;
     let keys: Vec<(i32, &str)> = rows
         .iter()
@@ -167,30 +198,60 @@ async fn fresh_install_accepts_lone_empty_alembic_table() {
 }
 
 #[tokio::test]
-async fn python_database_at_baseline_is_adopted_without_running_sql() {
+async fn python_database_at_baseline_is_adopted_with_additions_only() {
     let expected = reference_fingerprint().await;
     let db = python_database("adopt", baseline_revision()).await;
     let mut conn = db.connect().await;
+    let official = schema_fingerprint(&mut conn).await;
     let rows_before = systemconfig(&mut conn).await;
     let pool = db.pool().await;
 
     assert_eq!(prepare_database(&pool).await.unwrap(), Takeover::Adopted);
 
     assert_eq!(schema_fingerprint(&mut conn).await, expected);
+    // 官方版的结构一项不少、一项不改，退回去仍能使用。
+    assert!(official.iter().all(|entry| expected.contains(entry)));
+    for (table, column) in [
+        ("transferaiqueue", "history_id"),
+        ("mcpapikey", "operations"),
+    ] {
+        assert!(
+            column_exists(&mut conn, table, column).await,
+            "{table}.{column}"
+        );
+    }
     // alembic_version 保留为基线 revision，Python 版仍认为库在 head；业务数据不动，不写初始数据。
     assert_eq!(alembic(&mut conn).await, [baseline_revision()]);
     assert_eq!(systemconfig(&mut conn).await, rows_before);
     let applied = sqlx_migrations(&mut conn).await;
     assert_eq!(
-        applied,
-        [(1, "baseline".to_owned(), true, baseline_checksum(), -1)]
+        versions(&applied),
+        [(1, "baseline", false), (2, "rust additions", true)]
     );
+    assert_eq!(applied[0].3, baseline_checksum());
 
     assert_eq!(
         prepare_database(&pool).await.unwrap(),
         Takeover::AlreadyManaged
     );
     assert_eq!(sqlx_migrations(&mut conn).await, applied);
+    pool.close().await;
+}
+
+/// 我方精简版 Python 的库已有这张表和这一列：0002 不能因此失败。
+#[tokio::test]
+async fn additions_tolerate_existing_objects() {
+    let db = python_database("additions", baseline_revision()).await;
+    replay_additions(&db).await;
+    let mut conn = db.connect().await;
+    exec(&mut conn, "INSERT INTO public.transferaiqueue (history_id, status, origin, attempts, created_at, updated_at) VALUES (7, 'pending', 'auto', 0, '', '')").await;
+    let pool = db.pool().await;
+    assert_eq!(prepare_database(&pool).await.unwrap(), Takeover::Adopted);
+    let kept: i64 = sqlx::query_scalar("SELECT count(*) FROM public.transferaiqueue")
+        .fetch_one(&mut conn)
+        .await
+        .unwrap();
+    assert_eq!(kept, 1);
     pool.close().await;
 }
 
@@ -368,7 +429,7 @@ async fn concurrent_startups_install_once() {
     );
 
     let mut conn = db.connect().await;
-    assert_eq!(sqlx_migrations(&mut conn).await.len(), 1);
+    assert_eq!(sqlx_migrations(&mut conn).await.len(), 2);
     assert_eq!(alembic(&mut conn).await, [baseline_revision()]);
     assert_eq!(systemconfig(&mut conn).await.len(), 4);
     for pool in pools {

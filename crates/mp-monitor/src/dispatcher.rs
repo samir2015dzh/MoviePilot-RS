@@ -162,6 +162,11 @@ impl MonitorFiles for mp_fsworker::FsProxy {
 pub trait MediaTypeSource: Send + Sync {
     /// 嵌套配置取最具体的根目录；未配置、无匹配或类型未知时为 `None`。
     fn monitor_media_type(&self, storage: &str, event_path: &Path) -> Option<MediaType>;
+
+    /// 事件路径是否属于不处理的目录（官方版的音乐目录）。
+    fn ignored(&self, _storage: &str, _event_path: &Path) -> bool {
+        false
+    }
 }
 
 /// 自动重试放弃时的告警回调：(存储, 原始事件路径, 原因)。
@@ -492,6 +497,12 @@ impl TransferDispatcher {
                 return false;
             }
             cache.insert(&cache_key);
+        }
+
+        if self.deps.media_types.ignored(storage, &event_path) {
+            debug!("音乐目录中的文件不处理：{}", event_path.display());
+            self.discard_pending(storage, origin_path);
+            return false;
         }
 
         let src_path = build_transfer_src_path(&event_path, is_bluray_folder);

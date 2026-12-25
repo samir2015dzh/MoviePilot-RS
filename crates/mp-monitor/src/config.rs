@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use mp_meta::identity::MediaType;
+use mp_meta::identity::{MUSIC_TYPE, MediaType};
 use mp_naming::directory::DirectoryConf;
 use mp_storage::instances::{StorageSnapshot, storages};
 use serde_json::Value;
@@ -49,6 +49,12 @@ pub struct MonitorDirectory {
 }
 
 impl MonitorDirectory {
+    /// 官方版的音乐目录，Rust 版不处理。
+    #[must_use]
+    pub fn is_music(&self) -> bool {
+        self.conf.media_type.as_deref() == Some(MUSIC_TYPE)
+    }
+
     /// 生效的监控模式（`monitor_mode or "fast"`）。
     #[must_use]
     pub fn effective_mode(&self) -> &str {
@@ -145,20 +151,18 @@ impl DirectoryMediaTypes {
     }
 }
 
-/// 媒体类型解析（纯函数，契约回放直接调用）。
-#[must_use]
-pub fn monitor_media_type(
+/// 事件路径命中的监控目录；嵌套时取最具体的。
+fn monitored_directory(
     directories: &Value,
     storages_value: &Value,
     storage: &str,
     event_path: &Path,
-) -> Option<MediaType> {
+) -> Option<MonitorDirectory> {
     let references = storage_snapshot(storages_value).references();
     let resolve = |s: &str| references.get(s).cloned().unwrap_or_else(|| s.to_owned());
     let storage_id = resolve(storage);
-    let mut best: Option<(&MonitorDirectory, usize)> = None;
-    let dirs = download_dirs(directories);
-    for dir in &dirs {
+    let mut best: Option<(MonitorDirectory, usize)> = None;
+    for dir in download_dirs(directories) {
         if dir.conf.monitor_type.as_deref() != Some("monitor") {
             continue;
         }
@@ -172,11 +176,22 @@ pub fn monitor_media_type(
             continue;
         }
         let depth = paths::parts_len(Path::new(download_path));
-        if best.is_none_or(|(_, d)| depth > d) {
+        if best.as_ref().is_none_or(|(_, d)| depth > *d) {
             best = Some((dir, depth));
         }
     }
-    let (dir, _) = best?;
+    best.map(|(dir, _)| dir)
+}
+
+/// 媒体类型解析（纯函数，契约回放直接调用）。
+#[must_use]
+pub fn monitor_media_type(
+    directories: &Value,
+    storages_value: &Value,
+    storage: &str,
+    event_path: &Path,
+) -> Option<MediaType> {
+    let dir = monitored_directory(directories, storages_value, storage, event_path)?;
     let media_type = dir.conf.media_type.as_deref().filter(|m| !m.is_empty())?;
     let parsed = MediaType::from_zh(media_type);
     if parsed.is_none() {
@@ -196,5 +211,36 @@ impl MediaTypeSource for DirectoryMediaTypes {
             storage,
             event_path,
         )
+    }
+
+    fn ignored(&self, storage: &str, event_path: &Path) -> bool {
+        monitored_directory(
+            &self.config.directories(),
+            &self.config.storages(),
+            storage,
+            event_path,
+        )
+        .is_some_and(|dir| dir.is_music())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn only_the_music_directory_is_ignored() {
+        let source = DirectoryMediaTypes::new(Arc::new(StaticConfig {
+            directories: json!([
+                {"download_path": "/dl", "monitor_type": "monitor", "media_type": "电影"},
+                {"download_path": "/dl/music", "monitor_type": "monitor", "media_type": "音乐"},
+            ]),
+            storages: json!([]),
+        }));
+        assert!(source.ignored("local", Path::new("/dl/music/a.flac")));
+        assert!(!source.ignored("local", Path::new("/dl/a.mkv")));
+        assert!(!source.ignored("local", Path::new("/other/a.mkv")));
     }
 }

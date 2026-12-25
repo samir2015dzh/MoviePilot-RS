@@ -12,6 +12,8 @@ use mp_runtime::clock::format_local;
 use serde_json::{Map, Value, json};
 use sqlx::{PgConnection, Postgres, QueryBuilder};
 
+use mp_meta::identity::MUSIC_TYPE;
+
 use crate::activity::{self, new_hex};
 use crate::error::{SubscribeError, SubscribeResult};
 use crate::model::{
@@ -28,17 +30,42 @@ const FLAG_FIELDS: [&str; 4] = [
     "manual_total_episode",
 ];
 
-/// 构成唯一身份的字段（Python `subscription_identity_key`）。
-const IDENTITY_FIELDS: [&str; 6] = [
+/// 构成唯一身份的字段（官方版 `subscription_identity_key`）。末尾的 `music_type` 在 Rust 版里总是空，仍占一位：
+/// 键与官方版逐字节相同，接管后才认得出已有的订阅，退回去时也不会重复。
+const IDENTITY_FIELDS: [&str; 7] = [
     "username",
     "type",
     "media_source",
     "media_id",
     "season",
     "episode_group",
+    "music_type",
 ];
 
-/// 由规范化字段生成数据库唯一身份键；身份不完整或用户名为空串（显式跳过查重）时为 `None`。
+/// 用户名对应的不变账号身份（官方版迁移 `62c91ad8b057` 的规则）：查不到，或有重名账号时为 `None`。
+///
+/// # Errors
+///
+/// 数据库错误。
+pub async fn owner_identity(
+    conn: &mut PgConnection,
+    username: Option<&str>,
+) -> Result<Option<String>, sqlx::Error> {
+    let Some(username) = username.filter(|name| !name.is_empty()) else {
+        return Ok(None);
+    };
+    let found: Option<Option<String>> = sqlx::query_scalar(
+        "SELECT min(notification_identity) FROM \"user\" WHERE name = $1 HAVING count(*) = 1",
+    )
+    .bind(username)
+    .fetch_optional(conn)
+    .await?;
+    Ok(found.flatten().filter(|identity| !identity.is_empty()))
+}
+
+/// 由规范化字段生成数据库唯一身份键；身份不完整，或没有账号归属且用户名为空串（显式跳过查重）时为 `None`。
+///
+/// 有 `owner_identity` 时以它代替用户名。
 #[must_use]
 pub fn identity_key(values: &Map<String, Value>) -> Option<String> {
     if ["media_source", "media_id", "type"]
@@ -47,13 +74,17 @@ pub fn identity_key(values: &Map<String, Value>) -> Option<String> {
     {
         return None;
     }
-    if values.get("username").and_then(Value::as_str) == Some("") {
+    let owner = values.get("owner_identity").filter(|v| truthy(Some(v)));
+    if owner.is_none() && values.get("username").and_then(Value::as_str) == Some("") {
         return None;
     }
-    let identity: Vec<Value> = IDENTITY_FIELDS
+    let mut identity: Vec<Value> = IDENTITY_FIELDS
         .iter()
         .map(|field| values.get(*field).cloned().unwrap_or(Value::Null))
         .collect();
+    if let Some(owner) = owner {
+        identity[0] = json!({ "account": owner });
+    }
     let text = Value::Array(identity).to_string();
     Some(mp_outbox::sha256_hex(text.as_bytes()))
 }
@@ -222,6 +253,12 @@ fn push_filter(builder: &mut QueryBuilder<Postgres>, filter: &SubscriptionFilter
     }
 }
 
+/// 官方版的音乐订阅：Rust 版不搜索、不匹配也不更新它们，行原样保留。
+#[must_use]
+pub fn is_music(subscribe: &SubscriptionSnapshot) -> bool {
+    subscribe.media_type.as_deref() == Some(MUSIC_TYPE)
+}
+
 /// 按筛选与可选窗口读取，按主键排序（Python `async_list`）。
 ///
 /// # Errors
@@ -386,6 +423,7 @@ pub async fn list_search_ids(
     };
     Ok(rows
         .into_iter()
+        .filter(|r| !is_music(r))
         .filter(|r| r.id != 0 && (media_type.is_none() || r.media_type.as_deref() == media_type))
         .map(|r| r.id)
         .collect())
@@ -421,7 +459,11 @@ pub struct StagedSubscription {
 
 /// 新增行：白名单字段加建库时间、身份键与模型默认值（Python `_persistable` 与列 `default`）。
 /// 默认值只补省略的字段，显式 `None` 照写。
-fn insert_values(patch: &SubscriptionPatch, now: Timestamp) -> Vec<(String, Kind, Value)> {
+fn insert_values(
+    patch: &SubscriptionPatch,
+    owner: Option<String>,
+    now: Timestamp,
+) -> Vec<(String, Kind, Value)> {
     let mut values = patch.values().clone();
     sql::normalize_flags(&mut values, &FLAG_FIELDS);
     if let Some(Value::Number(year)) = values.get("year") {
@@ -441,6 +483,9 @@ fn insert_values(patch: &SubscriptionPatch, now: Timestamp) -> Vec<(String, Kind
     ] {
         values.entry(field).or_insert(default);
     }
+    if let Some(owner) = &owner {
+        values.insert("owner_identity".into(), Value::from(owner.as_str()));
+    }
     let key = identity_key(&values);
     let mut rows: Vec<(String, Kind, Value)> = values
         .into_iter()
@@ -448,6 +493,7 @@ fn insert_values(patch: &SubscriptionPatch, now: Timestamp) -> Vec<(String, Kind
         .collect();
     rows.push(("identity_key".into(), Kind::Text, Value::from(key)));
     rows.push(("activity_key".into(), Kind::Text, Value::from(new_hex())));
+    rows.push(("owner_identity".into(), Kind::Text, Value::from(owner)));
     rows
 }
 
@@ -480,7 +526,9 @@ pub async fn stage_add(
     if let Some(found) = find_existing(conn, &identity, username).await? {
         return Ok(existing(found.id));
     }
-    let values = insert_values(patch, now);
+    let owner =
+        owner_identity(conn, patch.values().get("username").and_then(Value::as_str)).await?;
+    let values = insert_values(patch, owner, now);
     let mut builder = sql::insert_builder("subscribe", &values)?;
     builder.push(" ON CONFLICT (identity_key) DO NOTHING RETURNING id");
     let inserted: Option<i32> = builder
@@ -585,6 +633,20 @@ pub async fn stage_update(
         .iter()
         .any(|field| old.get(*field) != merged.get(*field))
     {
+        let (mut owner, music_type): (Option<String>, Option<String>) =
+            sqlx::query_as("SELECT owner_identity, music_type FROM subscribe WHERE id = $1")
+                .bind(current.id)
+                .fetch_optional(&mut *conn)
+                .await?
+                .unwrap_or_default();
+        if old.get("username") != merged.get("username") {
+            let username = merged.get("username").and_then(Value::as_str);
+            owner = owner_identity(conn, username).await?;
+            builder.push(", owner_identity = ");
+            builder.push_bind(owner.clone());
+        }
+        merged.insert("owner_identity".into(), Value::from(owner));
+        merged.insert("music_type".into(), Value::from(music_type));
         builder.push(", identity_key = ");
         builder.push_bind(identity_key(&merged));
     }

@@ -9,6 +9,7 @@ use sqlx::{PgPool, Postgres, Row, Transaction};
 
 use crate::legacy::discard_removed_source_fallbacks;
 use crate::model::{PolicyState, ValidationResult, to_value};
+use crate::music::{restore_music, without_music};
 use crate::reference::validate_directory_references;
 
 /// 策略状态包的系统配置键。
@@ -45,12 +46,12 @@ fn parse_text(text: Option<&str>) -> Value {
         .unwrap_or(Value::Null)
 }
 
-/// `_decode`：`null` 视为不存在；结构无效为 [`StoreError::Corrupt`]。
+/// `_decode`：`null` 视为不存在；官方版策略的音乐部分略去；结构无效为 [`StoreError::Corrupt`]。
 pub fn decode(value: &Value) -> Result<Option<PolicyState>, StoreError> {
     if value.is_null() {
         return Ok(None);
     }
-    PolicyState::parse(&discard_removed_source_fallbacks(value))
+    PolicyState::parse(&without_music(&discard_removed_source_fallbacks(value)))
         .map(Some)
         .map_err(|_| StoreError::Corrupt)
 }
@@ -125,7 +126,6 @@ pub async fn compare_and_set(
         expected_revision + 1,
         "待发布分类策略 revision 必须等于 expected_revision + 1"
     );
-    let serialized = to_value(state).to_string();
     let mut tx = pool.begin().await?;
     let policy_row = lock_row(&mut tx, POLICY_KEY).await?;
     let directories_row = lock_row(&mut tx, DIRECTORIES_KEY).await?;
@@ -140,6 +140,11 @@ pub async fn compare_and_set(
             current: current_revision,
         });
     }
+    let mut value = to_value(state);
+    if let Some((_, saved)) = &policy_row {
+        value = restore_music(&value, saved);
+    }
+    let serialized = value.to_string();
     let directories = directories_row.map_or(Value::Null, |(_, value)| value);
     let validation = validate_directory_references(&state.active, &directories);
     if !validation.valid {

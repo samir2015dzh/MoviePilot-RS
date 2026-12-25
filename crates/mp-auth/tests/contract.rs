@@ -429,6 +429,7 @@ fn passkey_authentication_verification() {
 }
 
 #[test]
+#[allow(clippy::too_many_lines)]
 fn mcp_keys_formats_permissions_limits_and_origins() {
     use mp_auth::mcpkey;
     let doc = load("mcpkey.json");
@@ -478,6 +479,18 @@ fn mcp_keys_formats_permissions_limits_and_origins() {
             case["read_only"].as_bool().unwrap(),
             scopes.as_deref(),
         );
+        // 有意差异（工单 #120）：只含未知分类的密钥什么都不允许，Python 当成不限制。
+        let unknown_only = scopes.as_ref().is_some_and(|scopes| {
+            scopes.iter().any(|scope| !scope.is_empty())
+                && mcpkey::normalize_scopes(Some(scopes)) == Some(Vec::new())
+        });
+        if unknown_only {
+            assert!(!superuser, "{case}");
+            for category in ["search", "subscribe", "manage"] {
+                assert_eq!(effective[category], Value::Bool(false), "{case}");
+            }
+            continue;
+        }
         assert_eq!(
             superuser,
             case["effective_superuser"].as_bool().unwrap(),

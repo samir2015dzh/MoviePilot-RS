@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""用 Python 版自己的代码建库、写入一份正在使用的数据，或读回 Rust 版用过的库。由 `takeover.py` 调用。
+"""用官方版自己的代码建库、写入一份正在使用的数据，或读回 Rust 版用过的库。由 `takeover.py` 调用。
 
-    PYTHONPATH=<Python 仓> CONFIG_DIR=<目录> DB_POSTGRESQL_…=… <Python 仓>/.venv/bin/python python_library.py build|read
+在官方版镜像里运行：`PYTHONPATH=/app CONFIG_DIR=<目录> DB_POSTGRESQL_…=… python3 python_library.py build|read`
 
-`build` 执行真实的建表与迁移，经 Python 版的写入代码留下订阅、历史、设置与三种没做完的队列；`read` 用同一套模型读出全部
+`build` 执行真实的建表与迁移，经官方版的写入代码留下订阅、历史、设置与三种没做完的队列；`read` 用同一套模型读出全部
 行，核对结构版本并把关键内容输出为 JSON。
 """
 
@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import flow
 from stack import ADMIN, COOKIE, PASSWORD
 
-# 站点资源包不在 Python 仓里；这里只写库，用不到它
+# 不加载站点资源包；这里只写库，用不到它
 sys.modules["app.application.site.sites"] = types.ModuleType("sites")
 sys.modules["app.application.site.sites"].SitesHelper = type("SitesHelper", (), {})
 
@@ -35,11 +35,20 @@ def sessions():
     return SessionFactory, async_session_scope
 
 
+def channels():
+    """官方版自己的渠道设置，用它的迁移从旧写法换算；旧键 `Notifications` 它已经不读了。"""
+    from database.legacy.channel_resources_v1 import read_channel_resources
+
+    # 真实的会话编号是数字，其他写法会被它的迁移丢掉
+    telegram = {**flow.TELEGRAM, "config": {**flow.TELEGRAM["config"], "TELEGRAM_CHAT_ID": "-1001234567890"}}
+    return read_channel_resources(None, [telegram]).model_dump(mode="json")
+
+
 def settings_rows():
     from app.db.models.systemconfig import SystemConfig
 
     values = {
-        "Downloaders": [flow.QB], "MediaServers": [flow.EMBY], "Directories": flow.DIRECTORIES, "Notifications": [flow.TELEGRAM],
+        "Downloaders": [flow.QB], "MediaServers": [flow.EMBY], "Directories": flow.DIRECTORIES, "ChannelSettings": channels(),
         "NotificationSwitchs": [{"type": "订阅", "action": "all"}, {"type": "整理入库", "action": "admin"}],
         "IndexerSites": [1, 2], "RssSites": [1, 2],
         "CustomIdentifiers": ["# 旧库里的识别词", "Nite Train => Night Train"],
