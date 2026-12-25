@@ -142,7 +142,10 @@ impl Fixture {
             downloader: downloader.clone(),
             mediaserver: MediaServerJob::new(mediaserver.clone(), Arc::clone(&auth)),
         }
-        .register();
+        .register(RetryIntervals {
+            first: Duration::from_millis(50),
+            max: Duration::from_millis(200),
+        });
         Self {
             state,
             auth,
@@ -449,6 +452,33 @@ async fn incoming_channels_follow_the_configuration() {
     assert_eq!(platform.pending_updates(), 1);
     interaction.receiver.stop().await;
     assert!(interaction.drain(Duration::from_secs(20)).await);
+    fixture.bus.stop().await;
+}
+
+/// 保存时连不上的渠道由后台任务自行接上，不用重新保存；菜单等依赖渠道的部分随之更新。
+#[tokio::test(flavor = "multi_thread")]
+async fn unreachable_channels_reconnect_in_the_background() {
+    let fixture = Fixture::new("reload_retry").await;
+    let platform = Platform::start().await;
+    platform.fail("gettoken", usize::MAX);
+    save(
+        &fixture.auth,
+        NOTIFICATIONS_KEY,
+        &json!([platform.wechat()]),
+    )
+    .await;
+    fixture.publish(NOTIFICATIONS_KEY, Value::Null).await;
+    let messages = fixture.state.messages().unwrap().clone();
+    assert!(messages.has_init_errors());
+    platform.fail("gettoken", 0);
+    let until = std::time::Instant::now() + Duration::from_secs(30);
+    while messages.has_init_errors() {
+        assert!(std::time::Instant::now() < until, "渠道没有自行恢复");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let channels = messages.channels();
+    assert_eq!(channels.len(), 1);
+    assert_eq!(channels[0].name(), "企微");
     fixture.bus.stop().await;
 }
 

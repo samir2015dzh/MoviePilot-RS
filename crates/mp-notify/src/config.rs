@@ -136,6 +136,8 @@ pub struct InitFailure {
     pub name: Option<String>,
     /// 原因
     pub error: String,
+    /// 不改配置也可能恢复（网络不通等），由后台定时重试
+    pub retryable: bool,
 }
 
 /// [`build_clients`] 的结果。
@@ -166,22 +168,42 @@ impl std::fmt::Debug for ClientDeps {
     }
 }
 
+/// 没有建成的原因，以及以后能否自行恢复。
+struct BuildError {
+    message: String,
+    retryable: bool,
+}
+
+impl BuildError {
+    /// 配置问题：不改配置就不会好。
+    fn config(message: &str) -> Self {
+        Self {
+            message: message.to_owned(),
+            retryable: false,
+        }
+    }
+}
+
 async fn build_client(
     kind: &str,
     conf: &NotificationConf,
     deps: &ClientDeps,
-) -> Result<NotifyClient, String> {
+) -> Result<NotifyClient, BuildError> {
     let config = conf
         .config
         .as_ref()
-        .ok_or("'NoneType' object is not a mapping")?;
+        .ok_or_else(|| BuildError::config("'NoneType' object is not a mapping"))?;
     Ok(match kind {
         "wechat" => {
             if config.get("WECHAT_MODE").and_then(Value::as_str) == Some("bot") {
-                return Err("智能机器人模式尚未支持".to_owned());
+                return Err(BuildError::config("智能机器人模式尚未支持"));
             }
             let client = WeChat::new(config, deps.env.clone()).await;
-            NotifyClient::Wechat(Box::new(client.map_err(|e| e.to_string())?))
+            // 配置齐全却没有取得凭据：接口或代理暂时连不上，或返回了无法识别的内容
+            NotifyClient::Wechat(Box::new(client.map_err(|error| BuildError {
+                message: error.to_string(),
+                retryable: true,
+            })?))
         }
         "telegram" => NotifyClient::Telegram(Box::new(
             Telegram::new(config, deps.env.clone(), deps.telegram.clone()).await,
@@ -208,7 +230,10 @@ pub async fn build_clients(configs: &[NotificationConf], deps: &ClientDeps) -> B
                 conf: conf.clone(),
                 client,
             }),
-            Err(error) => {
+            Err(BuildError {
+                message: error,
+                retryable,
+            }) => {
                 let name = conf.name.as_deref().filter(|n| !n.is_empty());
                 let name = name.unwrap_or("<未命名>");
                 tracing::error!(target: "mp_notify", "初始化 {kind} 服务实例 {name} 失败：{error}");
@@ -216,6 +241,7 @@ pub async fn build_clients(configs: &[NotificationConf], deps: &ClientDeps) -> B
                     kind: kind.to_owned(),
                     name: conf.name.clone(),
                     error,
+                    retryable,
                 });
             }
         }
