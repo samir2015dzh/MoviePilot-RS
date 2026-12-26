@@ -436,3 +436,58 @@ async fn recovery_runtime_replays_then_releases_on_close() {
         mp_transfer::lease::CLOSE_RELEASE_ERROR
     );
 }
+
+/// 收下第一个任务后，用户停止了整理队列。
+struct StoppedSink {
+    queued: std::sync::atomic::AtomicU64,
+    leases: TransferLeases,
+}
+
+impl ReplaySink for StoppedSink {
+    async fn queue(&self, task: TransferTask) -> bool {
+        self.leases.mark_queued(
+            task.admission_task_id().unwrap(),
+            task.lease_token().unwrap(),
+        );
+        self.queued
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        true
+    }
+
+    async fn legacy(&self, _request: LegacyReplay) {
+        panic!("带识别上下文的任务不应走旧入口");
+    }
+
+    fn cancel_epoch(&self) -> u64 {
+        self.queued.load(std::sync::atomic::Ordering::SeqCst)
+    }
+}
+
+/// 回放途中用户停止队列：剩下的登记释放租约，不再送入。
+#[tokio::test]
+async fn stopping_the_queue_interrupts_the_replay() {
+    let (_db, pool) = fresh_db("epoch").await;
+    let (_manual, clock) = manual_clock();
+    let leases = TransferLeases::new(TransferAdmissions::new(pool.clone(), clock), "stopper");
+    for name in ["A", "B", "C"] {
+        admit(leases.admissions(), &format!("/remote/{name}.mkv")).await;
+    }
+    sqlx::query("UPDATE transferpending SET storage = 'alist'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let sink = StoppedSink {
+        queued: std::sync::atomic::AtomicU64::new(0),
+        leases: leases.clone(),
+    };
+    let replayer = TransferReplayer::new(leases.clone(), sink, 4);
+    assert_eq!(replayer.replay_pending(&AtomicBool::new(false)).await, 1);
+    let rows = pending_rows(&pool).await;
+    let released: Vec<&Value> = rows
+        .iter()
+        .filter(|row| row["last_error"] == mp_transfer::replay::CANCELLED_NOT_QUEUED)
+        .collect();
+    assert_eq!(released.len(), 2, "{rows:?}");
+    assert!(released.iter().all(|row| row["lease_token"].is_null()));
+    assert_eq!(leases.owned_count(), 1);
+}

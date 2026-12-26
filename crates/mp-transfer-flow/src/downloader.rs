@@ -364,9 +364,15 @@ impl TransferFlow {
             &format!("获取到 {total} 个已完成下载任务"),
             Some(json!({"total": total, "finished": 0})),
         );
+        let epoch = self.cancel_epoch();
         for (index, torrent) in torrents.iter().enumerate() {
             let index = index + 1;
             if self.stopped.load(std::sync::atomic::Ordering::SeqCst) {
+                break;
+            }
+            // 用户停止整理队列后，本轮剩下的种子不再入队，留给下一轮扫描。
+            if self.cancel_epoch() != epoch {
+                tracing::info!("用户已停止整理队列，本轮剩余的下载任务不再加入");
                 break;
             }
             let name = torrent
