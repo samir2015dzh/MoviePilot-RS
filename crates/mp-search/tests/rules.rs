@@ -248,19 +248,38 @@ fn matching() {
         }
     }
     let same = &contract["same_work"];
+    let mut cross_source = 0;
     for (a, target) in medias.iter().enumerate() {
         for (b, candidate) in medias.iter().enumerate() {
             for (at, number) in list(same, "torrents").iter().enumerate() {
                 let (matched, reason) =
                     same_work_evidence(target, candidate, &metas[index(number)]);
+                // 官方版 v3.3.6 起：资源没标年份、两边来源不同时，首播年份不同不能证明是另一部作品。
+                // 本契约里来源不同又走到年份比较的作品，都没有可比较的媒体编号。
+                let recorded = &same["results"][a][b][at];
+                let source = |media: &MediaInfo| media.identity().map(|(source, _)| source);
+                let undecided = metas[index(number)].year.is_none()
+                    && recorded[0] == json!(false)
+                    && recorded[1].as_str().unwrap().ends_with("首播年份不同")
+                    && matches!((source(target), source(candidate)), (Some(a), Some(b)) if a != b);
+                let expected = if undecided {
+                    cross_source += 1;
+                    json!([
+                        true,
+                        "资源未标年份且缺少可比较的媒体编号，跨来源首播年份不能证明资源属于另一作品"
+                    ])
+                } else {
+                    recorded.clone()
+                };
                 diff.eq(
                     &format!("同一作品 {a} {b} {number}"),
-                    &same["results"][a][b][at],
+                    &expected,
                     &json!([matched, reason]),
                 );
             }
         }
     }
+    assert!(cross_source > 0);
     diff.finish(4000);
 }
 

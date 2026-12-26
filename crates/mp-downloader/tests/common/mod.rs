@@ -375,3 +375,59 @@ pub fn assert_result(scenario: &str, step: usize, call: &str, actual: &Value, ex
         "场景 {scenario} 第 {step} 步 {call} 结果不一致：\n  期望 {expected}\n  实际 {actual}"
     );
 }
+
+/// 录制的文件列表按 `ids` 改优先级后的应答。
+pub fn files_after(exchange: &Value, ids: &[u64], priority: i64) -> Value {
+    let mut exchange = exchange.clone();
+    let mut files: Value =
+        serde_json::from_str(exchange["response"]["body"].as_str().unwrap()).unwrap();
+    // 录制的列表没有 `index`，序号就是位置。
+    for (index, file) in (0..).zip(files.as_array_mut().unwrap()) {
+        if ids.contains(&index) {
+            file["priority"] = Value::from(priority);
+        }
+    }
+    exchange["response"]["body"] = Value::from(files.to_string());
+    exchange
+}
+
+/// 设置文件优先级的请求：文件序号与优先级。
+pub fn priority_change(exchange: &Value) -> Option<(Vec<u64>, i64)> {
+    let request = &exchange["request"];
+    if request["path"] != "/api/v2/torrents/filePrio" {
+        return None;
+    }
+    let body = request["body"].as_str().unwrap();
+    let field = |name: &str| {
+        body.split('&')
+            .find_map(|pair| pair.strip_prefix(name))
+            .unwrap()
+    };
+    let ids = field("id=").split("%7C").map(|id| id.parse().unwrap());
+    Some((ids.collect(), field("priority=").parse().unwrap()))
+}
+
+pub fn is_file_list(exchange: &Value) -> bool {
+    exchange["request"]["path"] == "/api/v2/torrents/files"
+}
+
+/// 契约录制时设完优先级就启动；官方版 v3.3.10 起先回读确认不要的文件已取消，已经选中的目标文件不再重复设置。
+pub fn with_priority_read_back(exchanges: &[Value]) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::new();
+    let (mut files, mut confirmed) = (None, false);
+    for exchange in exchanges {
+        if is_file_list(exchange) {
+            files = Some(exchange.clone());
+        }
+        match priority_change(exchange) {
+            Some((ids, 0)) if exchange["response"]["status"] == 200 => {
+                out.push(exchange.clone());
+                out.push(files_after(files.as_ref().unwrap(), &ids, 0));
+                confirmed = true;
+            }
+            Some((_, 1)) if confirmed => {}
+            _ => out.push(exchange.clone()),
+        }
+    }
+    out
+}

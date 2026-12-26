@@ -150,15 +150,10 @@ fn repr_opt(value: Option<&str>) -> String {
     value.map_or_else(|| "None".to_owned(), mp_config::str_repr)
 }
 
-/// `build_transfer_success_group_key`：按下载来源、媒体目录、季和用户隔离成功通知（Python 元组的
-/// `repr`）。
-///
-/// 没有下载 hash 且没有源文件项时返回 `None`（Python 抛出 `AttributeError`）。
+/// `build_transfer_success_group_key`：按媒体身份、媒体目录、季和用户聚合成功通知，同一季的不同种子合并成一条；
+/// 没有媒体身份时按种子或源目录隔离。
 #[must_use]
-pub fn build_transfer_success_group_key(
-    task: &GroupTask,
-    target_dir: Option<&FileRef>,
-) -> Option<String> {
+pub fn build_transfer_success_group_key(task: &GroupTask, target_dir: Option<&FileRef>) -> String {
     let destination = match target_dir {
         Some(dir) => format!(
             "({}, {})",
@@ -176,27 +171,42 @@ pub fn build_transfer_success_group_key(
             )
         ),
     };
-    let source = if let Some(hash) = task.download_hash.as_deref().filter(|h| !h.is_empty()) {
-        format!(
-            "({}, {})",
-            repr_opt(task.downloader.as_deref()),
-            mp_config::str_repr(hash)
-        )
-    } else {
-        let file = task.fileitem.as_ref()?;
-        format!(
-            "({}, {})",
-            repr_opt(file.storage.as_deref()),
-            mp_config::str_repr(&posix_parent(file.path.as_deref().unwrap_or_default()))
-        )
-    };
     let season = task
         .begin_season
         .map_or_else(|| "None".to_owned(), |s| s.to_string());
-    Some(format!(
-        "({source}, {destination}, {season}, {})",
-        repr_opt(task.username.as_deref())
-    ))
+    let username = task.username.as_deref().unwrap_or_default();
+    let identity = task
+        .mediainfo
+        .as_ref()
+        .and_then(resolve_identity)
+        .or_else(|| resolve_identity(&task.task_media));
+    if let Some((source, id)) = identity {
+        return format!("media:{source}:{id}:season:{season}:dest:{destination}:user:{username}");
+    }
+    let scope = format!("dest:{destination}:season:{season}:user:{username}");
+    if let Some(hash) = task.download_hash.as_deref().filter(|h| !h.is_empty()) {
+        return format!(
+            "download:{}:{hash}:{scope}",
+            task.downloader.as_deref().unwrap_or("None")
+        );
+    }
+    let source_path = task
+        .fileitem
+        .as_ref()
+        .map(|file| file.path.clone().unwrap_or_else(|| "None".to_owned()))
+        .unwrap_or_default();
+    let parent = if source_path.is_empty() {
+        String::new()
+    } else {
+        posix_parent(&source_path)
+    };
+    format!(
+        "path:{}:{parent}:{scope}",
+        task.fileitem
+            .as_ref()
+            .and_then(|file| file.storage.as_deref())
+            .unwrap_or("None")
+    )
 }
 
 /// `episode.format_ranges`：带 `E` 前缀与顿号的连续区间。

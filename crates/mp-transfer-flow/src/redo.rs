@@ -1,6 +1,6 @@
 //! 按历史记录重新整理（Python `FailedRetryMixin._re_transfer`），供聊天里的 `/redo` 与整理失败通知的按钮使用。
 //!
-//! 没有给出媒体身份时，新历史沿用原持久计划，只登记重试意图；给出身份表示要求重新规划：先放弃旧任务并清理旧目标
+//! 没有给出媒体身份时，新历史沿用原持久计划，只登记重试意图；给出身份或点了「重新生成计划」表示要求重新规划：先放弃旧任务并清理旧目标
 //! 与历史，再前台整理一次。没有持久任务的历史（含已成功的）两种情况都前台整理。
 
 use std::path::Path;
@@ -27,7 +27,8 @@ pub struct RedoIdentity {
 }
 
 impl TransferFlow {
-    /// 重新整理一条历史；返回 `(是否成功, 说明)`，说明是可以直接回复用户的文字。
+    /// 重新整理一条历史；返回 `(是否成功, 说明)`，说明是可以直接回复用户的文字。`regenerate` 要求重新识别并重新规划，
+    /// 不沿用原计划。
     ///
     /// # Errors
     ///
@@ -36,10 +37,11 @@ impl TransferFlow {
         self: &Arc<Self>,
         history_id: i64,
         identity: Option<RedoIdentity>,
+        regenerate: bool,
     ) -> FlowResult<(bool, String)> {
         let flow = Arc::clone(self);
         crate::detach::detached(move || async move {
-            Box::pin(flow.redo_local(history_id, identity)).await
+            Box::pin(flow.redo_local(history_id, identity, regenerate)).await
         })
         .await
     }
@@ -48,6 +50,7 @@ impl TransferFlow {
         &self,
         history_id: i64,
         identity: Option<RedoIdentity>,
+        regenerate: bool,
     ) -> FlowResult<(bool, String)> {
         let failed = |message: &str| Ok((false, message.to_owned()));
         let env = self.load_env().await?;
@@ -62,6 +65,7 @@ impl TransferFlow {
         };
         let history = TransferHistorySnapshot::project(row, &policy);
         if identity.is_none()
+            && !regenerate
             && let Some(result) = self.request_durable_retry(&history, "history_redo").await
         {
             return Ok(result);
@@ -82,6 +86,9 @@ impl TransferFlow {
         let Some(source) = present(history.row.src_fileitem.as_ref()).and_then(file_item) else {
             return failed("源文件历史数据无效");
         };
+        // 拒绝覆盖所指向的已有文件来自其他任务，不随本次重新整理清理；工作流里也不能再按「重新整理」删它。
+        let refused = history.refused_existing_target();
+        let history = history.without_refused_target();
         let task = history.row.transfer_task_id.as_deref();
         if task.is_some_and(|task| !task.is_empty()) {
             let (deleted, message) = self
@@ -101,7 +108,7 @@ impl TransferFlow {
             .unzip();
         let request = TransferRequest {
             // 有意差异：Python 不传，重新整理成功的记录时旧目标已删除，整理却因「已整理过」跳过，媒体库丢失文件。
-            reorganize: true,
+            reorganize: !refused,
             mediainfo: Some(media),
             mtype,
             media_source,

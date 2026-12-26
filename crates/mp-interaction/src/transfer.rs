@@ -26,11 +26,12 @@ pub struct RedoIdentity {
 
 /// 整理记录的操作。
 pub trait TransferActions: Send + Sync {
-    /// 重新整理一条记录（`_re_transfer`）；失败为原因，成功可以带说明。
+    /// 重新整理一条记录（`_re_transfer`）；失败为原因，成功可以带说明。`regenerate` 要求重新识别并重新规划。
     fn redo(
         &self,
         history_id: i64,
         identity: Option<RedoIdentity>,
+        regenerate: bool,
     ) -> BoxFuture<'_, Result<Option<String>, String>>;
     /// 把失败记录加入 AI 队列：是否已在队列里与说明；服务不可用时为 `None`。
     fn enqueue(&self, history_id: i64) -> BoxFuture<'_, Result<Option<(bool, String)>, String>>;
@@ -108,7 +109,7 @@ impl TransferInteraction {
             Some(identity) if identity.media_id.is_empty() => {
                 Err("媒体重新识别需要同时提供 media_source 和 media_id".to_owned())
             }
-            _ => self.actions.redo(id, identity).await,
+            _ => self.actions.redo(id, identity, false).await,
         };
         if let Err(error) = result {
             let text = public_error_message(Some(&error));
@@ -139,7 +140,8 @@ impl TransferInteraction {
         }
         let title = format!("开始重新整理记录 #{id} ...");
         self.gateway.post(context.reply(title)).await;
-        match self.actions.redo(id, None).await {
+        let regenerate = action == FailedTransferAction::Regenerate;
+        match self.actions.redo(id, None, regenerate).await {
             Ok(message) => {
                 let title = match message.filter(|message| !message.is_empty()) {
                     Some(message) => public_error_message(Some(&message)),

@@ -120,6 +120,38 @@ fn is_type_conflicted(
         && media_type_of(media_type) == Some(MediaType::Movie)
 }
 
+/// 按名称识别的结果年份是否与元数据年份不符：整剧首播年和目标季的首播年都对不上才算。
+///
+/// `cache_year` 为结果的四位上映或首播年份；元数据指定了 TMDB 编号、或任一侧没有年份时不比较。
+fn year_mismatched(meta: &MetaInfo, info: &Map<String, Value>, cache_year: &Value) -> bool {
+    let explicit = meta
+        .media_source
+        .as_ref()
+        .is_some_and(|source| source.as_str() == "themoviedb")
+        && meta.media_id.as_deref().is_some_and(|id| !id.is_empty());
+    let meta_year = meta.year.as_deref().map(|year| prefix_chars(year, 4));
+    let (Some(meta_year), Some(cache_year)) = (
+        meta_year.filter(|year| !year.is_empty()),
+        cache_year.as_str().filter(|year| !year.is_empty()),
+    ) else {
+        return false;
+    };
+    if explicit || meta_year == cache_year {
+        return false;
+    }
+    let season_matches = media_type_of(info.get("media_type")) == Some(MediaType::Tv)
+        && meta.begin_season.is_some_and(|season| {
+            info.get("seasons")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter(|item| item.get("season_number").and_then(Value::as_i64) == Some(season))
+                .filter_map(|item| item.get("air_date").and_then(Value::as_str))
+                .any(|date| prefix_chars(date, 4) == meta_year)
+        });
+    !season_matches
+}
+
 fn py_option<T: std::fmt::Display>(value: Option<T>) -> String {
     value.map_or_else(|| "None".to_owned(), |v| v.to_string())
 }
@@ -294,6 +326,20 @@ impl TmdbCache {
                 Value::String(text) => Value::String(prefix_chars(text, 4).to_owned()),
                 other => other.clone(),
             };
+        }
+        if year_mismatched(meta, info, &year) {
+            // 名称识别按名称建键，年份不符的映射会污染该名称在该年份下的整季识别；但既然已有识别结果，也不能让
+            // 旧的未命中记录继续挡住后续识别。
+            if self
+                .cache
+                .get(&key)
+                .is_some_and(|old| !truthy(old.get("id")))
+            {
+                self.cache.remove(&key);
+                self.expires().remove(&key);
+            }
+            tracing::warn!("识别结果年份与元数据不符，不写入识别缓存：{key}");
+            return;
         }
         let get = |key: &str| info.get(key).cloned().unwrap_or(Value::Null);
         let value = json!({
@@ -527,6 +573,12 @@ mod tests {
         let tv = meta("Fight Club", MediaType::Tv);
         cache.update(&tv, Some(&info("电影")));
         assert!(cache.get(&tv).is_empty());
+        // 年份相差两年的剧集不是同一部，不写入；缓存里已有的未命中也不能留着挡住下一次识别
+        cache.update(&tv, Some(&Map::new()));
+        cache.update(&tv, Some(&info("电视剧")));
+        assert!(cache.get(&tv).is_empty());
+        let mut tv = tv;
+        tv.year = Some("2001".into());
         cache.update(&tv, Some(&info("电视剧")));
         assert_eq!(cache.get(&tv)["year"], json!("2001"));
         assert_eq!(cache.list_items().len(), 2);

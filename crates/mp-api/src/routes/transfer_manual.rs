@@ -18,6 +18,7 @@ use axum::extract::State;
 use axum::http::{HeaderMap, Method};
 use axum::response::Response;
 use axum::routing::post;
+use mp_history::feedback::refused_existing_target;
 use mp_history::transfer_history::{self, TransferHistoryRow};
 use mp_meta::MediaType;
 use mp_storage::FileItem;
@@ -687,7 +688,15 @@ async fn manual_transfer(
             restore_history_fileitem(dest)?
         } else {
             let fileitem = restore_history_fileitem(snapshot(history.src_fileitem.as_ref()))?;
-            if nonempty_object(dest) && !item.preview && !item.reorganize {
+            if nonempty_object(dest)
+                && !item.preview
+                && !item.reorganize
+                && !refused_existing_target(
+                    history.status,
+                    history.failure_stage.as_deref(),
+                    history.errmsg.as_deref(),
+                )
+            {
                 cleanup_dest_fileitem = restore_history_fileitem(dest)?;
             }
             fileitem

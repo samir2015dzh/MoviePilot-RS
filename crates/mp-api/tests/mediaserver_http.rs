@@ -341,6 +341,9 @@ impl Harness {
     }
 }
 
+/// `notexists_tv` 场景里请求第 9 季那一次的录制请求。
+const NOT_EXISTS_UNKNOWN_SEASON: std::ops::Range<usize> = 11..14;
+
 #[tokio::test(flavor = "multi_thread")]
 async fn mediaserver_api_matches_python_contract() {
     let contract = contract();
@@ -348,8 +351,13 @@ async fn mediaserver_api_matches_python_contract() {
     let mut failures = Vec::new();
     for scenario in list(&contract["scenarios"]) {
         let name = scenario["name"].as_str().unwrap();
-        let exchanges = list(&scenario["exchanges"]);
-        let mock = MockServer::start(exchanges).await;
+        let mut exchanges = list(&scenario["exchanges"]).to_vec();
+        if name == "notexists_tv" {
+            // 请求第 9 季的那一次：契约录制时照样查媒体库（按名称查剧，再取条目与分集）；官方版 v3.3.10 起
+            // 媒体信息里没有目标季就不再查询。
+            exchanges.drain(NOT_EXISTS_UNKNOWN_SEASON);
+        }
+        let mock = MockServer::start(&exchanges).await;
         harness.prepare(scenario, &mock).await;
         for (index, reply) in list(&scenario["replies"]).iter().enumerate() {
             let mut actual = harness.request(&reply["request"]).await;
@@ -363,7 +371,7 @@ async fn mediaserver_api_matches_python_contract() {
             }
         }
         if failures.is_empty() {
-            mock.assert_requests(name, exchanges);
+            mock.assert_requests(name, &exchanges);
         }
     }
     assert!(

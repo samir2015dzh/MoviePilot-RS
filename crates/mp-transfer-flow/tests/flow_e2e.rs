@@ -108,7 +108,7 @@ impl FlowEnvSource for Env {
                 "renaming": true, "scraping": false, "notify": false,
                 "library_type_folder": true, "library_category_folder": false}]),
             storages: vec![
-                json!({"type": "local", "name": "本地存储"})
+                json!({"id": "local", "type": "local", "name": "本地存储"})
                     .as_object()
                     .unwrap()
                     .clone(),
@@ -348,6 +348,8 @@ async fn restart_replays_pending_into_queue() {
     task.library_category_folder = None;
     task.background = Some(true);
     task.manual = Some(false);
+    task.downloader = Some("qb".into());
+    task.download_hash = Some("hash-r".into());
     previous
         .leases()
         .admit_transfer(&mut task, None, |t| build_planning_input(t, None))
@@ -358,6 +360,20 @@ async fn restart_replays_pending_into_queue() {
         count(&pool, "SELECT count(*) FROM transferpending").await,
         1
     );
+    // 有未结算的任务时，这个种子不能算整理完成；其他种子、其他下载器不受影响。
+    let unsettled = |hash: &'static str, downloader: Option<&'static str>| {
+        let pool = pool.clone();
+        async move {
+            let mut conn = pool.acquire().await.unwrap();
+            mp_history::pending::has_torrent_tasks(&mut conn, hash, downloader)
+                .await
+                .unwrap()
+        }
+    };
+    assert!(unsettled("hash-r", Some("qb")).await);
+    assert!(unsettled("hash-r", None).await);
+    assert!(!unsettled("hash-r", Some("tr")).await);
+    assert!(!unsettled("hash-x", Some("qb")).await);
     drop(previous);
 
     // 新进程启动：恢复调度认领遗留任务并送入整理队列执行。
@@ -374,6 +390,7 @@ async fn restart_replays_pending_into_queue() {
         count(&pool, "SELECT count(*) FROM transferhistory WHERE status").await,
         1
     );
+    assert!(!unsettled("hash-r", Some("qb")).await);
 }
 
 /// 没有识别信息的旧登记经整理入口重新入队。worker 取走任务后，恢复扫描才核对它有没有入队：
@@ -536,10 +553,10 @@ async fn redo_replaces_the_previous_result() {
     };
     let first = last().await;
 
-    let missing = flow.redo(first + 100, None).await.unwrap();
+    let missing = flow.redo(first + 100, None, false).await.unwrap();
     assert_eq!(missing, (false, "整理记录不存在".to_owned()));
     // 识别不到时不动旧文件和历史。
-    let unknown = flow.redo(first, Some(identity("1"))).await.unwrap();
+    let unknown = flow.redo(first, Some(identity("1")), false).await.unwrap();
     assert_eq!(
         unknown,
         (
@@ -550,7 +567,10 @@ async fn redo_replaces_the_previous_result() {
     let library = vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"];
     assert_eq!(library_files(&root), library);
 
-    let redone = flow.redo(first, Some(identity("560"))).await.unwrap();
+    let redone = flow
+        .redo(first, Some(identity("560")), false)
+        .await
+        .unwrap();
     assert_eq!(redone, (true, String::new()));
     let library = vec!["<root>/library/电影/Redone (2022)/Redone (2022) - 1080p.mkv"];
     assert_eq!(library_files(&root), library);
@@ -562,7 +582,7 @@ async fn redo_replaces_the_previous_result() {
         .execute(&pool)
         .await
         .unwrap();
-    let redone = flow.redo(last().await, None).await.unwrap();
+    let redone = flow.redo(last().await, None, false).await.unwrap();
     assert_eq!(redone, (true, String::new()));
     let library = vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"];
     assert_eq!(library_files(&root), library);
@@ -579,7 +599,7 @@ async fn redo_replaces_the_previous_result() {
             .await
             .unwrap();
         let refused = flow
-            .redo(last().await, Some(identity("560")))
+            .redo(last().await, Some(identity("560")), false)
             .await
             .unwrap();
         assert_eq!(
@@ -601,15 +621,93 @@ async fn redo_replaces_the_previous_result() {
         .execute(&pool)
         .await
         .unwrap();
-    let durable = flow.redo(last().await, None).await.unwrap();
+    let durable = flow.redo(last().await, None, false).await.unwrap();
     assert_eq!(
         durable,
         (false, "整理任务暂时无法重试，请稍后重试".to_owned())
     );
     std::fs::remove_file(&source).unwrap();
     let gone = flow
-        .redo(last().await, Some(identity("560")))
+        .redo(last().await, Some(identity("560")), false)
         .await
         .unwrap();
     assert_eq!(gone, (false, format!("源目录不存在：{}", source.display())));
+}
+
+/// 媒体库里已有同名文件、按“不覆盖”失败的记录：不管怎样重试，都不能删掉那个不是自己写入的文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn retrying_a_refused_overwrite_keeps_the_existing_file() {
+    let temp = TempDir::new("mp-transfer-flow-refused-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let existing = temp
+        .0
+        .join("library/电影/Movie (2026)/Movie (2026) - 1080p.mkv");
+    std::fs::create_dir_all(existing.parent().unwrap()).unwrap();
+    std::fs::write(&existing, "already here").unwrap();
+    let (_db, pool) = fresh_db("refused_overwrite").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-k");
+    let source = temp.0.join("downloads/Movie.2026.1080p.mkv");
+    let identity = || RedoIdentity {
+        source: "themoviedb".into(),
+        media_id: "560".into(),
+        mtype: Some(MediaType::Movie),
+    };
+    let redone = temp
+        .0
+        .join("library/电影/Redone (2022)/Redone (2022) - 1080p.mkv");
+
+    for retry in ["redo", "redo-with-identity", "manual"] {
+        for table in ["transferhistory", "transferpending"] {
+            sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {table}")))
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+        let _ = std::fs::remove_file(&redone);
+        let item = local_storage().get_item(&source).await.unwrap().unwrap();
+        let mut request = TransferRequest::new(item);
+        request.background = false;
+        let failed = flow.do_transfer(request.clone(), None).await.unwrap();
+        assert!(!failed.success, "{retry}: {}", failed.payload);
+        let (id, message): (i32, String) = sqlx::query_as(
+            "SELECT id, errmsg FROM transferhistory WHERE NOT status AND dest_fileitem IS NOT NULL",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert!(message.contains("媒体库存在同名文件"), "{message}");
+
+        match retry {
+            // 重新生成计划：目标没变，仍然拒绝覆盖。没有媒体身份时按源路径识别。
+            "redo" => {
+                sqlx::query("UPDATE transferhistory SET media_source = NULL, media_id = NULL")
+                    .execute(&pool)
+                    .await
+                    .unwrap();
+                let (success, message) = flow.redo(id.into(), None, true).await.unwrap();
+                assert!(!success);
+                assert!(message.contains("媒体库存在同名文件"), "{message}");
+            }
+            "redo-with-identity" => {
+                let result = flow.redo(id.into(), Some(identity()), false).await.unwrap();
+                assert_eq!(result, (true, String::new()));
+                assert!(redone.exists());
+            }
+            _ => {
+                request.manual = true;
+                request.media_source = Some("themoviedb".into());
+                request.media_id = Some("560".into());
+                request.mtype = Some(MediaType::Movie);
+                let result = flow.do_transfer(request, None).await.unwrap();
+                assert!(result.success, "{}", result.payload);
+                assert!(redone.exists());
+            }
+        }
+        assert!(
+            std::fs::read(&existing).is_ok_and(|content| content == b"already here"),
+            "{retry}"
+        );
+    }
 }

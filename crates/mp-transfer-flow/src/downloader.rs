@@ -260,9 +260,28 @@ impl TransferFlow {
         self.downloader.link.get()
     }
 
+    /// 种子在数据库里是否还有未成功结算的整理任务。
+    async fn has_torrent_tasks(&self, hash: &str, downloader: Option<&str>) -> FlowResult<bool> {
+        let mut conn = self.pool().acquire().await?;
+        Ok(mp_history::pending::has_torrent_tasks(&mut conn, hash, downloader).await?)
+    }
+
     /// `_remember_transfer_scan`：记录任务交给整理时的选中大小。
-    fn remember_transfer_scan(&self, torrent: &DownloaderTorrent) {
+    ///
+    /// 重启回放还有未结算的任务时，本轮可能只发现一部分文件，不记录；等原任务全部成功后由下一轮完整扫描核实。
+    async fn remember_transfer_scan(&self, torrent: &DownloaderTorrent) {
         if let Some(hash) = torrent.hash.clone().filter(|h| !h.is_empty()) {
+            match self
+                .has_torrent_tasks(&hash, torrent.downloader.as_deref())
+                .await
+            {
+                Ok(false) => {}
+                Ok(true) => return,
+                Err(error) => {
+                    tracing::error!("核实种子 {hash} 的整理任务失败，不记录本轮扫描：{error}");
+                    return;
+                }
+            }
             self.downloader
                 .sizes()
                 .insert((torrent.downloader.clone(), hash), torrent.selected_size);
@@ -413,7 +432,7 @@ impl TransferFlow {
             }
             None => (None, None),
         };
-        self.remember_transfer_scan(torrent);
+        self.remember_transfer_scan(torrent).await;
         let mut request = TransferRequest::new(fileitem);
         request.mediainfo = mediainfo;
         request.mtype = mtype;
@@ -551,7 +570,8 @@ impl TransferFlow {
         }
     }
 
-    /// `__mark_torrent_completed_if_done`：同一种子的任务都已结束且种子已完成下载时打“已整理”标签。
+    /// `__mark_torrent_completed_if_done`：同一种子的任务全部成功、数据库里没有未结算的任务且种子已完成下载时
+    /// 打“已整理”标签。
     pub async fn mark_torrent_completed_if_done(
         &self,
         env: &FlowEnv,
@@ -564,7 +584,7 @@ impl TransferFlow {
         let Some(hash) = download_hash.filter(|h| !h.is_empty()) else {
             return;
         };
-        if !self.jobs.is_torrent_done(hash) {
+        if !self.jobs.is_torrent_success(hash) {
             return;
         }
         DOWNLOADER_TASK_LOCKS
@@ -576,9 +596,23 @@ impl TransferFlow {
                     tracing::debug!("种子 {hash} 尚未下载完成或状态未知，暂不设置已整理标签");
                     return;
                 }
-                if !self.jobs.is_torrent_done(hash) {
-                    tracing::debug!("种子 {hash} 存在新登记的整理任务，暂不设置已整理标签");
+                if !self.jobs.is_torrent_success(hash) {
+                    tracing::debug!("种子 {hash} 存在未成功的整理任务，暂不设置已整理标签");
                     return;
+                }
+                // 重启后每次只回放一部分文件，剩余文件与失败记录以数据库为准。
+                match self.has_torrent_tasks(hash, downloader).await {
+                    Ok(false) => {}
+                    Ok(true) => {
+                        tracing::debug!("种子 {hash} 仍有未成功结算的整理任务，暂不设置已整理标签");
+                        return;
+                    }
+                    Err(error) => {
+                        tracing::error!(
+                            "核实种子 {hash} 的整理任务失败，暂不设置已整理标签：{error}"
+                        );
+                        return;
+                    }
                 }
                 link.runtime.transfer_completed(hash, downloader).await;
                 self.downloader

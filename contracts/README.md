@@ -1110,6 +1110,13 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
 - 音乐订阅不更新元数据（Python 会把它算进进度）；
 - MCP 密钥只含未知权限分类时全部拒绝（Python 当成不限制）；
 - Telegram 渠道没有默认会话也能用，只发给绑定的账号（`notify/telegram/client.json` 的 `config-incomplete` 因此改用没有令牌的配置）。
+- 官方版 v3.3.2–v3.3.10 移植过来的行为（对应测试里逐处写明，契约文件不改）：
+  - qBittorrent 选集设完优先级要回读确认才启动，已选中的目标文件不重复设置（`download_submit/module.json` 与 `download_pending/reconcile.json`，由 `mp-downloader/tests/common` 按录制的文件列表补出回读请求）；
+  - 资源没标年份、两边媒体来源不同又没有可比较的编号时，首播年份不同不当作另一部作品（`search/rules.json` 的 `same_work`）；
+  - 整理成功通知按媒体身份与季合并，不再按种子分开，静默窗口 180 秒（`transfer_followup` 的成功分组键）；
+  - 同一种子还有整理失败的文件时不打“已整理”标签（`download_transfer/transfer.json` 的 `cleanup_torrent_not_done` 因此没有后四个请求）；
+  - 媒体信息里没有请求的季或该季没有分集时，不再查询媒体库（`mediaserver/api.json` 的 `notexists_tv` 因此少一次查询）；
+  - 整理失败通知的“重新生成计划”按钮真正重新识别并规划（`interaction/dialogs.json` 的 `redo` 多一个 `regenerate`）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 

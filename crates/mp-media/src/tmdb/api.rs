@@ -4,6 +4,7 @@
 //! `Some` 空对象表示 Python 的 `{}`（确认无结果）。搜索列表接口（`search_*`）把请求异常交给调用方，
 //! 其余辅助查询吞掉异常并返回空值，与 Python 相同。
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use mp_meta::MediaType;
@@ -674,7 +675,7 @@ impl TmdbApi {
         local_page(&cast, page, count)
     }
 
-    /// `get_tv_group_seasons`：剧集组的季列表，每季 `episode_number` 从 1 重新编号；出错时为空。
+    /// `get_tv_group_seasons`：剧集组的季列表，同一 `order` 的多条单集并成一集，每季 `episode_number` 从 1 重新编号；出错时为空。
     pub async fn get_tv_group_seasons(&self, group_id: &str) -> Vec<Value> {
         let groups = match self.client.group_episodes(group_id).await {
             Ok(groups) => groups,
@@ -820,6 +821,73 @@ pub fn build_include_image_language(tmdb_locale: &str, original_language: Option
     languages.join(",")
 }
 
+/// `_merge_group_episodes`：按单集 `order` 归并同一逻辑集的多条记录，并从 1 重编集号；缺少 `order` 时保持原有顺序。
+fn merge_group_episodes(episodes: Vec<Record>) -> Vec<Value> {
+    let ordered = episodes
+        .iter()
+        .all(|episode| episode.get("order").is_some_and(Value::is_i64));
+    let groups: Vec<Vec<Record>> = if ordered {
+        let mut buckets: BTreeMap<i64, Vec<Record>> = BTreeMap::new();
+        for episode in episodes {
+            let order = episode.get("order").and_then(Value::as_i64).unwrap_or(0);
+            buckets.entry(order).or_default().push(episode);
+        }
+        buckets.into_values().collect()
+    } else {
+        episodes.into_iter().map(|episode| vec![episode]).collect()
+    };
+    groups
+        .into_iter()
+        .zip(1_i64..)
+        .map(|(items, number)| Value::Object(merge_group_episode(&items, number)))
+        .collect()
+}
+
+/// `_merge_group_episode`：合并同属一个逻辑集的记录，保留首条的字段，合并标题、简介、时长、播出日期与剧照。
+fn merge_group_episode(items: &[Record], number: i64) -> Record {
+    let mut episode = items.first().cloned().unwrap_or_default();
+    episode.insert("episode_number".to_owned(), Value::from(number));
+    if items.len() < 2 {
+        return episode;
+    }
+    let texts = |key: &str| -> Vec<String> {
+        items
+            .iter()
+            .filter_map(|item| item.get(key))
+            .filter(|value| truthy(Some(value)))
+            .map(crate::text::py_str)
+            .collect()
+    };
+    for (key, separator) in [("name", " / "), ("overview", "\n\n")] {
+        let mut unique: Vec<String> = Vec::new();
+        for text in texts(key) {
+            if !unique.contains(&text) {
+                unique.push(text);
+            }
+        }
+        if !unique.is_empty() {
+            episode.insert(key.to_owned(), Value::from(unique.join(separator)));
+        }
+    }
+    let runtimes: Vec<i64> = items
+        .iter()
+        .filter_map(|item| item.get("runtime").and_then(Value::as_i64))
+        .collect();
+    if !runtimes.is_empty() {
+        episode.insert(
+            "runtime".to_owned(),
+            Value::from(runtimes.iter().sum::<i64>()),
+        );
+    }
+    if let Some(date) = texts("air_date").into_iter().min() {
+        episode.insert("air_date".to_owned(), Value::from(date));
+    }
+    if let Some(still) = texts("still_path").into_iter().next() {
+        episode.insert("still_path".to_owned(), Value::from(still));
+    }
+    episode
+}
+
 /// 剧集组季集重新编号；结构不符（Python 会抛异常并返回空列表）时为 `None`。
 fn renumber_group_seasons(groups: &Value) -> Option<Vec<Value>> {
     let groups = match groups {
@@ -835,15 +903,14 @@ fn renumber_group_seasons(groups: &Value) -> Option<Vec<Value>> {
             Some(Value::Array(episodes)) => episodes.clone(),
             Some(_) => return None,
         };
-        let mut renumbered = Vec::with_capacity(episodes.len());
-        for (index, episode) in episodes.into_iter().enumerate() {
-            let mut episode = episode.as_object()?.clone();
-            episode.insert(
-                "episode_number".to_owned(),
-                Value::from(i64::try_from(index).unwrap_or(i64::MAX - 1) + 1),
-            );
-            renumbered.push(Value::Object(episode));
-        }
+        let episodes = episodes
+            .into_iter()
+            .map(|episode| match episode {
+                Value::Object(episode) => Some(episode),
+                _ => None,
+            })
+            .collect::<Option<Vec<Record>>>()?;
+        let renumbered = merge_group_episodes(episodes);
         group.insert("episodes".to_owned(), Value::Array(renumbered));
         out.push(Value::Object(group));
     }
@@ -902,5 +969,43 @@ fn list_or_empty(result: Result<Value, TmdbError>) -> Vec<Value> {
             tracing::error!("{err}");
             Vec::new()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::renumber_group_seasons;
+
+    #[test]
+    fn group_episodes_with_the_same_order_become_one() {
+        let groups = json!([{"order": 1, "episodes": [
+            {"id": 3, "order": 1, "name": "下集", "runtime": 30, "air_date": "2024-01-08"},
+            {"id": 1, "order": 0, "name": "上", "overview": "甲", "runtime": 20,
+             "air_date": "2024-01-02", "still_path": null},
+            {"id": 2, "order": 0, "name": "中", "overview": "甲", "runtime": 25,
+             "air_date": "2024-01-01", "still_path": "/s.jpg"},
+        ]}]);
+        let seasons = renumber_group_seasons(&groups).unwrap();
+        assert_eq!(
+            seasons[0]["episodes"],
+            json!([
+                {"id": 1, "order": 0, "name": "上 / 中", "overview": "甲", "runtime": 45,
+                 "air_date": "2024-01-01", "still_path": "/s.jpg", "episode_number": 1},
+                {"id": 3, "order": 1, "name": "下集", "runtime": 30, "air_date": "2024-01-08",
+                 "episode_number": 2},
+            ])
+        );
+        // 有单集缺少次序时不归并，按原顺序编号
+        let groups = json!([{"order": 1, "episodes": [{"id": 2, "order": 0}, {"id": 1}]}]);
+        let seasons = renumber_group_seasons(&groups).unwrap();
+        let ids: Vec<&Value> = seasons[0]["episodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|episode| &episode["id"])
+            .collect();
+        assert_eq!(ids, [&json!(2), &json!(1)]);
     }
 }

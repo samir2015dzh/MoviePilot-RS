@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 
 use crate::download_history::DownloadHistoryRow;
 use crate::error::{HistoryError, HistoryResult};
-use crate::feedback::{FailureStage, classify_transfer_failure};
+use crate::feedback::{FailureStage, classify_transfer_failure, refused_existing_target};
 use crate::py::{collapse_whitespace, strip};
 use crate::retry::{FileFingerprint, RetryPolicy};
 use crate::transfer_history::TransferHistoryRow;
@@ -45,6 +45,25 @@ pub struct TransferHistorySnapshot {
 }
 
 impl TransferHistorySnapshot {
+    /// 目标是否为整理前就已存在、本任务没有写入的媒体文件（[`refused_existing_target`]）。
+    #[must_use]
+    pub fn refused_existing_target(&self) -> bool {
+        refused_existing_target(
+            Some(self.status),
+            self.row.failure_stage.as_deref(),
+            self.row.errmsg.as_deref(),
+        )
+    }
+
+    /// `without_refused_target`：去掉拒绝覆盖记录里的目标，清理旧历史时不会删除已有的媒体文件。
+    #[must_use]
+    pub fn without_refused_target(mut self) -> Self {
+        if self.refused_existing_target() {
+            self.row.dest_fileitem = None;
+        }
+        self
+    }
+
     /// `project_transfer_history`。
     #[must_use]
     pub fn project(mut row: TransferHistoryRow, policy: &RetryPolicy<'_>) -> Self {

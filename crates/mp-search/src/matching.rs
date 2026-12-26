@@ -36,6 +36,22 @@ fn is_english_word(value: &str) -> bool {
     !value.is_empty() && value.bytes().all(|b| b.is_ascii_alphabetic())
 }
 
+/// `_drop_truncated_tail`：去掉站点截断副标题后留下的最后一段。
+///
+/// 列表页截断过长的副标题后以 `..` 或 `…` 收尾，最后一段只剩名称前缀，如“约瑟芬·..”去掉标点后恰好等于别名
+/// “约瑟芬”，不能作为作品身份依据。
+fn drop_truncated_tail(description: &str) -> &str {
+    let text = description.trim_end_matches(mp_media::text::is_py_space);
+    if !text.ends_with("..") && !text.ends_with('…') {
+        return description;
+    }
+    text.rfind(|c: char| mp_media::text::is_py_space(c) || ['/', '【', '】', '|'].contains(&c))
+        .map_or("", |at| {
+            let end = at + text[at..].chars().next().map_or(0, char::len_utf8);
+            &text[..end]
+        })
+}
+
 /// 先归一化再排除英文碎片，避免 `Dream!` 等片段绕过单词过滤。
 fn fragments(value: &str, separators: &[char]) -> HashSet<String> {
     value
@@ -201,7 +217,7 @@ pub fn match_torrent(
         return true;
     }
     if let Some(description) = torrent.description() {
-        let parts = fragments(&description, &['/', '【', '】', '|']);
+        let parts = fragments(drop_truncated_tail(&description), &['/', '【', '】', '|']);
         if !parts.is_disjoint(&names.titles) || !parts.is_disjoint(&names.aliases) {
             tracing::info!(
                 "{title} 通过副标题匹配到资源：{}，副标题：{description}",
@@ -389,6 +405,22 @@ pub fn same_work_evidence(
             return accept("与订阅的作品有相同的媒体编号");
         }
     }
+    let known = |media: &MediaInfo, field: &str| truthy(media.get(field));
+    let comparable = ["tmdb_id", "imdb_id", "tvdb_id", "douban_id", "bangumi_id"]
+        .into_iter()
+        .filter(|field| *field != "tmdb_id" || same_type)
+        .any(|field| known(target, field) && known(candidate, field));
+    if target_year.is_some()
+        && torrent_year.is_empty()
+        && !comparable
+        && let (Some((target_source, _)), Some((candidate_source, _))) =
+            (&target_identity, &candidate_identity)
+        && target_source != candidate_source
+    {
+        return accept(
+            "资源未标年份且缺少可比较的媒体编号，跨来源首播年份不能证明资源属于另一作品",
+        );
+    }
     let Some(target_year) = target_year else {
         if matches_torrent_year(target, meta) {
             return accept("资源标注的年份与订阅的作品一致");
@@ -418,4 +450,23 @@ pub fn same_work_evidence(
             name(target)
         ),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::drop_truncated_tail;
+
+    #[test]
+    fn truncated_description_tail_is_not_a_title() {
+        for (text, expected) in [
+            ("别的剧 / 约瑟芬·..", "别的剧 / "),
+            ("别的剧/约瑟芬…  ", "别的剧/"),
+            ("【别的剧】约瑟芬..", "【别的剧】"),
+            ("约瑟芬...", ""),
+            ("别的剧 / 约瑟芬", "别的剧 / 约瑟芬"),
+            ("第1集.", "第1集."),
+        ] {
+            assert_eq!(drop_truncated_tail(text), expected, "{text}");
+        }
+    }
 }

@@ -803,7 +803,9 @@ impl LocalStorage {
             .await
     }
 
-    /// 移动：先尝试原子改名，失败后复制完成再删除源（删除失败只记录警告，仍为真）。
+    /// 移动：先尝试原子改名，只有跨文件系统（`EXDEV`）时才复制完成再删除源（删除失败只记录警告，仍为真）。
+    ///
+    /// 挂载掉线、权限不足等其他错误直接失败并保留源文件，避免网络挂载瞬断时误降级为整份复制。
     pub async fn r#move(&self, item: &FileItem, path: &Path, new_name: &OsStr) -> bool {
         if !item.has_path() {
             return false;
@@ -815,12 +817,21 @@ impl LocalStorage {
         }
         match self.replace(&src, &dest).await {
             Ok(()) => return true,
-            Err(e) => debug!(
-                "【本地】直接移动未成功，降级为复制：{} -> {} - {}",
+            Err(e) if e.kind() == io::ErrorKind::CrossesDevices => warn!(
+                "【本地】源与目标跨文件系统，移动降级为复制再删除源文件：{} -> {} - {}",
                 src.display(),
                 dest.display(),
                 system::os_error_text(&e, None)
             ),
+            Err(e) => {
+                error!(
+                    "【本地】直接移动文件失败，不降级为复制：{} -> {} - {}",
+                    src.display(),
+                    dest.display(),
+                    system::os_error_text(&e, None)
+                );
+                return false;
+            }
         }
         if !self.write_atomically(&src, &dest, None).await {
             return false;

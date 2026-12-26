@@ -14,7 +14,7 @@
 //! 异常：Python 中读取内容布局（`app/preferences`）失败、种子结构异常时读取 `.name` 失败会抛出，由模块调度器
 //! 记录后返回 `None`；这里同样返回 `None`，临时标签按 Python `finally` 的时机清理。
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -370,6 +370,25 @@ fn layout_text(layout: Option<Value>) -> Option<String> {
 
 fn text(value: &str) -> TextOrList {
     TextOrList::Text(value.to_owned())
+}
+
+/// 文件列表里各文件的优先级；有文件没给优先级时为 `None`（无法回读确认）。
+fn file_priorities(files: &[Value]) -> Option<HashMap<FileIndex, i64>> {
+    if !files.iter().all(|item| item.get("priority").is_some()) {
+        return None;
+    }
+    Some(
+        files
+            .iter()
+            .filter_map(|item| {
+                let id = item.get("id").and_then(Value::as_u64)?;
+                Some((
+                    id,
+                    item.get("priority").and_then(Value::as_i64).unwrap_or(0),
+                ))
+            })
+            .collect(),
+    )
 }
 
 fn index_values(ids: &[FileIndex]) -> Value {
@@ -1010,6 +1029,81 @@ impl QbittorrentModule {
         (files, paused, None)
     }
 
+    /// `_wait_for_file_priorities`：轮询文件列表，直到不需要的文件优先级为 0、目标文件已选中；一直没确认时为 `None`。
+    async fn wait_for_priorities(
+        server: &Qbittorrent,
+        torrent_hash: &str,
+        unwanted: &[FileIndex],
+        wanted: &[FileIndex],
+    ) -> Option<HashMap<FileIndex, i64>> {
+        for attempt in 0..FILES_RETRY_TIMES {
+            if let Some(files) = server.get_files(torrent_hash, 1, 0.0).await {
+                let current = file_priorities(&files).unwrap_or_default();
+                if unwanted.iter().all(|id| current.get(id) == Some(&0))
+                    && wanted
+                        .iter()
+                        .all(|id| current.get(id).is_some_and(|priority| *priority > 0))
+                {
+                    return Some(current);
+                }
+            }
+            if attempt + 1 < FILES_RETRY_TIMES {
+                server.sleep(FILES_RETRY_INTERVAL).await;
+            }
+        }
+        None
+    }
+
+    /// 取消不需要的文件、选上目标文件，并逐步回读确认；失败时给出原因。
+    ///
+    /// 下载器受理设置后不一定立刻生效，没确认就启动会下到不需要的文件。列表里没有优先级时无从确认，直接设置。
+    async fn apply_priorities(
+        server: &Qbittorrent,
+        torrent_hash: &str,
+        files: &[Value],
+        wanted: &[FileIndex],
+        unwanted: &[FileIndex],
+    ) -> Result<(), &'static str> {
+        let hash_value = Value::String(torrent_hash.to_owned());
+        if !unwanted.is_empty()
+            && !server
+                .set_files(&hash_value, &index_values(unwanted), &Value::from(0))
+                .await
+        {
+            return Err("文件优先级设置未确认");
+        }
+        let mut priorities = file_priorities(files);
+        if priorities.is_some() && !unwanted.is_empty() {
+            let settled = Self::wait_for_priorities(server, torrent_hash, unwanted, &[]).await;
+            priorities = Some(settled.ok_or("取消不需要的文件优先级未确认")?);
+        }
+        let pending: Vec<FileIndex> = match &priorities {
+            Some(current) => wanted
+                .iter()
+                .copied()
+                .filter(|id| current.get(id).copied().unwrap_or(0) == 0)
+                .collect(),
+            None => wanted.to_vec(),
+        };
+        if pending.is_empty() {
+            return Ok(());
+        }
+        if !server
+            .set_files(&hash_value, &index_values(&pending), &Value::from(1))
+            .await
+        {
+            return Err("目标文件优先级设置未确认");
+        }
+        if priorities.is_some()
+            && Self::wait_for_priorities(server, torrent_hash, unwanted, wanted)
+                .await
+                .is_none()
+        {
+            return Err("启动前文件优先级状态未确认");
+        }
+        Ok(())
+    }
+
     /// `_select_download_files`：验证全部目标集数及优先级后启动；失败不确认成功，并明确暂停或未知状态。
     async fn select_download_files(
         &self,
@@ -1065,23 +1159,16 @@ impl QbittorrentModule {
                 ),
             );
         }
-        let hash_value = Value::String(torrent_hash.to_owned());
-        if !picked.unwanted.is_empty()
-            && !server
-                .set_files(
-                    &hash_value,
-                    &index_values(&picked.unwanted),
-                    &Value::from(0),
-                )
-                .await
+        if let Err(reason) = Self::apply_priorities(
+            server,
+            torrent_hash,
+            &files,
+            &picked.wanted,
+            &picked.unwanted,
+        )
+        .await
         {
-            return (false, format!("{state_failure}：文件优先级设置未确认"));
-        }
-        if !server
-            .set_files(&hash_value, &index_values(&picked.wanted), &Value::from(1))
-            .await
-        {
-            return (false, format!("{state_failure}：目标文件优先级设置未确认"));
+            return (false, format!("{state_failure}：{reason}"));
         }
         if !self.resume_task(server, torrent_hash).await {
             if server.stop_torrents(&text(torrent_hash)).await {

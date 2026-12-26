@@ -782,3 +782,56 @@ async fn foreground_manual_transfer_copies_into_library() {
         1
     );
 }
+
+/// 按历史重试时不删别人的文件：因媒体库已有同名文件而失败的记录，目标路径指向的不是自己写入的文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn retrying_by_history_keeps_a_file_that_was_already_there() {
+    let contract = contract();
+    let harness = Harness::new(&contract).await;
+    rebuild_tree(
+        &harness.sandbox.0,
+        contract["tree"].as_array().unwrap(),
+        contract["tree_mtime"].as_f64().unwrap(),
+    );
+    seed(
+        &harness.pool,
+        &json!({"transferhistory": [], "transferpending": []}),
+    )
+    .await;
+    let transfer = json!({
+        "method": "POST", "path": "/transfer/manual", "user": "manager",
+        "body": {"fileitem": {"storage": "local", "type": "file",
+                              "path": format!("{ROOT}/other/Other.2020.1080p.mkv"),
+                              "name": "Other.2020.1080p.mkv"},
+                 "media_source": "themoviedb", "media_id": "550", "transfer_type": "copy"},
+    });
+    let response = harness.request(&transfer).await;
+    let target = response["json"]["data"]["items"][0]["target"]
+        .as_str()
+        .unwrap()
+        .replace(ROOT, &harness.root);
+    std::fs::write(&target, "already here").unwrap();
+    // 改成一条拒绝覆盖的失败记录，与执行器写下的一致。
+    execute(
+        &harness.pool,
+        "UPDATE transferhistory SET status = false, transfer_task_id = NULL, \
+         failure_stage = 'overwrite', errmsg = '媒体库存在同名文件，当前覆盖模式为不覆盖'"
+            .into(),
+    )
+    .await;
+    let id: i32 = sqlx::query_scalar("SELECT id FROM transferhistory")
+        .fetch_one(&harness.pool)
+        .await
+        .unwrap();
+    let retry = json!({
+        "method": "POST", "path": "/transfer/manual", "user": "manager",
+        "body": {"logid": id, "media_source": "themoviedb", "media_id": "550",
+                 "transfer_type": "copy"},
+    });
+    let response = harness.request(&retry).await;
+    assert_eq!(response["status"], 200, "{response}");
+    assert!(
+        std::fs::read(&target).is_ok_and(|content| content == b"already here"),
+        "{response}"
+    );
+}

@@ -495,6 +495,7 @@ impl TransferActions for ApiActions {
         &self,
         history_id: i64,
         identity: Option<RedoIdentity>,
+        regenerate: bool,
     ) -> BoxFuture<'_, Outcome<Option<String>>> {
         Box::pin(async move {
             let Some(flow) = self.state.transfer_flow() else {
@@ -505,7 +506,7 @@ impl TransferActions for ApiActions {
                 media_id: identity.media_id,
                 mtype: Some(identity.kind),
             });
-            match flow.redo(history_id, identity).await {
+            match flow.redo(history_id, identity, regenerate).await {
                 Ok((true, message)) => Ok(filled(Some(message))),
                 Ok((false, message)) => Err(message),
                 Err(error) => {

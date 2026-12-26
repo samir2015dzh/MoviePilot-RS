@@ -104,7 +104,13 @@ const STAGE_RULES: &[(FailureStage, &[&str])] = &[
     ),
     (
         FailureStage::Overwrite,
-        &["覆盖策略", "目标已存在", "跳过覆盖", "不覆盖"],
+        &[
+            "覆盖策略",
+            "目标已存在",
+            "跳过覆盖",
+            "不覆盖",
+            "媒体库存在同名",
+        ],
     ),
     (
         FailureStage::DownloaderCleanup,
@@ -164,6 +170,21 @@ pub fn classify_transfer_failure(error: Option<&str>, overwrite_skipped: bool) -
     }
 }
 
+/// `refused_existing_target`：失败记录里的目标是否为整理前就已存在的媒体文件。
+///
+/// 因同名文件拒绝覆盖时，失败记录仍保存目标路径供界面展示，但那个文件来自别的整理任务或用户，不能当作本任务的
+/// 旧产物清理。比官方版多看一步：阶段不是覆盖时仍按原因文本核对，宁可少删也不误删。
+#[must_use]
+pub fn refused_existing_target(
+    status: Option<bool>,
+    failure_stage: Option<&str>,
+    errmsg: Option<&str>,
+) -> bool {
+    !status.unwrap_or(false)
+        && (failure_stage == Some(FailureStage::Overwrite.as_str())
+            || classify_transfer_failure(errmsg, false).stage == FailureStage::Overwrite)
+}
+
 /// 下载器清理状态更新要写入的列（`cleanup_update_fields`）。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CleanupUpdate {
@@ -217,5 +238,23 @@ mod tests {
         let overwrite = classify_transfer_failure(Some("源文件不存在"), true);
         assert_eq!(overwrite.stage, FailureStage::Overwrite);
         assert!(!overwrite.retryable);
+    }
+
+    #[test]
+    fn refused_overwrite_targets_are_not_ours() {
+        let refused = |status, stage, message| refused_existing_target(status, stage, message);
+        assert!(refused(Some(false), Some("overwrite"), None));
+        // 旧记录的阶段不准时看原因：执行器的三种拒绝覆盖说明都要认出来
+        for message in [
+            "媒体库存在同名文件，当前覆盖模式为不覆盖",
+            "媒体库存在同名文件，且质量更好",
+            "媒体库存在同名不同内容变体文件（当前：Plus），已跳过以避免误覆盖",
+        ] {
+            assert!(refused(Some(false), Some("transfer"), Some(message)));
+            assert!(refused(None, None, Some(message)));
+        }
+        assert!(!refused(Some(true), Some("overwrite"), None));
+        assert!(!refused(Some(false), Some("transfer"), Some("复制失败")));
+        assert!(!refused(Some(false), None, None));
     }
 }

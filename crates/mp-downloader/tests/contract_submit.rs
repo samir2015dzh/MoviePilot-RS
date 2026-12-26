@@ -11,7 +11,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use base64::Engine;
-use common::{MockServer, RecordingSleeper, assert_result};
+use common::{
+    MockServer, RecordingSleeper, assert_result, files_after, is_file_list, priority_change,
+    with_priority_read_back,
+};
 use mp_downloader::qbittorrent::{
     ClientDeps, DownloadContent, ModuleDeps, PendingCheckRequest, QbittorrentModule,
     SelectionContext, SubmitRequest,
@@ -200,7 +203,10 @@ async fn replays_submit_scenarios() {
     for scenario in scenarios {
         let id = scenario["id"].as_str().unwrap().to_owned();
         let handle = tokio::spawn({
-            let scenario = scenario.clone();
+            let mut scenario = scenario.clone();
+            scenario["exchanges"] = json!(with_priority_read_back(
+                scenario["exchanges"].as_array().unwrap()
+            ));
             async move { run_scenario(&scenario).await }
         });
         if let Err(err) = handle.await {
@@ -217,4 +223,71 @@ async fn replays_submit_scenarios() {
         failures.len(),
         failures.join("\n\n")
     );
+}
+
+/// 下载器受理设置后过一会儿才生效：等到确认为止；目标文件原本没选中时再选上，并同样回读确认。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn waits_until_file_priorities_take_effect() {
+    let contract = load();
+    let scenarios = contract["scenarios"].as_array().unwrap();
+    let find = |id: &str| scenarios.iter().find(|s| s["id"] == json!(id)).unwrap();
+    for version in ["v4", "v50", "v52"] {
+        let recorded = find(&format!("{version}/new_select_episode"));
+        let exchanges = recorded["exchanges"].as_array().unwrap();
+        let at = exchanges.iter().position(is_file_list).unwrap();
+        let (unwanted, _) = priority_change(&exchanges[at + 1]).unwrap();
+        let (wanted, _) = priority_change(&exchanges[at + 2]).unwrap();
+        let before = files_after(&exchanges[at], &wanted, 0);
+        let cancelled = files_after(&before, &unwanted, 0);
+
+        let mut scenario = recorded.clone();
+        scenario["id"] = json!(format!("{version}/delayed_priorities"));
+        let mut steps = exchanges[..at].to_vec();
+        steps.extend([
+            before.clone(),
+            exchanges[at + 1].clone(),
+            before.clone(),
+            cancelled.clone(),
+            exchanges[at + 2].clone(),
+            cancelled.clone(),
+            files_after(&cancelled, &wanted, 1),
+        ]);
+        steps.extend_from_slice(&exchanges[at + 3..]);
+        scenario["exchanges"] = json!(steps);
+        let interval = json!(1.0);
+        for _ in 0..2 {
+            scenario["sleeps"]
+                .as_array_mut()
+                .unwrap()
+                .push(interval.clone());
+        }
+        run_scenario(&scenario).await;
+
+        // 一直没生效：不启动，按选集失败移除本次新增的任务。
+        let failed = find(&format!("{version}/new_select_priority_failed"));
+        let tail = failed["exchanges"].as_array().unwrap();
+        let after = tail
+            .iter()
+            .position(|e| priority_change(e).is_some())
+            .unwrap()
+            + 1;
+        let mut scenario = failed.clone();
+        scenario["id"] = json!(format!("{version}/priorities_never_confirmed"));
+        let mut steps = exchanges[..=at + 1].to_vec();
+        steps.extend(std::iter::repeat_n(before.clone(), 5));
+        steps.extend_from_slice(&tail[after..]);
+        scenario["exchanges"] = json!(steps);
+        for _ in 0..4 {
+            scenario["sleeps"]
+                .as_array_mut()
+                .unwrap()
+                .push(interval.clone());
+        }
+        let message = failed["steps"][0]["result"][3]
+            .as_str()
+            .unwrap()
+            .replace("文件优先级设置未确认", "取消不需要的文件优先级未确认");
+        scenario["steps"][0]["result"][3] = json!(message);
+        run_scenario(&scenario).await;
+    }
 }

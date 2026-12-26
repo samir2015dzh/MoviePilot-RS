@@ -309,6 +309,22 @@ fn season_lack(
     Some((lack, first, season_total))
 }
 
+/// `_target_season_episodes_unknown`：识别结果里没有季集信息，或者缺少元数据指定季的分集。
+///
+/// 数据源请求失败、超时或剧集组没有分集时会这样，此时无法判断目标季是否已下载完成，不能当作已全部入库。
+fn target_season_episodes_unknown(media: &MediaInfo, meta: &MetaInfo) -> bool {
+    let seasons = media_seasons(media);
+    if seasons.is_empty() {
+        return true;
+    }
+    if meta.sea().is_empty() {
+        return false;
+    }
+    meta.season_list()
+        .iter()
+        .any(|season| seasons.get(season).is_none_or(Vec::is_empty))
+}
+
 /// `get_no_exists_info`：查询媒体库，电影返回是否存在；电视剧同时返回不存在的季集（叠加在传入的
 /// `no_exists` 上）。
 ///
@@ -350,7 +366,7 @@ pub async fn get_no_exists_info(
     // 请求中的季信息可能来自默认排序，选择剧集组后必须按该组重新识别。
     let episode_group = json_text(media.get("episode_group")).filter(|g| !g.is_empty());
     let mut media = std::borrow::Cow::Borrowed(media);
-    if media_seasons(&media).is_empty() || episode_group.is_some() {
+    if episode_group.is_some() || target_season_episodes_unknown(&media, meta) {
         let (source_name, media_id) = identity.clone().unwrap_or_default();
         let Some(recognized) = source
             .recognize_media(
@@ -367,10 +383,15 @@ pub async fn get_no_exists_info(
             }
             return Ok((false, NoExists::new()));
         };
-        if media_seasons(&recognized).is_empty() {
-            error!("媒体信息中没有季集信息：{}", media_title_year(&recognized));
+        if target_season_episodes_unknown(&recognized, meta) {
+            error!(
+                "媒体信息中没有目标季的季集信息：{}",
+                media_title_year(&recognized)
+            );
             if options.strict {
-                return Err(ExistenceError::Unknown("媒体信息中没有季集信息".into()));
+                return Err(ExistenceError::Unknown(
+                    "媒体信息中没有目标季的季集信息".into(),
+                ));
             }
             return Ok((false, NoExists::new()));
         }
@@ -633,7 +654,38 @@ impl MediaServerItemCache {
 
 #[cfg(test)]
 mod tests {
-    use super::whole_season_missing;
+    use mp_meta::{ParseOptions, ParseOptionsInput, parse_metainfo};
+    use mp_recognize::MediaInfo;
+    use serde_json::json;
+
+    use super::{target_season_episodes_unknown, whole_season_missing};
+
+    #[test]
+    fn target_season_without_episodes_is_unknown() {
+        let media = |seasons| {
+            MediaInfo::from_dict(
+                json!({"type": "电视剧", "title": "Show", "seasons": seasons})
+                    .as_object()
+                    .unwrap(),
+            )
+            .unwrap()
+        };
+        let options = ParseOptions::from_input(ParseOptionsInput::default());
+        let season = |title| parse_metainfo(title, None, None, &options);
+        let known = media(json!({"1": [1, 2], "2": []}));
+        assert!(!target_season_episodes_unknown(&known, &season("Show S01")));
+        assert!(target_season_episodes_unknown(&known, &season("Show S02")));
+        assert!(target_season_episodes_unknown(&known, &season("Show S03")));
+        assert!(target_season_episodes_unknown(
+            &known,
+            &season("Show S01-S02")
+        ));
+        assert!(!target_season_episodes_unknown(&known, &season("Show")));
+        assert!(target_season_episodes_unknown(
+            &media(json!({})),
+            &season("Show")
+        ));
+    }
 
     #[test]
     fn whole_season_targets() {

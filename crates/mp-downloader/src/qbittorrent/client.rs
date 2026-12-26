@@ -974,6 +974,11 @@ impl Qbittorrent {
         None
     }
 
+    /// 按客户端注入的计时器等待若干秒。
+    pub(crate) async fn sleep(&self, seconds: f64) {
+        self.deps.sleeper.sleep(seconds).await;
+    }
+
     /// 设置文件优先级；哈希或文件 ID 为空时为 `false`。
     pub async fn set_files(
         &self,

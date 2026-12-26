@@ -1,7 +1,7 @@
 //! 整理结果通知的批次等待与静默窗口聚合（Python `TransferNotificationAggregator`）。
 //!
 //! 通知先在调用线程登记到分组缓冲；带批次标识的通知等待批次结束信号，其余通知在事件循环上按
-//! 30 秒静默窗口合并（窗口内同组的新通知会重置计时）；没有事件循环或循环不可用时立即发送。
+//! 静默窗口合并（失败通知 30 秒，成功通知 3 分钟；窗口内同组的新通知会重置计时）；没有事件循环或循环不可用时立即发送。
 //! 每次登记分配一个不复用的代号，过期的定时器或刷新请求不会发送新批次。关闭时取消定时器并同步发送
 //! 全部已缓冲通知。
 
@@ -12,6 +12,8 @@ use std::time::Duration;
 
 /// 静默窗口秒数（`NOTIFICATION_DEBOUNCE_SECONDS`）。
 pub const NOTIFICATION_DEBOUNCE_SECONDS: u64 = 30;
+/// 整理成功通知的静默窗口秒数：覆盖追剧时逐集种子陆续入库的间隔，同一季合并成一条。
+pub const SUCCESS_NOTIFICATION_DEBOUNCE_SECONDS: u64 = 180;
 /// 关闭后继续登记时的错误。
 pub const AGGREGATOR_CLOSED: &str = "整理通知聚合器正在关闭，不能再接收通知";
 
