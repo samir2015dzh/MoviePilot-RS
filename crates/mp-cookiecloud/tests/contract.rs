@@ -284,3 +284,53 @@ async fn sync_matches_python_contract() {
     }
     diff.finish();
 }
+
+/// 只用 API Key 检测的站点连通时，Cookie 变了仍要更新；只是顺序或空白不同则不动。
+#[tokio::test]
+async fn api_key_sites_still_receive_new_cookies() {
+    let contract = contract("sync");
+    let scenarios = contract["scenarios"].as_array().unwrap();
+    let scenario = scenarios
+        .iter()
+        .find(|s| s["name"] == "已有站点连通")
+        .unwrap();
+    let database = db::TestDb::create("cookiecloud_apikey").await;
+    let pool = database.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let dir = TempDir::new("apikey");
+    for statement in scenario["seed"].as_array().unwrap() {
+        execute(&pool, statement.as_str().unwrap()).await;
+    }
+    execute(&pool, "UPDATE site SET apikey = 'synthetic-key'").await;
+    let mut indexers = scenario["indexers"].as_object().unwrap().clone();
+    indexers["example.org"]["parser"] = "SunnyPT".into();
+    let profile =
+        json!({"status": 200, "headers": {}, "body": r#"{"code": 0, "data": {"id": 1}}"#});
+    let mut updated = Vec::new();
+    for round in 0..3 {
+        if round == 2 {
+            execute(&pool, "UPDATE site SET cookie = ' ' || cookie || ' ; '").await;
+        }
+        let http = Arc::new(FakeHttp::default());
+        *http.replies.lock().unwrap() = vec![scenario["replies"][0].clone(), profile.clone()];
+        let resources = Arc::new(FakeSites::default());
+        resources.indexers.lock().unwrap().clone_from(&indexers);
+        let config = config(&scenario["config"], &dir);
+        let access = access(
+            pool.clone(),
+            http,
+            resources,
+            Arc::new(RequestRateLimiter::default()),
+            settings(&contract),
+        );
+        let sync = CookieCloudSync::new(Arc::new(access), Arc::new(move || config.clone()));
+        let (ok, message) = sync.sync(true, &Recorder::new(None)).await.unwrap();
+        assert!(ok, "{message}");
+        updated.push(message);
+    }
+    let unchanged = "更新了0个站点，新增了0个站点";
+    assert_eq!(
+        updated,
+        ["更新了1个站点，新增了0个站点", unchanged, unchanged]
+    );
+}

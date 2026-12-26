@@ -504,6 +504,13 @@ async fn download_transfer_matches_python_contract() {
         let profile_name = profile["name"].as_str().unwrap();
         for scenario in profile["scenarios"].as_array().unwrap() {
             let name = format!("{profile_name}/{}", scenario["name"].as_str().unwrap());
+            let mut scenario = scenario.clone();
+            if scenario["name"] == json!("cleanup_torrent_not_done") {
+                // 契约录制时任务都结束就打“已整理”标签；官方版 v3.3.10 起还有失败的文件就不打，只剩登录与读设置，
+                // 扫描记录也留着。
+                scenario["qbittorrent"].as_array_mut().unwrap().truncate(3);
+                scenario["scan_sizes_after"] = scenario["scan_sizes"].clone();
+            }
             let recorded = scenario["qbittorrent"].as_array().unwrap();
             let server = MockServer::start(recorded).await;
             let root = harness.root.clone();

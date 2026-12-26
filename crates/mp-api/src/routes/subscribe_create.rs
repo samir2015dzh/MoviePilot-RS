@@ -138,6 +138,9 @@ fn add_request(
     let mut options = Map::new();
     options.insert("owner_scope".to_owned(), Value::Bool(owner_scope));
     options.append(&mut SubmittedSubscribe(full).write_payload());
+    if !given.contains_key("search_interval") {
+        options.shift_remove("search_interval");
+    }
     for field in [
         "year",
         "season",

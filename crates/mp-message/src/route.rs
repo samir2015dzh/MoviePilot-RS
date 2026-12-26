@@ -130,6 +130,10 @@ impl Router<'_> {
                 .admin("消息未关联用户，消息将发送给管理员".into())
                 .await;
         };
+        if self.admin_sent && username == self.superuser {
+            tracing::info!("用户 {username} 就是管理员，且已收到消息");
+            return Ok(());
+        }
         tracing::info!("{} 的消息已设置发送给用户 {username}", self.mtype);
         let Some(settings) = self.lookup.settings(&username).await? else {
             if self.admin_sent {

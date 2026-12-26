@@ -597,9 +597,15 @@ impl TransferActions for World {
         &self,
         history_id: i64,
         identity: Option<RedoIdentity>,
+        regenerate: bool,
     ) -> BoxFuture<'_, Failure<Option<String>>> {
         let identity = identity.map(|id| json!([id.source, id.media_id, id.kind.as_str()]));
-        self.call("redo", json!({"id": history_id, "identity": identity}));
+        // 契约里没有这个参数（官方版 v3.3.6 才加），只在要求重新规划时记下来。
+        let mut call = json!({"id": history_id, "identity": identity});
+        if regenerate {
+            call["regenerate"] = json!(true);
+        }
+        self.call("redo", call);
         let raw = &self.data["world"]["redo"];
         let text = raw[1].as_str().unwrap_or_default().to_owned();
         let result = if raw.is_null() || raw[0] == json!(true) {

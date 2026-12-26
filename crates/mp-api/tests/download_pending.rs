@@ -23,7 +23,7 @@ mod common;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
 
-use common::{MockServer, RecordingSleeper};
+use common::{MockServer, RecordingSleeper, with_priority_read_back};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use mp_api::download_submit::{ComposeOptions, PublishFn};
@@ -454,7 +454,7 @@ async fn download_pending_matches_python_contract() {
         let profile_name = profile["name"].as_str().unwrap();
         for scenario in profile["scenarios"].as_array().unwrap() {
             let name = format!("{profile_name}/{}", scenario["name"].as_str().unwrap());
-            let recorded = scenario["qbittorrent"].as_array().unwrap();
+            let recorded = &with_priority_read_back(scenario["qbittorrent"].as_array().unwrap());
             let server = MockServer::start(recorded).await;
             let downloaders = replace_strings(
                 &server.substitute(&contract["downloaders"]),

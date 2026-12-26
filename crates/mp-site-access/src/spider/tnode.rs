@@ -186,6 +186,10 @@ impl SiteAdapter for TNode {
         })
     }
 
+    fn verifies_cookie(&self, _access: &SiteAccess, _site: &Value) -> bool {
+        true
+    }
+
     /// 重新提取当前 Cookie 的令牌再验证用户接口，不复用搜索令牌缓存。
     fn test_connection<'a>(
         &'a self,

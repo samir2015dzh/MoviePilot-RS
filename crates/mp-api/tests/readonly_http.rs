@@ -320,14 +320,20 @@ fn registered_routes_match_python_contract() {
             .iter()
             .map(|p| p["name"].as_str().unwrap())
             .collect();
-        let rust_names: Vec<&str> = spec.query.iter().map(|p| p.name).collect();
+        // 有意差异：文件列表多一个可选的 `case_sensitive`（官方 v3.3.10 新增），契约里没有。
+        let query: Vec<_> = spec
+            .query
+            .iter()
+            .filter(|p| !(spec.path == "/storage/list" && p.name == "case_sensitive"))
+            .collect();
+        let rust_names: Vec<&str> = query.iter().map(|p| p.name).collect();
         if names != rust_names {
             problems.push(format!(
                 "{id}: 查询参数 Python {names:?} / Rust {rust_names:?}"
             ));
             continue;
         }
-        for (param, python) in spec.query.iter().zip(&parameters) {
+        for (param, python) in query.into_iter().zip(&parameters) {
             let required = python["required"].as_bool().unwrap_or(false);
             if required != param.required {
                 problems.push(format!("{id}: 参数 {} 必填性不一致", param.name));

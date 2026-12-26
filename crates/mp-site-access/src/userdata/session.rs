@@ -1,5 +1,7 @@
 //! 一次用户数据解析的上下文（Python `SiteParserBase` 的实例状态与 `_get_page_content`）。
 
+use std::collections::HashSet;
+
 use jiff::civil::DateTime;
 use mp_http::DetectMode;
 use mp_lxml::Document;
@@ -195,6 +197,9 @@ pub(crate) struct Session<'a> {
     /// 站点给出的明确做种汇总，优先于明细统计
     pub summary_seeding: Option<i64>,
     pub summary_seeding_size: Option<i64>,
+    /// 用脚本翻页的做种列表：已读到的页号（0 为首屏）与统计过的种子
+    pub ajax_page: u32,
+    pub ajax_torrents: HashSet<String>,
     /// 未读数未知时仍读取消息列表
     pub read_force: bool,
     /// 是否读取站点消息（`SITE_MESSAGE`）
@@ -238,6 +243,8 @@ impl<'a> Session<'a> {
             extra_headers: Headers::new(),
             summary_seeding: None,
             summary_seeding_size: None,
+            ajax_page: 0,
+            ajax_torrents: HashSet::new(),
             read_force: false,
             messages,
             allow_fallback: true,

@@ -228,7 +228,7 @@ mod tests {
         assert!(!served.is_finished());
         assert_eq!(fetcher(vec![host]).fetch_image(&url).await, Some(png));
         served.await.unwrap();
-        std::fs::remove_dir_all(cache).unwrap();
+        assert!(!cache.exists(), "读取通知图片不写磁盘缓存");
     }
 
     fn crc32(data: &[u8]) -> u32 {

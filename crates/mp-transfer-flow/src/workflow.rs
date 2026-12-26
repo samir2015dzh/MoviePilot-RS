@@ -1295,6 +1295,12 @@ impl TransferFlow {
                         }
                         continue;
                     }
+                    // 没有确认重新整理时，拒绝覆盖所指向的已有文件不属于失败任务，不能随历史一起删除。
+                    let found = if request.reorganize {
+                        found
+                    } else {
+                        found.without_refused_target()
+                    };
                     let (deleted, message) = self
                         .delete_manual_history(ctx.env, ctx.policy, &found, ctx.snapshot)
                         .await?;
@@ -1998,6 +2004,12 @@ impl TransferFlow {
 
     #[allow(clippy::too_many_lines)]
     async fn perform_inner(&self, env: &FlowEnv, task: &mut FlowTask) -> FlowResult<Performed> {
+        // 用户归属与识别路径无关：下载器轮询可能已预载媒体信息，入库通知仍要回到发起下载的用户。
+        if task.task.username.as_deref().is_none_or(str::is_empty)
+            && let Some(history) = &task.download_history
+        {
+            task.task.username.clone_from(&history.username);
+        }
         if task.task.plan_checkpoint().is_some() && !task.preview() {
             return self.execute_planned(env, task).await;
         }
@@ -2015,7 +2027,6 @@ impl TransferFlow {
         if media.is_none() {
             let mut need_images = false;
             if let Some(history) = task.download_history.clone() {
-                task.task.username.clone_from(&history.username);
                 let conflict = task.task.meta.as_ref().is_some_and(|meta| {
                     crate::files::is_movie_year_conflict(
                         meta,

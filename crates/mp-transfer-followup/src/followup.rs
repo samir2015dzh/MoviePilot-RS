@@ -10,6 +10,7 @@
 
 use std::future::Future;
 use std::sync::Arc;
+use std::time::Duration;
 
 use mp_history::aiqueue;
 use mp_history::retry::clamp_max_failed_retries;
@@ -21,7 +22,10 @@ use mp_transfer_exec::transferinfo::item_json;
 use serde_json::{Map, Value};
 use sqlx::PgPool;
 
-use crate::aggregator::{DebounceLoop, NotificationCallback, TransferNotificationAggregator};
+use crate::aggregator::{
+    DebounceLoop, NotificationCallback, SUCCESS_NOTIFICATION_DEBOUNCE_SECONDS,
+    TransferNotificationAggregator,
+};
 use crate::execution::TransferExecutionPort;
 use crate::feedback::{
     FailureFacts, FailureFile, FailureMedia, TransferFailureNotification,
@@ -147,7 +151,9 @@ impl TransferResultFollowup {
             settings,
             debounce_loop,
             TransferNotificationAggregator::new(),
-            TransferNotificationAggregator::new(),
+            TransferNotificationAggregator::with_debounce(Duration::from_secs(
+                SUCCESS_NOTIFICATION_DEBOUNCE_SECONDS,
+            )),
         )
     }
 
@@ -288,13 +294,8 @@ impl TransferResultFollowup {
             transferinfo: info.to_json(),
         };
         let target_dir = info.target_diritem.as_ref().map(file_ref);
-        let Some(group_key) =
-            build_transfer_success_group_key(&group_task(settled, restored), target_dir.as_ref())
-        else {
-            tracing::error!("加入整理成功通知聚合缓冲失败，将立即发送：缺少分组来源");
-            self.send_successes(vec![entry]).await;
-            return;
-        };
+        let group_key =
+            build_transfer_success_group_key(&group_task(settled, restored), target_dir.as_ref());
         let callback = self.success_callback();
         // 批次内的任务等批次结束后再发，没有批次的（恢复回放）走静默窗口。
         let batch = settled.transfer_batch_id.as_deref();

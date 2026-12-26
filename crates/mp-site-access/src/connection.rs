@@ -48,6 +48,17 @@ impl SiteBrowser for UnavailableBrowser {
     }
 }
 
+/// 一次连接检测的结论。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SiteProbe {
+    /// 是否连通
+    pub success: bool,
+    /// 说明
+    pub message: String,
+    /// 是否真的核对了 Cookie 登录态；只核对 API Key 或 Token 时为 `false`
+    pub cookie_verified: bool,
+}
+
 impl SiteAccess {
     /// `test_site`：域名绑定优先，其次资源声明的协议与解析器；不需要专站检测时为 `None`。
     ///
@@ -55,6 +66,11 @@ impl SiteAccess {
     ///
     /// 检测过程的异常文本。
     pub async fn test_adapter(&self, site: &Value) -> Result<Option<(bool, String)>, String> {
+        let probe = self.probe_adapter(site).await?;
+        Ok(probe.map(|probe| (probe.success, probe.message)))
+    }
+
+    async fn probe_adapter(&self, site: &Value) -> Result<Option<SiteProbe>, String> {
         let address = [site.get("domain"), site.get("url")]
             .into_iter()
             .find(|v| truthy(*v))
@@ -78,11 +94,20 @@ impl SiteAccess {
                     map.insert(setting.to_owned(), value);
                 }
                 if let Some(test) = adapter.test_connection(self, &current) {
-                    return test.await.map(Some);
+                    let (success, message) = test.await?;
+                    return Ok(Some(SiteProbe {
+                        success,
+                        message,
+                        cookie_verified: adapter.verifies_cookie(self, &current),
+                    }));
                 }
             }
             if is_connection_protocol(name) {
-                return Ok(Some((false, "站点适配器未提供连接检测能力".to_owned())));
+                return Ok(Some(SiteProbe {
+                    success: false,
+                    message: "站点适配器未提供连接检测能力".to_owned(),
+                    cookie_verified: false,
+                }));
             }
         }
         Ok(None)
@@ -94,27 +119,42 @@ impl SiteAccess {
     ///
     /// 站点表读取失败。
     pub async fn test_site(&self, url: &str) -> mp_site::SiteResult<(bool, String)> {
+        let probe = self.probe_site(url).await?;
+        Ok((probe.success, probe.message))
+    }
+
+    /// 与 [`Self::test_site`] 相同，另说明是否核对了 Cookie。
+    ///
+    /// # Errors
+    ///
+    /// 站点表读取失败。
+    pub async fn probe_site(&self, url: &str) -> mp_site::SiteResult<SiteProbe> {
+        let failed = |message: String| SiteProbe {
+            success: false,
+            message,
+            cookie_verified: false,
+        };
         let key = domain::site_domain(Some(url))?;
         let site = {
             let mut conn = self.deps.pool.acquire().await?;
             repository::get_by_domain(&mut conn, &key).await?
         };
         let Some(site) = site else {
-            return Ok((false, format!("站点【{url}】不存在")));
+            return Ok(failed(format!("站点【{url}】不存在")));
         };
         let started = Instant::now();
         match self.test_record(&key, &site).await {
-            Ok((success, message)) => {
+            Ok(probe) => {
                 let seconds = i64::try_from(started.elapsed().as_secs()).unwrap_or(i64::MAX);
-                self.record_statistic(&key, success, seconds).await;
-                Ok((success, message))
+                self.record_statistic(&key, probe.success, seconds).await;
+                Ok(probe)
             }
             // 检测没有得出站点结论，不计入站点统计。
-            Err(message) => Ok((false, format!("{message}！"))),
+            Err(message) => Ok(failed(format!("{message}！"))),
         }
     }
 
-    async fn test_record(&self, key: &str, site: &SiteRecord) -> Result<(bool, String), String> {
+    async fn test_record(&self, key: &str, site: &SiteRecord) -> Result<SiteProbe, String> {
         let indexer = self
             .sites()?
             .indexer(key)
@@ -130,11 +170,16 @@ impl SiteAccess {
             merged.extend(fields);
         }
         merged.insert("domain".into(), url.clone().into());
-        if let Some(result) = self.test_adapter(&Value::Object(merged)).await? {
+        if let Some(result) = self.probe_adapter(&Value::Object(merged)).await? {
             return Ok(result);
         }
         let url = page::resolve_page_url(&url, &login_path).map_err(|e| e.to_string())?;
-        self.test_page(site, url).await
+        let (success, message) = self.test_page(site, url).await?;
+        Ok(SiteProbe {
+            success,
+            message,
+            cookie_verified: site.public.unwrap_or(0) == 0,
+        })
     }
 
     /// 通用检测：网页可达，非公开站点还要已登录。

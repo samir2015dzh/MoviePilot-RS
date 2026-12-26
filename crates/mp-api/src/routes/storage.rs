@@ -25,9 +25,16 @@ use crate::store::update_system_config;
 /// 登记的路由。
 #[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
+    const AGENT_LIST: &[Param] = &[
+        Param::str("sort"),
+        Param::str("keyword"),
+        Param::PAGE,
+        Param::COUNT,
+    ];
     const LIST: &[Param] = &[
         Param::str("sort"),
         Param::str("keyword"),
+        Param::bool("case_sensitive"),
         Param::PAGE,
         Param::COUNT,
     ];
@@ -95,7 +102,7 @@ pub fn routes() -> Vec<Route> {
             Method::POST,
             "/storage/agent/list",
             Guard::ActiveUser,
-            LIST,
+            AGENT_LIST,
             post(storage_files::agent_list),
         )
         .collection(CollectionMode::Optional),

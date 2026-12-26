@@ -265,6 +265,26 @@ async fn credentials_are_checked_like_python() {
     assert!(checked > 500, "只核对了 {checked} 条");
 }
 
+/// 有意差异：`CookieCloud` 用户 KEY 按官方 v3.3.10 放宽为 1–128 个字母、数字、`-` 与 `_`。
+fn relax_cookiecloud_key(case: &mut Value) {
+    if case["issues"][0][1] != "String should have at least 5 characters" {
+        return;
+    }
+    let (message, kind) = if case["json"]["uuid"] == "" {
+        (
+            "String should have at least 1 character",
+            "string_too_short",
+        )
+    } else {
+        (
+            "String should match pattern '^[a-zA-Z0-9_-]+$'",
+            "string_pattern_mismatch",
+        )
+    };
+    case["issues"][0][1] = json!(message);
+    case["issues"][0][2] = json!(kind);
+}
+
 #[tokio::test]
 async fn invalid_requests_are_rejected_like_python() {
     let contract = load_json("contracts/api_docs/requests.json");
@@ -301,6 +321,9 @@ async fn invalid_requests_are_rejected_like_python() {
                 request = request.header("content-type", media);
             }
             let reply = send(&h.app, request.body(body).unwrap()).await;
+            let mut case = case.clone();
+            relax_cookiecloud_key(&mut case);
+            let case = &case;
             if let Some(found) = difference(case, &reply) {
                 problems.push(format!(
                     "{id} {} {} {}:\n    {found}",

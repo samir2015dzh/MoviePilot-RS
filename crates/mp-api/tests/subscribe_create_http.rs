@@ -338,7 +338,12 @@ async fn subscribe_create_api_matches_python_contract() {
                 failures.push(format!("{at} 调用\n  期望 {want:#?}\n  实际 {got:#?}"));
             }
         }
-        let (want, got) = (localize(&scenario["tables"]), masked(&rows));
+        // 有意差异：没提交搜索间隔时要继承默认规则，事件载荷不再带空的 `search_interval`。
+        let unset = r#""search_interval": null, "#;
+        let want: Value = localize(&scenario["tables"]);
+        let want = serde_json::from_str(&want.to_string().replace(&unset.replace('"', "\\\""), ""))
+            .unwrap();
+        let got = masked(&rows);
         compare_tables(name, &want, &got, &mut failures);
     }
     assert!(
@@ -572,4 +577,35 @@ async fn creation_is_unavailable_without_media_recognition() {
         assert_eq!(reply["status"], 503, "{reply}");
     }
     assert_eq!(harness.owners().await, []);
+}
+
+/// 没提交搜索间隔时继承默认规则；显式的空值跟随系统设置，默认规则里的非法值不写入。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn search_interval_defaults_to_the_rule() {
+    let contract = contract();
+    let harness = Harness::new("subscribe_create_interval", &contract, true).await;
+    for (rule, submitted, expected) in [
+        (json!(12), None, Some(12)),
+        (json!(12), Some(json!(null)), None),
+        (json!(12), Some(json!(6)), Some(6)),
+        (json!(0), None, None),
+        (json!("12"), None, None),
+    ] {
+        let config = json!({"DefaultMovieSubscribeConfig": {"search_interval": rule}});
+        harness.begin(&json!({"config": config})).await;
+        let mut body = json!({"name": "电影甲", "type": "电影", "media_source": "themoviedb",
+                              "media_id": "200"});
+        if let Some(value) = &submitted {
+            body["search_interval"] = value.clone();
+        }
+        let request =
+            json!({"method": "POST", "path": "/subscribe/", "user": "admin", "body": body});
+        let (reply, _) = harness.request(&request, 0).await;
+        assert_eq!(reply["json"]["success"], true, "{reply}");
+        let saved: Option<i32> = sqlx::query_scalar("SELECT search_interval FROM subscribe")
+            .fetch_one(&harness.pool)
+            .await
+            .unwrap();
+        assert_eq!(saved, expected, "{rule} {submitted:?}");
+    }
 }

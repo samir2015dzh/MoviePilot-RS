@@ -89,7 +89,9 @@ static ZH_VARIANT_RE: LazyLock<LinearRegex> = LazyLock::new(|| {
         r"预热直播|",
         r"观演区|陪看|",
         r"福利篇|",
+        r"彩蛋|",
         r"特辑|",
+        r"先导(?:片)?|",
         r"花絮|番外|未播"
     ))
     .case_insensitive(true)
@@ -119,6 +121,7 @@ const ZH_CANONICAL_MAP: &[(&str, &str)] = &[
     ("抢鲜", "Preview"),
     ("抢先", "Preview"),
     ("超前", "Preview"),
+    ("先导", "Preview"),
     ("纯享", "Pure"),
     ("沉浸", "Immersive"),
     ("歌手集结", "Gathering"),
@@ -126,6 +129,7 @@ const ZH_CANONICAL_MAP: &[(&str, &str)] = &[
     ("观演区", "ViewingRoom"),
     ("陪看", "ViewingRoom"),
     ("福利篇", "Benefit"),
+    ("彩蛋", "Bonus"),
     ("特辑", "Special"),
     ("花絮", "Extra"),
     ("番外", "Extra"),
@@ -412,6 +416,8 @@ mod tests {
                 "Call Me By Fire 2026 S06E14 Warm-Up 2160p WEB-DL-ADWeb",
                 "WarmUp",
             ),
+            ("奔跑吧.S10E01.彩蛋.2026.1080p.WEB-DL.mkv", "Bonus"),
+            ("奔跑吧.S10E00.先导片.2026.1080p.WEB-DL.mkv", "Preview"),
         ] {
             assert_eq!(matcher.match_title(title).as_deref(), Some(expected));
         }

@@ -194,6 +194,12 @@ impl ApiError {
         }
     }
 
+    /// 请求里的媒体类型无法识别。
+    #[must_use]
+    pub fn unsupported_media_type() -> Self {
+        Self::new(StatusCode::BAD_REQUEST, "不支持的媒体类型")
+    }
+
     /// 401 + `WWW-Authenticate: Bearer`。
     #[must_use]
     pub fn unauthorized(message: impl Into<String>) -> Self {

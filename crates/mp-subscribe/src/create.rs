@@ -153,6 +153,15 @@ fn apply_defaults(options: &mut Map<String, Value>, defaults: &Value) {
             options.insert(field.to_owned(), default.cloned().unwrap_or(Value::Null));
         }
     }
+    // 没提交搜索间隔时继承默认规则；显式的空值表示跟随系统设置。旧配置里的非法值不写入新订阅。
+    if !options.contains_key("search_interval")
+        && let Some(hours) = defaults
+            .get("search_interval")
+            .and_then(Value::as_i64)
+            .filter(|hours| (1..=8760).contains(hours))
+    {
+        options.insert("search_interval".to_owned(), hours.into());
+    }
 }
 
 impl SubscribeChain {

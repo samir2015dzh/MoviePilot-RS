@@ -155,7 +155,7 @@ fn media_type(query: &Query) -> Result<Option<MediaType>, ApiError> {
     mp_recognize::identity::type_from_agent(raw)
         .or_else(|| MediaType::from_zh(raw))
         .map(Some)
-        .ok_or_else(|| ApiError::internal(&format!("'{raw}' is not a valid MediaType")))
+        .ok_or_else(ApiError::unsupported_media_type)
 }
 
 fn title_query(query: &Query) -> Result<TitleQuery, ApiError> {

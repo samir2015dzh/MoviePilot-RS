@@ -187,7 +187,12 @@ def main_flow(stack, report):
     stack.job("mediaserver_sync")
     stack.wait("媒体库同步", lambda: int(stack.value("SELECT count(*) FROM mediaserveritem")) == 2, 60)
     report.note(f"整理后主程序发给媒体服务器的刷新请求：{len(stack.stand('state')['edits'])} 次")
-    sent = stack.wait("入库消息", lambda: [row for row in stack.stand("state")["sent"] if "入库" in row["text"]], 60)
+    # 同一部作品的入库消息静默 3 分钟后合并发送
+    def imported():
+        rows = [row for row in stack.stand("state")["sent"] if "入库" in row["text"]]
+        return rows if all(any(name in row["text"] for row in rows) for name in (SHOW, MOVIE)) else None
+
+    sent = stack.wait("入库消息", imported, 240)
     text = "\n".join(row["text"] for row in stack.stand("state")["sent"])
     report.check("消息发给管理员", all(row["target"] == "chat-admin" for row in sent), sent)
     report.check("下载与入库都发了消息", all(name in text for name in (SHOW, MOVIE)) and "下载" in text, text[:600])

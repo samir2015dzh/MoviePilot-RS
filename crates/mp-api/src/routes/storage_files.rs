@@ -543,20 +543,24 @@ fn time_key(item: &FileItem) -> f64 {
     item.modify_time.unwrap_or(f64::NEG_INFINITY)
 }
 
+/// 非空的 `keyword` 查询参数。
+fn keyword(ctx: &Ctx) -> Option<&str> {
+    ctx.query.str("keyword").filter(|k| !k.is_empty())
+}
+
 /// Python `_list_files`：列举、通配符过滤与排序。
 async fn filtered_list(
     storage: &LocalStorage,
     view: &StorageView,
     item: &FileItem,
     sort: Option<&str>,
-    keyword: Option<&str>,
+    glob: Option<Glob>,
 ) -> Vec<FileItem> {
     let mut items = list_children(storage, view, item).await.unwrap_or_default();
     if items.is_empty() {
         return items;
     }
-    if let Some(keyword) = keyword.filter(|k| !k.is_empty()) {
-        let glob = Glob::new(keyword);
+    if let Some(glob) = glob {
         items.retain(|i| glob.matches(i.name.as_deref().unwrap_or_default()));
     }
     if sort == Some("name") {
@@ -588,14 +592,9 @@ pub(crate) async fn list(
     let storage = local_storage(&state, &service);
     let view = StorageView::load(&service).await?;
     let item = ensure_manage_item(&storage, &view, &item, user).await?;
-    let items = filtered_list(
-        &storage,
-        &view,
-        &item,
-        ctx.query.str("sort"),
-        ctx.query.str("keyword"),
-    )
-    .await;
+    let case_sensitive = ctx.query.bool("case_sensitive").unwrap_or(false);
+    let glob = keyword(&ctx).map(|keyword| Glob::with_case(keyword, case_sensitive));
+    let items = filtered_list(&storage, &view, &item, ctx.query.str("sort"), glob).await;
     Ok(response::collection(
         &ctx.query,
         CollectionMode::Optional,
@@ -618,14 +617,8 @@ pub(crate) async fn agent_list(
     let Some(item) = resolve_verified(&storage, &view, &item).await else {
         return Err(ApiError::forbidden("Agent 只能浏览已验证的存储目录"));
     };
-    let items = filtered_list(
-        &storage,
-        &view,
-        &item,
-        ctx.query.str("sort"),
-        ctx.query.str("keyword"),
-    )
-    .await;
+    let glob = keyword(&ctx).map(Glob::new);
+    let items = filtered_list(&storage, &view, &item, ctx.query.str("sort"), glob).await;
     Ok(response::collection(
         &ctx.query,
         CollectionMode::Optional,

@@ -181,6 +181,26 @@ pub async fn get_task_id_by_identity(
     .await?)
 }
 
+/// `has_torrent_tasks`：种子是否还有未成功结算的整理任务（成功结算会删除登记，所以剩下的任何状态都算）。
+///
+/// 没有记下载器的旧登记按同一哈希保守匹配；明确属于其他下载器的不算。`downloader` 为 `None` 时不限下载器。
+pub async fn has_torrent_tasks(
+    conn: &mut PgConnection,
+    download_hash: &str,
+    downloader: Option<&str>,
+) -> HistoryResult<bool> {
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM transferpending \
+         WHERE planning_input #>> '{options,download_hash}' = $1 \
+         AND ($2::text IS NULL OR planning_input #>> '{options,downloader}' = $2 \
+              OR planning_input #>> '{options,downloader}' IS NULL))",
+    )
+    .bind(download_hash)
+    .bind(downloader)
+    .fetch_one(conn)
+    .await?)
+}
+
 /// `stage_admit` 的参数。
 #[derive(Debug, Clone, PartialEq)]
 #[allow(missing_docs)]

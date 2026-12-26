@@ -358,12 +358,63 @@ fn group_keys() {
             case["failure"].as_str().unwrap(),
             "{case}"
         );
-        let success = build_transfer_success_group_key(&task, target_dir.as_ref());
-        match case["success"].as_str() {
-            Some(expected) => assert_eq!(success.as_deref(), Some(expected), "{case}"),
-            None => assert_eq!(success, None, "{case}"),
-        }
+        // 成功通知的分组以官方版 v3.3.10 为准（见下一个用例），契约里是旧规则，这里只核对不同用户不会混发。
+        let other = GroupTask {
+            username: Some("another-user".into()),
+            ..task.clone()
+        };
+        assert_ne!(
+            build_transfer_success_group_key(&task, target_dir.as_ref()),
+            build_transfer_success_group_key(&other, target_dir.as_ref()),
+            "{case}"
+        );
     }
+}
+
+/// 官方版 v3.3.6 起：同一媒体、同一季的不同种子合并成一条；没有媒体身份时仍按种子或源目录隔离。
+#[test]
+fn success_groups_merge_seeds_of_the_same_season() {
+    let dir = |storage: &str, path: &str| FileRef {
+        storage: Some(storage.into()),
+        path: Some(path.into()),
+    };
+    let target = dir("local", "/library/Show");
+    let task = |hash: &str, known: bool| GroupTask {
+        mediainfo: known.then(|| MediaIdentity {
+            media_source: Some("themoviedb".into()),
+            media_id: Some("100".into()),
+        }),
+        begin_season: Some(1),
+        username: Some("alex".into()),
+        downloader: Some("qb".into()),
+        download_hash: (!hash.is_empty()).then(|| hash.to_owned()),
+        fileitem: Some(dir("local", "/downloads/Show/E01.mkv")),
+        ..GroupTask::default()
+    };
+    let key = |task: &GroupTask| build_transfer_success_group_key(task, Some(&target));
+    let first = task("hash-a", true);
+    assert_eq!(key(&first), key(&task("hash-b", true)));
+    let season = GroupTask {
+        begin_season: Some(2),
+        ..first.clone()
+    };
+    let user = GroupTask {
+        username: None,
+        ..first.clone()
+    };
+    assert_ne!(key(&first), key(&season));
+    assert_ne!(key(&first), key(&user));
+    for other in [dir("local", "/library/Other"), dir("smb", "/library/Show")] {
+        assert_ne!(
+            key(&first),
+            build_transfer_success_group_key(&first, Some(&other))
+        );
+    }
+    assert_ne!(key(&task("hash-a", false)), key(&task("hash-b", false)));
+    assert_eq!(
+        key(&task("", false)),
+        "path:local:/downloads/Show:dest:('local', '/library/Show'):season:1:user:alex"
+    );
 }
 
 #[test]

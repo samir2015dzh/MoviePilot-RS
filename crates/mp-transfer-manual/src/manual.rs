@@ -63,12 +63,15 @@ pub fn deduplicate(items: Vec<FileItem>) -> Vec<FileItem> {
     let mut seen = HashSet::new();
     items
         .into_iter()
-        .filter(|item| {
-            path_text(item)
-                .filter(|p| !p.is_empty())
-                .is_some_and(|path| seen.insert((storage_of(item), path)))
-        })
+        .filter(|item| source_key(item).is_some_and(|key| seen.insert(key)))
         .collect()
+}
+
+/// 去重用的（存储，路径）；没有路径时为 `None`。
+#[must_use]
+pub fn source_key(item: &FileItem) -> Option<(String, String)> {
+    let path = path_text(item).filter(|path| !path.is_empty())?;
+    Some((storage_of(item), path))
 }
 
 /// 解析请求中的媒体类型（“自动/auto/none”按未指定处理；先按 `movie`/`tv` 再按中文枚举值）。
@@ -111,52 +114,26 @@ pub fn episode_format(
     })
 }
 
-/// `restore_manual_transfer_history_metadata` 中的季：`int(seasons.replace("S", ""))`。
-///
-/// # Errors
-///
-/// 季文本不是整数（Python 抛出 `ValueError`）。
-pub fn history_season(seasons: &str) -> Result<i64, String> {
-    py_int(&seasons.replace('S', "")).ok_or_else(|| format!("整理记录季信息无效：{seasons}"))
-}
-
-/// `restore_manual_transfer_history_metadata` 中的集：`E01-E03` 展开为 `1,2,3`，单集去掉 `E`。
-///
-/// # Errors
-///
-/// 集范围不是两个整数（Python 抛出 `ValueError`）。
-pub fn history_episode_detail(episodes: &str) -> Result<String, String> {
-    if !episodes.contains('-') {
-        return Ok(episodes.replace('E', ""));
-    }
-    let invalid = || format!("整理记录集信息无效：{episodes}");
-    let parts: Vec<&str> = episodes.split('-').collect();
-    let [start, end] = parts.as_slice() else {
-        return Err(invalid());
-    };
-    let start = py_int(&start.replace('E', "")).ok_or_else(invalid)?;
-    let end = py_int(&end.replace('E', "")).ok_or_else(invalid)?;
-    Ok((start..=end)
-        .map(|e| e.to_string())
-        .collect::<Vec<_>>()
-        .join(","))
-}
-
-/// `_common_history_value`：全部非空且相同的值。
+/// 整理历史里的季（`S01` → `1`）；不是单独一季时为 `None`。
 #[must_use]
-pub fn common_value<'a>(values: impl IntoIterator<Item = Option<&'a str>>) -> Option<&'a str> {
-    let mut first: Option<&str> = None;
-    let mut any = false;
-    for value in values {
-        any = true;
-        let value = value.filter(|v| !v.is_empty())?;
-        match first {
-            None => first = Some(value),
-            Some(f) if f != value => return None,
-            Some(_) => {}
-        }
-    }
-    if any { first } else { None }
+pub fn history_season(seasons: &str) -> Option<i64> {
+    py_int(&seasons.replace('S', ""))
+}
+
+/// 整理历史里的集：`E01-E03` 展开为 `1,2,3`，单集去掉 `E`；为空或范围无效时为 `None`。
+#[must_use]
+pub fn history_episode_detail(episodes: &str) -> Option<String> {
+    let number = |text: &str| py_int(&text.replace('E', ""));
+    let Some((start, end)) = episodes.split_once('-') else {
+        return Some(episodes.replace('E', "")).filter(|text| !text.is_empty());
+    };
+    let (start, end) = (number(start)?, number(end)?);
+    (start <= end).then(|| {
+        (start..=end)
+            .map(|episode| episode.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
+    })
 }
 
 const MEDIA_IMAGE_SUFFIXES: [&str; 4] = [".jpg", ".jpeg", ".png", ".webp"];
@@ -474,18 +451,13 @@ mod tests {
 
     #[test]
     fn restores_history_episodes() {
-        assert_eq!(history_episode_detail("E01-E03").unwrap(), "1,2,3");
-        assert_eq!(history_episode_detail("E07").unwrap(), "07");
-        assert_eq!(history_episode_detail("E03-E01").unwrap(), "");
-        assert!(history_episode_detail("E01-E02-E03").is_err());
-        assert_eq!(history_season("S02"), Ok(2));
-    }
-
-    #[test]
-    fn common_values_require_all_equal() {
-        assert_eq!(common_value([Some("a"), Some("a")]), Some("a"));
-        assert_eq!(common_value([Some("a"), None]), None);
-        assert_eq!(common_value([Some("a"), Some("b")]), None);
-        assert_eq!(common_value(std::iter::empty()), None);
+        let detail = |text| history_episode_detail(text);
+        assert_eq!(detail("E01-E03").as_deref(), Some("1,2,3"));
+        assert_eq!(detail("E07").as_deref(), Some("07"));
+        for text in ["", "E03-E01", "E01-E02-E03", "E01-x"] {
+            assert_eq!(detail(text), None, "{text}");
+        }
+        assert_eq!(history_season("S02"), Some(2));
+        assert_eq!(history_season("S01-S02"), None);
     }
 }

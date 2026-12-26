@@ -225,3 +225,53 @@ async fn site_data_matches_python_contract() {
     }
     diff.finish();
 }
+
+/// 站点只给出未读数时，数量没变就不重复通知；中间失败的刷新不算。
+#[tokio::test]
+async fn unchanged_unread_count_is_reported_once() {
+    let database = db::TestDb::create("site_data_unread").await;
+    let pool = database.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let contract: Value = {
+        let path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/site_data/flows.json");
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    };
+    let scenario = contract["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["name"] == "refresh：未读消息：只有数量")
+        .unwrap();
+    let routes = scenario["routes"].as_object().unwrap();
+    let http = Arc::new(FakeHttp::default());
+    let host = Arc::new(Recorder::default());
+    let sites = Arc::new(FakeSites::default());
+    *sites.indexers.lock().unwrap() = scenario["indexers"].as_object().unwrap().clone();
+    let access = access(
+        pool.clone(),
+        Arc::clone(&http),
+        sites,
+        Arc::new(RequestRateLimiter::default()),
+        AccessSettings {
+            site_message: scenario["site_message"] != false,
+            ..settings(&contract)
+        },
+    );
+    let data = SiteData::new(Arc::new(access), Arc::clone(&host) as Arc<dyn SiteNotifier>);
+    let changed: Map<String, Value> =
+        serde_json::from_str(&json!(routes).to_string().replace(": 5", ": 6")).unwrap();
+    assert_ne!(&changed, routes, "页面里有未读数");
+    for (pages, notified) in [(routes, 1), (routes, 1), (&changed, 2), (&changed, 2)] {
+        http.routes.lock().unwrap().clone_from(pages);
+        data.refresh(&scenario["site"]).await.unwrap();
+        assert_eq!(host.messages.lock().unwrap().len(), notified);
+        execute(
+            &pool,
+            "INSERT INTO siteuserdata (domain, name, message_unread, err_msg, updated_day, \
+             updated_time) SELECT domain, name, 0, '失败', updated_day, '23:59:59' \
+             FROM siteuserdata WHERE err_msg = '' LIMIT 1",
+        )
+        .await;
+    }
+}

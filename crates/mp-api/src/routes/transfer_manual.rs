@@ -13,11 +13,15 @@
 //! 与 Python 版的差异：`logid`/`logids` 超出数据库整数范围时按“整理记录不存在”回复（Python 由数据库驱动
 //! 报错为 500）；整理工作流尚未注入时（[`AppState::set_transfer_flow`]）需要执行整理的请求返回 500。
 
+use std::collections::HashSet;
+use std::sync::Arc;
+
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{HeaderMap, Method};
 use axum::response::Response;
 use axum::routing::post;
+use mp_history::feedback::refused_existing_target;
 use mp_history::transfer_history::{self, TransferHistoryRow};
 use mp_meta::MediaType;
 use mp_storage::FileItem;
@@ -84,7 +88,7 @@ const MANUAL_STR_FIELDS: [&str; 10] = [
 
 /// 校验后的 `ManualTransferItem`。
 #[allow(clippy::struct_excessive_bools)] // 与 Python 请求模型字段一一对应。
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct ManualItem {
     pub(crate) fileitem: Option<FileItem>,
     pub(crate) fileitems: Option<Vec<FileItem>>,
@@ -448,7 +452,7 @@ async fn match_target_path(
 
 /// 手动整理的执行上下文（`_execute_manual_transfer` 的参数）。
 struct Execution<'a> {
-    flow: Option<&'a std::sync::Arc<TransferFlow>>,
+    flow: Option<&'a Arc<TransferFlow>>,
     item: &'a ManualItem,
     background: bool,
     target_path: Option<String>,
@@ -558,21 +562,13 @@ fn reply(reply: Reply) -> Response {
     response::reply(reply.success, &reply.message, reply.data)
 }
 
-/// `restore_manual_transfer_history_batch`：还原多选历史的源文件与共同下载上下文。
-struct BatchRestore {
-    fileitems: Vec<FileItem>,
-    force: bool,
-    downloader: Option<String>,
-    download_hash: Option<String>,
-}
-
-async fn restore_history_batch(
+/// 逐条读取多选历史与各自的源文件，同一源文件只取第一条；内层 `Err` 为给用户的说明。
+async fn history_records(
     conn: &mut sqlx::PgConnection,
-    item: &mut ManualItem,
     logids: &[i64],
-) -> Result<Result<BatchRestore, String>, ApiError> {
-    let mut histories = Vec::with_capacity(logids.len());
-    let mut fileitems = Vec::with_capacity(logids.len());
+) -> Result<Result<Vec<(TransferHistoryRow, FileItem)>, String>, ApiError> {
+    let mut seen = HashSet::new();
+    let mut records = Vec::with_capacity(logids.len());
     for &logid in logids {
         let Some(history) = history(conn, logid).await? else {
             return Ok(Err(format!("整理记录不存在，ID：{logid}")));
@@ -585,39 +581,85 @@ async fn restore_history_batch(
         if !nonempty_object(payload) {
             return Ok(Err(format!("整理记录缺少文件信息，ID：{logid}")));
         }
-        if let Some(fileitem) = restore_history_fileitem(payload)? {
-            fileitems.push(fileitem);
+        if let Some(fileitem) = restore_history_fileitem(payload)?
+            && let Some(key) = manual::source_key(&fileitem)
+            && seen.insert(key)
+        {
+            records.push((history, fileitem));
         }
-        histories.push(history);
     }
-    let force = !histories.is_empty() && histories.iter().all(|h| h.status.unwrap_or(false));
-    let mut downloader = None;
-    let mut download_hash = None;
-    if item.from_history && !histories.is_empty() {
-        let common = |get: fn(&TransferHistoryRow) -> Option<&str>| {
-            manual::common_value(histories.iter().map(get)).map(str::to_owned)
-        };
-        item.type_name = common(|h| h.media_type.as_deref()).or(item.type_name.take());
-        item.media_source = common(|h| h.media_source.as_deref()).or(item.media_source.take());
-        item.media_id = common(|h| h.media_id.as_deref()).or(item.media_id.take());
-        item.episode_group = common(|h| h.episode_group.as_deref()).or(item.episode_group.take());
-        downloader = common(|h| h.downloader.as_deref());
-        download_hash = common(|h| h.download_hash.as_deref());
-    }
-    tracing::info!("手动整理历史批次还原 {} 个源文件", fileitems.len());
-    Ok(Ok(BatchRestore {
-        fileitems,
-        force,
-        downloader,
-        download_hash,
-    }))
+    Ok(Ok(records))
 }
 
-/// `restore_manual_transfer_history_metadata`：用单条历史还原媒体身份与合并集范围。
-fn restore_history_metadata(
-    item: &mut ManualItem,
-    history: &TransferHistoryRow,
-) -> Result<(), ApiError> {
+/// 多选历史重整：每条记录用自己的媒体身份、季集与下载上下文整理，合并成一份回执。
+async fn retransfer_histories(
+    flow: Option<&Arc<TransferFlow>>,
+    item: &ManualItem,
+    records: Vec<(TransferHistoryRow, FileItem)>,
+    background: bool,
+) -> Result<Response, ApiError> {
+    let target_path = manual::target_path(item.target_path.as_deref());
+    let mut results = ManualResults::default();
+    for (history, fileitem) in records {
+        let mut context = item.clone();
+        if item.from_history {
+            restore_history_metadata(&mut context, &history);
+        }
+        let mtype = match manual::media_type(context.type_name.as_deref()) {
+            Ok(mtype) => mtype,
+            Err(message) => return Ok(response::fail(&message)),
+        };
+        let execution = Execution {
+            flow,
+            item: &context,
+            background,
+            target_path: target_path.clone(),
+            mtype,
+            force: history.status.unwrap_or(false),
+            downloader: history.downloader.filter(|_| item.from_history),
+            download_hash: history.download_hash.filter(|_| item.from_history),
+            cleanup_dest_fileitem: None,
+        };
+        results.run(&execution, &fileitem).await?;
+    }
+    Ok(results.finish(item.preview))
+}
+
+/// 逐个文件整理的合并结果。
+#[derive(Default)]
+struct ManualResults {
+    preview: PreviewBatch,
+    submissions: Vec<Map<String, Value>>,
+    failed: bool,
+}
+
+impl ManualResults {
+    async fn run(&mut self, execution: &Execution<'_>, src: &FileItem) -> Result<(), ApiError> {
+        let result = execution.manual_transfer(src, false, None).await?;
+        if execution.item.preview {
+            self.preview.push(src, &result);
+            return Ok(());
+        }
+        self.failed |= !result.success;
+        let target_path = execution.target_path.as_deref();
+        self.submissions.extend(
+            manual::submission_items(src, result.success, &result.payload, target_path)
+                .map_err(|error| ApiError::internal(&error))?,
+        );
+        Ok(())
+    }
+
+    fn finish(self, preview: bool) -> Response {
+        reply(if preview {
+            self.preview.finish()
+        } else {
+            manual::submission_reply(!self.failed, self.submissions)
+        })
+    }
+}
+
+/// `restore_manual_transfer_history_metadata`：用单条历史还原媒体身份与合并集范围；无法解析的季集按没有处理。
+fn restore_history_metadata(item: &mut ManualItem, history: &TransferHistoryRow) {
     let nonempty = |v: &Option<String>| v.clone().filter(|s| !s.is_empty());
     if let Some(kind) = nonempty(&history.media_type) {
         item.type_name = Some(kind);
@@ -628,20 +670,19 @@ fn restore_history_metadata(
     if let Some(media_id) = nonempty(&history.media_id) {
         item.media_id = Some(media_id);
     }
-    if let Some(seasons) = nonempty(&history.seasons) {
-        item.season =
-            Some(manual::history_season(&seasons).map_err(|error| ApiError::internal(&error))?);
+    if let Some(season) = history.seasons.as_deref().and_then(manual::history_season) {
+        item.season = Some(season);
     }
     if let Some(group) = nonempty(&history.episode_group) {
         item.episode_group = Some(group);
     }
-    if let Some(episodes) = nonempty(&history.episodes) {
-        item.episode_detail = Some(
-            manual::history_episode_detail(&episodes)
-                .map_err(|error| ApiError::internal(&error))?,
-        );
+    if let Some(detail) = history
+        .episodes
+        .as_deref()
+        .and_then(manual::history_episode_detail)
+    {
+        item.episode_detail = Some(detail);
     }
-    Ok(())
 }
 
 /// `POST /transfer/manual`：手动整理（`_route_manual_transfer` 与 `_execute_manual_transfer`）。
@@ -657,21 +698,20 @@ async fn manual_transfer(
     let background = ctx.query.bool("background").unwrap_or(false);
     let service = state.auth()?;
     let mut conn = service.pool().acquire().await?;
-    let mut force = false;
-    let mut downloader = None;
-    let mut download_hash = None;
     if let Some(logids) = item.logids.take().filter(|ids| !ids.is_empty()) {
-        let restored = match restore_history_batch(&mut conn, &mut item, &logids).await? {
-            Ok(restored) if !restored.fileitems.is_empty() => restored,
+        let records = match history_records(&mut conn, &logids).await? {
+            Ok(records) if !records.is_empty() => records,
             Ok(_) => return Ok(response::fail("缺少参数")),
             Err(message) => return Ok(response::fail(&message)),
         };
-        item.fileitems = Some(restored.fileitems);
-        force = restored.force;
-        downloader = restored.downloader;
-        download_hash = restored.download_hash;
+        drop(conn);
+        let flow = state.transfer_flow();
+        return Box::pin(retransfer_histories(flow, &item, records, background)).await;
     }
 
+    let mut force = false;
+    let mut downloader = None;
+    let mut download_hash = None;
     let target_path = manual::target_path(item.target_path.as_deref());
     let mut cleanup_dest_fileitem = None;
     let src_fileitems = if let Some(logid) = item.logid.filter(|id| *id != 0) {
@@ -687,13 +727,21 @@ async fn manual_transfer(
             restore_history_fileitem(dest)?
         } else {
             let fileitem = restore_history_fileitem(snapshot(history.src_fileitem.as_ref()))?;
-            if nonempty_object(dest) && !item.preview && !item.reorganize {
+            if nonempty_object(dest)
+                && !item.preview
+                && !item.reorganize
+                && !refused_existing_target(
+                    history.status,
+                    history.failure_stage.as_deref(),
+                    history.errmsg.as_deref(),
+                )
+            {
                 cleanup_dest_fileitem = restore_history_fileitem(dest)?;
             }
             fileitem
         };
         if item.from_history {
-            restore_history_metadata(&mut item, &history)?;
+            restore_history_metadata(&mut item, &history);
         }
         fileitem.into_iter().collect()
     } else if let Some(items) = item.fileitems.clone().filter(|items| !items.is_empty()) {
@@ -735,25 +783,11 @@ async fn manual_transfer(
 
     // 前端显式传入文件列表时，按选中的文件逐个处理，避免将目录整体展开。
     if explicit {
-        let mut batch = PreviewBatch::default();
-        let mut submissions = Vec::new();
-        let mut all_success = true;
+        let mut results = ManualResults::default();
         for src in &src_fileitems {
-            let result = execution.manual_transfer(src, false, None).await?;
-            if item.preview {
-                batch.push(src, &result);
-            } else {
-                all_success = all_success && result.success;
-                submissions.extend(
-                    manual::submission_items(src, result.success, &result.payload, target_path)
-                        .map_err(|error| ApiError::internal(&error))?,
-                );
-            }
+            results.run(&execution, src).await?;
         }
-        if item.preview {
-            return Ok(reply(batch.finish()));
-        }
-        return Ok(reply(manual::submission_reply(all_success, submissions)));
+        return Ok(results.finish(item.preview));
     }
 
     let src = &src_fileitems[0];

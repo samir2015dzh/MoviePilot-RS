@@ -1093,8 +1093,7 @@ pub async fn record_success(
             let mut avg_seconds = None;
             if let Some(seconds) = seconds {
                 note.insert(now.to_owned(), Value::from(one(seconds)));
-                let avg_times = i64::try_from(note.len()).unwrap_or(i64::MAX);
-                if avg_times > 10 {
+                if note.len() > 10 {
                     let mut items: Vec<(String, Value)> = note.into_iter().collect();
                     items.sort_by(|a, b| b.0.cmp(&a.0));
                     items.truncate(10);
@@ -1102,7 +1101,7 @@ pub async fn record_success(
                 }
                 let total: f64 = note.values().filter_map(Value::as_f64).sum();
                 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-                let avg = (total / avg_times as f64).floor() as i64;
+                let avg = (total / note.len() as f64).floor() as i64;
                 avg_seconds = Some(avg);
             }
             let seconds_value = match avg_seconds {

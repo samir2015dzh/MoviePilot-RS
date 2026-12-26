@@ -66,6 +66,24 @@ fn without_login(value: &Value) -> Value {
     }
 }
 
+/// “重新生成计划”按钮比契约多要求重新规划（官方版 v3.3.6 起），其余与 Python 相同。
+fn with_regenerate(step: &Value, mut wanted: Value) -> Value {
+    if step["callback"]
+        .as_str()
+        .is_some_and(|data| data.starts_with("transfer_regenerate_"))
+        && let Some(output) = wanted["output"].as_array_mut()
+    {
+        for call in output
+            .iter_mut()
+            .filter_map(|item| item.get_mut("call"))
+            .filter(|call| call["name"] == json!("redo"))
+        {
+            call["regenerate"] = json!(true);
+        }
+    }
+    wanted
+}
+
 #[tokio::test]
 async fn dialogs_match_python() {
     let contract = contract("dialogs");
@@ -75,7 +93,7 @@ async fn dialogs_match_python() {
         let actual = play(case).await;
         for (step, actual) in case["steps"].as_array().unwrap().iter().zip(actual) {
             steps += 1;
-            let wanted = without_login(step);
+            let wanted = with_regenerate(step, without_login(step));
             for key in ["output", "result"] {
                 if wanted.get(key) != actual.get(key) {
                     failures.push(format!(

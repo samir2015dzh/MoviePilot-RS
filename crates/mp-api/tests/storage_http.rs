@@ -380,3 +380,40 @@ async fn storage_api_matches_python_contract() {
         problems.join("\n")
     );
 }
+
+/// 关键字默认不区分大小写；`case_sensitive` 只在明确要求时区分，非法取值按参数错误拒绝。
+#[tokio::test]
+async fn keyword_case_sensitivity_is_optional() {
+    let harness = Harness::new().await;
+    let temp = TempDir::new("case");
+    for name in ["Alpha.mkv", "alpha.srt"] {
+        std::fs::write(temp.0.join(name), "x").unwrap();
+    }
+    let body = json!({"storage": "local", "type": "dir", "path": temp.0});
+    let list = async |query: &str| {
+        let request = Request::post(format!("/api/v1/storage/list?keyword={query}"))
+            .header("authorization", &harness.tokens["admin"])
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let reply = send(&harness.app, request).await;
+        let data: Value = serde_json::from_slice(&reply.bytes).unwrap();
+        let mut names: Vec<String> = data["data"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|item| item["name"].as_str().map(str::to_owned))
+            .collect();
+        names.sort();
+        (reply.status, names)
+    };
+    let both = ["Alpha.mkv", "alpha.srt"];
+    assert_eq!(list("ALPHA*").await.1, both);
+    assert_eq!(list("ALPHA*&case_sensitive=false").await.1, both);
+    assert_eq!(list("Alpha*&case_sensitive=true").await.1, ["Alpha.mkv"]);
+    assert!(list("ALPHA*&case_sensitive=true").await.1.is_empty());
+    assert_eq!(
+        list("a*&case_sensitive=x").await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+}

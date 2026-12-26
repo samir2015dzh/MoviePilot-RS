@@ -309,7 +309,7 @@ async fn detail(
     let type_name = ctx.query.str("type_name").unwrap_or_default();
     let kind = identity::type_from_agent(type_name)
         .or_else(|| MediaType::from_zh(type_name))
-        .ok_or_else(|| internal(format!("无效的媒体类型 {type_name:?}")))?;
+        .ok_or_else(ApiError::unsupported_media_type)?;
     let Some((source, media_id)) = resolve_explicit(ctx.query.str("media_source"), Some(&media_id))
     else {
         return Ok(response::ok(media_schema::empty_media()));

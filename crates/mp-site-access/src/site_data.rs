@@ -141,6 +141,8 @@ impl SiteData {
         let name = Some(text_or_empty(site.get("name")))
             .filter(|name| !name.is_empty())
             .unwrap_or_else(|| domain.clone());
+        // 站点只给出未读数时没法按消息去重，写库前先与上次成功的记录比较。
+        let unread_unchanged = self.unread_unchanged(&domain, &data).await?;
         let time = now(self.access.tz());
         repository::update_userdata(
             &mut *self.connection().await?,
@@ -154,7 +156,9 @@ impl SiteData {
         .map_err(|e| message(&e))?;
         self.notifier
             .site_refreshed(site.get("id").cloned().unwrap_or_default());
-        self.post_unread(site, &data).await?;
+        if !unread_unchanged {
+            self.post_unread(site, &data).await?;
+        }
         if let Some(ratio) = data.get("ratio").filter(|ratio| {
             ratio
                 .as_f64()
@@ -175,6 +179,24 @@ impl SiteData {
                 .await;
         }
         Ok(Some(data))
+    }
+
+    /// 站点只给出未读数，并且与最近一次成功记录相同。
+    async fn unread_unchanged(&self, domain: &str, data: &UserData) -> Outcome<bool> {
+        let unread = int_or_zero(data.get("message_unread")).unwrap_or(0);
+        if unread == 0 || truthy(data.get("message_unread_contents")) {
+            return Ok(false);
+        }
+        let records = repository::userdata_latest(&mut *self.connection().await?, None)
+            .await
+            .map_err(|e| message(&e))?;
+        Ok(records
+            .iter()
+            .find(|record| {
+                record.domain.as_deref() == Some(domain)
+                    && record.err_msg.as_deref().unwrap_or_default().is_empty()
+            })
+            .is_some_and(|record| record.message_unread == Some(unread)))
     }
 
     /// 通知未读消息；带来源标识的消息已经通知过就跳过。

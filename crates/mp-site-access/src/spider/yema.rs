@@ -324,6 +324,11 @@ impl SiteAdapter for Yema {
         })
     }
 
+    /// 只有没填 `AuthKey`、改用旧 Cookie 检测时才核对了 Cookie。
+    fn verifies_cookie(&self, access: &SiteAccess, site: &Value) -> bool {
+        Api::new(access, site).key.is_empty() && truthy(site.get("legacy_cookie_test"))
+    }
+
     fn test_connection<'a>(
         &'a self,
         access: &'a SiteAccess,

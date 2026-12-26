@@ -328,6 +328,12 @@ async fn site_access_api_matches_python_contract() {
             let request = &exchange["request"];
             let actual = harness.request(request).await;
             let mut expected = exchange["response"].clone();
+            if request["query"]["mtype"] == "bad" {
+                // 有意差异：无效的媒体类型说明原因，不再报内部错误。
+                assert_eq!(expected["status"], 500);
+                expected["status"] = json!(400);
+                expected["json"]["message"] = json!("不支持的媒体类型");
+            }
             mask(&mut expected);
             hidden += hide_cookies(&mut expected);
             let label = format!("{name}#{index} {request}");
