@@ -155,6 +155,16 @@ impl Drop for TemporaryBackup {
     }
 }
 
+/// 备份目录的锁。显式解锁而不只靠关闭描述符：别处刚 `fork`、还没 `exec` 的子进程也带着这个描述符，
+/// 会让锁多留片刻，紧接着的备份误报“正在执行”。
+pub struct DirectoryLock(OwnedFd);
+
+impl Drop for DirectoryLock {
+    fn drop(&mut self) {
+        let _ = rustix::fs::flock(&self.0, FlockOperation::Unlock);
+    }
+}
+
 /// 限定在一个私有根目录内的备份文件。
 #[derive(Debug, Clone)]
 pub struct BackupFiles {
@@ -195,15 +205,15 @@ impl BackupFiles {
     }
 
     /// 对备份目录加建议锁，防止另一个进程（如命令行）同时备份；`None` 表示文件系统不支持加锁。
-    /// 锁随返回的描述符关闭而释放。
+    /// 锁随返回值释放。
     ///
     /// # Errors
     ///
     /// 其他进程持有时为 [`BackupError::InProgress`]。
-    pub fn lock(&self) -> Result<Option<OwnedFd>, BackupError> {
+    pub fn lock(&self) -> Result<Option<DirectoryLock>, BackupError> {
         let dir = open_dir(&self.root).map_err(|e| BackupError::io("打开数据库备份目录", e))?;
         match rustix::fs::flock(&dir, FlockOperation::NonBlockingLockExclusive) {
-            Ok(()) => Ok(Some(dir)),
+            Ok(()) => Ok(Some(DirectoryLock(dir))),
             Err(Errno::WOULDBLOCK) => Err(BackupError::InProgress),
             Err(error) => {
                 tracing::warn!("数据库备份目录不支持加锁，只在本进程内互斥：{error}");
@@ -213,7 +223,7 @@ impl BackupFiles {
     }
 
     /// 删除本程序上次异常退出留下的临时文件；须持有 [`Self::lock`]。Python 版的临时文件与其他文件都不动。
-    pub fn remove_stale(&self, _lock: &OwnedFd) {
+    pub fn remove_stale(&self, _lock: &DirectoryLock) {
         let Ok(dir) = open_dir(&self.root) else {
             return;
         };
