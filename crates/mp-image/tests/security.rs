@@ -514,6 +514,20 @@ async fn cache_hits_still_need_permission() {
     assert_eq!(proxy.fetch(&allow(&["other.example"]), cached).await, None);
 }
 
+/// 不用缓存的请求既不读也不写缓存。
+#[tokio::test]
+async fn uncached_requests_leave_no_files() {
+    let dir = TempDir::new();
+    let resolver = Lookup::default().with("img.example", PUBLIC);
+    let url = "https://img.example/a.png";
+    let transport = Script::default().on(url, Some(png()));
+    let proxy = proxy(&dir, resolver, &transport);
+    let config = allow(&["img.example"]);
+    assert!(proxy.fetch(&config, get(url)).await.is_some());
+    let cached = ImageCache::new(&dir.0).read(url);
+    assert_eq!(cached, None);
+}
+
 #[test]
 fn cache_files_are_named_by_hash_and_never_follow_links() {
     use std::os::unix::fs::symlink;

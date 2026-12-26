@@ -398,7 +398,20 @@ async fn detail_endpoints_match_python_contract() {
             let request = &expected["request"];
             let label = label(name, index, request);
             let response = harness.exchange(&app, request).await;
-            failures.compare(&label, "response", &expected["response"], &response);
+            let mut wanted = expected["response"].clone();
+            let path = request["path"].as_str().unwrap();
+            let typed = ["/similar/", "/recommend/", "/credits/"]
+                .iter()
+                .any(|part| path.contains(part));
+            let valid = ["/movie", "/tv", "/电影", "/电视剧"]
+                .iter()
+                .any(|kind| path.ends_with(kind));
+            if wanted["status"] == 500 && typed && !valid {
+                // 有意差异：无效的媒体类型说明原因，不再报内部错误。
+                wanted["status"] = json!(400);
+                wanted["json"]["message"] = json!("不支持的媒体类型");
+            }
+            failures.compare(&label, "response", &wanted, &response);
             let (log, unmatched) = proxy.take();
             let mut requests = support::briefs(&log[seen..]);
             seen = log.len();

@@ -186,6 +186,11 @@ pub trait SiteAdapter: Send + Sync {
         None
     }
 
+    /// 连接检测是否真的核对了 Cookie 登录态；只核对 API Key 或 Token 时为 `false`。
+    fn verifies_cookie(&self, _access: &SiteAccess, _site: &Value) -> bool {
+        false
+    }
+
     /// 按稳定种子 ID 重建下载地址；`None` 表示没有该能力。
     fn download_url(
         &self,

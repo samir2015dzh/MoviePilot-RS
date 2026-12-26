@@ -276,6 +276,105 @@ impl Harness {
     }
 }
 
+/// 有意差异：用户 KEY 按官方 v3.3.10 放宽为 1–128 个字母、数字、`-` 与 `_`（契约是至少 5 个字母、数字）。
+/// 返回换成新规则后的响应；`None` 表示这个 KEY 现在有效，响应由 `relaxed_keys_are_accepted` 验证。
+fn relaxed(request: &Value, response: &Value) -> Option<Value> {
+    let mut response = response.clone();
+    let path = request["path"].as_str().unwrap();
+    let body = request["body_hex"].as_str().unwrap_or_default();
+    let body: Vec<u8> = (0..body.len() / 2)
+        .map(|i| u8::from_str_radix(&body[i * 2..i * 2 + 2], 16).unwrap())
+        .collect();
+    let body: Value = serde_json::from_slice(&body).unwrap_or_default();
+    let key = path
+        .strip_prefix("/cookiecloud/get/")
+        .or(body["uuid"].as_str());
+    let Some(key) = key else {
+        return Some(response);
+    };
+    if response["status"] == 404 && key.len() > 128 {
+        let issue = r#"{"location":["path","uuid"],"message":"String should have at most 128 characters","error_type":"string_too_long"}"#;
+        response["status"] = json!(422);
+        response["text"] = json!(format!(
+            r#"{{"success":false,"message":"请求参数不正确","data":[{issue}]}}"#
+        ));
+        return Some(response);
+    }
+    let old_issue =
+        |text: &str| text.contains("at least 5 characters") || text.contains("[a-zA-Z0-9]+$");
+    let text = response["text"].as_str().unwrap().to_owned();
+    if response["status"] != 422 || !old_issue(&text) {
+        return Some(response);
+    }
+    let plain = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'_';
+    if !key.is_empty() && key.bytes().all(plain) {
+        return None;
+    }
+    let pattern = "String should match pattern '^[a-zA-Z0-9_-]+$'";
+    let short = r#""String should have at least 5 characters","error_type":"string_too_short""#;
+    let text = text.replace("[a-zA-Z0-9]+$", "[a-zA-Z0-9_-]+$");
+    response["text"] = json!(if key.is_empty() {
+        text.replace("at least 5 characters", "at least 1 character")
+    } else {
+        text.replace(
+            short,
+            &format!(r#""{pattern}","error_type":"string_pattern_mismatch""#),
+        )
+    });
+    Some(response)
+}
+
+/// 短 KEY 与带 `-`、`_` 的 KEY 可以保存并原样读回，保存时仍检查其他字段。
+#[tokio::test(flavor = "multi_thread")]
+async fn relaxed_keys_are_accepted() {
+    let contract = contract();
+    let h = Harness::new(
+        "cookiecloud_keys",
+        contract["principals"].as_object().unwrap(),
+    )
+    .await;
+    let enabled = contract["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["name"] == "保存：校验")
+        .unwrap();
+    h.prepare(enabled);
+    let hex = |text: String| {
+        text.bytes()
+            .map(|b| format!("{b:02x}"))
+            .collect::<Vec<_>>()
+            .concat()
+    };
+    let save = |key: &str, data: &str| {
+        json!({"method": "POST", "path": "/cookiecloud/update",
+               "headers": [["content-type", "application/json"]],
+               "body_hex": hex(json!({"uuid": key, "encrypted": data}).to_string())})
+    };
+    let longest = "k".repeat(128);
+    for key in ["a", "abcd", "ab-de", "ab_de", longest.as_str()] {
+        let read =
+            json!({"method": "GET", "path": format!("/cookiecloud/get/{key}"), "headers": []});
+        assert_eq!(h.request(&read).await.status, 404, "{key}");
+        assert_eq!(h.request(&save(key, "")).await.status, 422, "{key}");
+        assert_eq!(h.request(&save(key, "密文")).await.status, 200, "{key}");
+        let reply = h.request(&read).await;
+        assert_eq!(
+            reply.text,
+            json!({"encrypted": "密文"}).to_string(),
+            "{key}"
+        );
+    }
+    let too_long = "k".repeat(129);
+    let reply = h.request(&save(&too_long, "x")).await;
+    assert_eq!(reply.status, 422);
+    assert!(
+        reply.text.contains("at most 128 characters"),
+        "{}",
+        reply.text
+    );
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn cookiecloud_api_matches_python_contract() {
     let contract = contract();
@@ -285,10 +384,15 @@ async fn cookiecloud_api_matches_python_contract() {
     )
     .await;
     let mut problems = Vec::new();
+    let mut accepted = 0;
     for scenario in contract["scenarios"].as_array().unwrap() {
         h.prepare(scenario);
         for exchange in scenario["exchanges"].as_array().unwrap() {
-            let (request, want) = (&exchange["request"], &exchange["response"]);
+            let request = &exchange["request"];
+            let Some(want) = relaxed(request, &exchange["response"]) else {
+                accepted += 1;
+                continue;
+            };
             let reply = h.request(request).await;
             let mut check = |what: &str, want: &Value, got: &Value| {
                 if want != got {
@@ -307,6 +411,7 @@ async fn cookiecloud_api_matches_python_contract() {
             check("启动任务", expected, &got);
         }
     }
+    assert_eq!(accepted, 7);
     assert!(
         problems.is_empty(),
         "{} 处与 Python 契约不一致：\n{}",

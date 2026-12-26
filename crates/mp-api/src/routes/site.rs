@@ -505,7 +505,7 @@ async fn read_media_sites(
         Some(MediaType::Movie) => "movie",
         Some(MediaType::Tv) => "tv",
         _ => {
-            return Err(ApiError::new(StatusCode::BAD_REQUEST, "不支持的媒体类型"));
+            return Err(ApiError::unsupported_media_type());
         }
     };
     let indexers = state
@@ -619,13 +619,10 @@ async fn site_resource(
         return Err(ApiError::new(StatusCode::BAD_REQUEST, "站点域名未配置"));
     };
     let text = |name: &str| ctx.query.str(name).filter(|v| !v.is_empty());
-    let mtype =
-        match text("mtype") {
-            Some(value) => Some(media_type(value).ok_or_else(|| {
-                ApiError::internal(&format!("'{value}' is not a valid MediaType"))
-            })?),
-            None => None,
-        };
+    let mtype = match text("mtype") {
+        Some(value) => Some(media_type(value).ok_or_else(ApiError::unsupported_media_type)?),
+        None => None,
+    };
     let sites = state.sites_api()?;
     tracing::info!("开始获取站点 {domain} 最新种子 ...");
     let indexer = sites

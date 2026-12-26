@@ -625,6 +625,7 @@ async fn transfer_manual_api_matches_python_contract() {
     let entries = contract["tree"].as_array().unwrap();
     let mtime = contract["tree_mtime"].as_f64().unwrap();
     let mut failures = Vec::new();
+    let mut replaced = 0;
     for scenario in contract["scenarios"].as_array().unwrap() {
         let name = scenario["name"].as_str().unwrap();
         rebuild_tree(&harness.sandbox.0, entries, mtime);
@@ -668,6 +669,20 @@ async fn transfer_manual_api_matches_python_contract() {
                 ));
             }
             let request = &exchange["request"];
+            // 有意差异：身份不同的多选历史各用各的上下文，不再因为不一致而全部失败，
+            // 由 `selected_histories_keep_their_own_context` 验证。
+            if request["body"]["from_history"] == true
+                && request["body"]["logids"].is_array()
+                && exchange["response"]["json"]["message"]
+                    .as_str()
+                    .is_some_and(|m| m.contains("需要同时提供 media_source 和 media_id"))
+            {
+                replaced += 1;
+                for job in &jobs {
+                    flow.jobs().remove_task(&job.fileitem, false);
+                }
+                continue;
+            }
             let actual = harness.request(request).await;
             for job in &jobs {
                 flow.jobs().remove_task(&job.fileitem, false);
@@ -715,6 +730,7 @@ async fn transfer_manual_api_matches_python_contract() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_eq!(replaced, 2);
 }
 
 /// 前台手动整理（契约之外）：不带 `background` 时在请求内完成识别、规划、执行与结算，复制到媒体库并写入
@@ -834,4 +850,66 @@ async fn retrying_by_history_keeps_a_file_that_was_already_there() {
         std::fs::read(&target).is_ok_and(|content| content == b"already here"),
         "{response}"
     );
+}
+
+/// 多选历史重整时，每条记录用自己的季集、下载任务与成败状态，不再要求全部相同。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn selected_histories_keep_their_own_context() {
+    let contract = contract();
+    let harness = Harness::new(&contract).await;
+    rebuild_tree(
+        &harness.sandbox.0,
+        contract["tree"].as_array().unwrap(),
+        contract["tree_mtime"].as_f64().unwrap(),
+    );
+    let row = |id: i64, file: &str, seasons: &str, episodes: &str| {
+        let path = format!("{ROOT}/downloads/Anime/{file}");
+        json!({"id": id, "src": path, "src_storage": "local", "mode": "copy", "type": "电视剧",
+               "src_fileitem": {"storage": "local", "type": "file", "path": path, "name": file},
+               "media_source": "themoviedb", "media_id": "100", "seasons": seasons,
+               "episodes": episodes, "status": id == 1, "auto_paused": false,
+               "downloader": "qb", "download_hash": format!("hash{id}")})
+    };
+    let rows = [
+        row(1, "[Grp] Anime - 01 [1080p].mkv", "S02", "E05"),
+        row(2, "[Grp] Anime - 02 [1080p].mkv", "S03", "E08"),
+        // 季集不是单独一季、一段时按文件名识别
+        row(3, "[Grp] Anime - 03 [1080p].mkv", "S01-S02", "E03-E01"),
+    ];
+    seed(
+        &harness.pool,
+        &denormalize(
+            &json!({"transferhistory": rows, "transferpending": []}),
+            &harness.root,
+        ),
+    )
+    .await;
+    let mut request = json!({
+        "method": "POST", "path": "/transfer/manual", "user": "manager",
+        "query": {"background": "true"},
+        "body": {"logids": [1, 2, 3, 2], "from_history": true, "preview": true},
+    });
+    let response = harness.request(&request).await;
+    let items = response["json"]["data"]["items"].as_array().unwrap();
+    // 同名字幕跟着视频一起整理，这里只看视频
+    let names: Vec<&str> = items
+        .iter()
+        .map(|item| {
+            let target = item["target"].as_str().unwrap();
+            target.rsplit('/').next().unwrap()
+        })
+        .filter(|name| Path::new(name).extension().is_some_and(|ext| ext == "mkv"))
+        .collect();
+    assert_eq!(names.len(), 3, "{response}");
+    for (name, episode) in names.iter().zip(["S02E05", "S03E08", "S01E03"]) {
+        assert!(name.contains(episode), "{names:?}");
+    }
+
+    request["body"]["preview"] = json!(false);
+    let response = harness.request(&request).await;
+    assert_eq!(response["json"]["success"], true, "{response}");
+    let queued = harness.queued.lock().unwrap();
+    let mut hashes: Vec<&Value> = queued.iter().map(|task| &task["download_hash"]).collect();
+    hashes.dedup();
+    assert_eq!(hashes, ["hash1", "hash2", "hash3"]);
 }

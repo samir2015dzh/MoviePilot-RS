@@ -390,6 +390,9 @@ impl ImageProxy {
             tracing::warn!("Failed to fetch image from URL: {origin}");
             return None;
         };
+        if !use_cache {
+            return Some(image);
+        }
         let (cache, content) = (self.cache.clone(), image.content.clone());
         match tokio::task::spawn_blocking(move || cache.write(&key, &content)).await {
             Ok(Ok(())) => {}

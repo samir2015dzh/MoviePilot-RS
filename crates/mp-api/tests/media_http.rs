@@ -291,6 +291,18 @@ fn label(name: &str, index: usize, request: &Value) -> String {
     )
 }
 
+/// 契约里的响应。有意差异：无效的媒体类型说明原因，不再报内部错误。
+fn wanted_response(exchange: &Value) -> Value {
+    let mut wanted = exchange["response"].clone();
+    let query = exchange["request"]["query"].as_array();
+    let kind = query.and_then(|q| q.iter().find(|q| q[0] == "type_name"));
+    if wanted["status"] == 500 && kind.is_some_and(|q| q[1] != "电影" && q[1] != "电视剧") {
+        wanted["status"] = json!(400);
+        wanted["json"]["message"] = json!("不支持的媒体类型");
+    }
+    wanted
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn query_endpoints_match_python_contract() {
     let contract = contract("query");
@@ -376,7 +388,7 @@ async fn query_endpoints_match_python_contract() {
             let request = &expected["request"];
             let label = label(name, index, request);
             let response = harness.exchange(&app, request).await;
-            failures.compare(&label, "response", &expected["response"], &response);
+            failures.compare(&label, "response", &wanted_response(expected), &response);
             let (log, unmatched) = proxy.take();
             failures.compare(&label, "unmatched", &json!([]), &json!(unmatched));
             let mut requests = support::briefs(&log[seen..]);

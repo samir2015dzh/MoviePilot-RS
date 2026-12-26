@@ -615,3 +615,23 @@ async fn repository_scenarios() {
         assert_eq!(actual, scenario["tables"], "{name} 表快照");
     }
 }
+
+/// 平均响应时间只按保留下来的最近 10 次计算。
+#[tokio::test]
+async fn average_seconds_cover_the_kept_samples() {
+    let db = TestDb::create("site_average_seconds").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let mut conn = pool.acquire().await.unwrap();
+    for minute in 10..25 {
+        let now = format!("2026-12-01 10:{minute}:00");
+        repository::record_success(&mut conn, "example.org", Some(4), &now)
+            .await
+            .unwrap();
+    }
+    let record = repository::statistic_by_domain(&mut conn, "example.org")
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(record.seconds, Some(4));
+}

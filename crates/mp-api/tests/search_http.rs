@@ -659,6 +659,13 @@ impl Replay<'_> {
             }
             let what = format!("{label} {} {}", step["path"], step["query"]);
             let mut expected = step["response"].clone();
+            let kind = list(&step["query"]).iter().find(|q| q[0] == "mtype");
+            if expected["status"] == 500 && kind.is_some_and(|q| q[1] != "电影" && q[1] != "电视剧")
+            {
+                // 有意差异：无效的媒体类型说明原因，不再报内部错误。
+                expected["status"] = json!(400);
+                expected["json"]["message"] = json!("不支持的媒体类型");
+            }
             self.secrets.settle(&mut expected, &mut response);
             self.diff.eq(&what, &expected, &response);
             let calls = self.sites.calls()[start..].to_vec();

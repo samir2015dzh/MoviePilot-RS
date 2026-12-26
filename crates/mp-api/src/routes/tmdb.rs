@@ -156,12 +156,12 @@ pub fn routes() -> Vec<Route> {
 // 与豆瓣接口共用
 // ---------------------------------------------------------------------------
 
-/// 路径里的类型名：智能体类型名或中文类型名；其他取值在 Python 里抛 `ValueError`（500）。
+/// 路径里的类型名：智能体类型名或中文类型名；其他取值为 400。
 pub(super) fn media_kind(ctx: &Ctx) -> Result<MediaType, ApiError> {
     let type_name = ctx.path.str("type_name").unwrap_or_default();
     identity::type_from_agent(type_name)
         .or_else(|| MediaType::from_zh(type_name))
-        .ok_or_else(|| ApiError::internal(&format!("无效的媒体类型 {type_name:?}")))
+        .ok_or_else(ApiError::unsupported_media_type)
 }
 
 /// 电影与电视剧之外的类型没有资料。

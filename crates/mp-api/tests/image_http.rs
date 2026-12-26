@@ -252,6 +252,12 @@ fn expected_outbound(requests: &Value) -> Value {
     requests.collect()
 }
 
+/// 从列表里取走一个 `name`；没有时为假。
+fn take(names: &mut Vec<Value>, name: &Value) -> bool {
+    let found = names.iter().position(|item| item == name);
+    found.map(|at| names.remove(at)).is_some()
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn image_api_matches_python_contract() {
     let harness = Harness::new("image_http").await;
@@ -269,9 +275,15 @@ async fn image_api_matches_python_contract() {
         }
         let cache = harness.sandbox.0.join(format!("cache-{i}"));
         let app = harness.app(&scenario["config"], &cache, &transport).await;
+        // 有意差异：没有要求缓存的请求不写磁盘；记下 Python 因此多写的文件。
+        let (mut before, mut unwritten) = (Vec::new(), Vec::new());
         for (index, reply) in list(&scenario["replies"]).iter().enumerate() {
             total += 1;
-            let request = &reply["request"];
+            let mut request = reply["request"].clone();
+            if scenario["name"] == "磁盘缓存" && index == 0 {
+                request["query"]["cache"] = json!("true");
+            }
+            let request = &request;
             let mut headers = vec![("cookie", cookie.as_str())];
             if let Some(tag) = request["if_none_match"].as_str() {
                 headers.push(("if-none-match", tag));
@@ -296,6 +308,30 @@ async fn image_api_matches_python_contract() {
                 "status": reply["status"], "headers": reply["headers"], "body": reply["body"],
                 "outbound": expected_outbound(&reply["outbound"]), "cached": reply["cached"],
             });
+            let mut wanted: Vec<Value> = list(&reply["cached"]).to_vec();
+            let path = text(&request["path"]);
+            let plain = path.contains("/system/img/") && request["query"].get("cache").is_none();
+            let global = scenario["config"]["global_cache"] == true;
+            let by_setting = path.ends_with("/system/cache/image")
+                || path.ends_with("/system/notification-image");
+            if plain || by_setting && !global {
+                let mut known = before.clone();
+                unwritten.extend(
+                    wanted
+                        .iter()
+                        .filter(|name| !take(&mut known, name))
+                        .cloned(),
+                );
+            }
+            before.clone_from(&wanted);
+            for name in &unwritten {
+                take(&mut wanted, name);
+            }
+            expected["cached"] = json!(wanted);
+            if scenario["name"] == "磁盘缓存" {
+                // 首次请求已改为写缓存，之后只有要求缓存的请求使用它，其余不改动磁盘。
+                expected["cached"] = json!(["jpeg"]);
+            }
             // 有意差异：括号不配对的地址按不允许访问处理，Python 抛 ValueError 返回 500。
             if reply["status"] == 500 {
                 assert_eq!(request["query"]["imgurl"], "https://[");

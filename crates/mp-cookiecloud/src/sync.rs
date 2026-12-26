@@ -277,7 +277,7 @@ impl CookieCloudSync {
         Ok(Outcome::Added)
     }
 
-    /// 已启用的站点：连通则不动，否则更新 Cookie。
+    /// 已启用的站点：连通且 Cookie 有效则不动，否则更新 Cookie。
     async fn refresh(
         &self,
         domain: &str,
@@ -285,12 +285,17 @@ impl CookieCloudSync {
         site: &SiteRecord,
         host: &dyn SyncHost,
     ) -> Result<Outcome, String> {
-        let (connected, _) = self
+        let probe = self
             .access
-            .test_site(domain)
+            .probe_site(domain)
             .await
             .map_err(|e| e.to_string())?;
-        if connected {
+        // 只核对过 API Key 或 Token 的站点，Cookie 可能早已失效，有新的就要更新。
+        let keep = probe.success
+            && (site.public.unwrap_or(0) != 0
+                || probe.cookie_verified
+                || same_cookie(site.cookie.as_deref(), cookie));
+        if keep {
             tracing::info!("站点【{}】连通性正常，不同步CookieCloud数据", site.name);
             let has_rss = site
                 .rss
@@ -365,4 +370,22 @@ impl CookieCloudSync {
         request.proxy = settings.proxy;
         (true, open_get(http, request, RedirectPolicy::Page).await)
     }
+}
+
+/// 新 Cookie 为空，或与现有的只差空白与顺序。
+fn same_cookie(current: Option<&str>, incoming: &str) -> bool {
+    let pairs = |text: &str| {
+        let mut pairs: Vec<(String, String)> = text
+            .split(';')
+            .map(str::trim)
+            .filter(|item| !item.is_empty())
+            .map(|item| {
+                let (name, value) = item.split_once('=').unwrap_or((item, ""));
+                (name.trim().to_owned(), value.trim().to_owned())
+            })
+            .collect();
+        pairs.sort();
+        pairs
+    };
+    incoming.trim().is_empty() || pairs(current.unwrap_or_default()) == pairs(incoming)
 }

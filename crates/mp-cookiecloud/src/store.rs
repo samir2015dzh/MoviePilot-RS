@@ -1,6 +1,6 @@
 //! 本地 `CookieCloud` 服务的数据部分（Python `app/api/servcookie.py`）。
 //!
-//! 每个用户 KEY 一个 `{uuid}.json`，内容为 `{"encrypted": "…"}`。KEY 只允许字母与数字，不能构成别的路径。
+//! 每个用户 KEY 一个 `{uuid}.json`，内容为 `{"encrypted": "…"}`。KEY 只允许字母、数字、连字符与下划线，不能构成别的路径。
 
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
@@ -13,13 +13,16 @@ use crate::crypto::{crypt_key, decrypt_json, parse_json};
 pub const MAX_ENCRYPTED_CHARS: usize = 50 * 1024 * 1024;
 /// 请求体上限，压缩前后都适用。Python 没有这一限制；密文上限之外留出 JSON 其余部分的余量，防止压缩炸弹。
 pub const MAX_BODY_BYTES: usize = 64 * 1024 * 1024;
-/// 用户 KEY 的最小长度。
-pub const MIN_UUID_CHARS: usize = 5;
+/// 用户 KEY 的最大长度。
+pub const MAX_UUID_CHARS: usize = 128;
 
-/// 用户 KEY 是否只含 ASCII 字母与数字（Python `^[a-zA-Z0-9]+$`）。
+/// 用户 KEY 是否只含 ASCII 字母、数字、连字符与下划线（Python `^[a-zA-Z0-9_-]+$`）。
 #[must_use]
 pub fn is_plain_uuid(uuid: &str) -> bool {
-    !uuid.is_empty() && uuid.bytes().all(|b| b.is_ascii_alphanumeric())
+    !uuid.is_empty()
+        && uuid
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
 }
 
 fn data_file(dir: &Path, uuid: &str) -> std::io::Result<PathBuf> {
@@ -28,7 +31,7 @@ fn data_file(dir: &Path, uuid: &str) -> std::io::Result<PathBuf> {
     } else {
         Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            "用户 KEY 只能包含字母与数字",
+            "用户 KEY 只能包含字母、数字、连字符与下划线",
         ))
     }
 }

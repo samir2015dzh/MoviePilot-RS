@@ -1116,7 +1116,14 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 整理成功通知按媒体身份与季合并，不再按种子分开，静默窗口 180 秒（`transfer_followup` 的成功分组键）；
   - 同一种子还有整理失败的文件时不打“已整理”标签（`download_transfer/transfer.json` 的 `cleanup_torrent_not_done` 因此没有后四个请求）；
   - 媒体信息里没有请求的季或该季没有分集时，不再查询媒体库（`mediaserver/api.json` 的 `notexists_tv` 因此少一次查询）；
-  - 整理失败通知的“重新生成计划”按钮真正重新识别并规划（`interaction/dialogs.json` 的 `redo` 多一个 `regenerate`）。
+  - 整理失败通知的“重新生成计划”按钮真正重新识别并规划（`interaction/dialogs.json` 的 `redo` 多一个 `regenerate`）；
+  - 文件列表多一个可选参数 `case_sensitive`（`openapi/` 没有）；
+  - 没有要求缓存的图片请求不写磁盘（`image/api.json` 的 `cached`）；
+  - 搜索、站点资源、媒体详情与 TMDB、豆瓣接口收到无效的媒体类型时返回 400「不支持的媒体类型」，不再是 500（`search_api`、`site_access`、`media_api`、`media_details`；媒体服务器接口仍是 500）；
+  - 本地 `CookieCloud` 的用户 KEY 放宽为 1–128 个字母、数字、`-` 与 `_`（`cookiecloud/api.json`、`api_docs/requests.json`）；
+  - 新增订阅没提交搜索间隔时继承默认规则，事件载荷里不再有空的 `search_interval`（`subscribe_create/api.json` 的 `outboxmessage`）；
+  - 多选历史一起重新整理时，每条记录用自己的媒体、季集与下载任务，不再因为互不相同而全部失败（`transfer_api/api.json` 的 `manual_errors`、`manual_background`）；
+  - 通知同时发给管理员和用户、而用户就是管理员时只发一次（`message/units.json` 的 `routes`）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 

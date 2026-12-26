@@ -154,6 +154,7 @@ enum Token {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Glob {
     tokens: Vec<Token>,
+    case_sensitive: bool,
 }
 
 const DASH: u32 = '-' as u32;
@@ -278,9 +279,15 @@ fn bracket(pat: &[u32], start: usize) -> Option<(Token, usize)> {
 }
 
 impl Glob {
-    /// 编译通配符（`*`、`?`、`[...]`、`[!...]`）。
+    /// 编译忽略大小写的通配符（`*`、`?`、`[...]`、`[!...]`）。
     #[must_use]
     pub fn new(pattern: &str) -> Self {
+        Self::with_case(pattern, false)
+    }
+
+    /// 编译通配符，指定是否区分大小写。
+    #[must_use]
+    pub fn with_case(pattern: &str, case_sensitive: bool) -> Self {
         let pat = PyStr::from_text(pattern).0;
         let mut tokens = Vec::new();
         let mut i = 0;
@@ -307,13 +314,24 @@ impl Glob {
                 tokens.push(Token::Literal(c));
             }
         }
-        Self { tokens }
+        Self {
+            tokens,
+            case_sensitive,
+        }
     }
 
-    fn matches_one(token: &Token, cp: u32) -> bool {
+    fn matches_one(&self, token: &Token, cp: u32) -> bool {
         match token {
             Token::Star | Token::Any => true,
             Token::Never => false,
+            Token::Literal(lit) if self.case_sensitive => *lit == cp,
+            Token::Class { negate, items } if self.case_sensitive => {
+                let hit = items.iter().any(|item| match item {
+                    ClassItem::Char(c) => *c == cp,
+                    ClassItem::Range(lo, hi) => (lo..=hi).contains(&&cp),
+                });
+                hit != *negate
+            }
             Token::Literal(lit) => simple_lower(*lit) == simple_lower(cp),
             Token::Class { negate, items } => {
                 let lowered = simple_lower(cp);
@@ -341,7 +359,7 @@ impl Glob {
                 t += 1;
                 continue;
             }
-            if t < tokens.len() && Self::matches_one(&tokens[t], text[s]) {
+            if t < tokens.len() && self.matches_one(&tokens[t], text[s]) {
                 t += 1;
                 s += 1;
                 continue;
@@ -384,5 +402,20 @@ mod tests {
         assert!(!glob.matches(OsStr::new("a.mkv.txt")));
         assert!(Glob::new("a*b*c").matches(OsStr::new("aXbYbZc")));
         assert!(!Glob::new("[z-a]*").matches(OsStr::new("a")));
+    }
+
+    #[test]
+    fn glob_case_sensitivity() {
+        for (pattern, name, exact) in [
+            ("*Movie*", "a movie.mkv", false),
+            ("*Movie*", "a Movie.mkv", true),
+            ("[A-C]*", "beta", false),
+            ("[A-C]*", "Beta", true),
+            ("[!b]*", "Beta", true),
+        ] {
+            let matches = |glob: Glob| glob.matches(OsStr::new(name));
+            assert_eq!(matches(Glob::with_case(pattern, true)), exact, "{pattern}");
+            assert_eq!(matches(Glob::new(pattern)), pattern != "[!b]*", "{pattern}");
+        }
     }
 }

@@ -154,17 +154,27 @@ async fn parse_body<T: Send + 'static>(
 
 /// 用户 KEY 的长度与字符校验（pydantic 先报长度，再报字符）。
 fn uuid_issue(location: [&str; 2], uuid: &str) -> Option<ValidationIssue> {
-    if uuid.chars().count() < store::MIN_UUID_CHARS {
+    if uuid.is_empty() {
         return Some(ValidationIssue::new(
             &location,
-            "String should have at least 5 characters",
+            "String should have at least 1 character",
             "string_too_short",
+        ));
+    }
+    if uuid.chars().count() > store::MAX_UUID_CHARS {
+        return Some(ValidationIssue::new(
+            &location,
+            format!(
+                "String should have at most {} characters",
+                store::MAX_UUID_CHARS
+            ),
+            "string_too_long",
         ));
     }
     (!store::is_plain_uuid(uuid)).then(|| {
         ValidationIssue::new(
             &location,
-            "String should match pattern '^[a-zA-Z0-9]+$'",
+            "String should match pattern '^[a-zA-Z0-9_-]+$'",
             "string_pattern_mismatch",
         )
     })
