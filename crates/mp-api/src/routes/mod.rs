@@ -115,6 +115,18 @@ pub fn all() -> Vec<Route> {
     .collect()
 }
 
+/// 官方版后来新增、接口契约（`contracts/openapi`，来源早于 v3.3.10）里没有的接口。
+///
+/// 不进接口文档与 `docs/api-coverage.json`，各自的测试单独核对。
+pub const BEYOND_CONTRACT: &[&str] = &["DELETE /transfer/queue/all"];
+
+/// 契约里有的路由声明：[`specs`] 去掉 [`BEYOND_CONTRACT`]。
+pub fn contract_specs() -> impl Iterator<Item = &'static RouteSpec> {
+    specs().iter().filter(|spec| {
+        !BEYOND_CONTRACT.contains(&format!("{} {}", spec.method, spec.path).as_str())
+    })
+}
+
 /// 全部路由声明（不含处理函数）。
 #[must_use]
 pub fn specs() -> &'static [RouteSpec] {

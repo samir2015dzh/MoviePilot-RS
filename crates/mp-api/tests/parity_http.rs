@@ -48,7 +48,7 @@ fn text(value: &Value) -> &str {
 
 /// 登记的接口，`方法 路径` 的写法；路径参数按接口文档的写法不带 `:path`。
 fn implemented() -> impl Iterator<Item = (String, Guard)> {
-    mp_api::routes::specs().iter().map(|spec| {
+    mp_api::routes::contract_specs().map(|spec| {
         let path = spec.full_path("/api/v1").replace(":path}", "}");
         (format!("{} {path}", spec.method), spec.guard)
     })
@@ -650,7 +650,7 @@ fn evidence(
         // `readonly_http.rs` 的 `responses_match_openapi_and_guards_hold` 按响应模型校验的接口。
         let by_schema = id.starts_with("GET /api/v1/")
             && python[id]["in_openapi"] == true
-            && !mp_api::routes::specs().iter().any(|spec| resource(&spec));
+            && !mp_api::routes::contract_specs().any(|spec| resource(&spec));
         if let Some(listed) = listed {
             let path = listed.0.split_once(' ').unwrap().1;
             let path = path.trim_start_matches("/api/v1");
@@ -677,8 +677,7 @@ fn evidence(
 /// 清单里自动生成的部分。
 fn acceptance_text(problems: &mut Vec<String>) -> String {
     let python = python_routes();
-    let mut done: BTreeSet<String> = mp_api::routes::specs()
-        .iter()
+    let mut done: BTreeSet<String> = mp_api::routes::contract_specs()
         .map(|spec| format!("{} {}", spec.method, spec.full_path("/api/v1")))
         .collect();
     done.extend(["GET /health/live", "GET /health/ready"].map(str::to_owned));

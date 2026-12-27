@@ -43,6 +43,8 @@ use crate::task::TransferTask;
 
 /// 宿主关闭时未处理登记的释放原因。
 pub const SHUTDOWN_NOT_QUEUED: &str = "整理宿主关闭，恢复任务尚未入队";
+/// 用户停止整理队列时未处理登记的释放原因。
+pub const CANCELLED_NOT_QUEUED: &str = "用户已停止整理队列，恢复任务尚未入队";
 /// 源文件已消失但注销被 CAS 拒绝时的释放原因。
 pub const VANISHED_STATE_CHANGED: &str = "源已消失但任务状态已变化，保留登记供恢复";
 /// 源文件暂时无法读取时的释放原因。
@@ -205,6 +207,11 @@ pub trait ReplaySink: Send + Sync {
     ///
     /// 产生队列任务时须对 `admission` 的令牌调用 [`TransferLeases::mark_queued`]，否则回放释放租约。
     fn legacy(&self, request: LegacyReplay) -> impl Future<Output = ()> + Send;
+
+    /// 用户停止整理队列的次数（`_cancel_all_epoch`）；回放期间变化时中止本轮回放。
+    fn cancel_epoch(&self) -> u64 {
+        0
+    }
 }
 
 /// `__build_replay_fileitem`：为回放构造文件项，返回 `(文件项, 是否应注销登记)`。
@@ -433,11 +440,14 @@ impl<S: ReplaySink> TransferReplayer<S> {
 
     /// `__replay_pending`：认领一批可恢复任务并逐个送回整理入口，返回进入执行队列的数量。
     ///
-    /// `stop` 置位后不再处理下一条登记，剩余登记以“尚未入队”释放（已开始的 I/O 不被取消）。
+    /// `stop` 置位或用户停止队列（[`ReplaySink::cancel_epoch`] 变化）后不再处理下一条登记，剩余登记以
+    /// “尚未入队”释放（已开始的 I/O 不被取消）。
     pub async fn replay_pending(&self, stop: &AtomicBool) -> usize {
         if stop.load(Ordering::SeqCst) {
             return 0;
         }
+        let epoch = self.sink.cancel_epoch();
+        let interrupted = || stop.load(Ordering::SeqCst) || self.sink.cancel_epoch() != epoch;
         let pendings = match self
             .leases
             .claim_recovery_batch(self.transfer_threads)
@@ -469,18 +479,23 @@ impl<S: ReplaySink> TransferReplayer<S> {
         );
         let mut replayed = 0;
         for (index, admission) in pendings.iter().enumerate() {
-            let outcome = if stop.load(Ordering::SeqCst) {
+            let outcome = if interrupted() {
                 Ok(Replayed::Interrupted)
             } else {
-                self.replay_one(admission, stop).await
+                self.replay_one(admission, &interrupted).await
             };
             match outcome {
                 Ok(Replayed::Queued) => replayed += 1,
                 Ok(Replayed::Skipped) => {}
                 Ok(Replayed::Interrupted) => {
+                    let reason = if stop.load(Ordering::SeqCst) {
+                        SHUTDOWN_NOT_QUEUED
+                    } else {
+                        CANCELLED_NOT_QUEUED
+                    };
                     for unprocessed in &pendings[index..] {
                         self.leases
-                            .release_admission(unprocessed, Some(SHUTDOWN_NOT_QUEUED))
+                            .release_admission(unprocessed, Some(reason))
                             .await;
                     }
                     break;
@@ -506,6 +521,8 @@ impl<S: ReplaySink> TransferReplayer<S> {
             tracing::info!(
                 "待整理文件回放收到关闭请求，已送入 {replayed} 个文件，其余登记保持待处理"
             );
+        } else if interrupted() {
+            tracing::info!("用户已停止整理队列，待整理文件回放中止，已送入 {replayed} 个文件");
         } else if replayed > 0 {
             tracing::info!("✓ 待整理文件回放完成，{replayed} 个文件已重新送入整理链");
         } else {
@@ -535,7 +552,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
     async fn replay_one(
         &self,
         admission: &TransferAdmission,
-        stop: &AtomicBool,
+        interrupted: &(dyn Fn() -> bool + Sync),
     ) -> TransferResult<Replayed> {
         let snapshot = self.execution_snapshot(&admission.task_id).await?;
         let use_frozen_source = admission.checkpoint.is_some()
@@ -556,8 +573,8 @@ impl<S: ReplaySink> TransferReplayer<S> {
             )
             .await?
         };
-        // stat 等 I/O 返回后重新检查，关闭期间不得注销尚未完成的登记。
-        if stop.load(Ordering::SeqCst) {
+        // stat 等 I/O 返回后重新检查，关闭或用户停止队列期间不得入队或注销尚未完成的登记。
+        if interrupted() {
             return Ok(Replayed::Interrupted);
         }
         let Some(fileitem) = fileitem else {

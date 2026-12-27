@@ -16,6 +16,7 @@ mod host;
 
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
+use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
@@ -34,7 +35,7 @@ use mp_plugin::{Asset, PluginStore};
 use mp_runtime::clock::{ManualClock, SystemClock};
 use mp_runtime::event::{EventBus, EventType};
 use mp_runtime::progress::ProgressStore;
-use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
+use mp_runtime::scheduler::{ScheduleInfo, Scheduler, SchedulerConfig};
 use serde_json::{Map, Value, json};
 use sqlx::{PgPool, Row};
 use tower::ServiceExt;
@@ -311,6 +312,14 @@ impl Harness {
             }
             "job" => {
                 self.scheduler.start(text(&step["id"]), None).await;
+                // 插件任务在后台执行，等它结束再看结果。
+                let ended = tokio::time::timeout(Duration::from_secs(30), async {
+                    let running = |job: &ScheduleInfo| job.status.as_deref() == Some("正在运行");
+                    while self.scheduler.list().iter().any(running) {
+                        tokio::time::sleep(Duration::from_millis(5)).await;
+                    }
+                });
+                assert!(ended.await.is_ok(), "定时任务没有结束");
                 json!({})
             }
             "command" => {

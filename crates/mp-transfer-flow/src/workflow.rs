@@ -712,6 +712,16 @@ impl TransferFlow {
         mut request: TransferRequest,
         continue_callback: ContinueCallback<'_>,
     ) -> FlowResult<WorkflowResult> {
+        // `_compose_cancel_aware_callback`：用户停止整理队列后，正在扫描、入队或逐个执行的请求随即中止；预览不受影响。
+        let epoch = self.cancel_epoch();
+        let not_cancelled = move || {
+            self.cancel_epoch() == epoch && continue_callback.is_none_or(|callback| callback())
+        };
+        let continue_callback: ContinueCallback<'_> = if request.preview {
+            continue_callback
+        } else {
+            Some(&not_cancelled)
+        };
         // `_bind_transfer_request_storage`
         let snapshot = request.recovery_admission.is_none().then(|| env.snapshot());
         if let Some(snapshot) = &snapshot {
@@ -865,6 +875,7 @@ impl TransferFlow {
             snapshot: snapshot.as_ref(),
             policy: &policy,
             continue_callback,
+            cancel_epoch: epoch,
         };
         // 目录监控逐文件调用，没有完整的批次边界，结束后仍需静默窗口等待同组的后续文件。
         let single = fileitem.kind.as_deref() == Some("file") && !request.manual;
@@ -1035,6 +1046,8 @@ struct BuildContext<'a> {
     snapshot: Option<&'a StorageSnapshot>,
     policy: &'a RetryPolicy<'a>,
     continue_callback: ContinueCallback<'a>,
+    /// 请求开始时的队列取消世代。
+    cancel_epoch: u64,
 }
 
 /// `_build_transfer_tasks` 的结果。
@@ -1458,8 +1471,9 @@ impl TransferFlow {
                 terminal_settled: false,
             };
             let queued = if ctx.background {
-                match Box::pin(self.put_to_queue(flow_task)).await {
+                match Box::pin(self.put_to_queue_at(flow_task, ctx.cancel_epoch)).await {
                     Ok(queued) => queued,
+                    Err(FlowError::Interrupted) => return Err(FlowError::Interrupted),
                     Err(error) => {
                         tracing::error!("{} 加入整理队列失败：{error}", display_name(&item));
                         let message =

@@ -222,7 +222,7 @@ fn kind_matches(kind: Kind, schema: &Value) -> bool {
 fn registered_routes_match_python_contract() {
     let mut problems = Vec::new();
     let mut seen = BTreeSet::new();
-    for spec in mp_api::routes::specs() {
+    for spec in mp_api::routes::contract_specs() {
         let id = format!("{} {}", spec.method, full_path(spec));
         if !seen.insert(id.clone()) {
             problems.push(format!("{id}: 重复登记"));
@@ -351,6 +351,18 @@ fn registered_routes_match_python_contract() {
             }
         }
     }
+    // 契约之外的接口：确实登记了，也确实不在契约里。
+    let known: BTreeSet<String> = mp_api::routes::contract_specs()
+        .map(|spec| format!("{} {}", spec.method, spec.path))
+        .collect();
+    for id in mp_api::routes::BEYOND_CONTRACT {
+        let spec = mp_api::routes::specs()
+            .iter()
+            .find(|spec| format!("{} {}", spec.method, spec.path) == **id);
+        if known.contains(*id) || spec.is_none_or(|spec| route_entry(spec).is_some()) {
+            problems.push(format!("{id}: 不该列在 BEYOND_CONTRACT"));
+        }
+    }
     assert!(
         problems.is_empty(),
         "路由契约不一致：\n{}",
@@ -366,8 +378,7 @@ fn registered_routes_match_python_contract() {
 fn coverage_file_is_current() {
     let routes = routes_json()["routes"].as_array().unwrap();
     let total = routes.len();
-    let mut implemented: BTreeSet<String> = mp_api::routes::specs()
-        .iter()
+    let mut implemented: BTreeSet<String> = mp_api::routes::contract_specs()
         .map(|spec| format!("{} {}", spec.method, full_path(spec)))
         .collect();
     implemented.insert("GET /health/live".to_owned());
@@ -949,7 +960,7 @@ async fn responses_match_openapi_and_guards_hold() {
         h.execute(statement).await;
     }
     let mut problems = Vec::new();
-    for spec in mp_api::routes::specs() {
+    for spec in mp_api::routes::contract_specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
         // 事件流、订阅日志与插件资源用资源令牌，由 `search_http.rs`、`subscribe_activity_http.rs`、
         // `system_ops_http.rs` 与 `plugin_contract.rs` 覆盖；
@@ -1134,8 +1145,7 @@ async fn write_responses_match_openapi() {
         .body(Body::from(format!("username=alice&password={PASSWORD}")))
         .unwrap();
     let reply = send(&h.app, form).await;
-    let spec = mp_api::routes::specs()
-        .iter()
+    let spec = mp_api::routes::contract_specs()
         .find(|spec| spec.path == "/login/access-token")
         .unwrap();
     validate(

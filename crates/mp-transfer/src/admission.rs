@@ -704,6 +704,36 @@ impl TransferAdmissions {
         Ok(deleted)
     }
 
+    /// `cancel_unstarted_by_identity`：删除指定源文件的未开始任务，返回被删除的登记。
+    pub async fn cancel_unstarted_by_identity(
+        &self,
+        storage: &str,
+        src_path: &str,
+        owner_id: &str,
+    ) -> TransferResult<Vec<pending::CancelledTask>> {
+        let mut conn = self.pool.acquire().await?;
+        let now = self.clock.lease_text();
+        Ok(
+            pending::cancel_unstarted_by_identity(&mut conn, storage, src_path, owner_id, &now)
+                .await?,
+        )
+    }
+
+    /// `cancel_all_unstarted`：删除全部未开始的任务，返回被删除的登记。
+    pub async fn cancel_all_unstarted(
+        &self,
+        owner_id: &str,
+    ) -> TransferResult<Vec<pending::CancelledTask>> {
+        let mut conn = self.pool.acquire().await?;
+        Ok(pending::cancel_all_unstarted(&mut conn, owner_id, &self.clock.lease_text()).await?)
+    }
+
+    /// `count_unclaimed_unstarted`：还没有载入内存队列的未开始任务数。
+    pub async fn count_unclaimed_unstarted(&self) -> TransferResult<i64> {
+        let mut conn = self.pool.acquire().await?;
+        Ok(pending::count_unclaimed_unstarted(&mut conn, &self.clock.lease_text()).await?)
+    }
+
     /// `isolate_unhandled_failure`：以当前租约把未记账异常收口为人工复核，并创建或复用
     /// 可发现的复核凭据步骤；所有真实步骤证据保持不变。租约已失效时返回 `false`。
     pub async fn isolate_unhandled_failure(

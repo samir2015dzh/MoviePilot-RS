@@ -21,6 +21,7 @@ use mp_transfer::planner::build_planning_input;
 use mp_transfer::task::TransferTask;
 use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::intake::FlowIntake;
+use mp_transfer_flow::queue::ClearedQueue;
 use mp_transfer_flow::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
 use mp_transfer_flow::redo::RedoIdentity;
 use mp_transfer_flow::workflow::{
@@ -710,4 +711,262 @@ async fn retrying_a_refused_overwrite_keeps_the_existing_file() {
             "{retry}"
         );
     }
+}
+
+/// 停在 worker 刚取走 `Movie` 的时刻，`Other` 在队列里等待。
+struct Busy {
+    temp: TempDir,
+    root: String,
+    _db: support::TestDb,
+    pool: PgPool,
+    gate: Arc<WorkerGate>,
+    flow: Arc<TransferFlow>,
+}
+
+async fn item(temp: &TempDir, name: &str) -> mp_storage::FileItem {
+    let path = temp.0.join("downloads").join(name);
+    local_storage().get_item(&path).await.unwrap().unwrap()
+}
+
+async fn submit(flow: &Arc<TransferFlow>, item: mp_storage::FileItem) -> bool {
+    let request = TransferRequest::new(item);
+    flow.do_transfer(request, None).await.unwrap().success
+}
+
+/// 直接登记一条由 `flow` 持有、尚未入队的任务，随后释放租约。
+async fn admit_only(flow: &TransferFlow, item: mp_storage::FileItem) -> String {
+    let mut task = TransferTask::new(item);
+    task.background = Some(true);
+    let admission = flow
+        .leases()
+        .admit_transfer(&mut task, None, |t| build_planning_input(t, None))
+        .await
+        .unwrap();
+    flow.leases().release_task(&task, None).await;
+    admission.task_id
+}
+
+async fn busy(label: &str) -> Busy {
+    let temp = TempDir::new("mp-transfer-flow-stop-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (db, pool) = fresh_db(label).await;
+    let env = Env {
+        root: root.clone(),
+        settings: settings(&temp.0.join("config")),
+    };
+    let rules = env.rules();
+    let gate = Arc::new(WorkerGate {
+        env,
+        loads: AtomicUsize::new(0),
+        arrived: Notify::new(),
+        open: Semaphore::new(0),
+    });
+    let flow = flow_with(&pool, "owner-stop", rules, gate.clone());
+    flow.start(1);
+    assert!(submit(&flow, item(&temp, "Movie.2026.1080p.mkv").await).await);
+    tokio::time::timeout(Duration::from_mins(1), gate.arrived.notified())
+        .await
+        .unwrap();
+    // 整理入口也要读配置，会停在同一处，所以直接入队。
+    let mut task = TransferTask::new(item(&temp, "Other.2025.1080p.mkv").await);
+    task.background = Some(true);
+    let queued = mp_transfer_flow::workflow::FlowTask {
+        task,
+        download_history: None,
+        transfer_batch_id: None,
+        meta_restored: false,
+        terminal_settled: false,
+    };
+    assert!(Box::pin(flow.put_to_queue(queued)).await.unwrap());
+    assert_eq!(flow.queued_count(), 2);
+    Busy {
+        temp,
+        root,
+        _db: db,
+        pool,
+        gate,
+        flow,
+    }
+}
+
+/// 等待队列里的任务全部结束（最多 30 秒）。
+async fn wait_until_idle(flow: &TransferFlow) -> bool {
+    for _ in 0..300 {
+        if flow.queued_count() == 0 {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    false
+}
+
+/// 停止整个队列：等待中、等待恢复与刚取走还没动文件的任务都取消，人工复核与其他进程的任务保留；
+/// 之后同一文件可以重新整理。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn clearing_the_queue_cancels_everything_not_started() {
+    let busy = busy("t124_clear").await;
+    let flow = &busy.flow;
+    // 重启后等待恢复的登记；唯一的 worker 已占满，恢复扫描不会认领。
+    let waiting = admit_only(flow, item(&busy.temp, "Replay.2024.1080p.mkv").await).await;
+    let review = admit_only(flow, item(&busy.temp, "Intake.2023.1080p.mkv").await).await;
+    sqlx::query("UPDATE transferpending SET execution_state = 'manual_review' WHERE task_id = $1")
+        .bind(&review)
+        .execute(&busy.pool)
+        .await
+        .unwrap();
+    // 另一个进程正在处理的任务。
+    std::fs::write(busy.temp.0.join("downloads/Foreign.2022.mkv"), b"x").unwrap();
+    let foreign = admit_only(flow, item(&busy.temp, "Foreign.2022.mkv").await).await;
+    sqlx::query(
+        "UPDATE transferpending SET lease_owner = 'someone-else', lease_token = 'token', \
+         lease_expires_at = '9999-01-01 00:00:00.000000' WHERE task_id = $1",
+    )
+    .bind(&foreign)
+    .execute(&busy.pool)
+    .await
+    .unwrap();
+    let unclaimed = flow.unclaimed_pending().await;
+    let cleared = flow.clear_queue().await;
+    let left: Vec<String> = sqlx::query_scalar("SELECT task_id FROM transferpending")
+        .fetch_all(&busy.pool)
+        .await
+        .unwrap();
+    let (after, shown, queued) = (
+        flow.unclaimed_pending().await,
+        flow.jobs().total(),
+        flow.queued_count(),
+    );
+    busy.gate.open.add_permits(1);
+    let idle = wait_until_idle(flow).await;
+    let files = library_files(&busy.root);
+    let histories = count(&busy.pool, "SELECT count(*) FROM transferhistory").await;
+    let stops = flow_stops(flow);
+    let again = flow.clear_queue().await;
+    // 同一文件重新整理，不受上次停止影响。
+    let accepted = submit(flow, item(&busy.temp, "Movie.2026.1080p.mkv").await).await;
+    let redone = idle && wait_until_idle(flow).await;
+    flow.close().await;
+
+    assert!(!waiting.is_empty());
+    assert_eq!(unclaimed, 1);
+    assert_eq!(
+        cleared.unwrap(),
+        ClearedQueue {
+            cancelled: 2,
+            stopping: 1
+        }
+    );
+    assert_eq!(
+        left.into_iter().collect::<std::collections::BTreeSet<_>>(),
+        [review, foreign].into()
+    );
+    // 运行中的任务仍显示，直到它结束。
+    assert_eq!((after, shown, queued), (0, 1, 1));
+    assert!(idle, "运行中的任务没有结束");
+    assert_eq!(files, Vec::<String>::new());
+    assert_eq!(histories, 0);
+    assert_eq!(stops, 0, "停止请求没有清掉");
+    assert_eq!(again.unwrap(), ClearedQueue::default());
+    assert!(accepted && redone);
+    assert_eq!(
+        library_files(&busy.root),
+        vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"]
+    );
+}
+
+/// 残留的停止请求数。
+fn flow_stops(flow: &TransferFlow) -> usize {
+    flow.storage().stops().paths().len()
+}
+
+/// 删除单个任务：还在等待的真正撤下，不再执行，持久登记一并删除；正在执行的返回假，由调用方发停止请求。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn removing_a_waiting_task_withdraws_it() {
+    let busy = busy("t124_remove").await;
+    let flow = &busy.flow;
+    let other = flow
+        .remove_from_queue(&item(&busy.temp, "Other.2025.1080p.mkv").await)
+        .await;
+    let left = count(&busy.pool, "SELECT count(*) FROM transferpending").await;
+    let missing = flow
+        .remove_from_queue(&item(&busy.temp, "Replay.2024.1080p.mkv").await)
+        .await;
+    busy.gate.open.add_permits(1);
+    let settled = wait_until_settled(&busy.pool, 1).await;
+    flow.close().await;
+    assert!(other);
+    assert!(!missing);
+    assert_eq!(left, 1);
+    settled.unwrap();
+    assert_eq!(
+        library_files(&busy.root),
+        vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"]
+    );
+}
+
+/// 停止队列时正在逐个加入的大目录随即中止，已加入的也撤下。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn clearing_the_queue_interrupts_a_batch_being_added() {
+    let temp = TempDir::new("mp-transfer-flow-batch-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("t124_batch").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-batch");
+    let folder = local_storage()
+        .get_item(&temp.0.join("downloads"))
+        .await
+        .unwrap()
+        .unwrap();
+    // 每加入一个文件前都会询问是否继续；第一个登记之后在另一个线程上停止队列。
+    let (target, handle, database) = (
+        flow.clone(),
+        tokio::runtime::Handle::current(),
+        pool.clone(),
+    );
+    let cleared = Arc::new(std::sync::Mutex::new(None));
+    let slot = cleared.clone();
+    let callback = move || {
+        let (target, handle, database, slot) = (
+            target.clone(),
+            handle.clone(),
+            database.clone(),
+            slot.clone(),
+        );
+        std::thread::spawn(move || {
+            handle.block_on(async {
+                let queued = count(&database, "SELECT count(*) FROM transferpending").await;
+                if queued > 0 && slot.lock().unwrap().is_none() {
+                    let result = target.clear_queue().await.unwrap();
+                    *slot.lock().unwrap() = Some(result);
+                }
+            });
+        })
+        .join()
+        .unwrap();
+        true
+    };
+    flow.start(1);
+    let mut request = TransferRequest::new(folder);
+    request.report_results = true;
+    let result = flow.do_transfer(request, Some(Arc::new(callback))).await;
+    let idle = wait_until_idle(&flow).await;
+    flow.close().await;
+    let result = result.unwrap();
+    assert!(idle);
+    assert!(cleared.lock().unwrap().is_some(), "没有停止过队列");
+    assert!(!result.success, "{}", result.payload);
+    assert!(
+        result.payload.to_string().contains("已取消"),
+        "{}",
+        result.payload
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferpending").await,
+        0
+    );
+    // 四个文件里最多第一个来得及整理。
+    assert!(library_files(&root).len() <= 1);
 }

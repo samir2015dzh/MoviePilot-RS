@@ -551,6 +551,89 @@ pub async fn delete_inactive_for_replacement(
     .rows_affected())
 }
 
+/// 未开始外部步骤的任务（`_unstarted_cancel_filters`）：执行中、等待结算与人工复核的都不算。
+const UNSTARTED: &str = "transferpending.state IN ('accepted', 'provider_pending', 'planned') \
+     AND (transferpending.execution_state = 'not_started' \
+          OR (transferpending.state = 'accepted' AND transferpending.execution_state = 'retry_wait' \
+              AND transferpending.checkpoint_version IS NULL \
+              AND transferpending.checkpoint_payload IS NULL AND transferpending.planned_at IS NULL)) \
+     AND transferpending.execution_version IS NULL AND transferpending.execution_payload IS NULL \
+     AND transferpending.execution_fingerprint IS NULL AND transferpending.settlement_revision = 0 \
+     AND transferpending.terminal_history_id IS NULL AND transferpending.manual_review_revision = 0 \
+     AND NOT (EXISTS (SELECT 1 FROM transferexecutionstep WHERE \
+              transferexecutionstep.task_id = transferpending.task_id)) \
+     AND NOT (EXISTS (SELECT 1 FROM transferhistory WHERE \
+              transferhistory.transfer_task_id = transferpending.task_id))";
+
+/// 没有有效租约的任务（`$1` 为当前时间）。
+const UNCLAIMED: &str = "transferpending.lease_token IS NULL \
+     OR transferpending.lease_expires_at IS NULL OR transferpending.lease_expires_at <= $1";
+
+/// 被取消的登记：任务标识与删除时的租约令牌。
+pub type CancelledTask = (String, Option<String>);
+
+/// `cancel_unstarted_by_identity`：删除指定源文件的未开始任务。
+///
+/// 只删除没有有效租约或由 `owner_id` 持有的任务，其他进程正在处理的不动。
+pub async fn cancel_unstarted_by_identity(
+    conn: &mut PgConnection,
+    storage: &str,
+    src_path: &str,
+    owner_id: &str,
+    now_time: &str,
+) -> HistoryResult<Vec<CancelledTask>> {
+    if [storage, src_path, now_time].iter().any(|v| v.is_empty()) {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "DELETE FROM transferpending WHERE ({UNCLAIMED} OR transferpending.lease_owner = $2) \
+         AND transferpending.storage = $3 AND transferpending.src_path = $4 AND {UNSTARTED} \
+         RETURNING task_id, lease_token"
+    );
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now_time)
+        .bind(owner_id)
+        .bind(storage)
+        .bind(src_path)
+        .fetch_all(conn)
+        .await?)
+}
+
+/// `cancel_all_unstarted`：删除全部未开始的任务，租约条件同 [`cancel_unstarted_by_identity`]。
+pub async fn cancel_all_unstarted(
+    conn: &mut PgConnection,
+    owner_id: &str,
+    now_time: &str,
+) -> HistoryResult<Vec<CancelledTask>> {
+    if now_time.is_empty() {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "DELETE FROM transferpending WHERE ({UNCLAIMED} OR transferpending.lease_owner = $2) \
+         AND {UNSTARTED} RETURNING task_id, lease_token"
+    );
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now_time)
+        .bind(owner_id)
+        .fetch_all(conn)
+        .await?)
+}
+
+/// `count_unclaimed_unstarted`：没有有效租约的未开始任务数。
+pub async fn count_unclaimed_unstarted(
+    conn: &mut PgConnection,
+    now_time: &str,
+) -> HistoryResult<i64> {
+    if now_time.is_empty() {
+        return Ok(0);
+    }
+    let sql = format!("SELECT count(*) FROM transferpending WHERE ({UNCLAIMED}) AND {UNSTARTED}");
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
+        .bind(now_time)
+        .fetch_one(conn)
+        .await?)
+}
+
 /// 按主键删除一行任务（ORM `session.delete(pending)`）。
 pub async fn delete_by_id(conn: &mut PgConnection, id: i32) -> HistoryResult<u64> {
     Ok(sqlx::query("DELETE FROM transferpending WHERE id = $1")

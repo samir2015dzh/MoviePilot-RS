@@ -2,10 +2,14 @@
 //! `__start_transfer` 执行线程与 `replay_pending` 的下游，以及 `app/application/transfer/workflow.py` 的
 //! `TransferQueueService.put`）。
 //!
-//! 队列是进程内无界通道，`TRANSFER_THREADS` 个 tokio 任务消费；每个任务入队前已持久准入并持有租约，
+//! 队列是进程内的先进先出列表，`TRANSFER_THREADS` 个 tokio 任务消费；每个任务入队前已持久准入并持有租约，
 //! 进程退出时内存队列丢失的任务由恢复调度（`mp-transfer` 的 [`RecoveryRuntime`]）按持久登记重新送回本队列。
+//!
+//! 等待中的任务、常驻登记与取消世代由同一把锁保护：任务要么还在等待（可以直接撤下），要么已被 worker 取走
+//! （只能发停止信号）。停止整个队列（[`TransferFlow::clear_queue`]）时世代加一，正在扫描、入队或回放的批次
+//! 发现世代变化后中止。
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -13,7 +17,7 @@ use mp_transfer::error::TransferError;
 use mp_transfer::planner::build_planning_input;
 use mp_transfer::replay::{LegacyReplay, RecoveryRuntime, ReplaySink, TransferReplayer};
 use mp_transfer::task::TransferTask;
-use tokio::sync::mpsc;
+use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 
 use crate::error::{FlowError, FlowResult};
@@ -23,27 +27,52 @@ use crate::workflow::{FlowTask, TransferFlow, TransferRequest, normalized};
 /// 队列项的准入租约：`(admission_task_id, lease_token)`。
 type LeaseKey = (Option<String>, Option<String>);
 
+/// 已入队、尚未处理完的任务登记。
+#[derive(Debug)]
+struct Resident {
+    lease: LeaseKey,
+    /// 已被 worker 取走。
+    running: bool,
+    /// 源文件路径（登记停止请求用）。
+    path: Option<String>,
+}
+
+/// 等待中的任务与常驻登记。
+#[derive(Debug, Default)]
+struct Slots {
+    /// 队列已启动且未关闭。
+    open: bool,
+    /// 用户停止整个队列的次数（`_cancel_all_epoch`）。
+    epoch: u64,
+    waiting: VecDeque<FlowTask>,
+    resident: HashMap<FileKey, Resident>,
+}
+
+/// 停止整个队列的结果（`clear_queue`）。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ClearedQueue {
+    /// 已取消的未开始任务数。
+    pub cancelled: usize,
+    /// 已发停止信号的运行中任务数。
+    pub stopping: usize,
+}
+
 /// 队列运行状态。
 #[derive(Debug, Default)]
 pub struct QueueState {
-    sender: Mutex<Option<mpsc::UnboundedSender<FlowTask>>>,
-    resident: Mutex<HashMap<FileKey, LeaseKey>>,
+    slots: Mutex<Slots>,
+    ready: Notify,
     closing: AtomicBool,
     workers: Mutex<Vec<JoinHandle<()>>>,
     recovery: Mutex<Option<RecoveryRuntime>>,
 }
 
 /// `_resident_task_key`：存储与规范化路径。
-fn resident_key(task: &TransferTask) -> FileKey {
-    let path = normalized(
-        &path_text(&task.fileitem)
-            .unwrap_or_default()
-            .replace('\\', "/"),
-    );
+fn resident_key(item: &mp_storage::FileItem) -> FileKey {
+    let path = normalized(&path_text(item).unwrap_or_default().replace('\\', "/"));
     let trimmed = path.trim_end_matches('/');
     (
-        task.fileitem
-            .storage
+        item.storage
             .clone()
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| "local".into()),
@@ -72,35 +101,118 @@ impl TransferFlow {
     /// `_enqueue_transfer_task`：登记常驻任务与排队租约后送入通道。
     ///
     /// 登记在先、处理完才撤销：worker 可能立刻取走任务，恢复扫描随后核对时仍要认得它，否则会释放正在用的租约。
-    fn enqueue(&self, task: FlowTask) -> FlowResult<()> {
-        let key = resident_key(&task.task);
+    /// `epoch` 之后用户停止过队列时拒绝入队（[`FlowError::Interrupted`]）。
+    fn enqueue(&self, task: FlowTask, epoch: u64) -> FlowResult<()> {
+        let key = resident_key(&task.task.fileitem);
         let lease = lease_of(&task.task);
-        let sender = Self::lock(&self.queue.sender).clone();
-        let Some(sender) = sender else {
-            return Err(FlowError::Runtime("整理队列尚未启动".into()));
-        };
-        Self::lock(&self.queue.resident).insert(key, lease.clone());
-        if let (Some(task_id), Some(token)) = lease {
-            self.leases.mark_queued(&task_id, &token);
+        {
+            let mut slots = Self::lock(&self.queue.slots);
+            if !slots.open {
+                return Err(FlowError::Runtime("整理队列尚未启动".into()));
+            }
+            if slots.epoch != epoch {
+                return Err(FlowError::Interrupted);
+            }
+            let resident = Resident {
+                lease: lease.clone(),
+                running: false,
+                path: path_text(&task.task.fileitem),
+            };
+            slots.resident.insert(key, resident);
+            if let (Some(task_id), Some(token)) = lease {
+                self.leases.mark_queued(&task_id, &token);
+            }
+            slots.waiting.push_back(task);
         }
-        sender.send(task).map_err(|refused| {
-            self.finish_queue_item(&refused.0.task);
-            FlowError::Runtime("整理队列已关闭".into())
-        })
+        self.queue.ready.notify_one();
+        Ok(())
+    }
+
+    /// 取下一个等待中的任务并登记为运行中；队列关闭且取空后返回 `None`。
+    async fn next_task(&self) -> Option<FlowTask> {
+        loop {
+            // 先登记等待再查看队列，两步之间入队的任务才不会漏掉通知。
+            let mut ready = std::pin::pin!(self.queue.ready.notified());
+            ready.as_mut().enable();
+            {
+                let mut slots = Self::lock(&self.queue.slots);
+                if let Some(task) = slots.waiting.pop_front() {
+                    let key = resident_key(&task.task.fileitem);
+                    if let Some(resident) = slots.resident.get_mut(&key) {
+                        resident.running = true;
+                    }
+                    return Some(task);
+                }
+                if !slots.open {
+                    return None;
+                }
+            }
+            ready.await;
+        }
     }
 
     /// `_finish_queue_item`：只移除当前队列项的登记。
+    ///
+    /// 没有用上的停止请求一并清掉：任务已经结束，留着会让同一文件下次整理一开始就被取消。
     fn finish_queue_item(&self, task: &TransferTask) {
-        let key = resident_key(task);
+        let key = resident_key(&task.fileitem);
         let lease = lease_of(task);
-        let mut resident = Self::lock(&self.queue.resident);
-        if resident.get(&key) == Some(&lease) {
-            resident.remove(&key);
+        let mut slots = Self::lock(&self.queue.slots);
+        let finished = if slots.resident.get(&key).is_some_and(|r| r.lease == lease) {
+            slots.resident.remove(&key)
+        } else {
+            None
+        };
+        drop(slots);
+        if let Some(path) = finished.filter(|r| r.running).and_then(|r| r.path) {
+            let _ = self.deps.storage.stops().consume(path.as_ref());
         }
-        drop(resident);
         if let (Some(task_id), Some(token)) = lease {
             self.leases.unmark_queued(&task_id, &token);
         }
+    }
+
+    /// 当前取消世代。
+    pub(crate) fn cancel_epoch(&self) -> u64 {
+        Self::lock(&self.queue.slots).epoch
+    }
+
+    /// 收口从队列撤下的任务：放弃租约镜像、移出作业视图并结束批次登记。
+    fn discard_queued(&self, task: &FlowTask) {
+        if let (Some(task_id), Some(token)) = lease_of(&task.task) {
+            self.leases.forget(&task_id, &token);
+        }
+        self.jobs.remove_task(&task.task.fileitem, false);
+        self.finish_batch_task(task);
+    }
+
+    /// 放弃已删除登记的租约镜像：对应任务若还在准备入队或刚开始执行，会因租约失效而停下。
+    fn forget_cancelled(&self, cancelled: &[(String, Option<String>)]) {
+        for (task_id, token) in cancelled {
+            if let Some(token) = token {
+                self.leases.forget(task_id, token);
+            }
+        }
+    }
+
+    /// `_cancel_unstarted_admission_by_key`：删除源文件的未开始登记，失败只记日志。
+    async fn cancel_admission(&self, item: &mp_storage::FileItem) {
+        let (storage, path) = resident_key(item);
+        match self
+            .leases
+            .admissions()
+            .cancel_unstarted_by_identity(&storage, &path, self.leases.owner_id())
+            .await
+        {
+            Ok(cancelled) => self.forget_cancelled(&cancelled),
+            Err(error) => tracing::error!("取消持久待整理任务失败：{storage}:{path} - {error}"),
+        }
+    }
+
+    /// 入队前用户停止了队列：撤销刚做的登记。
+    async fn withdraw(&self, task: &FlowTask) {
+        self.discard_queued(task);
+        self.cancel_admission(&task.task.fileitem).await;
     }
 
     /// `__record_enqueue_failure`。
@@ -128,7 +240,14 @@ impl TransferFlow {
     /// # Errors
     ///
     /// 准入冲突、数据库错误或入队失败。
-    pub async fn put_to_queue(&self, mut task: FlowTask) -> FlowResult<bool> {
+    pub async fn put_to_queue(&self, task: FlowTask) -> FlowResult<bool> {
+        let epoch = self.cancel_epoch();
+        Box::pin(self.put_to_queue_at(task, epoch)).await
+    }
+
+    /// [`Self::put_to_queue`]；`epoch` 是整理请求开始时的取消世代，之后用户停止过队列时返回
+    /// [`FlowError::Interrupted`]。
+    pub(crate) async fn put_to_queue_at(&self, mut task: FlowTask, epoch: u64) -> FlowResult<bool> {
         if self.queue.closing.load(Ordering::SeqCst) {
             tracing::warn!("文件整理链已关闭，拒绝新的队列任务");
             return Ok(false);
@@ -137,7 +256,7 @@ impl TransferFlow {
             return Ok(probe(&task));
         }
         if task.task.lease_token().is_some_and(|t| !t.is_empty()) {
-            return Box::pin(self.enqueue_claimed(task)).await;
+            return Box::pin(self.enqueue_claimed(task, epoch)).await;
         }
         if !self.put_to_jobview(&mut task) {
             return Ok(false);
@@ -157,7 +276,11 @@ impl TransferFlow {
         }
         let snapshot = task.clone();
         self.register_batch_task(&task);
-        if let Err(error) = self.enqueue(task) {
+        if let Err(error) = self.enqueue(task, epoch) {
+            if matches!(error, FlowError::Interrupted) {
+                self.withdraw(&snapshot).await;
+                return Err(error);
+            }
             self.record_enqueue_failure(&snapshot.task, &error).await;
             self.finish_batch_task(&snapshot);
             self.jobs.remove_task(&snapshot.task.fileitem, false);
@@ -191,11 +314,11 @@ impl TransferFlow {
     }
 
     /// `__enqueue_claimed_task`：复用持有相同租约的常驻任务，否则重新登记并入队。
-    async fn enqueue_claimed(&self, mut task: FlowTask) -> FlowResult<bool> {
+    async fn enqueue_claimed(&self, mut task: FlowTask, epoch: u64) -> FlowResult<bool> {
         self.leases.assert_owned(&task.task)?;
-        let key = resident_key(&task.task);
-        if let Some(resident) = Self::lock(&self.queue.resident).get(&key).cloned() {
-            return Ok(resident == lease_of(&task.task));
+        let key = resident_key(&task.task.fileitem);
+        if let Some(resident) = Self::lock(&self.queue.slots).resident.get(&key) {
+            return Ok(resident.lease == lease_of(&task.task));
         }
         if !self.put_to_jobview(&mut task) {
             self.jobs.remove_task(&task.task.fileitem, false);
@@ -205,7 +328,11 @@ impl TransferFlow {
         }
         let snapshot = task.clone();
         self.register_batch_task(&task);
-        if let Err(error) = self.enqueue(task) {
+        if let Err(error) = self.enqueue(task, epoch) {
+            if matches!(error, FlowError::Interrupted) {
+                self.withdraw(&snapshot).await;
+                return Err(error);
+            }
             self.record_enqueue_failure(&snapshot.task, &error).await;
             self.finish_batch_task(&snapshot);
             self.jobs.remove_task(&snapshot.task.fileitem, false);
@@ -214,9 +341,125 @@ impl TransferFlow {
         Ok(true)
     }
 
-    /// `remove_from_queue`：从作业视图移除源文件。
-    pub fn remove_from_queue(&self, item: &mp_storage::FileItem) {
+    /// `remove_from_queue`：从作业视图移除源文件，撤下还在等待的任务并删除未开始的持久登记。
+    ///
+    /// 返回任务是否在开始之前就已撤下；为假时任务可能正在执行，需要另发停止请求。
+    pub async fn remove_from_queue(&self, item: &mp_storage::FileItem) -> bool {
         self.jobs.remove_task(item, false);
+        if path_text(item).is_none_or(|path| path.is_empty()) {
+            return false;
+        }
+        let key = resident_key(item);
+        let waiting = {
+            let mut slots = Self::lock(&self.queue.slots);
+            let position = slots
+                .waiting
+                .iter()
+                .position(|task| resident_key(&task.task.fileitem) == key);
+            let task = position.and_then(|position| slots.waiting.remove(position));
+            if task.is_some() {
+                slots.resident.remove(&key);
+            }
+            task
+        };
+        if let Some(task) = &waiting {
+            self.discard_queued(task);
+        }
+        self.cancel_admission(item).await;
+        waiting.is_some()
+    }
+
+    /// `clear_queue`：停止整个整理队列。
+    ///
+    /// - 世代加一，正在扫描、入队或回放的批次随即中止；
+    /// - 撤下全部等待中的任务，并删除数据库里还没开始的登记（包括重启后等待恢复的）；
+    /// - 向 worker 正在处理的任务发停止信号。
+    ///
+    /// 已进入执行步骤、等待结算或人工复核的登记保留：它们可能已经动过文件，需要继续收尾或由人判断。
+    ///
+    /// 有意差异：正在处理、但还没进入执行步骤的任务，登记同样被删除，只计入 `stopping`；Python 会在两个数里
+    /// 各算一次。
+    ///
+    /// # Errors
+    ///
+    /// 数据库错误；此时内存队列已经清空，停止信号也已发出。
+    pub async fn clear_queue(&self) -> FlowResult<ClearedQueue> {
+        let (drained, running) = {
+            let mut slots = Self::lock(&self.queue.slots);
+            slots.epoch += 1;
+            let drained = std::mem::take(&mut slots.waiting);
+            slots.resident.retain(|_, resident| resident.running);
+            // 在锁内登记停止请求：任务结束时先撤登记再清理请求，不会留下多余的。
+            for path in slots.resident.values().filter_map(|r| r.path.as_ref()) {
+                self.deps.storage.stops().stop_transfer(path);
+            }
+            let running: HashMap<FileKey, LeaseKey> = slots
+                .resident
+                .iter()
+                .map(|(key, resident)| (key.clone(), resident.lease.clone()))
+                .collect();
+            (drained, running)
+        };
+        let removed = self
+            .jobs
+            .clear_non_running_tasks(|item| running.contains_key(&resident_key(item)));
+        for task in &drained {
+            self.discard_queued(task);
+        }
+        let deleted = self
+            .leases
+            .admissions()
+            .cancel_all_unstarted(self.leases.owner_id())
+            .await?;
+        self.forget_cancelled(&deleted);
+        // 撤下与删除登记之间又入队的任务，登记已经没有了，一并撤下。
+        let late: Vec<FlowTask> = {
+            let mut slots = Self::lock(&self.queue.slots);
+            let (late, kept) = std::mem::take(&mut slots.waiting)
+                .into_iter()
+                .partition(|task| {
+                    deleted
+                        .iter()
+                        .any(|(id, _)| lease_of(&task.task).0.as_ref() == Some(id))
+                });
+            slots.waiting = kept;
+            for task in &late {
+                slots.resident.remove(&resident_key(&task.task.fileitem));
+            }
+            Vec::from(late)
+        };
+        for task in &late {
+            self.discard_queued(task);
+        }
+        let deleted = deleted
+            .iter()
+            .filter(|(id, _)| {
+                !running
+                    .values()
+                    .any(|(task_id, _)| task_id.as_ref() == Some(id))
+            })
+            .count();
+        let cleared = ClearedQueue {
+            cancelled: drained.len().max(deleted).max(removed),
+            stopping: running.len(),
+        };
+        tracing::info!(
+            "已停止整理队列：取消 {} 个待整理任务，向 {} 个运行中任务发送停止信号",
+            cleared.cancelled,
+            cleared.stopping
+        );
+        Ok(cleared)
+    }
+
+    /// `count_unclaimed_pending_tasks`：数据库里还没载入内存队列的未开始任务数，查询失败时为 0。
+    pub async fn unclaimed_pending(&self) -> i64 {
+        match self.leases.admissions().count_unclaimed_unstarted().await {
+            Ok(count) => count,
+            Err(error) => {
+                tracing::debug!("统计未认领持久待整理任务失败：{error}");
+                0
+            }
+        }
     }
 
     /// `__expire_stale_transfer_tasks`：清理外部接管后失去状态心跳的运行中任务（超时按分钟，0 禁用）。
@@ -308,12 +551,8 @@ impl TransferFlow {
     }
 
     /// `__start_transfer`：领取并处理队列项，直到通道关闭。
-    async fn worker_loop(&self, receiver: &tokio::sync::Mutex<mpsc::UnboundedReceiver<FlowTask>>) {
-        loop {
-            let next = receiver.lock().await.recv().await;
-            let Some(task) = next else {
-                break;
-            };
+    async fn worker_loop(&self) {
+        while let Some(task) = self.next_task().await {
             if self.queue.closing.load(Ordering::SeqCst) || self.stopped.load(Ordering::SeqCst) {
                 // 关闭时不再领取：释放租约、保留持久登记，下次启动由恢复调度重新入队。
                 self.leases.release_task(&task.task, None).await;
@@ -327,18 +566,15 @@ impl TransferFlow {
 
     /// 启动 `threads` 个队列 worker 与恢复调度（`__init` 与 `replay_pending` 的启动部分）。须在 tokio 运行时内调用。
     pub fn start(self: &Arc<Self>, threads: usize) {
-        let (sender, receiver) = mpsc::unbounded_channel::<FlowTask>();
-        *Self::lock(&self.queue.sender) = Some(sender);
+        Self::lock(&self.queue.slots).open = true;
         self.queue.closing.store(false, Ordering::SeqCst);
-        let receiver = Arc::new(tokio::sync::Mutex::new(receiver));
         let mut workers = Self::lock(&self.queue.workers);
         for _ in 0..threads.max(1) {
             let flow = Arc::clone(self);
-            let receiver = Arc::clone(&receiver);
             let handle = tokio::runtime::Handle::current();
             // 执行 future 不保证 `Send`（见 [`crate::detach`]），worker 在独立阻塞线程上驱动。
             workers.push(tokio::task::spawn_blocking(move || {
-                handle.block_on(flow.worker_loop(&receiver));
+                handle.block_on(flow.worker_loop());
             }));
         }
         drop(workers);
@@ -355,7 +591,8 @@ impl TransferFlow {
     pub async fn close(&self) {
         self.queue.closing.store(true, Ordering::SeqCst);
         self.stopped.store(true, Ordering::SeqCst);
-        drop(Self::lock(&self.queue.sender).take());
+        Self::lock(&self.queue.slots).open = false;
+        self.queue.ready.notify_waiters();
         let workers: Vec<JoinHandle<()>> = Self::lock(&self.queue.workers).drain(..).collect();
         for worker in workers {
             if let Err(error) = worker.await {
@@ -372,7 +609,7 @@ impl TransferFlow {
     /// 队列中尚未结束的常驻任务数。
     #[must_use]
     pub fn queued_count(&self) -> usize {
-        Self::lock(&self.queue.resident).len()
+        Self::lock(&self.queue.slots).resident.len()
     }
 }
 
@@ -381,6 +618,10 @@ impl TransferFlow {
 pub struct QueueSink(pub Arc<TransferFlow>);
 
 impl ReplaySink for QueueSink {
+    fn cancel_epoch(&self) -> u64 {
+        self.0.cancel_epoch()
+    }
+
     async fn queue(&self, task: TransferTask) -> bool {
         let task = FlowTask {
             task,

@@ -292,10 +292,32 @@ async fn queue_endpoints_and_composed_flow() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         body,
-        json!({"success": true, "message": "", "data": {"items": [], "total": 0, "page": 2, "count": 5}})
+        json!({"success": true, "message": "", "data": {"items": [], "total": 0, "pending_total": 0, "page": 2, "count": 5}})
     );
     let (status, _) = send(&app, get(&token, "/api/v1/transfer/queue/page?count=201")).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // 停止整个队列：没有工作流时没有可停的任务；没有令牌时拒绝。
+    let clear_all = |token: &str| {
+        Request::delete("/api/v1/transfer/queue/all")
+            .header("authorization", token)
+            .body(Body::empty())
+            .unwrap()
+    };
+    let (status, body) = send(&app, clear_all(&token)).await;
+    assert_eq!(status, StatusCode::OK);
+    let nothing = json!({"success": true, "message": "当前没有可停止的整理任务",
+                         "data": {"cancelled": 0, "stopping": 0}});
+    assert_eq!(body, nothing);
+    let (status, _) = send(&app, clear_all("Bearer invalid")).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    // 权限要求与删除单个任务相同。
+    let guard = |path: &str| {
+        let mut specs = mp_api::routes::specs().iter();
+        let found = specs.find(|s| s.path == path && s.method == axum::http::Method::DELETE);
+        found.unwrap().guard
+    };
+    assert_eq!(guard("/transfer/queue/all"), guard("/transfer/queue"));
 
     let messenger = Arc::new(RecordingMessenger::default());
     let hooks =
@@ -312,18 +334,16 @@ async fn queue_endpoints_and_composed_flow() {
         .await
         .unwrap()
         .unwrap();
-    assert!(flow.jobs().add_task(
-        &JobTaskRef {
-            fileitem: &item,
-            meta: None,
-            media: None,
-            downloader: None,
-            download_hash: None,
-            username: None,
-            download_path: None,
-        },
-        "waiting",
-    ));
+    let waiting = JobTaskRef {
+        fileitem: &item,
+        meta: None,
+        media: None,
+        downloader: None,
+        download_hash: None,
+        username: None,
+        download_path: None,
+    };
+    assert!(flow.jobs().add_task(&waiting, "waiting"));
     let (status, body) = send(&app, get(&token, "/api/v1/transfer/queue/page")).await;
     assert_eq!(status, StatusCode::OK);
     let path = source.display().to_string();
@@ -339,7 +359,7 @@ async fn queue_endpoints_and_composed_flow() {
                                         "name": "Movie.2026.1080p.mkv", "size": 2 * 1024 * 1024},
                            "state": "waiting"}],
             }],
-            "total": 1, "page": 1, "count": 100,
+            "total": 1, "pending_total": 0, "page": 1, "count": 100,
         })
     );
     let (status, body) = send(&app, delete_queue(&token, &json!({"path": ""}))).await;
@@ -362,6 +382,18 @@ async fn queue_endpoints_and_composed_flow() {
             .stops()
             .consume(std::ffi::OsStr::new(&path))
     );
+    // 列表里还有等待的任务时，全部停止会清空列表并报出数量。
+    assert!(flow.jobs().add_task(&waiting, "waiting"));
+    let (status, body) = send(&app, clear_all(&token)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        body,
+        json!({"success": true, "message": "已停止并清空 1 个待整理任务",
+               "data": {"cancelled": 1, "stopping": 0}})
+    );
+    assert_eq!(flow.jobs().total(), 0);
+    let (_, body) = send(&app, clear_all(&token)).await;
+    assert_eq!(body, nothing);
     let (status, _) = send(&app, delete_queue(&token, &json!({"path": 1}))).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 

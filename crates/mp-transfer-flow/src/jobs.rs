@@ -707,6 +707,54 @@ impl JobView {
         expired
     }
 
+    /// `clear_non_running_tasks`：移除没有在直接执行的全部任务，返回其中未到终态的数量。
+    ///
+    /// `running` 另外指明已被 worker 取走、但还没登记开始执行的任务，同样保留。
+    pub fn clear_non_running_tasks(&self, running: impl Fn(&FileItem) -> bool) -> usize {
+        let mut guard = self.lock();
+        let state = &mut *guard;
+        let mut waiting = 0;
+        let ids: Vec<JobId> = state.jobs.keys().cloned().collect();
+        for id in ids {
+            let Some(job) = state.jobs.get_mut(&id) else {
+                continue;
+            };
+            let mut episodes: HashSet<i64> = HashSet::new();
+            let (active, changed_at) = (&state.active, &mut state.changed_at);
+            job.tasks.retain(|task| {
+                let key = job_file_key(&task.fileitem);
+                if key.as_ref().is_some_and(|key| active.contains(key)) || running(&task.fileitem) {
+                    return true;
+                }
+                if !is_terminal(&task.state) {
+                    waiting += 1;
+                }
+                if let Some(key) = key {
+                    changed_at.remove(&key);
+                }
+                episodes.extend(
+                    task.meta
+                        .as_ref()
+                        .map(MetaInfo::episode_list)
+                        .unwrap_or_default(),
+                );
+                false
+            });
+            if job.tasks.is_empty() {
+                state.jobs.shift_remove(&id);
+                state.season_episodes.remove(&id);
+            } else if let Some(kept) = state.season_episodes.get_mut(&id) {
+                kept.retain(|episode| !episodes.contains(episode));
+            }
+        }
+        let jobs = &state.jobs;
+        state.meta_to_media.retain(|_, medias| {
+            medias.retain(|media| jobs.contains_key(media));
+            !medias.is_empty()
+        });
+        waiting
+    }
+
     /// `list_jobs`。
     pub fn list_jobs(&self) -> Vec<Job> {
         self.lock().jobs.values().cloned().collect()

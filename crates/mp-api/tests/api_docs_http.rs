@@ -72,8 +72,7 @@ fn listed_operations() -> BTreeSet<(String, String)> {
             )
         })
         .collect();
-    mp_api::routes::specs()
-        .iter()
+    mp_api::routes::contract_specs()
         .map(|spec| (spec.method.to_string(), spec.full_path("/api/v1")))
         .filter(|(method, path)| !hidden.contains(&(method.as_str(), path.as_str())))
         // 可含斜杠的路径参数在文档里不带 `:path`。

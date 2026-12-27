@@ -1123,7 +1123,9 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 本地 `CookieCloud` 的用户 KEY 放宽为 1–128 个字母、数字、`-` 与 `_`（`cookiecloud/api.json`、`api_docs/requests.json`）；
   - 新增订阅没提交搜索间隔时继承默认规则，事件载荷里不再有空的 `search_interval`（`subscribe_create/api.json` 的 `outboxmessage`）；
   - 多选历史一起重新整理时，每条记录用自己的媒体、季集与下载任务，不再因为互不相同而全部失败（`transfer_api/api.json` 的 `manual_errors`、`manual_background`）；
-  - 通知同时发给管理员和用户、而用户就是管理员时只发一次（`message/units.json` 的 `routes`）。
+  - 通知同时发给管理员和用户、而用户就是管理员时只发一次（`message/units.json` 的 `routes`）；
+  - 多一个接口 `DELETE /transfer/queue/all`（停止整个整理队列，登记在 `mp_api::routes::BEYOND_CONTRACT`，不进接口文档与 `docs/api-coverage.json`），`GET /transfer/queue/page` 多返回 `pending_total`（数据库里等待恢复、还没载入队列的任务数）；
+  - 删除整理队列里的单个任务时，还在等待的真正撤下并删除持久登记，不再只从列表里去掉（`transfer_queue_http.rs`、`mp-transfer-flow/tests/flow_e2e.rs`）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 
