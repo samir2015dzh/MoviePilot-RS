@@ -1,6 +1,6 @@
 //! 已读完正文的响应。
 
-use reqwest::header::{CONTENT_TYPE, HeaderMap, SET_COOKIE};
+use reqwest::header::{CONTENT_TYPE, HeaderMap};
 use reqwest::{StatusCode, Url};
 use serde::de::DeserializeOwned;
 
@@ -61,16 +61,6 @@ impl Response {
         &self.cookies
     }
 
-    /// 最终响应自身 `Set-Cookie` 头的原文。
-    #[must_use]
-    pub fn set_cookie_headers(&self) -> Vec<String> {
-        self.headers
-            .get_all(SET_COOKIE)
-            .iter()
-            .filter_map(|v| v.to_str().ok().map(str::to_owned))
-            .collect()
-    }
-
     /// 文本（httpx `Response.text`）：响应头声明了可识别的 `charset` 时用它，否则 UTF-8；非法字节替换。
     #[must_use]
     pub fn text(&self) -> String {
@@ -88,12 +78,6 @@ impl Response {
             .decode_without_bom_handling(&self.body)
             .0
             .into_owned()
-    }
-
-    /// 严格按 UTF-8 解码，失败为 `None`（同步 `RequestUtils.get` 的 `str(content, "utf-8")`）。
-    #[must_use]
-    pub fn text_utf8(&self) -> Option<String> {
-        String::from_utf8(self.body.clone()).ok()
     }
 
     /// 解析 JSON 正文（不检查状态码，与异步 `get_json` 一致）。

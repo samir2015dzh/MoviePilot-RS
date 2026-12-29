@@ -372,14 +372,6 @@ impl ScrapingChain {
         self
     }
 
-    /// 刮削开关变更（Python `on_config_changed`）。
-    pub fn set_policies(&self, policies: ScrapingConfig) {
-        *self
-            .policies
-            .write()
-            .unwrap_or_else(PoisonError::into_inner) = policies;
-    }
-
     fn context(&self) -> Ctx {
         Ctx {
             settings: (self.deps.settings)(),

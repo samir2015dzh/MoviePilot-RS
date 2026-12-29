@@ -273,14 +273,6 @@ impl HttpClient {
         }
     }
 
-    /// 更新实例 Cookie。
-    pub fn update_cookies(&self, cookies: &Cookies) {
-        let mut current = self.cookies.lock().unwrap_or_else(PoisonError::into_inner);
-        for (name, value) in cookies {
-            current.insert(name.clone(), value.clone());
-        }
-    }
-
     /// 实例 Cookie 加上会话模式下服务端设置且未过期的 Cookie。
     #[must_use]
     pub fn get_cookies(&self) -> Cookies {

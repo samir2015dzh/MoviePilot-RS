@@ -331,15 +331,6 @@ async fn send_message(host: &dyn Host, arguments: &Map<String, Value>) -> String
 }
 
 impl Server {
-    /// 指定确认闸门（测试用）。
-    #[must_use]
-    pub fn with_gate(gate: ConfirmationGate) -> Self {
-        Self {
-            gate,
-            knowledge: Knowledge::default(),
-        }
-    }
-
     /// 主体可见的工具；受限密钥按实时权限与密钥约束裁剪操作。
     #[must_use]
     pub fn tools(&self, host: &dyn Host, principal: &Principal) -> Vec<Tool> {

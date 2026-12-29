@@ -136,15 +136,6 @@ impl HandlerRegistry {
             prefixes: self.prefixes.iter().map(|(p, _)| p.clone()).collect(),
         }
     }
-
-    /// 缺少的必需主题（Python `validate_durable_event_handlers`）；全部具备时返回空。
-    #[must_use]
-    pub fn missing_required(&self) -> Vec<&'static str> {
-        crate::model::required_outbox_topics()
-            .into_iter()
-            .filter(|topic| !self.exact.contains_key(*topic))
-            .collect()
-    }
 }
 
 /// 重试或死信的观察回调，参数为是否进入死信。
@@ -190,20 +181,6 @@ impl OutboxDispatcher {
             clock,
             failure_observer: None,
         }
-    }
-
-    /// 设置最大尝试次数。
-    #[must_use]
-    pub const fn with_max_attempts(mut self, max_attempts: i32) -> Self {
-        self.max_attempts = max_attempts;
-        self
-    }
-
-    /// 设置租约时长。
-    #[must_use]
-    pub const fn with_lease(mut self, lease: SignedDuration) -> Self {
-        self.lease = lease;
-        self
     }
 
     /// 设置失败观察回调。

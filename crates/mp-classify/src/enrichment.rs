@@ -664,9 +664,3 @@ impl EnrichmentProvider for TmdbEnrichmentProvider {
         Box::pin(self.facts(request))
     }
 }
-
-/// 已校验响应的 JSON 形式（契约比较用）。
-#[must_use]
-pub fn response_to_value(response: &EnrichmentResponse) -> Value {
-    json!({"media_source": response.media_source, "match": response.matched, "facts": response.facts})
-}

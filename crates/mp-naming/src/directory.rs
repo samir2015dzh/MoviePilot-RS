@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
 use indexmap::IndexMap;
-use mp_media::text::{py_strip, truthy};
+use mp_media::text::py_strip;
 use mp_meta::identity::MUSIC_TYPE;
 use mp_recognize::MediaInfo;
 use mp_storage::fileitem::split_uri;
@@ -847,12 +847,6 @@ impl DirectoryHelper {
         }
         Ok(path)
     }
-}
-
-/// 媒体信息的类型字段是否为真值（供调用方判断 `media.type`）。
-#[must_use]
-pub fn has_media_type(media: &MediaInfo) -> bool {
-    truthy(media.get("type"))
 }
 
 #[cfg(test)]

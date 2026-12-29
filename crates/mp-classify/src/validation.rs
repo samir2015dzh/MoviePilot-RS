@@ -24,12 +24,6 @@ static STABLE_ID: LazyLock<Regex> =
 static SOURCE_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[a-z][a-z0-9._-]{0,63}$").expect("正则合法"));
 
-/// 规范的数据源标识（`^[a-z][a-z0-9._-]{0,63}$`）。
-#[must_use]
-pub fn is_source_id(value: &str) -> bool {
-    SOURCE_ID.is_match(value)
-}
-
 const ILLEGAL_PATH_CHARACTERS: &[char] = &['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 
 /// 一条分类路径违规。
