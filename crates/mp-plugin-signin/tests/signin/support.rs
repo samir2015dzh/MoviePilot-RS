@@ -552,7 +552,8 @@ impl World {
         assert!(self.scheduler.start(&job, None).await);
     }
 
-    fn is_running(&self) -> bool {
+    /// 是否有定时服务正在运行。
+    pub fn is_running(&self) -> bool {
         let jobs = self.scheduler.list();
         jobs.iter()
             .any(|job| job.status.as_deref() == Some("正在运行"))

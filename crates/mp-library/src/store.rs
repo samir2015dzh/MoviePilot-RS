@@ -13,7 +13,7 @@ pub struct SyncItem {
     /// 归一后的条目类型（`电影`/`电视剧`）。
     pub item_type: String,
     /// 已入库季集。
-    pub seasons: SeasonEpisodes,
+    pub seasons: Option<SeasonEpisodes>,
     /// 本轮同步时间，用于识别没有更新的陈旧条目。
     pub sync_time: String,
     /// 远端条目。
@@ -63,6 +63,9 @@ fn update_sql() -> String {
                     i + 1
                 );
             }
+            if column == "seasoninfo" {
+                return format!("seasoninfo = coalesce({value}, seasoninfo)");
+            }
             format!("{column} = {value}")
         })
         .collect();
@@ -73,7 +76,12 @@ fn update_sql() -> String {
 }
 
 fn insert_sql() -> String {
-    let values: Vec<String> = (0..COLUMNS.len()).map(placeholder).collect();
+    let values: Vec<String> = (0..COLUMNS.len())
+        .map(|i| match COLUMNS[i] {
+            "seasoninfo" => format!("coalesce({}, '{{}}'::json)", placeholder(i)),
+            _ => placeholder(i),
+        })
+        .collect();
     format!(
         "INSERT INTO mediaserveritem ({}) VALUES ({})",
         COLUMNS.join(", "),
@@ -103,7 +111,10 @@ impl MediaServerItemStore {
         let year = item.year.as_ref().map(ToString::to_string);
         // SQLAlchemy 的 JSON 列把 None 写成 JSON null。
         let note = item.note.as_ref().unwrap_or(&Value::Null).to_string();
-        let seasons = seasons_value(&entry.seasons).to_string();
+        let seasons = entry
+            .seasons
+            .as_ref()
+            .map(|seasons| seasons_value(seasons).to_string());
         let mut tx = self.pool.begin().await?;
         for (sql, created) in [(update_sql(), false), (insert_sql(), true)] {
             let done = sqlx::query(sqlx::AssertSqlSafe(sql))

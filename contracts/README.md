@@ -1127,6 +1127,18 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 多一个接口 `DELETE /transfer/queue/all`（停止整个整理队列，登记在 `mp_api::routes::BEYOND_CONTRACT`，不进接口文档与 `docs/api-coverage.json`），`GET /transfer/queue/page` 多返回 `pending_total`（数据库里等待恢复、还没载入队列的任务数）；
   - 删除整理队列里的单个任务时，还在等待的真正撤下并删除持久登记，不再只从列表里去掉（`transfer_queue_http.rs`、`mp-transfer-flow/tests/flow_e2e.rs`）。
 
+- 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
+  - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；
+  - 订阅的开始集大于资料里的总集数时，继续等开始那一集，不再当作已经完成而删除订阅（`subscribe_create/chain.json` 的 `missing_scope` 第 8 号）；
+  - 附加过滤条件写成无效的正则时一律按不满足处理，原来写错的排除条件等于没有；
+  - 覆盖方式为 `always`、`latest`、`never`、`size` 时，裁决之后才出现的同名目标不再被覆盖，整理报「目标位置已有别的文件」；“保留最新”只删除同一作品的旧版本，平铺目录里的其他电影不动；
+  - 用户停止的整理不再自动重试；
+  - 站点用户认证连续失败 30 次后改为每 6 小时试一次，不再停到重启；微信 ClawBot 断网时只重试，平台连续拒绝 10 次才清除登录；
+  - 登录限流先占名额再核对密码，同时发来的尝试不能越过次数限制；通行密钥认证的请求体上限 256 KB，超出返回 413；
+  - 同步媒体库时读不到某部剧的分集，保留上次同步的季集，不再清空；
+  - Fanart 请求失败的结果只缓存 5 分钟；
+  - 整理历史按时间倒序时，同一秒的记录再按编号倒序，翻页不重复不遗漏。
+
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 
 ```bash

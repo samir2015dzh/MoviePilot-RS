@@ -408,6 +408,9 @@ impl Receiver {
                         tracing::info!("渠道 {name} 的消息拉取已恢复（此前连续{failures}次失败）");
                     }
                     (delay, failures) = (TELEGRAM_RETRY_BASE, 0);
+                    if !updates.is_empty() {
+                        client.ensure_identity().await;
+                    }
                     self.dispatch_updates(client, forward, &key, &updates, &stopping)
                         .await;
                 }
@@ -468,7 +471,9 @@ impl Receiver {
     }
 }
 
-/// `_poll_loop`：未登录时等待扫码；连续失败过多时清除登录。
+/// `_poll_loop`：未登录时等待扫码；平台连续拒绝过多时清除登录。
+///
+/// 断网、超时这类没有拿到平台答复的失败只重试：清掉登录就得重新扫码，网络恢复了也收不到消息。
 async fn poll_clawbot(forward: &Forward, mut stopping: watch::Receiver<bool>) {
     let NotifyClient::WechatClawBot(client) = &forward.channel.instance.client else {
         return;
@@ -476,6 +481,7 @@ async fn poll_clawbot(forward: &Forward, mut stopping: watch::Receiver<bool>) {
     let client: &WechatClawBot = client;
     let name = forward.channel.name();
     let mut failures = 0_usize;
+    let mut rejections = 0_usize;
     loop {
         let wait = if client.get_state() {
             let result = tokio::select! {
@@ -485,24 +491,25 @@ async fn poll_clawbot(forward: &Forward, mut stopping: watch::Receiver<bool>) {
             };
             match result {
                 Ok(_) => {
-                    failures = 0;
+                    (failures, rejections) = (0, 0);
                     continue;
                 }
                 Err(error) => {
                     failures += 1;
+                    rejections = if error.rejected { rejections + 1 } else { 0 };
                     let seconds = CLAWBOT_BACKOFF[(failures - 1).min(CLAWBOT_BACKOFF.len() - 1)];
                     tracing::warn!("渠道 {name} 轮询异常，{seconds}s 后重试：{error}");
-                    if failures >= CLAWBOT_MAX_FAILURES {
+                    if rejections >= CLAWBOT_MAX_FAILURES {
                         tracing::error!("渠道 {name} 轮询连续失败，已清理登录状态");
                         client.logout();
-                        failures = 0;
+                        (failures, rejections) = (0, 0);
                         continue;
                     }
                     Duration::from_secs(seconds)
                 }
             }
         } else {
-            failures = 0;
+            (failures, rejections) = (0, 0);
             CLAWBOT_LOGIN_INTERVAL
         };
         tokio::select! {

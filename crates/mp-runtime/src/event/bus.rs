@@ -419,34 +419,6 @@ impl EventBus {
         }
     }
 
-    /// 移除处理器（Python `remove_event_listener`）。
-    pub fn remove_listener(&self, event_type: impl Into<EventKind>, handler_id: &str) {
-        let mut registry = lock(&self.inner.registry);
-        match event_type.into() {
-            EventKind::Chain(t) => {
-                if let Some(handlers) = registry.chain.get_mut(&t) {
-                    handlers.shift_remove(handler_id);
-                }
-                debug!(
-                    "Unsubscribed from chain event: {} - {}",
-                    t.value(),
-                    handler_id
-                );
-            }
-            EventKind::Broadcast(t) => {
-                if let Some(handlers) = registry.broadcast.get_mut(&t) {
-                    handlers.shift_remove(handler_id);
-                }
-                debug!(
-                    "Unsubscribed from broadcast event: {} - {}",
-                    t.value(),
-                    handler_id
-                );
-            }
-            EventKind::Custom(_) => {}
-        }
-    }
-
     /// 禁用单个处理器。
     pub fn disable_handler(&self, handler_id: &str) {
         lock(&self.inner.registry)

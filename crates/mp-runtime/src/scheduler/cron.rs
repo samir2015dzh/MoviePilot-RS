@@ -626,6 +626,10 @@ impl CronTrigger {
                     if value == maxval {
                         fieldnum -= 1;
                         i -= 1;
+                        // 年份也已到头：永远不会触发（如 2 月 31 日），交给调用方结束查找。
+                        if i < 0 {
+                            return (dateval.clone(), -1);
+                        }
                     } else {
                         values[index] = value + 1;
                         i += 1;
@@ -771,6 +775,19 @@ mod tests {
             trigger.to_string(),
             "cron[month='*', day='*', day_of_week='*', hour='3', minute='0']"
         );
+    }
+
+    /// 语法正确、但日期不存在的表达式没有下一次触发，不能一直找下去。
+    #[test]
+    fn impossible_dates_never_fire() {
+        for expression in ["0 0 31 2 *", "0 0 30 2 *", "0 0 31 4 *", "0 0 31 2,4,6 *"] {
+            let trigger = CronTrigger::from_crontab(expression, shanghai()).unwrap();
+            let now = at("2026-12-29T10:00:00+08:00");
+            assert_eq!(trigger.next_fire_time(None, now), None, "{expression}");
+        }
+        let leap = CronTrigger::from_crontab("0 0 29 2 *", shanghai()).unwrap();
+        let next = leap.next_fire_time(None, at("2026-12-29T10:00:00+08:00"));
+        assert_eq!(next, Some(at("2028-02-29T00:00:00+08:00")));
     }
 
     #[test]

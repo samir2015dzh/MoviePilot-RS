@@ -24,7 +24,7 @@ use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Map, Value, json};
 use tokio::sync::{Notify, Semaphore, watch};
-use tokio::task::JoinHandle;
+use tokio::task::{JoinError, JoinHandle};
 use tracing::{debug, error, info, warn};
 
 use super::cron::CronTrigger;
@@ -237,7 +237,10 @@ struct State {
     generations: HashMap<String, u64>,
     active: HashMap<String, HashSet<u64>>,
     reload_snapshot: Option<Vec<ScheduleInfo>>,
+    /// 停止调度器时取消正在执行的异步任务；热重载不触发。
     cancel: watch::Sender<bool>,
+    /// 结束当前的计划循环。
+    halt: watch::Sender<bool>,
     driver: Option<JoinHandle<()>>,
     workers: Arc<Semaphore>,
 }
@@ -317,6 +320,15 @@ impl Drop for InflightGuard {
     }
 }
 
+/// 外层结束时一并取消的任务。
+struct AbortOnDrop(JoinHandle<Result<(), JobFailure>>);
+
+impl Drop for AbortOnDrop {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 /// 一次执行取得的所有权。
 struct Prepared {
     job_id: String,
@@ -378,6 +390,7 @@ impl Scheduler {
                     active: HashMap::new(),
                     reload_snapshot: None,
                     cancel: watch::channel(false).0,
+                    halt: watch::channel(false).0,
                     driver: None,
                     workers,
                 }),
@@ -464,7 +477,7 @@ impl Scheduler {
             state.lifecycle = Lifecycle::Reloading;
             state.reload_snapshot = Some(snapshot);
             state.scheduled.clear();
-            let _ = state.cancel.send(true);
+            state.halt.send_replace(true);
             state.driver.take()
         };
         if let Some(driver) = driver {
@@ -492,11 +505,15 @@ impl Scheduler {
             }
         }
         let now = self.inner.clock.now();
-        let (cancel_tx, cancel_rx) = watch::channel(false);
+        let (halt, halted) = watch::channel(false);
         {
             let mut state = lock(&self.inner.state);
             state.lifecycle = Lifecycle::Starting;
-            state.cancel = cancel_tx;
+            state.halt = halt;
+            // 停止后重新启动才换新的取消信号；热重载时旧任务仍在用原来的，之后停止还要能取消它们。
+            if *state.cancel.borrow() {
+                state.cancel = watch::channel(false).0;
+            }
             state.workers = Arc::new(Semaphore::new(config.workers.max(1)));
             state.jobs.clear();
             state.scheduled.clear();
@@ -516,7 +533,7 @@ impl Scheduler {
                 }
             }
         }
-        let driver = tokio::spawn(self.clone().drive(cancel_rx));
+        let driver = tokio::spawn(self.clone().drive(halted));
         let mut state = lock(&self.inner.state);
         state.driver = Some(driver);
         state.lifecycle = Lifecycle::Running;
@@ -609,7 +626,8 @@ impl Scheduler {
             state.lifecycle = Lifecycle::Stopping;
             state.scheduled.clear();
             state.reload_snapshot = None;
-            let _ = state.cancel.send(true);
+            state.halt.send_replace(true);
+            state.cancel.send_replace(true);
             state.driver.take()
         };
         if let Some(driver) = driver {
@@ -632,7 +650,7 @@ impl Scheduler {
         }
     }
 
-    async fn drive(self, mut cancel: watch::Receiver<bool>) {
+    async fn drive(self, mut halted: watch::Receiver<bool>) {
         loop {
             let wait = self.process_due();
             let sleep = wait
@@ -641,7 +659,7 @@ impl Scheduler {
             tokio::select! {
                 () = tokio::time::sleep(sleep) => {}
                 () = self.inner.wake.notified() => {}
-                _ = cancel.wait_for(|stop| *stop) => break,
+                _ = halted.wait_for(|stop| *stop) => break,
             }
         }
     }
@@ -912,13 +930,14 @@ impl Scheduler {
                 let mut cancel = lock(&self.inner.state).cancel.subscribe();
                 tokio::spawn(async move {
                     let _guard = guard;
-                    let fut = func(ctx);
+                    // 单独成任务：执行中 panic 也会回到这里收尾，不会一直显示“正在运行”。
+                    let mut running = AbortOnDrop(tokio::spawn(async move { func(ctx).await }));
                     let timeout = prepared.timeout;
                     let outcome = tokio::select! {
                         result = async {
                             match timeout {
-                                Some(secs) => tokio::time::timeout(Duration::from_secs(secs), fut).await.ok(),
-                                None => Some(fut.await),
+                                Some(secs) => tokio::time::timeout(Duration::from_secs(secs), &mut running.0).await.ok(),
+                                None => Some((&mut running.0).await),
                             }
                         } => Some(result),
                         _ = cancel.wait_for(|stop| *stop) => None,
@@ -931,8 +950,14 @@ impl Scheduler {
                             this.handle_job_error(&prepared.job_id, &prepared.name, &message);
                             (false, Some(message))
                         }
-                        Some(Some(result)) => this.outcome(&prepared, result),
+                        Some(Some(Ok(result))) => this.outcome(&prepared, result),
+                        Some(Some(Err(join))) => this.crashed(&prepared, &join),
                     };
+                    // 先等被取消的任务真正退出，再允许下一次启动。
+                    running.0.abort();
+                    if !running.0.is_finished() {
+                        let _ = (&mut running.0).await;
+                    }
                     this.finish_job(&prepared, success, error.as_deref());
                 });
                 true
@@ -943,11 +968,7 @@ impl Scheduler {
                     let joined = tokio::task::spawn_blocking(move || func(ctx)).await;
                     let (success, error) = match joined {
                         Ok(result) => this.outcome(&prepared, result),
-                        Err(join) => {
-                            let message = format!("任务异常退出：{join}");
-                            this.handle_job_error(&prepared.job_id, &prepared.name, &message);
-                            (false, Some(message))
-                        }
+                        Err(join) => this.crashed(&prepared, &join),
                     };
                     this.finish_job(&prepared, success, error.as_deref());
                 });
@@ -955,6 +976,12 @@ impl Scheduler {
                 true
             }
         }
+    }
+
+    fn crashed(&self, prepared: &Prepared, join: &JoinError) -> (bool, Option<String>) {
+        let message = format!("任务异常退出：{join}");
+        self.handle_job_error(&prepared.job_id, &prepared.name, &message);
+        (false, Some(message))
     }
 
     fn outcome(
@@ -1330,16 +1357,6 @@ impl Scheduler {
             display_seconds(delay_seconds)
         );
         true
-    }
-
-    /// 取消尚未执行的一次性任务；已在运行的不会被中断。
-    pub fn remove_once_job(&self, pid: &str, job_id: &str) {
-        let runtime_id = Self::once_job_id(pid, job_id);
-        let mut state = lock(&self.inner.state);
-        state.scheduled.shift_remove(&runtime_id);
-        if !state.is_active(&runtime_id) {
-            state.jobs.shift_remove(&runtime_id);
-        }
     }
 }
 

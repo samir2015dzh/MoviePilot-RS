@@ -416,6 +416,11 @@ fn apply_range_total(begin: &mut Option<i64>, end: &mut Option<i64>, total: &mut
     match (*begin, *end) {
         (Some(b), Some(e)) => {
             let (b, e) = if b > e { (e, b) } else { (b, e) };
+            // 标题由站点给出，跨度离谱的范围不可信：只留起始值，否则展开列表会耗尽内存。
+            if !crate::model::sane_range(b, e) {
+                (*begin, *end, *total) = (Some(b), None, Some(1));
+                return;
+            }
             *begin = Some(b);
             *end = Some(e);
             *total = Some(e - b + 1);
@@ -458,5 +463,16 @@ mod tests {
         assert_eq!(res.metainfo.media_source, None);
         assert_eq!(res.metainfo.media_id, None);
         assert_eq!(res.metainfo.media_type, Some(MediaType::Movie));
+    }
+
+    /// 文件名由发布者决定：离谱的集数范围不能展开成几十亿项。
+    #[test]
+    fn absurd_ranges_keep_only_the_start() {
+        let res = find_metainfo("Test {[tmdbid=1;type=tv;s=1;e=1-9999999999]}");
+        assert_eq!(res.metainfo.begin_episode, Some(1));
+        assert_eq!(res.metainfo.end_episode, None);
+        let normal = find_metainfo("Test {[tmdbid=1;type=tv;s=1;e=1-1200]}");
+        assert_eq!(normal.metainfo.end_episode, Some(1200));
+        assert_eq!(normal.metainfo.total_episode, Some(1200));
     }
 }

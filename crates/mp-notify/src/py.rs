@@ -579,14 +579,6 @@ pub fn get<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     value.as_object().and_then(|m| m.get(key))
 }
 
-/// `(obj.get(key) or {})` 的对象视图；非真值或非对象时为 `None`。
-#[must_use]
-pub fn get_obj<'a>(value: &'a Value, key: &str) -> Option<&'a JsonMap> {
-    get(value, key)
-        .filter(|v| truthy(v))
-        .and_then(Value::as_object)
-}
-
 /// 字段为非空字符串时返回其内容（`obj.get(key) or ...` 中字符串分支）。
 #[must_use]
 pub fn get_str<'a>(value: &'a Value, key: &str) -> Option<&'a str> {

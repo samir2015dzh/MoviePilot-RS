@@ -408,20 +408,23 @@ impl LibrarySync {
     ) -> Result<(), SyncError> {
         debug!("正在同步 {} ...", name_text(item.title.as_ref()));
         let item_type = normalize_item_type(item.item_type.as_deref());
-        let mut seasons = SeasonEpisodes::new();
+        let mut seasons = Some(SeasonEpisodes::new());
         if item_type == "电视剧" {
             let query = MediaServerQueryOptions::with_only([]);
             let id = item.item_id.as_deref().unwrap_or_default();
-            for season in self
+            // 读不到时保留上次同步的季集：清空会让已经入库的剧集被当成缺失，重新下载。
+            seasons = self
                 .chain
                 .episodes(server, id, Some(&query))
                 .await
-                .unwrap_or_default()
-            {
-                if let Some(number) = season.season {
-                    seasons.push((number, season.episodes.unwrap_or_default()));
-                }
-            }
+                .map(|found| {
+                    found
+                        .into_iter()
+                        .filter_map(|season| {
+                            Some((season.season?, season.episodes.unwrap_or_default()))
+                        })
+                        .collect()
+                });
         }
         self.store
             .upsert(&SyncItem {

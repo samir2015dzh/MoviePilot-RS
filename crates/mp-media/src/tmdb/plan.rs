@@ -55,18 +55,6 @@ pub fn compare_names(file_name: &str, tmdb_names: Option<&Value>) -> bool {
         .any(|name| py_strip(&remove_punctuation(name)).to_uppercase() == file_name)
 }
 
-/// 便于外部直接比较字符串的 [`compare_names`]。
-#[must_use]
-pub fn compare_name_list(file_name: &str, tmdb_names: &[&str]) -> bool {
-    let value = Value::Array(
-        tmdb_names
-            .iter()
-            .map(|name| Value::String((*name).to_owned()))
-            .collect(),
-    );
-    compare_names(file_name, Some(&value))
-}
-
 /// `_generate_year_range`：`[year, year+1, year-1]`；年份为空时只有 `[year]`。
 pub fn generate_year_range(year: Option<&str>) -> Result<Vec<Option<String>>, TmdbError> {
     let mut range = vec![year.map(str::to_owned)];

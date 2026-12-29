@@ -146,7 +146,7 @@ fn zone(text: &str) -> Option<Offset> {
     if digits.is_empty() {
         return Some(Offset::UTC);
     }
-    let hours: i32 = digits[..2].parse().ok()?;
+    let hours: i32 = digits.get(..2)?.parse().ok()?;
     let minutes: i32 = digits.get(2..4).map_or(Some(0), |m| m.parse().ok())?;
     let seconds = (hours * 60 + minutes) * 60;
     Offset::from_seconds(if text.starts_with('-') {
@@ -203,7 +203,7 @@ pub(crate) fn rfc3339_local(text: &str, tz: &TimeZone) -> Option<String> {
 
 static DAY_WORD: LazyLock<Regex> = LazyLock::new(|| {
     regex(
-        r"(?i)^(?P<word>yesterday|tomorrow|today|一昨日|おととい|明後日|あさって|今天|今日|昨天|昨日|前天|明天|明日|后天|後天)\s*(?P<time>\d{1,2}:\d{2}(?::\d{2})?)?$",
+        r"(?i)^(?P<word>yesterday|tomorrow|today|一昨日|おととい|明後日|あさって|今天|今日|昨天|昨日|前天|明天|明日|后天|後天)\s*(?P<time>[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)?$",
     )
 });
 
@@ -225,7 +225,13 @@ fn day_word(text: &str, now: DateTime) -> Option<DateTime> {
         .split(':')
         .filter_map(|p| p.parse().ok())
         .collect();
-    let time = jiff::civil::Time::new(parts[0], parts[1], *parts.get(2).unwrap_or(&0), 0).ok()?;
+    let time = jiff::civil::Time::new(
+        *parts.first()?,
+        *parts.get(1)?,
+        *parts.get(2).unwrap_or(&0),
+        0,
+    )
+    .ok()?;
     Some(day?.date().to_datetime(time))
 }
 
@@ -391,5 +397,20 @@ mod tests {
             }
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    /// 站点页面里的时间不可信：全角数字、残缺的时区不能让整个站点的解析崩溃。
+    #[test]
+    fn odd_text_is_not_a_crash() {
+        let now = DateTime::new(2026, 1, 2, 3, 4, 5, 0).unwrap();
+        for text in [
+            "今天 １２:３４",
+            "today ٣:٤٥",
+            "2026-01-02T03:04:05+8",
+            "2026-01-02 03:04 +",
+        ] {
+            let _ = normalize_datetime(Some(&Value::from(text)), now, &TimeZone::UTC);
+        }
+        assert_eq!(zone("+8"), None);
     }
 }

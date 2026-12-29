@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex};
 use common::{MockServer, json_equal};
 use mp_download::existence::MediaServerItemCache;
 use mp_fsworker::{FsProxy, FsProxySettings};
+use mp_library::store::SyncItem;
 use mp_library::sync::normalize_item_type;
 use mp_library::{
     IdentityRecognizer, LibraryExistence, LibrarySync, LocalLibrary, MediaServerChain,
@@ -361,4 +362,39 @@ async fn existence_matches_python_contract() {
         mock.assert_requests(name, exchanges);
     }
     report(&failures);
+}
+
+/// 这一轮读不到分集时保留上次同步的季集：清空会让已经入库的剧集被当成缺失，重新下载。
+#[tokio::test]
+async fn unreadable_episodes_keep_the_last_known_ones() {
+    let db = TestDb::create("library_seasons").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let store = MediaServerItemStore::new(pool.clone());
+    let entry = |seasons| SyncItem {
+        server: "Emby".to_owned(),
+        item_type: "电视剧".to_owned(),
+        seasons,
+        sync_time: "2026-12-29 10:00:00".to_owned(),
+        item: mp_mediaserver::MediaServerItem {
+            item_id: Some("1".to_owned()),
+            title: Some("剧集".to_owned()),
+            ..mp_mediaserver::MediaServerItem::default()
+        },
+    };
+    let known = json!({"1": [1, 2, 3]});
+    for (seasons, wanted) in [
+        (None, json!({})),
+        (Some(vec![(1, vec![1, 2, 3])]), known.clone()),
+        (None, known),
+        (Some(Vec::new()), json!({})),
+    ] {
+        store.upsert(&entry(seasons)).await.unwrap();
+        let stored: String =
+            sqlx::query_scalar("SELECT seasoninfo::text FROM mediaserveritem WHERE item_id = '1'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), wanted);
+    }
 }
