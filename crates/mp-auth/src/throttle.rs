@@ -5,7 +5,7 @@
 //! 状态只在进程内存中，登录成功清除。
 
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 /// 连续失败达到该次数后开始锁定。
@@ -42,6 +42,8 @@ struct Entry {
     failures: u32,
     locked_until: f64,
     updated_at: f64,
+    /// 正在核对、还没有结果的尝试数。
+    pending: u32,
     /// 插入顺序：更新时间相同时按插入先后淘汰（与 Python 字典稳定排序一致）。
     seq: u64,
 }
@@ -74,6 +76,19 @@ impl std::fmt::Debug for LoginThrottle {
     }
 }
 
+/// 一次进行中的登录尝试；丢弃时归还名额。
+#[derive(Debug)]
+pub struct LoginAttempt {
+    throttle: Arc<LoginThrottle>,
+    key: LoginThrottleKey,
+}
+
+impl Drop for LoginAttempt {
+    fn drop(&mut self) {
+        self.throttle.finish(&self.key);
+    }
+}
+
 impl Default for LoginThrottle {
     fn default() -> Self {
         let start = Instant::now();
@@ -101,6 +116,50 @@ impl LoginThrottle {
         self.state
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// 占一个尝试名额；需要等待时返回秒数。名额在返回值丢弃时归还。
+    ///
+    /// 同时发来的尝试按都会失败计算：先查后记会让并发请求一起越过次数限制。
+    ///
+    /// # Errors
+    ///
+    /// 已锁定，或同时进行的尝试已经用完剩余次数。
+    pub fn begin(self: &Arc<Self>, key: &LoginThrottleKey) -> Result<LoginAttempt, u64> {
+        let retry_after = self.retry_after(key);
+        if retry_after > 0 {
+            return Err(retry_after);
+        }
+        let now = (self.clock)();
+        let mut guard = self.lock();
+        let state = &mut *guard;
+        let seq = state.next_seq;
+        let entry = state.entries.entry(key.clone()).or_insert_with(|| Entry {
+            seq,
+            updated_at: now,
+            ..Entry::default()
+        });
+        if entry.pending > 0 && entry.failures + entry.pending >= self.max_failures {
+            return Err(1);
+        }
+        entry.pending += 1;
+        if entry.seq == seq {
+            state.next_seq += 1;
+        }
+        Ok(LoginAttempt {
+            throttle: Arc::clone(self),
+            key: key.clone(),
+        })
+    }
+
+    fn finish(&self, key: &LoginThrottleKey) {
+        let mut state = self.lock();
+        if let Some(entry) = state.entries.get_mut(key) {
+            entry.pending = entry.pending.saturating_sub(1);
+            if entry.pending == 0 && entry.failures == 0 {
+                state.entries.remove(key);
+            }
+        }
     }
 
     /// 仍需等待的秒数（向上取整），0 表示允许尝试。
@@ -148,9 +207,17 @@ impl LoginThrottle {
         lock_seconds
     }
 
-    /// 登录成功后清除记录。
+    /// 登录成功后清除失败记录。
     pub fn record_success(&self, key: &LoginThrottleKey) {
-        self.lock().entries.remove(key);
+        let mut state = self.lock();
+        match state.entries.get_mut(key) {
+            Some(entry) if entry.pending > 0 => {
+                (entry.failures, entry.locked_until) = (0, 0.0);
+            }
+            _ => {
+                state.entries.remove(key);
+            }
+        }
     }
 
     fn cleanup(&self, entries: &mut HashMap<LoginThrottleKey, Entry>, now: f64) {

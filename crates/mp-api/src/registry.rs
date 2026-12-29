@@ -156,6 +156,7 @@ const WRITING_READS: &[&str] = &[
     "/plugin/reset/{plugin_id}",
     "/site/reset",
     "/subscribe/reset/{subid}",
+    "/transfer/now",
 ];
 
 /// 一条登记的路由。

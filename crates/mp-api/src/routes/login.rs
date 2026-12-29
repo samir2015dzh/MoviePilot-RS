@@ -159,14 +159,13 @@ async fn access_token(
     // 连续失败后按指数退避拒绝，先于任何凭据校验。
     let throttle = service.throttle();
     let key = build_login_throttle_key(client.host.as_deref(), Some(&form.username));
-    let retry_after = throttle.retry_after(&key);
-    if retry_after > 0 {
-        return Err(ApiError::new(
+    let _attempt = throttle.begin(&key).map_err(|retry_after| {
+        ApiError::new(
             StatusCode::TOO_MANY_REQUESTS,
             "登录尝试过于频繁，请稍后重试",
         )
-        .with_header("retry-after", retry_after.to_string()));
-    }
+        .with_header("retry-after", retry_after.to_string())
+    })?;
     let user = match service
         .authenticate_password(&form.username, &form.password, form.otp_password.as_deref())
         .await

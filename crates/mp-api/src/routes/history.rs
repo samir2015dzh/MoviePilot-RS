@@ -889,7 +889,7 @@ async fn download_username(
         return Ok(None);
     }
     if let Some(sub) = token.sub {
-        let user = mp_auth::store::user_by_id(service.pool(), sub)
+        let user = mp_auth::store::session_user(service.pool(), sub)
             .await
             .map_err(|e| ApiError::internal(&e))?;
         let Some(mut user) = user.filter(|u| u.is_active) else {

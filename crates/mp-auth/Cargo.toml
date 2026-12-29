@@ -21,7 +21,7 @@ serde_json = { version = "1.0.157", features = ["preserve_order"] }
 # 与 mp-db 相同的 sqlx 配置；时间列以文本读写，不引入日期类型依赖。
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "json"] }
 thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["sync"] }
+tokio = { version = "1.54.1", features = ["rt", "sync"] }
 tracing = "0.1.44"
 unicode-normalization = "0.1.26"
 

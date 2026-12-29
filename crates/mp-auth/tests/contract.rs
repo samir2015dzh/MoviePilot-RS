@@ -540,3 +540,23 @@ fn mcp_keys_formats_permissions_limits_and_origins() {
         );
     }
 }
+
+/// 同时发来的错误登录也受次数限制，不能趁前一次还没出结果就接着试。
+#[test]
+fn concurrent_attempts_share_the_limit() {
+    let throttle = std::sync::Arc::new(LoginThrottle::default());
+    let key = build_login_throttle_key(Some("192.0.2.1"), Some("admin"));
+    let attempts: Vec<_> = (0..20).filter_map(|_| throttle.begin(&key).ok()).collect();
+    assert_eq!(attempts.len(), 5);
+    for _ in &attempts {
+        throttle.record_failure(&key);
+    }
+    drop(attempts);
+    assert!(throttle.begin(&key).is_err(), "已锁定");
+    let other = build_login_throttle_key(Some("192.0.2.1"), Some("guest"));
+    drop(throttle.begin(&other).unwrap());
+    let attempt = throttle.begin(&other).unwrap();
+    throttle.record_success(&other);
+    drop(attempt);
+    assert_eq!(throttle.retry_after(&other), 0);
+}

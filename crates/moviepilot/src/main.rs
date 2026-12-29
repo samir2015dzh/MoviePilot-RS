@@ -398,9 +398,12 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     maintenance::clear_temp(temp, days).await;
     // 媒体查询接口（#77）：搜索、详情、TMDB 共享关系与跨来源订阅身份。
     let mapping_tasks = media_query::assemble(&state, &chain, &settings_handle);
-    let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
-    // 媒体服务器（#76）：连接各 Emby 实例，配置变更时重载。
-    let mediaserver = mp_api::mediaserver::assemble(&auth).await?;
+    // 下载器与媒体服务器（#76，配置变更时重载）同时连接：有一台连不上时不多等另一台的时间。
+    let (downloader, mediaserver) = tokio::join!(
+        assemble_downloader(&db, &settings_handle, &state, &auth),
+        mp_api::mediaserver::assemble(&auth),
+    );
+    let (downloader, mediaserver) = (downloader?, mediaserver?);
     state.set_mediaserver(mediaserver.clone());
     // 图片缓存（#91）：启动时在后台清理过期文件。
     let (images, days) = (state.images(&auth), auth.settings().global_image_cache_days);

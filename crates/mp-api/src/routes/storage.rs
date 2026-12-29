@@ -580,7 +580,7 @@ async fn manage_storage(
         }
         _ => {
             let dirs = system_config(service, "Directories").await?;
-            let (total, available) = local_usage(&dirs);
+            let (total, available) = local_usage(&dirs).await;
             return Ok((
                 true,
                 String::new(),

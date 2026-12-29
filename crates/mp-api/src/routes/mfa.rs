@@ -334,15 +334,19 @@ async fn passkey_authenticate_start(
     })
 }
 
+/// 认证断言请求体上限；正常只有几 KB。
+const MAX_ASSERTION_BYTES: usize = 256 * 1024;
+
 /// `POST /mfa/passkey/authenticate/finish`：校验断言，原样返回 `Token` 并写资源令牌 Cookie。
 async fn passkey_authenticate_finish(
     State(state): State<AppState>,
     request: Request,
 ) -> Result<Response, ApiError> {
     let (parts, body) = request.into_parts();
-    let body = axum::body::to_bytes(body, usize::MAX)
+    // 不用登录就能调用，限制正文大小。
+    let body = axum::body::to_bytes(body, MAX_ASSERTION_BYTES)
         .await
-        .map_err(|e| ApiError::internal(&e))?;
+        .map_err(|_| ApiError::new(StatusCode::PAYLOAD_TOO_LARGE, "请求体过大"))?;
     let mut fields = json_fields(&parts.headers, &body);
     let credential = fields.required_object("credential");
     let transaction_token = fields.required_str("transaction_token");

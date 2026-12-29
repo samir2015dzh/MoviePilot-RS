@@ -204,7 +204,7 @@ fn str_field<'a>(item: &'a serde_json::Map<String, Value>, key: &str) -> Option<
 }
 
 /// 本地存储的容量：已配置的本地下载目录与本地媒体库目录所在文件系统（Python `LocalStorage.usage`）。
-pub fn local_usage(directories_value: &Value) -> (f64, f64) {
+pub async fn local_usage(directories_value: &Value) -> (f64, f64) {
     let mut paths = Vec::new();
     let dirs = directories(directories_value);
     // 下载目录在前、媒体库目录在后，各自按优先级稳定排序。
@@ -228,7 +228,7 @@ pub fn local_usage(directories_value: &Value) -> (f64, f64) {
             paths.extend(str_field(dir, "library_path").map(str::to_owned));
         }
     }
-    crate::sysinfo::space_usage(&paths)
+    crate::sysinfo::space_usage_async(paths, false).await
 }
 
 /// `GET /dashboard/storage`：按存储汇总目录容量；远程存储尚未移植，不计入（等同读取失败）。
@@ -241,7 +241,7 @@ async fn storage(State(state): State<AppState>) -> Result<Response, ApiError> {
                 && str_field(d, "library_storage") == Some("local"))
     });
     let (total, available) = if uses_local {
-        local_usage(&dirs)
+        local_usage(&dirs).await
     } else {
         (0.0, 0.0)
     };
@@ -273,7 +273,7 @@ async fn downloader(State(state): State<AppState>, ctx: Ctx) -> Result<Response,
         .into_iter()
         .filter_map(|dir| dir.download_path.clone())
         .collect();
-    let free_space = crate::sysinfo::space_usage_with(&paths, btrfs).1;
+    let free_space = crate::sysinfo::space_usage_async(paths, btrfs).await.1;
     let runtime = state.downloader(&service).await?;
     let infos = runtime
         .downloader_info(ctx.query.str("name"))
