@@ -126,6 +126,15 @@ impl SubscriptionQuery {
         media_source: &str,
         media_id: &str,
     ) -> SubscribeResult<Vec<View>> {
+        if let Some(records) = &self.records {
+            let media_id = mp_recognize::identity::py_strip(media_id);
+            return views(records.iter().filter(|record| {
+                !media_source.is_empty()
+                    && !media_id.is_empty()
+                    && record.media_source.as_deref() == Some(media_source)
+                    && record.media_id.as_deref() == Some(media_id)
+            }));
+        }
         let mut conn = self.pool.acquire().await?;
         views(&repository::list_by_media_identity(&mut conn, media_source, media_id).await?)
     }
@@ -140,15 +149,23 @@ impl SubscriptionQuery {
         identity: &SubscriptionIdentity,
         username: Option<&str>,
     ) -> SubscribeResult<Vec<View>> {
-        let records = if let Some(records) = self.records.take() {
-            records
-        } else {
+        self.preload().await?;
+        let records = self.records.as_deref().unwrap_or_default();
+        views(&self.lookup.find(identity, records, username).await)
+    }
+
+    /// 一次读入全部订阅，之后的查询都在内存里比对；连续查询很多条目时先调用。
+    ///
+    /// # Errors
+    ///
+    /// 数据库错误。
+    pub async fn preload(&mut self) -> SubscribeResult<()> {
+        if self.records.is_none() {
             let mut conn = self.pool.acquire().await?;
-            repository::list(&mut conn, &SubscriptionFilter::default(), None, None).await?
-        };
-        let matches = self.lookup.find(identity, &records, username).await;
-        self.records = Some(records);
-        views(&matches)
+            let filter = SubscriptionFilter::default();
+            self.records = Some(repository::list(&mut conn, &filter, None, None).await?);
+        }
+        Ok(())
     }
 
     /// 按影视类型、标题和年份读取跨来源订阅：年份精确一致的在前，其后是没有年份的。
@@ -166,15 +183,26 @@ impl SubscriptionQuery {
         if !matches!(media_type, MediaType::Movie | MediaType::Tv) {
             return Ok(Vec::new());
         }
-        let mut conn = self.pool.acquire().await?;
-        let mut records = repository::list_by_title(&mut conn, title, season).await?;
+        let found;
+        let mut records: Vec<&SubscriptionSnapshot> = if let Some(records) = &self.records {
+            let wanted = |r: &&SubscriptionSnapshot| {
+                r.name == title && season.is_none_or(|s| r.season == Some(s))
+            };
+            records.iter().filter(wanted).collect()
+        } else {
+            let mut conn = self.pool.acquire().await?;
+            found = repository::list_by_title(&mut conn, title, season).await?;
+            found.iter().collect()
+        };
         records.retain(|r| r.media_type.as_deref() == Some(media_type.as_str()));
         let expected = strip(year);
         let exact = records
             .iter()
+            .copied()
             .filter(|r| !expected.is_empty() && strip(r.year.as_deref()) == expected);
         let unknown = records
             .iter()
+            .copied()
             .filter(|r| strip(r.year.as_deref()).is_empty());
         views(exact.chain(unknown))
     }

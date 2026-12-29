@@ -79,9 +79,7 @@ pub async fn list_transfer(
         origin: query.origin.clone(),
     };
     let (rows, total) = if filter.title.is_some() {
-        let total = transfer_history::count(&mut *conn, &filter).await?;
-        let rows = transfer_history::list(&mut *conn, &filter, query.page, query.count).await?;
-        (rows, total)
+        transfer_history::search(&mut *conn, &filter, query.page, query.count).await?
     } else {
         let rows = transfer_history::list(&mut *conn, &filter, query.page, query.count).await?;
         let total = transfer_history::count(&mut *conn, &filter).await?;
@@ -188,21 +186,17 @@ pub async fn monthly_media_statistics(
     };
     let start = format!("{year:04}-{month:02}-01");
     let end = format!("{next_year:04}-{next_month:02}-01");
-    let rows = transfer_history::monthly_rows(conn, &start, &end).await?;
-    let mut movies = std::collections::HashSet::new();
-    let mut shows = std::collections::HashSet::new();
-    let mut episodes = 0i64;
-    for row in rows {
-        if row.media_type.as_deref() == Some("电影") {
-            movies.insert(row.identity);
-            continue;
-        }
-        shows.insert(row.identity);
-        episodes += history_episode_count(row.episodes.as_deref(), row.files.as_ref());
-    }
+    let (movies, tv_shows) = transfer_history::monthly_titles(&mut *conn, &start, &end).await?;
+    let episodes = transfer_history::monthly_episodes(conn, &start, &end)
+        .await?
+        .iter()
+        .map(|(episodes, files, records)| {
+            history_episode_count(episodes.as_deref(), files.as_ref()) * records
+        })
+        .sum();
     Ok(MonthlyStatistics {
-        movies: i64::try_from(movies.len()).unwrap_or(i64::MAX),
-        tv_shows: i64::try_from(shows.len()).unwrap_or(i64::MAX),
+        movies,
+        tv_shows,
         episodes,
     })
 }

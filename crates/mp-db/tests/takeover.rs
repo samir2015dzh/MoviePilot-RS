@@ -136,7 +136,11 @@ async fn fresh_install_applies_baseline_and_marks_alembic_head() {
     let applied = sqlx_migrations(&mut conn).await;
     assert_eq!(
         versions(&applied),
-        [(1, "baseline", true), (2, "rust additions", true)]
+        [
+            (1, "baseline", true),
+            (2, "rust additions", true),
+            (3, "lookup indexes", true)
+        ]
     );
     assert_eq!(applied[0].3, baseline_checksum());
 
@@ -226,7 +230,11 @@ async fn python_database_at_baseline_is_adopted_with_additions_only() {
     let applied = sqlx_migrations(&mut conn).await;
     assert_eq!(
         versions(&applied),
-        [(1, "baseline", false), (2, "rust additions", true)]
+        [
+            (1, "baseline", false),
+            (2, "rust additions", true),
+            (3, "lookup indexes", true)
+        ]
     );
     assert_eq!(applied[0].3, baseline_checksum());
 
@@ -429,7 +437,7 @@ async fn concurrent_startups_install_once() {
     );
 
     let mut conn = db.connect().await;
-    assert_eq!(sqlx_migrations(&mut conn).await.len(), 2);
+    assert_eq!(sqlx_migrations(&mut conn).await.len(), 3);
     assert_eq!(alembic(&mut conn).await, [baseline_revision()]);
     assert_eq!(systemconfig(&mut conn).await.len(), 4);
     for pool in pools {

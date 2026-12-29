@@ -11,7 +11,8 @@
 //! | 0001 已登记 | 已接管：校验 `alembic_version` 仍为基线 revision |
 //! | `alembic_version` 是其他 revision、多条记录，或有业务表却没有版本记录 | 拒绝启动，库不做任何改动 |
 //!
-//! 事务提交后再由 sqlx 执行 0001 之后的迁移：`0002_rust_additions.sql` 补上 Rust 版需要、官方版没有的表和列。最后确认
+//! 事务提交后再由 sqlx 执行 0001 之后的迁移：`0002_rust_additions.sql` 补上 Rust 版需要、官方版没有的表和列，
+//! `0003_lookup_indexes.sql` 加查询用的索引。最后确认
 //! `alembic_version` 仍为基线 revision。这些迁移只增加、不改动已有结构：新增的列必须可空或有默认值，
 //! 官方版不认识它们也能照常读写。`alembic_version` 表一直保留且不改动（全新安装时写入基线 revision），因此 Python
 //! 版仍可在同一个库上启动（D5 可回退切换）；它不认识的 `_sqlx_migrations` 表不影响它。

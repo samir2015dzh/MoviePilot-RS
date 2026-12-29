@@ -398,6 +398,21 @@ pub struct ListFilter {
     pub origin: Option<String>,
 }
 
+/// 不区分大小写的匹配写法。
+///
+/// 通用的 `ILIKE` 要先按数据库语言把每一行转成小写，是整次搜索最慢的一步。汉字没有大小写，直接 `LIKE`；字母只有
+/// ASCII 时按 ASCII 折叠；其余文字才用通用写法。三者结果相同。
+fn matcher(pattern: &str) -> &'static str {
+    let cased = |c: char| !c.to_lowercase().eq([c]) || !c.to_uppercase().eq([c]);
+    if !pattern.chars().any(cased) {
+        " LIKE "
+    } else if pattern.chars().all(|c| c.is_ascii() || !cased(c)) {
+        " COLLATE \"C\" ILIKE "
+    } else {
+        " ILIKE "
+    }
+}
+
 fn push_filter(query: &mut QueryBuilder<Postgres>, filter: &ListFilter) {
     query.push(" WHERE true");
     if let Some(title) = &filter.title {
@@ -406,12 +421,11 @@ fn push_filter(query: &mut QueryBuilder<Postgres>, filter: &ListFilter) {
         } else {
             (format!("%{}%", title.pattern), "")
         };
-        query.push(" AND (title ILIKE ");
-        query.push_bind(pattern.clone()).push(escape);
-        query.push(" OR src ILIKE ");
-        query.push_bind(pattern.clone()).push(escape);
-        query.push(" OR dest ILIKE ");
-        query.push_bind(pattern).push(escape);
+        let operator = matcher(&pattern);
+        for (lead, column) in [(" AND (", "title"), (" OR ", "src"), (" OR ", "dest")] {
+            query.push(lead).push(column).push(operator);
+            query.push_bind(pattern.clone()).push(escape);
+        }
         query.push(")");
     }
     if let Some(status) = filter.status {
@@ -432,7 +446,8 @@ pub async fn list(
     let mut query = QueryBuilder::<Postgres>::new("SELECT ");
     query.push(COLUMNS).push(" FROM transferhistory");
     push_filter(&mut query, filter);
-    query.push(" ORDER BY date DESC");
+    // 整季入库时很多记录同一秒，只按时间排会让翻页时重复或漏掉。
+    query.push(" ORDER BY date DESC, id DESC");
     if count >= 0 {
         query
             .push(" LIMIT ")
@@ -442,6 +457,44 @@ pub async fn list(
     }
     let found = query.build().fetch_all(conn).await?;
     Ok(rows(&found)?)
+}
+
+/// 带筛选的一页与总数：标题筛选要扫全表，两者在同一遍里得出。
+pub async fn search(
+    conn: &mut PgConnection,
+    filter: &ListFilter,
+    page: i64,
+    count: i64,
+) -> HistoryResult<(Vec<TransferHistoryRow>, i64)> {
+    let mut query = QueryBuilder::<Postgres>::new(
+        "WITH hit AS MATERIALIZED (SELECT id AS hit_id, date AS hit_date FROM transferhistory",
+    );
+    push_filter(&mut query, filter);
+    query.push("), page AS (SELECT * FROM hit ORDER BY hit_date DESC, hit_id DESC");
+    if count >= 0 {
+        query
+            .push(" LIMIT ")
+            .push_bind(count)
+            .push(" OFFSET ")
+            .push_bind(page.saturating_sub(1).saturating_mul(count));
+    }
+    query
+        .push(") SELECT (SELECT count(*) FROM hit) AS total, ")
+        .push(COLUMNS)
+        .push(
+            " FROM (SELECT 1) AS one LEFT JOIN (page JOIN transferhistory ON id = hit_id) ON true \
+             ORDER BY hit_date DESC, hit_id DESC",
+        );
+    let mut found = query.build().fetch_all(conn).await?;
+    let total = match found.first() {
+        Some(row) => row.try_get("total")?,
+        None => 0,
+    };
+    // 这一页没有记录时只剩带总数的空行。
+    if found.len() == 1 && found[0].try_get::<Option<i32>, _>("id")?.is_none() {
+        found.clear();
+    }
+    Ok((rows(&found)?, total))
 }
 
 /// `count` / `count_by_title`。
@@ -474,54 +527,47 @@ pub async fn statistic(conn: &mut PgConnection, since: &str) -> HistoryResult<Ve
         .map_err(HistoryError::from)
 }
 
-/// 当月统计用的一行。
-#[derive(Debug, Clone, PartialEq)]
-pub struct MonthlyRow {
-    /// `type`。
-    pub media_type: Option<String>,
-    /// 身份四元组。
-    pub identity: (String, String, String, String),
-    /// `episodes`。
-    pub episodes: Option<String>,
-    /// `files`。
-    pub files: Option<Value>,
-}
-
-/// `monthly_media_statistics` 的查询部分：`[month_start, next_month_start)` 内的成功电影与电视剧。
-pub async fn monthly_rows(
+/// 当月成功的电影、电视剧各有多少部（按身份去重）。
+pub async fn monthly_titles(
     conn: &mut PgConnection,
     month_start: &str,
     next_month_start: &str,
-) -> HistoryResult<Vec<MonthlyRow>> {
-    let found = sqlx::query(
-        "SELECT id, type, media_source, media_id, title, year, episodes, files::text AS files \
-         FROM transferhistory WHERE status IS true AND date >= $1 AND date < $2 \
-         AND type IN ('电影', '电视剧')",
+) -> HistoryResult<(i64, i64)> {
+    Ok(sqlx::query_as(
+        "SELECT count(*) FILTER (WHERE type = '电影'), count(*) FILTER (WHERE type = '电视剧') \
+         FROM (SELECT DISTINCT type, coalesce(media_source, ''), coalesce(media_id, ''), \
+         coalesce(title, ''), coalesce(year, '') FROM transferhistory \
+         WHERE status IS true AND date >= $1 AND date < $2 AND type IN ('电影', '电视剧')) AS titles",
+    )
+    .bind(month_start)
+    .bind(next_month_start)
+    .fetch_one(conn)
+    .await?)
+}
+
+/// 当月成功的电视剧记录按 `episodes` 分组：（`episodes`，文件清单，记录数）；集数里有数字时用不到文件清单，不读取。
+pub async fn monthly_episodes(
+    conn: &mut PgConnection,
+    month_start: &str,
+    next_month_start: &str,
+) -> HistoryResult<Vec<(Option<String>, Option<Value>, i64)>> {
+    let found: Vec<(Option<String>, Option<String>, i64)> = sqlx::query_as(
+        "SELECT episodes, files, count(*) FROM (SELECT episodes, \
+         CASE WHEN episodes ~ '[0-9]' THEN NULL ELSE files::text END AS files FROM transferhistory \
+         WHERE status IS true AND date >= $1 AND date < $2 AND type = '电视剧') AS rows \
+         GROUP BY episodes, files",
     )
     .bind(month_start)
     .bind(next_month_start)
     .fetch_all(conn)
     .await?;
-    found
-        .iter()
-        .map(|row| {
-            let text = |name: &str| -> Result<String, sqlx::Error> {
-                Ok(row.try_get::<Option<String>, _>(name)?.unwrap_or_default())
-            };
-            Ok(MonthlyRow {
-                media_type: row.try_get("type")?,
-                identity: (
-                    text("media_source")?,
-                    text("media_id")?,
-                    text("title")?,
-                    text("year")?,
-                ),
-                episodes: row.try_get("episodes")?,
-                files: json_column(row, "files")?,
-            })
+    Ok(found
+        .into_iter()
+        .map(|(episodes, files, count)| {
+            let files = files.and_then(|text| serde_json::from_str(&text).ok());
+            (episodes, files, count)
         })
-        .collect::<Result<_, sqlx::Error>>()
-        .map_err(HistoryError::from)
+        .collect())
 }
 
 /// 新写入一行整理历史需要的全部列（`TransferHistoryWrite.to_payload()` 加上 `date`）。

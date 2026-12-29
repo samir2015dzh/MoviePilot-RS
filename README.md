@@ -142,7 +142,7 @@ SIGTERM 与 SIGINT 走同一套停机流程，正常停止时退出码为 0。�
 | 其他 revision、多条版本记录、有业务表却没有版本记录 | 拒绝启动，说明版本相差多少、该怎么办 |
 
 基线是官方版 v3.3.7–v3.3.9 的数据库结构（`f3a7c1d9e2b4`，工单 #120）。官方版以后的发布可能再改结构，那时要重新核对并更换基线，在此之前拒绝接管。
-`0002_rust_additions` 补上官方版没有、Rust 版自己要用的 `transferaiqueue` 表和 `mcpapikey.operations` 列。接管之后的迁移**只允许新增**表、索引和可空（或有默认值）的列，
+`0002_rust_additions` 补上官方版没有、Rust 版自己要用的 `transferaiqueue` 表和 `mcpapikey.operations` 列。`0003_lookup_indexes` 加两个查询用的索引。接管之后的迁移**只允许新增**表、索引和可空（或有默认值）的列，
 不改动官方版已有的表、列和数据：`alembic_version` 一直保留，官方版仍可在同一个库上启动（可回退切换）。`crates/mp-db/migrations/0001_baseline.sql`
 必须与 `contracts/schema/baseline.sql` 逐字节一致（编译期校验）；已经用它接管过正式库之后不能再改，否则那些库校验和不符、拒绝启动。
 

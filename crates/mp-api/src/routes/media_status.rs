@@ -148,6 +148,12 @@ fn internal(error: impl std::fmt::Display) -> ApiError {
     ApiError::internal(&error)
 }
 
+/// 卡片标题里解析出的片名与季号。
+struct Target {
+    title: Option<String>,
+    season: Option<i64>,
+}
+
 /// 一次批量状态查询共用的依赖；订阅查询在请求内缓存候选列表与身份投影。
 struct StatusReader<'a> {
     library: MediaServerItemCache,
@@ -173,9 +179,12 @@ pub(super) async fn status(
         options: state.recognizer(&service).parse_options(),
         user: ctx.user()?,
     };
+    reader.subscriptions.preload().await.map_err(internal)?;
+    let targets: Vec<Target> = items.iter().map(|item| reader.target(item)).collect();
+    let library = reader.library_items(&items, &targets).await?;
     let mut results = Vec::with_capacity(items.len());
-    for item in &items {
-        results.push(reader.query(item).await?);
+    for ((item, target), found) in items.iter().zip(&targets).zip(library) {
+        results.push(reader.query(item, target, found).await?);
     }
     let mode = CollectionMode::Plain {
         page: None,
@@ -194,17 +203,28 @@ impl StatusReader<'_> {
                 .is_some_and(|name| !name.is_empty() && name == self.user.name)
     }
 
-    async fn query(&mut self, item: &StatusQuery) -> Result<Value, ApiError> {
+    /// 从标题解析出片名与季号；请求里的季号优先。
+    fn target(&self, item: &StatusQuery) -> Target {
         let meta = item
             .title
             .as_deref()
             .filter(|title| !title.is_empty())
             .map(|title| mp_meta::parse_metainfo(title, None, None, &self.options));
-        let title = meta.as_ref().map(mp_meta::MetaInfo::name);
-        let season = item
-            .season
-            .or_else(|| meta.as_ref().and_then(|meta| meta.begin_season));
-        let found = self.library_item(item, title.as_deref(), season).await?;
+        Target {
+            title: meta.as_ref().map(mp_meta::MetaInfo::name),
+            season: item
+                .season
+                .or_else(|| meta.as_ref().and_then(|meta| meta.begin_season)),
+        }
+    }
+
+    async fn query(
+        &mut self,
+        item: &StatusQuery,
+        target: &Target,
+        found: Option<ItemRef>,
+    ) -> Result<Value, ApiError> {
+        let season = target.season;
         let in_season = |record: &View| {
             season.is_none_or(|season| record.get("season").and_then(Value::as_i64) == Some(season))
         };
@@ -244,7 +264,7 @@ impl StatusReader<'_> {
         }
         if let (false, Some(title), Some(kind)) = (
             subscribed,
-            title.as_deref().filter(|title| !title.is_empty()),
+            target.title.as_deref().filter(|title| !title.is_empty()),
             item.video_kind(),
         ) {
             let same_title = self
@@ -262,29 +282,42 @@ impl StatusReader<'_> {
         }))
     }
 
-    async fn library_item(
+    /// 各卡片在本地条目缓存中的条目，与输入同序；没有命中的再按已知的 TMDB 关系查一次。
+    async fn library_items(
         &self,
-        item: &StatusQuery,
-        title: Option<&str>,
-        season: Option<i64>,
-    ) -> Result<Option<ItemRef>, ApiError> {
-        let (media_source, media_id) = item.identity.clone().unzip();
-        let query = ItemQuery {
-            server: None,
-            mtype: item.mtype.clone(),
-            title: title.map(str::to_owned),
-            year: item.year.clone(),
-            media_source,
-            media_id,
-            season,
+        items: &[StatusQuery],
+        targets: &[Target],
+    ) -> Result<Vec<Option<ItemRef>>, ApiError> {
+        let query = |(item, target): (&StatusQuery, &Target)| {
+            let (media_source, media_id) = item.identity.clone().unzip();
+            ItemQuery {
+                server: None,
+                mtype: item.mtype.clone(),
+                title: target.title.clone(),
+                year: item.year.clone(),
+                media_source,
+                media_id,
+                season: target.season,
+            }
         };
-        if let Some(found) = self.library.get_item_ref(&query).await? {
-            return Ok(Some(found));
+        let queries: Vec<_> = items.iter().zip(targets).map(query).collect();
+        let mut found = self.library.get_item_refs(&queries).await?;
+        let (mut missed, mut mapped) = (Vec::new(), Vec::new());
+        for (index, (item, target)) in items.iter().zip(targets).enumerate() {
+            if found[index].is_none()
+                && let Some(query) = self.mapped_item(item, target.season).await
+            {
+                missed.push(index);
+                mapped.push(query);
+            }
         }
-        let Some(query) = self.mapped_item(item, season).await else {
-            return Ok(None);
-        };
-        Ok(self.library.get_item_ref(&query).await?)
+        for (index, item) in missed
+            .into_iter()
+            .zip(self.library.get_item_refs(&mapped).await?)
+        {
+            found[index] = item;
+        }
+        Ok(found)
     }
 
     /// 原来源未入库时，用已知的 TMDB 关系再查一次；类型与季号以关系为准，目标季未知时沿用请求的季。

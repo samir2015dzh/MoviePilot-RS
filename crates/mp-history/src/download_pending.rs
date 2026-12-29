@@ -135,31 +135,6 @@ impl DownloadPendingSnapshot {
             _ => Vec::new(),
         }
     }
-
-    /// 由写入值投影快照（Python `_snapshot_from_write`，数据库不可用时的进程内降级缓存）。
-    #[must_use]
-    pub fn from_write(write: &DownloadPendingWrite) -> Self {
-        Self {
-            pending_key: write.pending_key.clone(),
-            target_key: write.target_key.clone(),
-            submitted_at: write.submitted_at.clone(),
-            expires_at: write.expires_at.clone(),
-            media_type: write.media_type.clone(),
-            title: write.title.clone(),
-            year: write.year.clone(),
-            media_source: write.media_source.clone(),
-            media_id: write.media_id.clone(),
-            season: write.season.map(i64::from),
-            episodes: write.episodes.clone(),
-            downloader: write.downloader.clone(),
-            hashes: write.hashes.clone(),
-            torrent_name: write.torrent_name.clone(),
-            source: write.source.clone(),
-            subscription_id: write.subscription_id.map(i64::from),
-            payload: write.payload.clone(),
-            last_checked_at: write.last_checked_at.clone(),
-        }
-    }
 }
 
 const COLUMNS: &str = "pending_key, target_key, submitted_at, expires_at, type, title, year, media_source, \
