@@ -11,9 +11,10 @@
 //! | 0001 已登记 | 已接管：校验 `alembic_version` 仍为基线 revision |
 //! | `alembic_version` 是其他 revision、多条记录，或有业务表却没有版本记录 | 拒绝启动，库不做任何改动 |
 //!
-//! 事务提交后再由 sqlx 执行 0001 之后的迁移：`0002_rust_additions.sql` 补上 Rust 版需要、官方版没有的表和列，
-//! `0003_lookup_indexes.sql` 加查询用的索引。最后确认
-//! `alembic_version` 仍为基线 revision。这些迁移只增加、不改动已有结构：新增的列必须可空或有默认值，
+//! 事务提交后再由 sqlx 执行 0001 之后的迁移：`0002_rust_additions.sql` 补上 Rust 版需要、官方版没有的表和列。
+//! 查询用的索引（`sql/lookup_indexes.sql`）每次启动补建，不登记为迁移。最后确认 `alembic_version` 仍为基线 revision。
+//! 库里有本程序不认识的迁移记录时照常启动：那是更新的版本留下的，换回旧镜像不应该因此起不来。
+//! 这些迁移只增加、不改动已有结构：新增的列必须可空或有默认值，
 //! 官方版不认识它们也能照常读写。`alembic_version` 表一直保留且不改动（全新安装时写入基线 revision），因此 Python
 //! 版仍可在同一个库上启动（D5 可回退切换）；它不认识的 `_sqlx_migrations` 表不影响它。
 
@@ -22,10 +23,14 @@ use sqlx::postgres::{PgConnection, PgPool};
 use sqlx::{Connection, Executor};
 use tracing::info;
 
-use crate::{DbError, FRESH_INSTALL_SEED_SQL, baseline_revision};
+use crate::{DbError, FRESH_INSTALL_SEED_SQL, LOOKUP_INDEXES_SQL, baseline_revision};
 
 /// 内嵌的 sqlx 迁移（`crates/mp-db/migrations`）。
-pub static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
+pub static MIGRATOR: Migrator = {
+    let mut migrator = sqlx::migrate!("./migrations");
+    migrator.ignore_missing = true;
+    migrator
+};
 
 /// sqlx 记录迁移的表名（[`Migrator`] 默认值）。
 pub const SQLX_MIGRATIONS_TABLE: &str = "_sqlx_migrations";
@@ -264,6 +269,18 @@ pub fn baseline_columns() -> Vec<BaselineColumn> {
     columns
 }
 
+/// 补建查询用的索引；与接管共用一把锁，同时启动的多个进程依次执行。
+async fn ensure_lookup_indexes(conn: &mut PgConnection) -> Result<(), DbError> {
+    let mut tx = conn.begin().await?;
+    sqlx::query("SELECT pg_advisory_xact_lock($1)")
+        .bind(TAKEOVER_LOCK_KEY)
+        .execute(&mut *tx)
+        .await?;
+    tx.execute(LOOKUP_INDEXES_SQL).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
 /// 接管数据库并执行迁移，完成后库位于最新 sqlx 迁移、`alembic_version` 为基线 revision。
 ///
 /// 使用从连接池取出的独立连接，结束后关闭，不把会话级状态（sqlx 迁移锁等）留给连接池。
@@ -278,6 +295,7 @@ pub async fn prepare_database(pool: &PgPool) -> Result<Takeover, DbError> {
         Takeover::AlreadyManaged => {}
     }
     MIGRATOR.run_direct(None, &mut conn, false).await?;
+    ensure_lookup_indexes(&mut conn).await?;
     verify_database_revision(&mut conn).await?;
     conn.close().await?;
     Ok(outcome)

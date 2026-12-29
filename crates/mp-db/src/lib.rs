@@ -25,6 +25,9 @@ pub const BASELINE_REVISION: &str = include_str!("../../../contracts/schema/base
 /// 全新安装时在结构基线之后写入的初始数据（Python 版全新安装时由数据迁移写入）。
 pub const FRESH_INSTALL_SEED_SQL: &str = include_str!("../sql/fresh_install_seed.sql");
 
+/// 查询用的索引，每次启动时补建，不登记为迁移。
+pub const LOOKUP_INDEXES_SQL: &str = include_str!("../sql/lookup_indexes.sql");
+
 /// sqlx 迁移目录中的结构基线，必须与契约逐字节一致（编译期校验）。
 const BASELINE_MIGRATION_SQL: &str = include_str!("../migrations/0001_baseline.sql");
 
