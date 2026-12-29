@@ -29,6 +29,8 @@ use crate::runner::{RunError, RunResult, StepFailure, StepRunner};
 use crate::transferinfo::{TransferInfo, fileitem_from_json, item_json, opt_item_json};
 
 const LOCAL: &str = "local";
+/// 覆盖时先把新文件写到暂存位置的步骤。
+const STAGE_OVERWRITE: &str = "stage_overwrite_target";
 
 /// 历史目标清理能力（Python `StorageChain.delete_media_file` 与只读确认）。
 pub trait DestinationCleanup: Send + Sync {
@@ -338,9 +340,10 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
         target_storage: &str,
         target_file: &Path,
         transfer_type: &str,
-        require_target_absent: bool,
+        keep_existing: bool,
         materialize_kind: &str,
     ) -> RunResult<(Option<FileItem>, String)> {
+        let require_target_absent = materialize_kind == STAGE_OVERWRITE;
         let Some(fileitem) = fileitem_from_json(&Value::Object(source_payload.clone())) else {
             return Err(RunError::Runtime("整理计划源文件快照无效".into()));
         };
@@ -374,9 +377,21 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
                 assert_file_identity(&fileitem, current.as_ref())?;
             }
             let (new_item, error) = this
-                .transfer_command(&fileitem, target_storage, target_file, materialize_type)
+                .transfer_command(
+                    &fileitem,
+                    target_storage,
+                    target_file,
+                    materialize_type,
+                    keep_existing || require_target_absent,
+                )
                 .await;
             let Some(mut new_item) = new_item else {
+                if this.env.storage.stops().take_aborted(fileitem.path_os()) {
+                    return Err(StepFailure {
+                        cancelled: true,
+                        ..StepFailure::new(format!("{} 已由用户停止整理", item_path(&fileitem)))
+                    });
+                }
                 return Err(StepFailure::new(if error.is_empty() {
                     format!("{} 整理失败", item_path(&fileitem))
                 } else {
@@ -634,7 +649,7 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
                 &stage,
                 materialize_type,
                 true,
-                "stage_overwrite_target",
+                STAGE_OVERWRITE,
             )
             .await?;
         let Some(mut new_item) = new_item else {
@@ -979,6 +994,7 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
         target_file: &Path,
         transfer_type: &str,
         over_flag: bool,
+        keep_existing: bool,
     ) -> RunResult<(Option<FileItem>, String)> {
         if over_flag {
             return self
@@ -995,7 +1011,7 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
             target_storage,
             target_file,
             transfer_type,
-            false,
+            keep_existing,
             "materialize_target",
         )
         .await
@@ -1102,6 +1118,12 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
                 });
             }
         }
+        // 裁决与落地之间可能隔着重试或别的任务：裁决时没有的目标，落地时出现了也不能覆盖。
+        // 没有设置覆盖方式的旧目录仍按原来的做法直接替换。
+        let keep_existing = matches!(
+            plan.overwrite_mode.as_deref(),
+            Some("always" | "latest" | "never" | "size")
+        );
         let cleanup_item = Self::cleanup_item(plan);
         let source_path = item_path(&fileitem);
         let mut info = TransferInfo::default();
@@ -1188,6 +1210,7 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
                         &posix(&item.target_path),
                         transfer_type,
                         over_flag,
+                        keep_existing,
                     )
                     .await?;
                 let Some(new_item) = new_item else {
@@ -1290,6 +1313,7 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
                 &target_file,
                 transfer_type,
                 over_flag,
+                keep_existing,
             )
             .await?;
         let Some(new_item) = new_item else {
@@ -1524,6 +1548,7 @@ impl Ops<'_> {
         target_storage: &str,
         target_file: &Path,
         transfer_type: &str,
+        keep_existing: bool,
     ) -> (Option<FileItem>, String) {
         if fileitem.storage.as_deref() != Some(LOCAL) || target_storage != LOCAL {
             return (None, "未知错误".to_owned());
@@ -1543,8 +1568,15 @@ impl Ops<'_> {
         if let Err(error) = made {
             return (None, mp_storage::system::os_error_text(&error, None));
         }
+        let occupied = || format!("目标位置已有别的文件，未覆盖：{}", path_text(target_file));
+        let exists = async || keep_existing && !matches!(self.strict(target_file).await, Ok(None));
+        if exists().await {
+            return (None, occupied());
+        }
         let name = pathutil::name(target_file.as_os_str());
         let state = match transfer_type {
+            "copy" if keep_existing => storage.copy_new(fileitem, &parent, &name).await,
+            "move" if keep_existing => storage.move_new(fileitem, &parent, &name).await,
             "copy" => storage.copy(fileitem, &parent, &name, None).await,
             "move" => storage.r#move(fileitem, &parent, &name).await,
             "link" => storage.link(fileitem, target_file).await,
@@ -1553,6 +1585,9 @@ impl Ops<'_> {
             other => return (None, format!("不支持的整理方式：{other}")),
         };
         if !state {
+            if exists().await {
+                return (None, occupied());
+            }
             return (
                 None,
                 format!("{} {transfer_type} 失败", item_path(fileitem)),
@@ -1751,7 +1786,9 @@ impl Ops<'_> {
                 continue;
             }
             let candidate = parse_metainfo_path(&file_path, None, self.env.parse_options);
-            if same_version_candidate(&meta, &candidate, source_variant) {
+            if same_version_candidate(&meta, &candidate, source_variant)
+                && same_title(path, Path::new(&file_path), self.env.parse_options)
+            {
                 matched.push(file);
             }
         }
@@ -1953,6 +1990,44 @@ fn can_skip_for_se(target: (i64, i64), stem: &str) -> bool {
     number(1) != Some(target.0) || number(2) != Some(target.1)
 }
 
+/// 同目录的两个文件是不是同一部作品：文件名里的片名一致，或者所在目录就是这部作品的专属目录。
+///
+/// 多部电影平铺在一个目录时季集都为空，只比季集会把别的电影当成旧版本删掉。
+fn same_title(target: &Path, candidate: &Path, options: &ParseOptions) -> bool {
+    let parse =
+        |name: &OsStr| mp_meta::parse_metainfo(&name.to_string_lossy(), None, None, options);
+    let file = |path: &Path| parse(&pathutil::name(path.as_os_str()));
+    let (target_meta, candidate_meta) = (file(target), file(candidate));
+    if titles(&target_meta).next().is_none() || share_title(&target_meta, &candidate_meta) {
+        return !years_differ(&target_meta, &candidate_meta);
+    }
+    let dedicated = target
+        .ancestors()
+        .skip(1)
+        .take(2)
+        .filter_map(Path::file_name)
+        .any(|name| share_title(&target_meta, &parse(name)));
+    dedicated && !years_differ(&target_meta, &candidate_meta)
+}
+
+fn titles(meta: &MetaInfo) -> impl Iterator<Item = String> {
+    [&meta.cn_name, &meta.en_name]
+        .into_iter()
+        .flatten()
+        .map(|name| name.trim().to_lowercase())
+        .filter(|name| !name.is_empty())
+}
+
+fn share_title(left: &MetaInfo, right: &MetaInfo) -> bool {
+    titles(left).any(|name| titles(right).any(|other| other == name))
+}
+
+/// 两边都写明了年份且不同（同名翻拍）。
+fn years_differ(left: &MetaInfo, right: &MetaInfo) -> bool {
+    let year = |meta: &MetaInfo| meta.year.clone().filter(|year| !year.is_empty());
+    matches!((year(left), year(right)), (Some(a), Some(b)) if a != b)
+}
+
 /// `_is_same_version_candidate`。
 fn same_version_candidate(
     target: &MetaInfo,
@@ -2065,4 +2140,36 @@ where
     O: AsyncFn() -> Observation,
 {
     runner.run(phase, kind, payload, execute, observe).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// “保留最新”只替换同一部作品的旧版本，平铺目录里的其他电影不能动。
+    #[test]
+    fn only_versions_of_the_same_title_are_replaced() {
+        let options = ParseOptions::from_input(mp_meta::ParseOptionsInput {
+            media_exts: Some(vec![".mkv".to_owned()]),
+            ..mp_meta::ParseOptionsInput::default()
+        });
+        let same = |target: &str, candidate: &str| {
+            same_title(Path::new(target), Path::new(candidate), &options)
+        };
+        let target = "/library/movies/Inception (2010) - 2160p.mkv";
+        assert!(same(target, "/library/movies/Inception (2010) - 1080p.mkv"));
+        assert!(!same(
+            target,
+            "/library/movies/Interstellar (2014) - 1080p.mkv"
+        ));
+        assert!(!same(
+            "/library/movies/Dune (2021) - 2160p.mkv",
+            "/library/movies/Dune (1984) - 1080p.mkv"
+        ));
+        // 专属目录里命名方式不同的旧版本仍算同一部。
+        assert!(same(
+            "/library/movies/Inception (2010)/Inception (2010) - 2160p.mkv",
+            "/library/movies/Inception (2010)/movie.1080p.mkv"
+        ));
+    }
 }

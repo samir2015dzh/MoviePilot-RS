@@ -257,6 +257,3 @@ impl PathProber for FsProxyProber {
         })
     }
 }
-
-/// 共享的恢复执行器。
-pub type SharedRecovery = Arc<RecoveryExecutor>;

@@ -131,17 +131,11 @@ async fn remove_queue(
     body: Bytes,
 ) -> Result<Response, ApiError> {
     let item = parse_fileitem(&headers, &body)?;
-    let withdrawn = match state.transfer_flow() {
-        Some(flow) => flow.remove_from_queue(&item).await,
-        None => false,
-    };
-    let Some(path) = item.path.clone().filter(|p| !p.is_empty()) else {
+    if let Some(flow) = state.transfer_flow() {
+        flow.remove_from_queue(&item).await;
+    }
+    if item.path.as_ref().is_none_or(|path| path.is_empty()) {
         return Ok(response::fail("文件路径为空"));
-    };
-    // 还没开始就撤下的任务不登记停止请求，否则同一文件下次整理一开始就会被取消。
-    if !withdrawn {
-        let service = state.auth()?;
-        state.storage(&service).stops().stop_transfer(path);
     }
     Ok(response::reply(true, "", serde_json::Value::Null))
 }

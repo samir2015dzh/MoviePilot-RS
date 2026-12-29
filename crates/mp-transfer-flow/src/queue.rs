@@ -165,7 +165,7 @@ impl TransferFlow {
         };
         drop(slots);
         if let Some(path) = finished.filter(|r| r.running).and_then(|r| r.path) {
-            let _ = self.deps.storage.stops().consume(path.as_ref());
+            self.deps.storage.stops().clear(path.as_ref());
         }
         if let (Some(task_id), Some(token)) = lease {
             self.leases.unmark_queued(&task_id, &token);
@@ -343,9 +343,12 @@ impl TransferFlow {
 
     /// `remove_from_queue`：从作业视图移除源文件，撤下还在等待的任务并删除未开始的持久登记。
     ///
-    /// 返回任务是否在开始之前就已撤下；为假时任务可能正在执行，需要另发停止请求。
+    /// 正在执行的任务另发停止请求；没在执行的不发，否则没人取走，同一文件下次整理一开始就会被取消。
+    ///
+    /// 返回任务是否在开始之前就已撤下。
     pub async fn remove_from_queue(&self, item: &mp_storage::FileItem) -> bool {
-        self.jobs.remove_task(item, false);
+        let shown = self.jobs.remove_task(item, false);
+        let mut running = shown.is_some_and(|task| task.state == "running");
         if path_text(item).is_none_or(|path| path.is_empty()) {
             return false;
         }
@@ -359,6 +362,10 @@ impl TransferFlow {
             let task = position.and_then(|position| slots.waiting.remove(position));
             if task.is_some() {
                 slots.resident.remove(&key);
+            }
+            running |= slots.resident.get(&key).is_some_and(|r| r.running);
+            if running && let Some(path) = &item.path {
+                self.deps.storage.stops().stop_transfer(path);
             }
             task
         };

@@ -14,7 +14,7 @@ use std::fs;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -343,11 +343,6 @@ impl WatchCore {
                 )
             })
             .collect()
-    }
-
-    /// 清空稳定性队列（监控线程重新启动时）。
-    pub fn clear_stability(&mut self) {
-        self.pending_stability.clear();
     }
 
     fn is_download_temporary_file(&self, path: &Path) -> bool {
@@ -816,6 +811,7 @@ const RUST_TIMEOUT: Duration = Duration::from_secs(1);
 fn collect_batch(
     rx: &Receiver<notify::Result<notify::Event>>,
     stop: &StopSignal,
+    overflowed: &AtomicBool,
 ) -> Result<Batch, String> {
     let start = Instant::now();
     let mut changes = ChangeSet::new();
@@ -824,7 +820,8 @@ fn collect_batch(
         let mut receive = |event: notify::Result<notify::Event>| -> Result<(), String> {
             let event = event.map_err(|e| format!("error in underlying watcher: {e}"))?;
             if event.need_rescan() {
-                warn!("目录监控事件队列溢出，部分变化可能未被观察到");
+                warn!("目录监控事件队列溢出，部分变化没有收到，稍后补扫");
+                overflowed.store(true, Ordering::SeqCst);
             }
             for (path, change) in changes_from_event(&event) {
                 if default_filter(&path.to_string_lossy()) {
@@ -865,6 +862,7 @@ fn run_watch(
     stop: &StopSignal,
     force_polling: Option<bool>,
     poll_delay_ms: u64,
+    overflowed: &AtomicBool,
 ) -> Result<(), String> {
     let (tx, rx) = std::sync::mpsc::channel();
     let mut watcher: Box<dyn notify::Watcher> = if force_polling == Some(true) {
@@ -882,7 +880,7 @@ fn run_watch(
         .watch(&core.watch_path, RecursiveMode::Recursive)
         .map_err(|e| e.to_string())?;
     loop {
-        let batch = collect_batch(&rx, stop)?;
+        let batch = collect_batch(&rx, stop, overflowed)?;
         core.mark_activity();
         let Batch::Changes(changes) = batch else {
             return Ok(());
@@ -932,6 +930,10 @@ pub trait WatcherHandle: Send + Sync {
     fn restart_count(&self) -> u64;
     /// 最近一次活动的墙钟时间（从未活动为 0）。
     fn last_activity_time(&self) -> f64;
+    /// 上次询问之后系统是否丢过变化通知。
+    fn take_overflow(&self) -> bool {
+        false
+    }
     /// 监控线程是否存活。
     fn is_alive(&self) -> bool;
     /// 是否静默失效（存活但长时间无任何活动）。
@@ -967,6 +969,7 @@ pub struct LocalDirectoryWatcher {
     thread: Mutex<Option<JoinHandle<()>>>,
     activity: Arc<Mutex<Activity>>,
     restart_count: Arc<AtomicU64>,
+    overflowed: Arc<AtomicBool>,
 }
 
 impl std::fmt::Debug for LocalDirectoryWatcher {
@@ -1004,6 +1007,7 @@ impl LocalDirectoryWatcher {
             thread: Mutex::new(None),
             activity: Arc::new(Mutex::new(Activity::default())),
             restart_count: Arc::new(AtomicU64::new(0)),
+            overflowed: Arc::default(),
         }
     }
 
@@ -1037,6 +1041,7 @@ impl LocalDirectoryWatcher {
         let stop = self.stop.clone();
         let monotonic = self.monotonic.clone();
         let restart_count = self.restart_count.clone();
+        let overflowed = self.overflowed.clone();
         let force_polling = self.force_polling;
         let poll_delay_ms = self.poll_delay_ms;
         let watch_path = self.watch_path.clone();
@@ -1064,7 +1069,7 @@ impl LocalDirectoryWatcher {
                     &monotonic,
                     &restart_count,
                     &mark,
-                    &mut |polling| run_watch(&mut core, &stop, polling, poll_delay_ms),
+                    &mut |polling| run_watch(&mut core, &stop, polling, poll_delay_ms, &overflowed),
                 );
             })
             .map_err(|e| StartError::Other(e.to_string()))?;
@@ -1095,6 +1100,10 @@ impl WatcherHandle for LocalDirectoryWatcher {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .wall
+    }
+
+    fn take_overflow(&self) -> bool {
+        self.overflowed.swap(false, Ordering::SeqCst)
     }
 
     fn is_alive(&self) -> bool {

@@ -327,7 +327,7 @@ async fn queue_endpoints_and_composed_flow() {
         .unwrap();
     state.set_transfer_flow(flow.clone());
 
-    // 作业视图中的等待任务出现在队列窗口里；删除后移出并登记一次性停止请求。
+    // 作业视图中的等待任务出现在队列窗口里；删除后移出。没有在执行，不留停止请求，否则以后重新整理这个文件会立刻被停掉。
     let item = state
         .storage(&service)
         .get_item(&source)
@@ -376,12 +376,7 @@ async fn queue_endpoints_and_composed_flow() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body, json!({"success": true, "message": "", "data": null}));
     assert_eq!(flow.jobs().total(), 0);
-    assert!(
-        state
-            .storage(&service)
-            .stops()
-            .consume(std::ffi::OsStr::new(&path))
-    );
+    assert!(state.storage(&service).stops().paths().is_empty());
     // 列表里还有等待的任务时，全部停止会清空列表并报出数量。
     assert!(flow.jobs().add_task(&waiting, "waiting"));
     let (status, body) = send(&app, clear_all(&token)).await;

@@ -34,7 +34,7 @@ use crate::paths;
 use crate::poller::{RemotePoller, SnapshotSource};
 use crate::recovery::{PathProber, RecoveryAction, RecoveryExecutor, RecoveryState};
 use crate::settings::SettingsProvider;
-use crate::snapshot::{self, Snapshot, SnapshotCache, SnapshotStore, WallClock};
+use crate::snapshot::{self, SnapshotCache, SnapshotStore, WallClock};
 use crate::syslimits::{self, HostProbe};
 use crate::ttl::MonotonicClock;
 use crate::watcher::{
@@ -343,11 +343,6 @@ impl Monitor {
         })
     }
 
-    /// 替换交给监控线程的回调（测试用）。
-    pub fn set_watch_callback(&self, callback: Arc<dyn WatchCallback>) {
-        *self.callback.lock().unwrap_or_else(PoisonError::into_inner) = Some(callback);
-    }
-
     fn watch_callback(&self) -> Option<Arc<dyn WatchCallback>> {
         self.callback
             .lock()
@@ -462,34 +457,6 @@ impl Monitor {
             .get(storage)
             .cloned()
             .unwrap_or_else(|| storage.to_owned())
-    }
-
-    /// 保存快照。
-    pub fn save_snapshot(
-        &self,
-        storage: &str,
-        snapshot: &Snapshot,
-        file_count: usize,
-        last_snapshot_time: Option<&Value>,
-    ) -> bool {
-        self.store.save(
-            &self.storage_id(storage),
-            snapshot,
-            file_count,
-            last_snapshot_time,
-            None,
-        )
-    }
-
-    /// 加载快照。
-    #[must_use]
-    pub fn load_snapshot(&self, storage: &str) -> Option<serde_json::Map<String, Value>> {
-        self.store.load(&self.storage_id(storage))
-    }
-
-    /// 重置快照。
-    pub fn reset_snapshot(&self, storage: &str) -> bool {
-        self.store.reset(&self.storage_id(storage))
     }
 
     /// 强制全量扫描。
@@ -1144,6 +1111,8 @@ impl Monitor {
                         "fault",
                     );
                     // 内部退避重启同样是停摆，轮询模式重启会重建基线，停摆期间落地的文件必须补扫。
+                    self.start_compensation(&path, (self.deps.wall)() - RESTART_STALL_LOOKBACK);
+                } else if watcher.take_overflow() {
                     self.start_compensation(&path, (self.deps.wall)() - RESTART_STALL_LOOKBACK);
                 }
                 continue;

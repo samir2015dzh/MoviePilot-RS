@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use mp_storage::fileitem::{FileItem, LOCAL};
 use mp_storage::instances::StorageSnapshot;
+use tokio::sync::Notify;
 use tokio::time::Instant;
 
 use crate::admission::{AdmitRequest, TransferAdmissions};
@@ -28,6 +29,8 @@ pub const LEASE_HEARTBEAT_INTERVAL_SECONDS: u64 = 30;
 pub const RECOVERY_POLL_INTERVAL_SECONDS: u64 = 15;
 /// 单轮恢复最多认领的任务数（`_RECOVERY_CLAIM_LIMIT`）。
 pub const RECOVERY_CLAIM_LIMIT: usize = 100;
+/// 恢复失败（如源所在挂载断开）的任务多久后再试；期间不挡住后面的任务。
+const RECOVERY_RETRY_DELAY: Duration = Duration::from_mins(5);
 /// 宿主关闭时释放剩余租约的原因。
 pub const CLOSE_RELEASE_ERROR: &str = "整理宿主关闭，释放未结算任务租约";
 
@@ -41,6 +44,8 @@ struct LeaseState {
     owned: HashMap<String, (String, Instant)>,
     /// 已被执行队列接收的 (任务, 令牌)。
     queued: HashSet<(String, String)>,
+    /// 暂缓恢复的任务与可再试的时间。
+    postponed: HashMap<String, Instant>,
 }
 
 /// 本进程的租约镜像与持久租约操作。
@@ -49,6 +54,7 @@ pub struct TransferLeases {
     admissions: TransferAdmissions,
     owner_id: String,
     state: Arc<Mutex<LeaseState>>,
+    freed: Arc<Notify>,
 }
 
 impl TransferLeases {
@@ -59,6 +65,7 @@ impl TransferLeases {
             admissions,
             owner_id: owner_id.into(),
             state: Arc::default(),
+            freed: Arc::default(),
         }
     }
 
@@ -157,10 +164,30 @@ impl TransferLeases {
             .is_some_and(|(token, _)| token == lease_token)
         {
             state.owned.remove(task_id);
+            self.freed.notify_one();
         }
         state
             .queued
             .remove(&(task_id.to_owned(), lease_token.to_owned()));
+    }
+
+    /// 等到有租约释放（执行名额空出）。
+    pub async fn freed(&self) {
+        self.freed.notified().await;
+    }
+
+    /// 暂缓恢复指定任务，让后面的任务先走。
+    pub fn postpone(&self, task_id: &str) {
+        self.state()
+            .postponed
+            .insert(task_id.to_owned(), Instant::now() + RECOVERY_RETRY_DELAY);
+    }
+
+    fn postponed(&self) -> Vec<String> {
+        let now = Instant::now();
+        let mut state = self.state();
+        state.postponed.retain(|_, until| *until > now);
+        state.postponed.keys().cloned().collect()
     }
 
     /// `owns_lease`：镜像是否仍持有指定令牌。
@@ -241,32 +268,37 @@ impl TransferLeases {
             .iter()
             .map(|(task_id, (token, deadline))| (task_id.clone(), token.clone(), *deadline))
             .collect();
-        for (task_id, lease_token, deadline) in owned {
-            let admission = match self
-                .admissions
-                .heartbeat(&task_id, &lease_token, WORKER_LEASE_SECONDS)
-                .await
-            {
-                Ok(admission) => admission,
-                Err(error) => {
+        if owned.is_empty() {
+            return;
+        }
+        let leases: Vec<(String, String)> = owned
+            .iter()
+            .map(|(task_id, token, _)| (task_id.clone(), token.clone()))
+            .collect();
+        let renewed = match self
+            .admissions
+            .heartbeat_many(&leases, WORKER_LEASE_SECONDS)
+            .await
+        {
+            Ok(renewed) => renewed,
+            Err(error) => {
+                tracing::error!("整理任务租约续期失败（{} 个）：{error}", owned.len());
+                for (task_id, lease_token, deadline) in owned {
                     if Instant::now() >= deadline {
                         self.forget(&task_id, &lease_token);
-                        tracing::error!(
-                            "整理任务租约续期持续失败并已超过本地期限：{task_id} - {error}"
-                        );
-                    } else {
-                        tracing::error!("整理任务租约续期失败：{task_id} - {error}");
+                        tracing::error!("整理任务租约续期持续失败并已超过本地期限：{task_id}");
                     }
-                    continue;
                 }
-            };
-            let still_owned = admission.as_ref().is_some_and(|admission| {
-                admission.lease_owner.as_deref() == Some(self.owner_id.as_str())
-                    && admission.lease_token.as_deref() == Some(lease_token.as_str())
-            });
-            if !still_owned {
-                self.forget(&task_id, &lease_token);
-                tracing::error!("整理任务租约已失效或被接管：{task_id}");
+                return;
+            }
+        };
+        for (task_id, lease_token, _) in owned {
+            if !renewed.contains(&task_id) {
+                // 续期期间刚好执行完的任务已经放弃了镜像，不算失效。
+                if self.owns(&task_id, Some(&lease_token)) {
+                    self.forget(&task_id, &lease_token);
+                    tracing::error!("整理任务租约已失效或被接管：{task_id}");
+                }
                 continue;
             }
             let mut state = self.state();
@@ -357,6 +389,7 @@ impl TransferLeases {
                 &self.owner_id,
                 RECOVERY_CLAIM_LIMIT.min(capacity),
                 WORKER_LEASE_SECONDS,
+                &self.postponed(),
             )
             .await
     }

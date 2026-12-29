@@ -469,6 +469,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
             tracing::error!("登记恢复任务租约失败：{error}");
             let message = error.to_string();
             for claimed in &pendings {
+                self.leases.postpone(&claimed.task_id);
                 self.leases.release_admission(claimed, Some(&message)).await;
             }
             return 0;
@@ -510,6 +511,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
                         .leases
                         .owns(&admission.task_id, admission.lease_token.as_deref())
                     {
+                        self.leases.postpone(&admission.task_id);
                         self.leases
                             .release_admission(admission, Some(&error.to_string()))
                             .await;
@@ -581,6 +583,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
             if should_discard {
                 self.discard_vanished(admission).await?;
             } else {
+                self.leases.postpone(&admission.task_id);
                 self.leases
                     .release_admission(admission, Some(SOURCE_UNREADABLE))
                     .await;
@@ -632,6 +635,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
         if self.leases.is_enqueued(&admission.task_id, lease_token) {
             return Ok(Replayed::Queued);
         }
+        self.leases.postpone(&admission.task_id);
         self.leases
             .release_admission(admission, Some(LEGACY_NOT_QUEUED))
             .await;
@@ -646,6 +650,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
         if self.sink.queue(task).await {
             Replayed::Queued
         } else {
+            self.leases.postpone(&admission.task_id);
             self.leases
                 .release_admission(admission, Some(NOT_QUEUED))
                 .await;
@@ -670,6 +675,7 @@ impl<S: ReplaySink> TransferReplayer<S> {
             self.leases.forget(&admission.task_id, lease_token);
         } else {
             tracing::warn!("恢复任务终态注销被 CAS 拒绝：{}", admission.task_id);
+            self.leases.postpone(&admission.task_id);
             self.leases
                 .release_admission(admission, Some(VANISHED_STATE_CHANGED))
                 .await;
@@ -715,6 +721,8 @@ impl RecoveryRuntime {
                     replayer.replay_pending(&stop).await;
                     tokio::select! {
                         () = wakeup.notified() => {}
+                        // 空出执行名额就接着恢复下一个，不必等满轮询周期。
+                        () = replayer.leases().freed() => {}
                         () = closed(receiver.clone()) => {}
                         () = tokio::time::sleep(Duration::from_secs(RECOVERY_POLL_INTERVAL_SECONDS)) => {}
                     }

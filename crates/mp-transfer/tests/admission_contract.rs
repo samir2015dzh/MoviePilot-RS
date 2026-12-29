@@ -131,7 +131,7 @@ async fn admission_repository_matches_python() {
             "claim_recoverable" => {
                 let limit = usize::try_from(op["limit"].as_i64().unwrap()).unwrap();
                 let result = repo
-                    .claim_recoverable(text(op, "owner").unwrap(), limit, lease_seconds)
+                    .claim_recoverable(text(op, "owner").unwrap(), limit, lease_seconds, &[])
                     .await;
                 if let Ok(claimed) = &result {
                     for (i, admission) in claimed.iter().enumerate() {

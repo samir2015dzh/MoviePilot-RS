@@ -7,6 +7,7 @@
 //! 的检查点提交、规划失败、注销未开始任务、入队失败、未记账异常隔离与重新规划写回原语
 //! （见 [`sql`]）。
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use mp_history::HistoryClock;
@@ -428,6 +429,7 @@ impl TransferAdmissions {
         owner_id: &str,
         limit: usize,
         lease_seconds: i64,
+        skip: &[String],
     ) -> TransferResult<Vec<TransferAdmission>> {
         validate_claim(owner_id, lease_seconds)?;
         let mut claimed = Vec::new();
@@ -448,6 +450,7 @@ impl TransferAdmissions {
                     &now_time,
                     i64::try_from(candidate_limit).unwrap_or(i64::MAX),
                     cursor.as_ref(),
+                    skip,
                 )
                 .await?
             };
@@ -539,6 +542,24 @@ impl TransferAdmissions {
                 Err(error)
             }
         }
+    }
+
+    /// 一次续期全部租约，返回仍持有的任务。
+    pub async fn heartbeat_many(
+        &self,
+        leases: &[(String, String)],
+        lease_seconds: i64,
+    ) -> TransferResult<HashSet<String>> {
+        let now = self.clock.now();
+        let mut conn = self.pool.acquire().await?;
+        let renewed = pending::heartbeat_many(
+            &mut conn,
+            leases,
+            &lease_text_at(now),
+            &lease_text_at(add_seconds(now, lease_seconds)),
+        )
+        .await?;
+        Ok(renewed.into_iter().collect())
     }
 
     /// `release_claim`：仅以当前未过期令牌释放租约并保存本次错误。

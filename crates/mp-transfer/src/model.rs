@@ -251,14 +251,6 @@ impl TransferPlanningInput {
             .and_then(Value::as_str)
             .unwrap_or_default()
     }
-
-    /// 是否携带可直接恢复的领域上下文（元数据、媒体或剧集）。
-    #[must_use]
-    pub fn has_context(&self) -> bool {
-        self.meta.as_ref().is_some_and(|m| !m.is_empty())
-            || self.mediainfo.as_ref().is_some_and(|m| !m.is_empty())
-            || !self.episodes_info.is_empty()
-    }
 }
 
 /// 规划后按序执行的一条叶子文件操作。
