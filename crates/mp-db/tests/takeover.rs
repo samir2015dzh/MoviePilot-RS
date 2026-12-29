@@ -5,7 +5,10 @@ mod support;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use mp_config::{Environment, Settings};
-use mp_db::{BASELINE_SQL, DbError, MIGRATOR, Takeover, baseline_revision, prepare_database};
+use mp_db::{
+    BASELINE_SQL, DbError, LOOKUP_INDEXES_SQL, MIGRATOR, Takeover, baseline_revision,
+    prepare_database,
+};
 use sqlx::{AssertSqlSafe, ConnectOptions, Executor, PgConnection};
 use support::{TestDb, schema_fingerprint};
 
@@ -26,6 +29,7 @@ async fn replay_additions(db: &TestDb) {
             .await
             .unwrap();
     }
+    exec(&mut conn, LOOKUP_INDEXES_SQL).await;
 }
 
 /// 直接回放结构基线（相当于 Python 版建好的库，但 `alembic_version` 为空）。
@@ -136,11 +140,7 @@ async fn fresh_install_applies_baseline_and_marks_alembic_head() {
     let applied = sqlx_migrations(&mut conn).await;
     assert_eq!(
         versions(&applied),
-        [
-            (1, "baseline", true),
-            (2, "rust additions", true),
-            (3, "lookup indexes", true)
-        ]
+        [(1, "baseline", true), (2, "rust additions", true)]
     );
     assert_eq!(applied[0].3, baseline_checksum());
 
@@ -230,11 +230,7 @@ async fn python_database_at_baseline_is_adopted_with_additions_only() {
     let applied = sqlx_migrations(&mut conn).await;
     assert_eq!(
         versions(&applied),
-        [
-            (1, "baseline", false),
-            (2, "rust additions", true),
-            (3, "lookup indexes", true)
-        ]
+        [(1, "baseline", false), (2, "rust additions", true)]
     );
     assert_eq!(applied[0].3, baseline_checksum());
 
@@ -243,6 +239,32 @@ async fn python_database_at_baseline_is_adopted_with_additions_only() {
         Takeover::AlreadyManaged
     );
     assert_eq!(sqlx_migrations(&mut conn).await, applied);
+    pool.close().await;
+}
+
+/// 换回旧镜像：更新的版本留下的迁移记录不能让程序起不来，记录原样保留；索引被删掉时补建。
+#[tokio::test]
+async fn newer_migrations_do_not_block_startup() {
+    let db = TestDb::create("newer").await;
+    let pool = db.pool().await;
+    prepare_database(&pool).await.unwrap();
+    let mut conn = db.connect().await;
+    let expected = schema_fingerprint(&mut conn).await;
+    exec(
+        &mut conn,
+        "INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time) \
+         VALUES (9999, 'from a newer version', true, '\\x00', 1); \
+         DROP INDEX ix_mprs_transferhistory_dest, ix_mprs_message_source",
+    )
+    .await;
+    let applied = sqlx_migrations(&mut conn).await;
+
+    assert_eq!(
+        prepare_database(&pool).await.unwrap(),
+        Takeover::AlreadyManaged
+    );
+    assert_eq!(sqlx_migrations(&mut conn).await, applied);
+    assert_eq!(schema_fingerprint(&mut conn).await, expected);
     pool.close().await;
 }
 
@@ -437,7 +459,7 @@ async fn concurrent_startups_install_once() {
     );
 
     let mut conn = db.connect().await;
-    assert_eq!(sqlx_migrations(&mut conn).await.len(), 3);
+    assert_eq!(sqlx_migrations(&mut conn).await.len(), 2);
     assert_eq!(alembic(&mut conn).await, [baseline_revision()]);
     assert_eq!(systemconfig(&mut conn).await.len(), 4);
     for pool in pools {
