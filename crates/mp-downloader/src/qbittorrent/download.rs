@@ -368,6 +368,20 @@ fn layout_text(layout: Option<Value>) -> Option<String> {
     }
 }
 
+/// 种子内容布局（`Original` 原始、`Subfolder` 建子文件夹、`NoSubfolder` 不建）。
+///
+/// 任务已经在下载器里了，这时读不到布局也不能当作添加失败：那样会接着提交另一个资源，造成重复下载。读不到按
+/// 下载器的默认布局处理。
+async fn content_layout(server: &Qbittorrent) -> Option<String> {
+    match server.get_content_layout().await {
+        Ok(layout) => layout_text(layout),
+        Err(error) => {
+            tracing::warn!("读取下载器内容布局失败，按默认布局处理：{error}");
+            None
+        }
+    }
+}
+
 fn text(value: &str) -> TextOrList {
     TextOrList::Text(value.to_owned())
 }
@@ -492,6 +506,7 @@ impl QbittorrentModule {
                         &tag,
                         &expected_hashes,
                         &torrent_desc,
+                        is_paused,
                         &request.selection,
                         downloader,
                         &mut tag_state,
@@ -538,6 +553,7 @@ impl QbittorrentModule {
         tag: &str,
         expected_hashes: &BTreeSet<String>,
         torrent_desc: &str,
+        is_paused: bool,
         selection: &SelectionContext,
         downloader: Option<&str>,
         tag_state: &mut TagState,
@@ -552,6 +568,26 @@ impl QbittorrentModule {
             )));
         };
         tag_state.hash = torrent.get("hash").filter(|h| !h.is_null()).map(py_str);
+        // 带着本次的随机标签：第一次请求其实已经受理、只是回应丢了，重发才被当成重复。这是刚建的任务，继续收尾。
+        if torrent_tags(torrent).iter().any(|t| t == tag)
+            && let Some(hash) = tag_state.hash.clone()
+        {
+            tracing::info!("下载器已受理本次添加，继续处理：{hash}");
+            let (result, _, cleaned) = self
+                .finish_added_task(
+                    server,
+                    &[hash],
+                    tag,
+                    expected_hashes,
+                    torrent_desc,
+                    is_paused,
+                    selection,
+                    downloader,
+                )
+                .await?;
+            tag_state.cleaned = cleaned;
+            return Ok(result);
+        }
         let ids = tag_state.hash.as_deref().map(text);
         tag_state.cleaned = server.delete_torrents_tag(ids.as_ref(), &text(tag)).await;
         let hash = tag_state.hash.clone().unwrap_or_else(|| "None".to_owned());
@@ -611,8 +647,7 @@ impl QbittorrentModule {
         let cleaned = server
             .delete_torrents_tag(Some(&text(&torrent_hash)), &text(tag))
             .await;
-        // 种子内容布局：`Original: 原始, Subfolder: 创建子文件夹, NoSubfolder: 不创建子文件夹`
-        let layout = layout_text(server.get_content_layout().await?);
+        let layout = content_layout(server).await;
         if is_paused {
             let episodes = selection.episodes.clone().unwrap_or_default();
             let result = self
@@ -703,7 +738,7 @@ impl QbittorrentModule {
         if !accepted {
             return Ok(DownloadResult::failed(message));
         }
-        let layout = layout_text(server.get_content_layout().await?);
+        let layout = content_layout(server).await;
         Ok(DownloadResult {
             downloader: self.resolved_downloader(downloader),
             hash: Some(torrent_hash.to_owned()),
@@ -1269,7 +1304,7 @@ impl QbittorrentModule {
                 .map(|c| c.files_for(actual.as_deref().unwrap_or_default()));
             if state == ExistingTaskState::Paused && confirmed.is_none_or(|c| c.is_empty()) {
                 // 延迟落地的暂停新任务：补做选集并启动
-                let layout = layout_text(server.get_content_layout().await?);
+                let layout = content_layout(server).await;
                 self.finish_selected_download(
                     server,
                     torrent_hash,
@@ -1292,7 +1327,7 @@ impl QbittorrentModule {
                 .await?
         } else {
             // 无需选集：仅运行态且启用强制继续时补设强制开始
-            let layout = layout_text(server.get_content_layout().await?);
+            let layout = content_layout(server).await;
             if state == ExistingTaskState::Running && truthy(server.is_force_resume()) {
                 server.torrents_set_force_start(&text(torrent_hash)).await;
             }

@@ -503,3 +503,77 @@ async fn polling_jobs_pass_their_arguments_and_merge_overlaps() {
     );
     scheduler.stop().await;
 }
+
+/// 保存设置会重载调度器：正在跑的任务接着跑完，不被中断。
+#[tokio::test(flavor = "multi_thread")]
+async fn reload_lets_running_async_jobs_finish() {
+    let finished = Arc::new(AtomicUsize::new(0));
+    let gate = Arc::new(tokio::sync::Notify::new());
+    let (counter, release) = (finished.clone(), gate.clone());
+    let (scheduler, _clock) = setup(move || {
+        let (counter, release) = (counter.clone(), release.clone());
+        vec![CatalogEntry::unscheduled(JobSpec::new(
+            "long",
+            "长任务",
+            JobFn::asynchronous(move |_| {
+                let (counter, release) = (counter.clone(), release.clone());
+                async move {
+                    release.notified().await;
+                    counter.fetch_add(1, Ordering::SeqCst);
+                    Ok(())
+                }
+            }),
+            "test",
+        ))]
+    });
+    scheduler.init().await.unwrap();
+    assert!(scheduler.start("long", None).await);
+    scheduler.reload(config()).await.unwrap();
+    gate.notify_one();
+    wait_until(|| finished.load(Ordering::SeqCst) == 1).await;
+    // 旧的一次收尾之后可以再启动。
+    for _ in 0..500 {
+        if scheduler.start("long", None).await {
+            gate.notify_one();
+            wait_until(|| finished.load(Ordering::SeqCst) == 2).await;
+            scheduler.stop().await;
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("旧的一次结束后仍无法启动");
+}
+
+/// 异步任务崩溃后按失败收尾，之后还能再启动。
+#[tokio::test(flavor = "multi_thread")]
+async fn panicking_async_jobs_can_run_again() {
+    let runs = Arc::new(AtomicUsize::new(0));
+    let counter = runs.clone();
+    let (scheduler, _clock) = setup(move || {
+        let counter = counter.clone();
+        vec![CatalogEntry::unscheduled(JobSpec::new(
+            "crash",
+            "崩溃",
+            JobFn::asynchronous(move |_| {
+                let counter = counter.clone();
+                async move {
+                    counter.fetch_add(1, Ordering::SeqCst);
+                    panic!("测试用的崩溃")
+                }
+            }),
+            "test",
+        ))]
+    });
+    scheduler.init().await.unwrap();
+    for round in 1..=2 {
+        assert!(scheduler.start("crash", None).await);
+        wait_until(|| {
+            runs.load(Ordering::SeqCst) == round
+                && scheduler
+                    .get_progress("crash")
+                    .is_some_and(|p| p.status.as_deref() == Some("failed"))
+        })
+        .await;
+    }
+    scheduler.stop().await;
+}

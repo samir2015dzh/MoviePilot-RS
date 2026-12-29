@@ -6,11 +6,10 @@
 //! [`TransferFacts`]）；由 `MetaInfo`/`MediaInfo`/`TransferInfo` 提取事实的步骤随整理链（#46/#47）接入。
 
 use serde_json::Value;
-use sqlx::PgConnection;
 
 use crate::error::{HistoryError, HistoryResult};
 use crate::feedback::classify_transfer_failure;
-use crate::transfer_history::{self, TransferHistoryRow, TransferHistoryWrite};
+use crate::transfer_history::TransferHistoryWrite;
 
 /// 源文件项事实。
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -248,13 +247,4 @@ pub fn failure_fields(
     write.retry_count = counters.retry_count;
     write.auto_paused = counters.auto_paused;
     Ok(write)
-}
-
-/// `add_transfer_success` / `add_transfer_fail` 的持久化：按源路径替换旧的非持久历史。
-pub async fn add_transfer_history(
-    conn: &mut PgConnection,
-    write: &TransferHistoryWrite,
-    date: &str,
-) -> HistoryResult<TransferHistoryRow> {
-    transfer_history::replace_by_src(conn, write, date).await
 }

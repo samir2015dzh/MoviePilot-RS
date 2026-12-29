@@ -863,9 +863,13 @@ async fn user_auth_matches_python() {
                 expected["auth_message"] == true,
                 "{label}"
             );
+            // 失败过多后放慢而不是停到重启，提示随之不同。
+            let wanted = expected["messages"]
+                .to_string()
+                .replace("将不再尝试认证！", "之后每 6 小时尝试一次。");
             assert_eq!(
                 Value::Array(messages.iter().map(message_json).collect()),
-                expected["messages"],
+                serde_json::from_str::<Value>(&wanted).unwrap(),
                 "{label}"
             );
             if scenario["reset_level_after_success"] == true && *sites.level.lock().unwrap() >= 2 {
@@ -873,4 +877,31 @@ async fn user_auth_matches_python() {
             }
         }
     }
+}
+
+/// 失败次数过多之后每 36 轮（6 小时）再试一次；认证成功后计数清零。
+#[tokio::test]
+async fn user_auth_keeps_trying_slowly() {
+    let sites = FakeSites {
+        level: Mutex::new(1),
+        replies: Mutex::new(vec![json!([false, "站点无法访问"]); 100]),
+        calls: Mutex::default(),
+        authsites: json!({}),
+    };
+    let mut state = AuthJobState::default();
+    let mut attempts = Vec::new();
+    for round in 0..110 {
+        sites.calls.lock().unwrap().clear();
+        user_auth_job(&sites, &mut state, &Value::Null, "iyuu", "").await;
+        if !sites.calls.lock().unwrap().is_empty() {
+            attempts.push(round);
+        }
+    }
+    let fast = attempts.iter().take_while(|round| **round < 40).count();
+    let slow = &attempts[fast..];
+    assert!((30..=32).contains(&fast), "{attempts:?}");
+    assert!(!slow.is_empty() && slow.windows(2).all(|pair| pair[1] - pair[0] == 36));
+    *sites.level.lock().unwrap() = 2;
+    user_auth_job(&sites, &mut state, &Value::Null, "iyuu", "").await;
+    assert_eq!(state, AuthJobState::default());
 }

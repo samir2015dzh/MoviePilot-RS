@@ -724,7 +724,7 @@ pub(crate) async fn download(
     let Some(path) = download_path(&storage, &view, &item) else {
         return Err(ApiError::internal(&"文件下载失败"));
     };
-    let meta = std::fs::metadata(&path).map_err(|e| {
+    let meta = tokio::fs::metadata(&path).await.map_err(|e| {
         ApiError::internal(&format!(
             "File at path {} does not exist: {e}",
             path.display()

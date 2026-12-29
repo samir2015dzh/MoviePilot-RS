@@ -267,8 +267,14 @@ impl DownloadSubmitter {
             record.hashes.clone()
         };
         let work = async {
-            let Some(current) = self.reload_pending(record).await else {
-                return Ok(Outcome::AlreadyGone);
+            let current = match self.reload_pending(record).await {
+                Ok(Some(current)) => current,
+                Ok(None) => return Ok(Outcome::AlreadyGone),
+                // 读不到不等于已经处理完：当作还在等待，下一轮再核对。
+                Err(error) => {
+                    error!("复核读取待确认下载状态失败：{error}");
+                    return Ok(Outcome::Pending);
+                }
             };
             if let Some(settled_hash) = self.find_settled_history(&current).await {
                 self.delete_pending(&current.pending_key).await;
@@ -322,17 +328,11 @@ impl DownloadSubmitter {
     async fn reload_pending(
         &self,
         record: &DownloadPendingSnapshot,
-    ) -> Option<DownloadPendingSnapshot> {
-        let loaded = match self.pool.acquire().await {
-            Ok(mut conn) => repo::get_by_key(&mut conn, &record.pending_key)
-                .await
-                .map_err(|e| e.to_string()),
-            Err(e) => Err(e.to_string()),
-        };
-        loaded.unwrap_or_else(|error| {
-            error!("复核读取待确认下载状态失败：{error}");
-            None
-        })
+    ) -> Result<Option<DownloadPendingSnapshot>, String> {
+        let mut conn = self.pool.acquire().await.map_err(|e| e.to_string())?;
+        repo::get_by_key(&mut conn, &record.pending_key)
+            .await
+            .map_err(|e| e.to_string())
     }
 
     /// `_delete_pending_record`：删除已确认或已释放的记录（失败只记错误日志）。

@@ -167,32 +167,68 @@ pub fn runtime_seconds() -> u64 {
     STARTED.get_or_init(Instant::now).elapsed().as_secs()
 }
 
-/// 一组目录所在文件系统的 `(总量, 可用量)`（字节），按 `st_dev` 去重，不存在的目录跳过
-/// （Python `SystemUtils.space_usage` 的默认分支）。
-#[must_use]
-pub fn space_usage(paths: &[String]) -> (f64, f64) {
-    let mut seen = HashSet::new();
-    let (mut total, mut free) = (0.0, 0.0);
-    for path in paths {
-        if path.is_empty() {
-            continue;
-        }
-        let path = Path::new(path);
-        let Ok(meta) = std::fs::metadata(path) else {
-            continue;
-        };
-        if !seen.insert(meta.dev()) {
-            continue;
-        }
-        if let Ok(stat) = rustix::fs::statvfs(path) {
-            #[allow(clippy::cast_precision_loss)]
-            {
-                total += (stat.f_blocks.saturating_mul(stat.f_frsize)) as f64;
-                free += (stat.f_bavail.saturating_mul(stat.f_frsize)) as f64;
-            }
-        }
+use mp_storage::system::space_usage;
+
+type Usage = (f64, f64);
+
+/// 查询磁盘容量最多等多久。
+const USAGE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// 正在进行的容量查询（完成前为 `None`）与上一次的结果。
+struct UsageProbe {
+    running: Option<tokio::sync::watch::Receiver<Option<Usage>>>,
+    last: Usage,
+}
+
+/// 同 [`space_usage_with`]，在阻塞线程执行。
+///
+/// 网络盘挂死时系统调用不返回：同一组目录只留一个查询在等，超时按上一次的结果返回，不会拖住别的请求。
+pub async fn space_usage_async(paths: Vec<String>, btrfs_fsid_dedup: bool) -> Usage {
+    type Probes = std::collections::HashMap<(Vec<String>, bool), UsageProbe>;
+    static PROBES: std::sync::Mutex<Option<Probes>> = std::sync::Mutex::new(None);
+    fn probe<T>(key: &(Vec<String>, bool), use_probe: impl FnOnce(&mut UsageProbe) -> T) -> T {
+        let mut probes = PROBES
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let probes = probes.get_or_insert_default();
+        use_probe(probes.entry(key.clone()).or_insert(UsageProbe {
+            running: None,
+            last: (0.0, 0.0),
+        }))
     }
-    (total, free)
+    let key = (paths, btrfs_fsid_dedup);
+    let (mut running, last) = probe(&key, |entry| {
+        let running = entry.running.clone().unwrap_or_else(|| {
+            let (done, running) = tokio::sync::watch::channel(None);
+            let key = key.clone();
+            tokio::task::spawn_blocking(move || {
+                let usage = space_usage_with(&key.0, key.1);
+                probe(&key, |entry| {
+                    entry.running = None;
+                    entry.last = usage;
+                });
+                done.send_replace(Some(usage));
+            });
+            entry.running = Some(running.clone());
+            running
+        });
+        (running, entry.last)
+    });
+    let finished = async {
+        running
+            .wait_for(Option::is_some)
+            .await
+            .ok()
+            .and_then(|usage| *usage)
+    };
+    if let Ok(usage) = tokio::time::timeout(USAGE_TIMEOUT, finished).await {
+        return usage.unwrap_or(last);
+    }
+    tracing::warn!(
+        "读取磁盘容量超时，某个目录所在的磁盘可能没有响应：{:?}",
+        key.0
+    );
+    last
 }
 
 /// 是否支持 Btrfs 文件系统去重（Python 只在 Linux `x86_64`/`aarch64` 读取 FSID）。

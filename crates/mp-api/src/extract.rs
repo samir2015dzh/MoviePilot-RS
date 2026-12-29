@@ -257,7 +257,8 @@ where
         let app = AppState::from_ref(state);
         let service = app.auth()?;
         let mut payload = if let Some(token) = bearer_token(&parts.headers) {
-            let payload = service.verify_jwt(&token).await?;
+            let (payload, user) = service.authenticate_jwt(&token).await?;
+            parts.extensions.insert(TokenUser(user));
             let existing = request_cookie(&parts.headers, &service.cookie_name());
             let client = client_info(app.trusted_proxies(), &parts.extensions, &parts.headers);
             if let Some(cookie) = service.resource_cookie(
@@ -287,7 +288,11 @@ where
     }
 }
 
-/// Python `get_current_user`：令牌对应的用户记录（不检查启用状态）。
+/// 核对令牌时读到的账号记录。
+#[derive(Clone)]
+struct TokenUser(UserRecord);
+
+/// Python `get_current_user`：令牌对应的用户记录（不检查启用状态，不含头像）。
 #[derive(Debug, Clone)]
 pub struct CurrentUser(pub UserRecord);
 
@@ -307,9 +312,14 @@ where
         }
         let TokenAuth(payload) = TokenAuth::from_request_parts(parts, state).await?;
         let service = auth_service(state)?;
-        let user = match payload.sub {
-            Some(sub) => store::user_by_id(service.pool(), sub).await?,
-            None => None,
+        let checked = parts
+            .extensions
+            .get::<TokenUser>()
+            .map(|user| user.0.clone());
+        let user = match (checked, payload.sub) {
+            (Some(user), _) => Some(user),
+            (None, Some(sub)) => store::session_user(service.pool(), sub).await?,
+            (None, None) => None,
         };
         let mut user = user.ok_or_else(|| ApiError::unauthorized("用户不存在"))?;
         NarrowedIdentity::apply(parts, &mut user);

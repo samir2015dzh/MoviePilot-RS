@@ -148,9 +148,11 @@ pub fn filter_torrent_reason(
         };
         let pattern =
             resolve_runtime_filter_pattern(key, Some(raw)).unwrap_or_else(|| raw.to_string());
-        let matched = regex_search_ignorecase(&pattern, subject).unwrap_or(false);
-        if matched != expected {
-            return Some(format!("不符合{label}条件：{raw}"));
+        match regex_search_ignorecase(&pattern, subject) {
+            Ok(matched) if matched == expected => {}
+            Ok(_) => return Some(format!("不符合{label}条件：{raw}")),
+            // 写错的条件一律按不满足处理：排除条件若当作没命中，会把用户不要的资源下载回来。
+            Err(_) => return Some(format!("{label}条件不是有效的正则：{raw}")),
         }
     }
 
@@ -265,5 +267,27 @@ mod tests {
             filter_torrent_reason(&hdrip, &params).as_deref(),
             Some("不符合特效条件：HDR")
         );
+    }
+
+    /// 写错的排除条件不能当作没有命中，否则会下载用户不要的资源。
+    #[test]
+    fn invalid_patterns_reject_everything() {
+        let torrent = TorrentSnapshot {
+            title: Some("Movie 1080p".to_string()),
+            ..TorrentSnapshot::default()
+        };
+        for params in [
+            ExtraFilterParams {
+                exclude: Some("(HDR".to_string()),
+                ..ExtraFilterParams::default()
+            },
+            ExtraFilterParams {
+                include: Some("(1080p".to_string()),
+                ..ExtraFilterParams::default()
+            },
+        ] {
+            let reason = filter_torrent_reason(&torrent, &params).unwrap();
+            assert!(reason.contains("不是有效的正则"), "{reason}");
+        }
     }
 }

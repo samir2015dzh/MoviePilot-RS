@@ -35,7 +35,7 @@ pub(crate) async fn config(
 ) -> Result<ImageConfig, ApiError> {
     let mediaserver = state.mediaserver(service).await?;
     let mut conn = service.pool().acquire().await?;
-    let sites = mp_site::repository::list(&mut conn)
+    let sites = mp_site::repository::addresses(&mut conn)
         .await
         .map_err(|error| ApiError::internal(&error))?;
     drop(conn);
@@ -49,8 +49,7 @@ pub(crate) async fn config(
         .clone_from(&settings.security_image_domains);
     let addresses = sites
         .iter()
-        .flat_map(|site| [site.domain.as_deref(), Some(site.url.as_str())])
-        .flatten()
+        .map(String::as_str)
         .chain([settings.tmdb_image_domain.as_str()]);
     config
         .allowed_domains

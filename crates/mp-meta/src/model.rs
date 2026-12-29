@@ -150,6 +150,24 @@ pub struct MetaInfo {
     pub(crate) subtitle_flag: bool,
 }
 
+/// 季、集范围允许的最大跨度；真实剧集远小于此。
+const MAX_RANGE_SPAN: i64 = 9_999;
+
+/// 起止跨度是否可信。
+pub(crate) fn sane_range(begin: i64, end: i64) -> bool {
+    end.checked_sub(begin)
+        .is_some_and(|span| span <= MAX_RANGE_SPAN)
+}
+
+/// 展开起止范围；跨度离谱时只保留起始值，避免一次申请巨量内存。
+fn expand_range(begin: i64, end: i64) -> Vec<i64> {
+    if sane_range(begin, end) {
+        (begin..=end).collect()
+    } else {
+        vec![begin]
+    }
+}
+
 impl MetaInfo {
     /// 按基础输入构造初始识别对象（对应 Python `MetaBase.__init__`）。
     #[must_use]
@@ -244,7 +262,7 @@ impl MetaInfo {
         match (self.begin_season, self.end_season) {
             (None, _) if self.media_type == MediaType::Tv => vec![1],
             (None, _) => Vec::new(),
-            (Some(begin), Some(end)) => (begin..=end).collect(),
+            (Some(begin), Some(end)) => expand_range(begin, end),
             (Some(begin), None) => vec![begin],
         }
     }
@@ -267,7 +285,7 @@ impl MetaInfo {
         }
         match (self.begin_episode, self.end_episode) {
             (None, _) => Vec::new(),
-            (Some(begin), Some(end)) => (begin..=end).collect(),
+            (Some(begin), Some(end)) => expand_range(begin, end),
             (Some(begin), None) => vec![begin],
         }
     }
@@ -425,23 +443,6 @@ impl MetaInfo {
             .map(|item| format!("{}bit", item.as_str()))
     }
 
-    /// 判断当前识别结果是否覆盖指定单季（未标季数按第 1 季处理）。
-    #[must_use]
-    pub fn is_in_season(&self, season: i64) -> bool {
-        let begin_season = self.begin_season.unwrap_or(1);
-        if let Some(end_season) = self.end_season {
-            begin_season <= season && season <= end_season
-        } else {
-            season == begin_season
-        }
-    }
-
-    /// 判断当前识别结果是否覆盖指定季列表中的全部季号。
-    #[must_use]
-    pub fn is_in_seasons(&self, seasons: &[i64]) -> bool {
-        seasons.iter().all(|&season| self.is_in_season(season))
-    }
-
     /// 判断当前识别结果是否覆盖指定单集。
     #[must_use]
     pub fn is_in_episode(&self, episode: i64) -> bool {
@@ -455,36 +456,6 @@ impl MetaInfo {
         }
     }
 
-    /// 判断当前识别结果是否覆盖指定集列表中的全部集号。
-    #[must_use]
-    pub fn is_in_episodes(&self, episodes: &[i64]) -> bool {
-        if self.begin_episode.is_none() {
-            return episodes.is_empty();
-        }
-        episodes.iter().all(|&episode| self.is_in_episode(episode))
-    }
-
-    /// 设置单个季号。
-    pub fn set_season(&mut self, season: i64) {
-        self.begin_season = Some(season);
-        self.end_season = None;
-    }
-
-    /// 根据季列表更新起止季号。
-    pub fn set_seasons(&mut self, seasons: &[i64]) {
-        match seasons {
-            [] => {}
-            [only] => {
-                self.begin_season = Some(*only);
-                self.end_season = None;
-            }
-            [first, .., last] => {
-                self.begin_season = Some(*first);
-                self.end_season = Some(*last);
-            }
-        }
-    }
-
     /// 离散集号缓存（Python `MetaBase._explicit_episodes`）；`None` 表示按起止集号推导。
     #[must_use]
     pub fn explicit_episodes(&self) -> Option<&[i64]> {
@@ -495,30 +466,6 @@ impl MetaInfo {
     /// 不改动起止集号与总集数。
     pub fn set_explicit_episodes(&mut self, episodes: Option<Vec<i64>>) {
         self.explicit_episodes = episodes;
-    }
-
-    /// 设置单个集号并清除离散集号缓存。
-    pub fn set_episode(&mut self, episode: i64) {
-        self.explicit_episodes = None;
-        self.begin_episode = Some(episode);
-        self.end_episode = None;
-    }
-
-    /// 设置连续起止集数并在两端均有效时更新总集数（0 不覆盖当前值）。
-    pub fn set_episodes(&mut self, begin: i64, end: i64) {
-        self.explicit_episodes = None;
-        if begin != 0 {
-            self.begin_episode = Some(begin);
-        }
-        if end != 0 {
-            self.end_episode = Some(end);
-        }
-        if let (Some(b), Some(e)) = (self.begin_episode, self.end_episode)
-            && b != 0
-            && e != 0
-        {
-            self.total_episode = (e - b) + 1;
-        }
     }
 
     /// 按真实解析出的集号列表写入离散集号，去重排序并保留断档。

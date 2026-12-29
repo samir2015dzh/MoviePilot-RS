@@ -354,7 +354,8 @@ fn value_end_at(content: &[u8], offset: usize, depth: usize) -> Result<usize, Be
                 .and_then(|s| s.parse().ok())
                 .ok_or_else(|| BencodeError("bencode 字符串不完整".to_owned()))?;
             let end = separator
-                .checked_add(1 + length)
+                .checked_add(1)
+                .and_then(|start| start.checked_add(length))
                 .filter(|&end| end <= content.len())
                 .ok_or_else(|| BencodeError("bencode 字符串不完整".to_owned()))?;
             Ok(end)
@@ -433,5 +434,11 @@ mod tests {
         );
         let deep = format!("{}{}", "l".repeat(2000), "e".repeat(2000));
         assert!(value_end(deep.as_bytes(), 0).is_err());
+    }
+
+    #[test]
+    fn huge_string_length_is_an_error() {
+        let text = format!("{}:a", usize::MAX);
+        assert!(value_end(text.as_bytes(), 0).is_err());
     }
 }

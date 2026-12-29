@@ -72,16 +72,6 @@ pub const DURABLE_EVENT_TOPICS: &[(EventType, &str)] = &[
     (EventType::AudioTransferFailed, AUDIO_TRANSFER_FAILED_TOPIC),
 ];
 
-/// 派发器必须具备处理器的主题（Python `REQUIRED_OUTBOX_TOPICS`），按字母序。
-#[must_use]
-pub fn required_outbox_topics() -> Vec<&'static str> {
-    let mut topics: Vec<&'static str> = DURABLE_EVENT_TOPICS.iter().map(|(_, t)| *t).collect();
-    topics.push(DOWNLOAD_NOTIFICATION_TOPIC);
-    topics.push(DOWNLOAD_MODULE_TOPIC);
-    topics.sort_unstable();
-    topics
-}
-
 /// 事件的持久化主题（Python `durable_event_topic`）。
 ///
 /// # Errors

@@ -378,18 +378,6 @@ impl FsProxy {
         Ok(self.call("ping", Vec::new()).await?.truthy())
     }
 
-    /// 挂载类型是否为 FUSE（`fuse`、`fuseblk`、`zfuse`，含子类型）：按解析后路径所属的最深挂载点判断。
-    pub async fn is_fuse_path(&self, path: &Path) -> Result<bool, FsError> {
-        let resolved = self.realpath(path).await?;
-        let mounts = tokio::fs::read("/proc/self/mounts")
-            .await
-            .map_err(|e| FsError::Os {
-                errno: e.raw_os_error().unwrap_or(0),
-                message: worker::strerror(e.raw_os_error().unwrap_or(0)),
-            })?;
-        Ok(is_fuse_mount(&resolved, &mounts))
-    }
-
     /// 复制文件内容并保留时间戳；`progress` 收到百分比，`cancel` 返回 `true` 时中止。
     pub async fn copy(
         &self,
@@ -410,7 +398,9 @@ impl FsProxy {
         if !settings.enabled {
             return direct_copy(src, dst, progress, cancel, chunk_size).await;
         }
-        let mut guard = self.worker.lock().await;
+        let mut slot = self.worker.lock().await;
+        // 取出来用：中途被放弃时子进程随之结束，不会留下没读的回应给下一个请求。
+        let mut guard = slot.take();
         let request = request_line("copy", payload);
         let outcome = async {
             self.send(&mut guard, &request).await?;
@@ -443,7 +433,7 @@ impl FsProxy {
             }
         }
         .await;
-        match outcome {
+        let outcome = match outcome {
             Err(FsError::Protocol(message)) => {
                 error!(
                     "文件系统代理复制通信异常: {} -> {} - {message}",
@@ -463,7 +453,9 @@ impl FsProxy {
                 Ok(CopyOutcome::Aborted)
             }
             other => other,
-        }
+        };
+        *slot = guard;
+        outcome
     }
 
     /// 关闭子进程。
@@ -477,8 +469,10 @@ impl FsProxy {
             return direct(op, payload).await;
         }
         let request = request_line(op, payload);
-        let mut guard = self.worker.lock().await;
-        match self.request(&mut guard, &request, settings.timeout).await {
+        let mut slot = self.worker.lock().await;
+        // 同 `copy`：取出来用，用完放回。
+        let mut guard = slot.take();
+        let result = match self.request(&mut guard, &request, settings.timeout).await {
             Err(FsError::Protocol(message)) => {
                 debug!("文件系统代理通信异常，重启后重试: {op} - {message}");
                 shutdown(&mut guard).await;
@@ -490,7 +484,9 @@ impl FsProxy {
                 self.request(&mut guard, &request, settings.timeout).await
             }
             other => other,
-        }
+        };
+        *slot = guard;
+        result
     }
 
     async fn request(

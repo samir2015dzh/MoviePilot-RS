@@ -679,6 +679,34 @@ impl LocalStorage {
         blocking(move || replace(&src, &dest)).await
     }
 
+    /// 把写好的文件放到目标位置；`keep_existing` 时目标已存在就报 `AlreadyExists`，不覆盖。
+    async fn publish(&self, src: &Path, dest: &Path, keep_existing: bool) -> io::Result<()> {
+        if !keep_existing {
+            return self.replace(src, dest).await;
+        }
+        let replace = self.hooks.replace.clone();
+        let (src, dest) = (src.to_path_buf(), dest.to_path_buf());
+        blocking(move || {
+            use rustix::fs::{CWD, RenameFlags, renameat_with};
+            use rustix::io::Errno;
+            match renameat_with(CWD, &src, CWD, &dest, RenameFlags::NOREPLACE) {
+                Ok(()) => Ok(()),
+                // 悬空链接不算已有文件。
+                Err(Errno::EXIST) if fs::metadata(&dest).is_ok() => Err(Errno::EXIST.into()),
+                Err(Errno::EXIST) => replace(&src, &dest),
+                // 文件系统或内核不支持“不覆盖改名”：退回先查再改名。
+                Err(Errno::INVAL | Errno::NOSYS | Errno::OPNOTSUPP) => {
+                    if fs::metadata(&dest).is_ok() {
+                        return Err(Errno::EXIST.into());
+                    }
+                    replace(&src, &dest)
+                }
+                Err(error) => Err(error.into()),
+            }
+        })
+        .await
+    }
+
     async fn proxy_copy(
         &self,
         src: &Path,
@@ -712,6 +740,16 @@ impl LocalStorage {
         dest: &Path,
         try_reflink: Option<bool>,
     ) -> bool {
+        self.write_with(src, dest, try_reflink, false).await
+    }
+
+    async fn write_with(
+        &self,
+        src: &Path,
+        dest: &Path,
+        try_reflink: Option<bool>,
+        keep_existing: bool,
+    ) -> bool {
         let src = pathutil::py_path(src.as_os_str());
         let dest = pathutil::py_path(dest.as_os_str());
         let directory = pathutil::parent(dest.as_os_str());
@@ -723,9 +761,10 @@ impl LocalStorage {
         }
         let should_try = try_reflink.unwrap_or_else(|| (self.settings)().transfer_copy_try_reflink);
         if should_try && self.try_reflink_copy(&src, &partial).await {
-            return match self.replace(&partial, &dest).await {
+            return match self.publish(&partial, &dest, keep_existing).await {
                 Ok(()) => true,
                 Err(e) => {
+                    let _ = blocking(move || fs::remove_file(partial)).await;
                     error!("【本地】复制文件失败：{}", system::os_error_text(&e, None));
                     false
                 }
@@ -762,7 +801,7 @@ impl LocalStorage {
                 info!("【本地】{} 复制未完成", src.display());
                 return Ok(false);
             }
-            self.replace(&partial, &dest)
+            self.publish(&partial, &dest, keep_existing)
                 .await
                 .map_err(|e| system::os_error_text(&e, None))?;
             Ok(true)
@@ -803,10 +842,34 @@ impl LocalStorage {
             .await
     }
 
+    /// 同 [`copy`](Self::copy)，但目标已存在时失败，不覆盖。
+    pub async fn copy_new(&self, item: &FileItem, path: &Path, new_name: &OsStr) -> bool {
+        if !item.has_path() {
+            return false;
+        }
+        let dest = pathutil::join(path.as_os_str(), new_name);
+        self.write_with(item.as_path(), &dest, None, true).await
+    }
+
+    /// 同 [`move`](Self::move)，但目标已存在时失败，不覆盖。
+    pub async fn move_new(&self, item: &FileItem, path: &Path, new_name: &OsStr) -> bool {
+        self.move_with(item, path, new_name, true).await
+    }
+
     /// 移动：先尝试原子改名，只有跨文件系统（`EXDEV`）时才复制完成再删除源（删除失败只记录警告，仍为真）。
     ///
     /// 挂载掉线、权限不足等其他错误直接失败并保留源文件，避免网络挂载瞬断时误降级为整份复制。
     pub async fn r#move(&self, item: &FileItem, path: &Path, new_name: &OsStr) -> bool {
+        self.move_with(item, path, new_name, false).await
+    }
+
+    async fn move_with(
+        &self,
+        item: &FileItem,
+        path: &Path,
+        new_name: &OsStr,
+        keep_existing: bool,
+    ) -> bool {
         if !item.has_path() {
             return false;
         }
@@ -815,7 +878,7 @@ impl LocalStorage {
         if src == dest {
             return true;
         }
-        match self.replace(&src, &dest).await {
+        match self.publish(&src, &dest, keep_existing).await {
             Ok(()) => return true,
             Err(e) if e.kind() == io::ErrorKind::CrossesDevices => warn!(
                 "【本地】源与目标跨文件系统，移动降级为复制再删除源文件：{} -> {} - {}",
@@ -833,8 +896,18 @@ impl LocalStorage {
                 return false;
             }
         }
-        if !self.write_atomically(&src, &dest, None).await {
+        if !self.write_with(&src, &dest, None, keep_existing).await {
             return false;
+        }
+        // 源文件是唯一的另一份：目标真正写到磁盘之后才能删，否则此时断电两份都没了。
+        let written = dest.clone();
+        if let Err(e) = blocking(move || sync_file(&written)).await {
+            warn!(
+                "【本地】无法确认目标文件已写入磁盘，保留源文件：{} - {}",
+                src.display(),
+                system::os_error_text(&e, Some(&dest))
+            );
+            return true;
         }
         let remove = src.clone();
         if let Err(e) = blocking(move || fs::remove_file(remove)).await {
@@ -964,6 +1037,18 @@ impl LocalStorage {
     pub fn usage(paths: &[PathBuf]) -> StorageUsage {
         let (total, available) = system::space_usage(paths);
         StorageUsage { total, available }
+    }
+}
+
+/// 把文件内容与所在目录的改名都落到磁盘。
+fn sync_file(path: &Path) -> io::Result<()> {
+    fs::File::open(path)?.sync_all()?;
+    match path.parent() {
+        // 有的网络文件系统不支持同步目录，文件本身已经落盘就够了。
+        Some(parent) => fs::File::open(parent)
+            .and_then(|dir| dir.sync_all())
+            .or(Ok(())),
+        None => Ok(()),
     }
 }
 

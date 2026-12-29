@@ -61,7 +61,10 @@ impl Regex {
     /// 替换所有匹配片段。
     #[must_use]
     pub fn replace_all<'t, R: Replacer>(&self, text: &'t str, replacement: R) -> Cow<'t, str> {
-        self.inner.replace_all(text, replacement)
+        // 库自带的 `replace_all` 遇到回溯超限会 panic；超限时与其他方法一样按未匹配处理。
+        self.inner
+            .try_replacen(text, 0, replacement)
+            .unwrap_or(Cow::Borrowed(text))
     }
 
     /// 按正则拆分文本，跳过运行时回溯异常项。

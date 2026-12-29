@@ -579,57 +579,6 @@ pub fn int_message(error_type: &str) -> &'static str {
     }
 }
 
-/// 解析可选的兼容分页查询参数（`page >= 1`、`1 <= count <= 200`）。
-pub fn pagination_params(
-    query: &[(String, String)],
-) -> Result<(Option<i64>, Option<i64>), ApiError> {
-    let mut issues = Vec::new();
-    let mut read = |name: &str, max: Option<i64>| -> Option<i64> {
-        let raw = query
-            .iter()
-            .rev()
-            .find(|(k, _)| k == name)
-            .map(|(_, v)| v)?;
-        match mp_auth::lax::optional_int(Some(&Value::String(raw.clone()))) {
-            Ok(Some(n)) if n < 1 => {
-                issues.push(ValidationIssue::new(
-                    &["query", name],
-                    "Input should be greater than or equal to 1",
-                    "greater_than_equal",
-                ));
-                None
-            }
-            Ok(Some(n)) if max.is_some_and(|m| n > m) => {
-                issues.push(ValidationIssue::new(
-                    &["query", name],
-                    format!(
-                        "Input should be less than or equal to {}",
-                        max.unwrap_or_default()
-                    ),
-                    "less_than_equal",
-                ));
-                None
-            }
-            Ok(n) => n,
-            Err(e) => {
-                issues.push(ValidationIssue::new(
-                    &["query", name],
-                    int_message(e.0),
-                    e.0,
-                ));
-                None
-            }
-        }
-    };
-    let page = read("page", None);
-    let count = read("count", Some(COLLECTION_MAX_PAGE_SIZE));
-    if issues.is_empty() {
-        Ok((page, count))
-    } else {
-        Err(ApiError::validation(issues))
-    }
-}
-
 /// Python `resolve_compatible_pagination`。
 #[must_use]
 pub fn resolve_pagination(page: Option<i64>, count: Option<i64>) -> Option<(i64, i64)> {

@@ -377,14 +377,6 @@ impl ContentVariantMatcher {
         Self::default()
     }
 
-    /// 使用用户自定义内容变体规则列表构造匹配器。
-    #[must_use]
-    pub fn with_rules(raw_rules: &[String]) -> Self {
-        Self {
-            rules: PreparedVariantRules::new(raw_rules),
-        }
-    }
-
     /// 匹配标题内容变体；正片返回 `None`。
     #[must_use]
     pub fn match_title(&self, title: &str) -> Option<String> {

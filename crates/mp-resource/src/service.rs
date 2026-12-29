@@ -108,6 +108,8 @@ pub struct AuthJobState {
     pub count: u32,
     /// 是否已发过“失败次数过多”
     pub message_sent: bool,
+    /// 失败过多之后已跳过的轮数
+    pub skipped: u32,
 }
 
 /// 按存储的认证配置或 `AUTH_SITE` 发起一次认证（定时任务与启动共用）。
@@ -134,8 +136,11 @@ async fn authenticate(sites: &dyn SitesApi, stored: &Value, auth_site: &str) -> 
     result.unwrap_or_else(|error| (false, error.to_string()))
 }
 
+/// 失败过多之后，隔多少轮（每轮 10 分钟）再试一次。
+const SLOW_AUTH_ROUNDS: u32 = 36;
+
 /// 定时任务 `user_auth`（Python `SchedulerReconcileOwner.user_auth`）：已认证（等级 ≥ 2）时什么都不做；
-/// 失败计数超过 30 次后只发一次“失败次数过多”并停止尝试。返回本轮发出的消息。
+/// 失败计数超过 30 次后只发一次“失败次数过多”，之后每 6 小时试一次。返回本轮发出的消息。
 pub async fn user_auth_job(
     sites: &dyn SitesApi,
     state: &mut AuthJobState,
@@ -145,7 +150,10 @@ pub async fn user_auth_job(
 ) -> Vec<AuthMessage> {
     let mut messages = Vec::new();
     match sites.auth_level().await {
-        Ok(level) if level >= 2 => return messages,
+        Ok(level) if level >= 2 => {
+            *state = AuthJobState::default();
+            return messages;
+        }
         Ok(_) => {}
         Err(error) => {
             tracing::warn!("站点资源不可用，跳过用户认证检查：{error}");
@@ -156,16 +164,21 @@ pub async fn user_auth_job(
         if !state.message_sent {
             messages.push(AuthMessage::System {
                 title: "用户认证失败".into(),
-                message: "用户认证失败次数过多，将不再尝试认证！".into(),
+                message: "用户认证失败次数过多，之后每 6 小时尝试一次。".into(),
             });
             state.message_sent = true;
         }
-        return messages;
+        // 站点或网络恢复后要能自己好，不必等重启。
+        state.skipped += 1;
+        if state.skipped < SLOW_AUTH_ROUNDS {
+            return messages;
+        }
+        state.skipped = 0;
     }
     tracing::info!("用户未认证，正在尝试认证...");
     let (status, message) = authenticate(sites, stored, auth_site).await;
     if status {
-        state.count = 0;
+        *state = AuthJobState::default();
         tracing::info!("{message} 用户认证成功");
         messages.push(AuthMessage::Notify {
             title: "MoviePilot用户认证成功".into(),
@@ -175,8 +188,8 @@ pub async fn user_auth_job(
     } else {
         state.count += 1;
         tracing::error!("用户认证失败，{message}，共失败 {} 次", state.count);
-        if state.count >= MAX_AUTH_TRY {
-            tracing::error!("用户认证失败次数过多，将不再尝试认证！");
+        if state.count == MAX_AUTH_TRY {
+            tracing::error!("用户认证失败次数过多，之后每 6 小时尝试一次");
         }
     }
     messages

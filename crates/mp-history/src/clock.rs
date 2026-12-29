@@ -69,12 +69,6 @@ impl HistoryClock {
         lease_text_at(self.now())
     }
 
-    /// AI 队列的固定宽度 UTC ISO 时间（`isoformat(timespec="microseconds")`）。
-    #[must_use]
-    pub fn queue_text(&self) -> String {
-        queue_text_at(self.now())
-    }
-
     /// `datetime.now(timezone.utc).isoformat()`。
     #[must_use]
     pub fn utc_isoformat(&self) -> String {

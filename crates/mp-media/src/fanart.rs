@@ -259,6 +259,7 @@ impl FanartClient {
             timeout: Some(config.timeout),
             ..ClientOptions::default()
         });
+        let mut ttl = self.ttl;
         let result = match http.get_json::<Value>(&url).await {
             Ok(Value::Object(map)) => map,
             Ok(_) => {
@@ -267,13 +268,17 @@ impl FanartClient {
             }
             Err(err) => {
                 tracing::debug!("未能获取到 {} 的Fanart图片：{err}", query.id);
+                ttl = ttl.min(FAILURE_TTL);
                 Record::new()
             }
         };
-        self.cache.set(&key, result.clone(), self.ttl);
+        self.cache.set(&key, result.clone(), ttl);
         result
     }
 }
+
+/// 请求失败的结果保留多久：对方恢复后要能很快取到图片。
+const FAILURE_TTL: Duration = Duration::from_mins(5);
 
 /// API Key 指纹（SHA-256 前 16 位十六进制），只用于缓存键。
 #[must_use]

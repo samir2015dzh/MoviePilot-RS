@@ -229,6 +229,7 @@ async fn stopping_leaves_the_rest_for_next_time() {
     let before = world.sites.take_requests();
     assert_eq!(before.len(), 1);
     world.runtime.set_enabled(SIGN, true).await.unwrap();
+    world.until("上一轮收尾", |world| !world.is_running()).await;
     let rest = run(&world, &scene).await;
     let wanted = ["beta", "gamma"].map(|host| format!("GET https://{host}.example/attendance.php"));
     assert_eq!(urls(&rest), wanted);

@@ -427,13 +427,6 @@ impl AppState {
         }
     }
 
-    /// 替换受信代理列表。
-    #[must_use]
-    pub fn with_trusted_proxies(mut self, proxies: proxy::TrustedHosts) -> Self {
-        self.proxies = Arc::new(proxies);
-        self
-    }
-
     /// 受信代理列表。
     #[must_use]
     pub fn trusted_proxies(&self) -> &proxy::TrustedHosts {
@@ -884,11 +877,6 @@ impl AppState {
     #[must_use]
     pub fn mcp(&self) -> &mp_mcp::Server {
         &self.mcp
-    }
-
-    /// 注入系统自检（只生效一次；测试换掉时限与目录）。
-    pub fn set_doctor(&self, doctor: mp_diagnosis::doctor::Doctor) {
-        let _ = self.doctor.set(doctor);
     }
 
     /// 系统自检；尚未注入时按当前服务组合。

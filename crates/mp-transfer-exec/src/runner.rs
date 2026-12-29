@@ -57,6 +57,8 @@ pub struct StepFailure {
     pub message: String,
     /// 是否为存储适配器确认的结果不确定（`StorageOperationUncertainError`）。
     pub uncertain: bool,
+    /// 用户主动停止：不再自动重试。
+    pub cancelled: bool,
 }
 
 impl StepFailure {
@@ -66,6 +68,7 @@ impl StepFailure {
         Self {
             message: message.into(),
             uncertain: false,
+            cancelled: false,
         }
     }
 }
@@ -343,13 +346,8 @@ impl<'r> StepRunner<'r> {
                 } else {
                     observe().await
                 };
-                self.after_failure(
-                    &operation_id,
-                    attempt.as_deref(),
-                    &error.message,
-                    observation,
-                )
-                .await
+                self.after_failure(&operation_id, attempt.as_deref(), &error, observation)
+                    .await
             }
         };
         if result.is_ok() {
@@ -384,9 +382,10 @@ impl<'r> StepRunner<'r> {
         &self,
         operation_id: &str,
         attempt_token: Option<&str>,
-        error: &str,
+        failure: &StepFailure,
         observation: Observation,
     ) -> RunResult<StepResult> {
+        let error = failure.message.as_str();
         match observation.state {
             ObservationState::Applied => {
                 self.complete(
@@ -403,7 +402,7 @@ impl<'r> StepRunner<'r> {
                     .get_snapshot(&self.task_id)
                     .await?
                     .ok_or_else(|| RunError::Runtime("整理执行快照在步骤失败后丢失".into()))?;
-                if i64::from(snapshot.retry_count) >= self.max_failed_retries {
+                if failure.cancelled || i64::from(snapshot.retry_count) >= self.max_failed_retries {
                     let exhausted = self
                         .repository
                         .exhaust_step(

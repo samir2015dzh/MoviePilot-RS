@@ -224,18 +224,6 @@ impl SearchState {
         }
     }
 
-    /// 最后一次搜索的参数。
-    ///
-    /// # Errors
-    ///
-    /// 仅在后台任务异常退出时。
-    pub async fn load_params(&self) -> Result<Option<Map<String, Value>>, SearchError> {
-        let params = self
-            .load(PARAMS_KEY.to_owned(), |value| Ok(normalize_params(value)))
-            .await?;
-        Ok(params.flatten())
-    }
-
     /// 保存最后一次搜索的结果。
     ///
     /// # Errors

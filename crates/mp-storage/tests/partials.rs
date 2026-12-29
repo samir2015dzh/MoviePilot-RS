@@ -69,3 +69,52 @@ async fn moves_fall_back_to_copy_only_across_devices() {
     }
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+/// 目标位置中途出现了别的文件：不覆盖的复制与移动都失败，两边的文件都原样保留。
+#[tokio::test(flavor = "multi_thread")]
+async fn new_files_never_replace_existing_ones() {
+    let root = std::env::temp_dir().join(format!("mp-keep-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let library = root.join("library");
+    std::fs::create_dir_all(&library).unwrap();
+    let source = root.join("a.mkv");
+    std::fs::write(&source, "new").unwrap();
+    let storage = LocalStorage::new(
+        Arc::new(FsProxy::new(
+            PathBuf::from("/nonexistent"),
+            Vec::new(),
+            Arc::new(|| FsProxySettings {
+                enabled: false,
+                ..FsProxySettings::default()
+            }),
+        )),
+        Arc::new(LocalSettings::default),
+        ProgressStore::new(),
+        TransferStops::new(),
+    );
+    let item = storage.get_item(&source).await.unwrap().unwrap();
+    let (taken, free) = (library.join("taken.mkv"), library.join("free.mkv"));
+    std::fs::write(&taken, "old").unwrap();
+    assert!(
+        !storage
+            .copy_new(&item, &library, "taken.mkv".as_ref())
+            .await
+    );
+    assert!(
+        !storage
+            .move_new(&item, &library, "taken.mkv".as_ref())
+            .await
+    );
+    assert_eq!(std::fs::read_to_string(&taken).unwrap(), "old");
+    assert_eq!(std::fs::read_to_string(&source).unwrap(), "new");
+    assert_eq!(
+        std::fs::read_dir(&library).unwrap().count(),
+        1,
+        "不留临时文件"
+    );
+    assert!(storage.copy_new(&item, &library, "free.mkv".as_ref()).await);
+    assert!(storage.r#move(&item, &library, "taken.mkv".as_ref()).await);
+    assert_eq!(std::fs::read_to_string(&free).unwrap(), "new");
+    assert_eq!(std::fs::read_to_string(&taken).unwrap(), "new");
+    std::fs::remove_dir_all(&root).unwrap();
+}

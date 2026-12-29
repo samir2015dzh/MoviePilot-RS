@@ -19,22 +19,12 @@ pub const VALIDATE_SIGNATURE_ERROR: i32 = -40001;
 pub const PARSE_XML_ERROR: i32 = -40002;
 /// 签名计算失败。
 pub const COMPUTE_SIGNATURE_ERROR: i32 = -40003;
-/// AES 密钥非法。
-pub const ILLEGAL_AES_KEY: i32 = -40004;
 /// `ReceiveId` 校验失败。
 pub const VALIDATE_CORPID_ERROR: i32 = -40005;
-/// AES 加密失败。
-pub const ENCRYPT_AES_ERROR: i32 = -40006;
 /// AES 解密失败。
 pub const DECRYPT_AES_ERROR: i32 = -40007;
 /// 解密后缓冲区非法。
 pub const ILLEGAL_BUFFER: i32 = -40008;
-/// base64 编码失败。
-pub const ENCODE_BASE64_ERROR: i32 = -40009;
-/// base64 解码失败。
-pub const DECODE_BASE64_ERROR: i32 = -40010;
-/// 生成回包 XML 失败。
-pub const GEN_RETURN_XML_ERROR: i32 = -40011;
 
 /// PKCS#7 块大小（企业微信固定 32）。
 pub const BLOCK_SIZE: usize = 32;

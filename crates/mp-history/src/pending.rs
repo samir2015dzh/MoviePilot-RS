@@ -10,10 +10,6 @@ use sqlx::{PgConnection, Row};
 use crate::error::HistoryResult;
 use crate::py::{json_text, parse_json_text};
 
-/// 可被 claim 的执行状态。
-pub const CLAIMABLE_EXECUTION_STATES: [&str; 4] =
-    ["not_started", "running", "retry_wait", "settling"];
-
 macro_rules! select_pending {
     ($tail:literal) => {
         concat!(
@@ -119,16 +115,6 @@ impl PendingRow {
     #[must_use]
     pub fn manual_identity_authorization_value(&self) -> Option<Value> {
         parse_json_text(self.manual_identity_authorization.as_deref()).filter(|v| !v.is_null())
-    }
-
-    /// 租约在 `now` 时是否有效（有令牌且未到期）。
-    #[must_use]
-    pub fn lease_active(&self, now: &str) -> bool {
-        self.lease_token.is_some()
-            && self
-                .lease_expires_at
-                .as_deref()
-                .is_some_and(|expires| expires > now)
     }
 }
 
@@ -268,13 +254,14 @@ pub type ClaimCursor = (String, i32);
 ///
 /// 官方版留下的音乐任务不列出：Rust 版恢复不了它们，每轮都重试还会占满名额，挡住后面的任务。
 ///
-/// 返回候选不等于取得租约，调用方必须继续执行 [`claim_task`] 并以受影响行数决定胜负。
+/// 返回候选不等于取得租约，调用方必须继续执行 [`claim_task`] 并以受影响行数决定胜负。`skip` 里的任务不列出。
 pub async fn list_claimable_candidates(
     conn: &mut PgConnection,
     states: &[String],
     now_time: &str,
     limit: i64,
     after: Option<&ClaimCursor>,
+    skip: &[String],
 ) -> HistoryResult<Vec<(String, String, i32)>> {
     if states.is_empty() || now_time.is_empty() || limit <= 0 {
         return Ok(Vec::new());
@@ -290,6 +277,7 @@ pub async fn list_claimable_candidates(
          AND coalesce(planning_input#>>'{options,_meta_kind}', '') <> 'MetaMusic' \
          AND ($4::boolean IS NOT TRUE OR coalesce(created_at, '') > $5 \
               OR (coalesce(created_at, '') = $5 AND id > $6)) \
+         AND task_id <> ALL($7) \
          ORDER BY coalesce(created_at, '') ASC, id ASC LIMIT $3",
     )
     .bind(states)
@@ -298,6 +286,7 @@ pub async fn list_claimable_candidates(
     .bind(after.is_some())
     .bind(after.map(|(created, _)| created.clone()).unwrap_or_default())
     .bind(after.map_or(0, |(_, id)| *id))
+    .bind(skip)
     .fetch_all(conn)
     .await?;
     rows.iter()
@@ -382,6 +371,29 @@ pub async fn heartbeat(
     .execute(conn)
     .await?
     .rows_affected())
+}
+
+/// 一次续期全部仍有效的租约，返回续上的任务。
+pub async fn heartbeat_many(
+    conn: &mut PgConnection,
+    leases: &[(String, String)],
+    now_time: &str,
+    lease_expires_at: &str,
+) -> HistoryResult<Vec<String>> {
+    let (tasks, tokens): (Vec<&str>, Vec<&str>) =
+        leases.iter().map(|(t, l)| (t.as_str(), l.as_str())).unzip();
+    Ok(sqlx::query_scalar(
+        "UPDATE transferpending p SET lease_expires_at = $4, heartbeat_at = $3 \
+         FROM unnest($1::text[], $2::text[]) AS held(task_id, lease_token) \
+         WHERE p.task_id = held.task_id AND p.lease_token = held.lease_token \
+         AND p.lease_expires_at IS NOT NULL AND p.lease_expires_at > $3 RETURNING p.task_id",
+    )
+    .bind(tasks)
+    .bind(tokens)
+    .bind(now_time)
+    .bind(lease_expires_at)
+    .fetch_all(conn)
+    .await?)
 }
 
 /// `release_claim`：仅以当前且未过期的令牌释放租约并保存本次错误。

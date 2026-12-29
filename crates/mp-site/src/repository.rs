@@ -6,7 +6,7 @@
 //! `_check_site_domain`），锁随调用方事务提交或回滚释放。时间文本由调用方按宿主本地时区格式化后传入。
 
 use serde_json::{Map, Value};
-use sqlx::{PgConnection, Postgres, QueryBuilder, Row};
+use sqlx::{PgConnection, Postgres, QueryBuilder};
 
 use crate::error::{SiteError, SiteResult};
 use crate::model::{
@@ -371,6 +371,19 @@ pub async fn list(conn: &mut PgConnection) -> SiteResult<Vec<SiteRecord>> {
         QueryBuilder::new(format!("SELECT {SITE_COLUMNS} FROM site")),
     )
     .await
+}
+
+/// 全部站点的域名与地址。图片接口每次都要核对来源，不读 Cookie 等大字段。
+///
+/// # Errors
+///
+/// 数据库错误。
+pub async fn addresses(conn: &mut PgConnection) -> SiteResult<Vec<String>> {
+    Ok(sqlx::query_scalar(
+        "SELECT address FROM site, unnest(ARRAY[domain, url]) AS address WHERE address IS NOT NULL",
+    )
+    .fetch_all(conn)
+    .await?)
 }
 
 /// 已启用站点（Python `async_list_active`）。
@@ -1174,22 +1187,4 @@ pub async fn record_fail(conn: &mut PgConnection, domain: &str, now: &str) -> Si
         }
     }
     Ok(())
-}
-
-/// 清空站点统计（Python `SiteStatistic.reset`）。
-///
-/// # Errors
-///
-/// 数据库错误。
-pub async fn reset_statistics(conn: &mut PgConnection) -> SiteResult<()> {
-    sqlx::query("DELETE FROM sitestatistic")
-        .execute(conn)
-        .await?;
-    Ok(())
-}
-
-/// 读取行的辅助（供测试比对用的列文本）。
-#[doc(hidden)]
-pub fn row_text(row: &sqlx::postgres::PgRow, name: &str) -> Option<String> {
-    row.try_get::<Option<String>, _>(name).ok().flatten()
 }

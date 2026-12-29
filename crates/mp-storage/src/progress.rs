@@ -4,8 +4,7 @@
 use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use md5::{Digest, Md5};
 use mp_runtime::progress::{ProgressHelper, ProgressStore};
@@ -84,11 +83,12 @@ impl TransferProgress {
 
 #[derive(Debug, Default)]
 struct StopInner {
-    system: AtomicBool,
     paths: Mutex<HashSet<OsString>>,
+    /// 已按用户请求中止、等执行方确认的路径。
+    aborted: Mutex<HashSet<OsString>>,
 }
 
-/// 整理停止请求：按源路径登记一次性停止；系统停止后所有请求都视为停止。克隆后共享。
+/// 整理停止请求：按源路径登记一次性停止。克隆后共享。
 #[derive(Debug, Clone, Default)]
 pub struct TransferStops {
     inner: Arc<StopInner>,
@@ -110,17 +110,42 @@ impl TransferStops {
             .insert(path.into());
     }
 
-    /// 消费指定路径的停止请求；系统停止时始终为真。
+    /// 消费指定路径的停止请求。
     #[must_use]
     pub fn consume(&self, path: &OsStr) -> bool {
-        if self.inner.system.load(Ordering::SeqCst) {
-            return true;
+        let requested = self
+            .inner
+            .paths
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(path);
+        if requested {
+            self.aborted().insert(path.to_owned());
         }
+        requested
+    }
+
+    fn aborted(&self) -> MutexGuard<'_, HashSet<OsString>> {
+        self.inner
+            .aborted
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// 这次失败是不是用户停止造成的（取出后清除）。
+    #[must_use]
+    pub fn take_aborted(&self, path: &OsStr) -> bool {
+        self.aborted().remove(path)
+    }
+
+    /// 任务已经结束：清掉没用上的停止请求与标记。
+    pub fn clear(&self, path: &OsStr) {
         self.inner
             .paths
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .remove(path)
+            .remove(path);
+        self.aborted().remove(path);
     }
 
     /// 当前登记的路径。
@@ -133,16 +158,5 @@ impl TransferStops {
             .iter()
             .cloned()
             .collect()
-    }
-
-    /// 发布不可逆的系统停止信号。
-    pub fn stop_system(&self) {
-        self.inner.system.store(true, Ordering::SeqCst);
-    }
-
-    /// 是否已系统停止。
-    #[must_use]
-    pub fn is_system_stopped(&self) -> bool {
-        self.inner.system.load(Ordering::SeqCst)
     }
 }

@@ -206,8 +206,11 @@ async fn list_users(State(state): State<AppState>, ctx: Ctx) -> Result<Response,
 }
 
 /// `GET /user/current`。
-async fn current_user(ctx: Ctx) -> Result<Response, ApiError> {
-    Ok(response::ok(user_json(ctx.user()?)?))
+async fn current_user(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let service = state.auth()?;
+    let mut user = ctx.user()?.clone();
+    user.avatar = store::user_avatar(service.pool(), user.id).await?;
+    Ok(response::ok(user_json(&user)?))
 }
 
 /// `GET /user/config/{key}`：当前用户的个人配置。
@@ -387,7 +390,8 @@ async fn update_current_user(
     let hashed = prepare_password(&fields)
         .await?
         .map_err(ApiError::bad_request)?;
-    let avatar = avatar::submitted(text(&fields, "avatar"), current.avatar.as_deref())
+    let saved = store::user_avatar(service.pool(), current.id).await?;
+    let avatar = avatar::submitted(text(&fields, "avatar"), saved.as_deref())
         .map_err(ApiError::bad_request)?;
     let updated = users::update_user(service.pool(), current.id, |user| {
         if fields.contains_key("email") {

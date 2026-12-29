@@ -460,32 +460,17 @@ pub struct MediaServerItemCache {
     pool: PgPool,
 }
 
+#[derive(sqlx::FromRow)]
 struct ItemRow {
     server: Option<String>,
     item_id: Option<String>,
+    item_type: Option<String>,
+    title: Option<String>,
+    year: Option<String>,
     media_source: Option<String>,
     media_id: Option<String>,
+    #[sqlx(json(nullable))]
     seasoninfo: Option<Value>,
-}
-
-type RawRow = (
-    Option<String>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-);
-
-impl From<RawRow> for ItemRow {
-    fn from((server, item_id, media_source, media_id, seasoninfo): RawRow) -> Self {
-        Self {
-            server,
-            item_id,
-            media_source,
-            media_id,
-            seasoninfo: seasoninfo.and_then(|text| serde_json::from_str(&text).ok()),
-        }
-    }
 }
 
 fn contains_season(row: &ItemRow, season: i64) -> bool {
@@ -493,7 +478,7 @@ fn contains_season(row: &ItemRow, season: i64) -> bool {
 }
 
 /// `_select_cross_source_item`：跨来源候选必须指向同一身份；有季号时优先选包含该季的条目。
-fn select_cross_source(rows: Vec<ItemRow>, season: Option<i64>) -> Option<ItemRow> {
+fn select_cross_source<'a>(rows: &[&'a ItemRow], season: Option<i64>) -> Option<&'a ItemRow> {
     let identities: BTreeSet<(String, String)> = rows
         .iter()
         .filter_map(|row| {
@@ -506,8 +491,11 @@ fn select_cross_source(rows: Vec<ItemRow>, season: Option<i64>) -> Option<ItemRo
         return None;
     }
     match season {
-        Some(season) => rows.into_iter().find(|row| contains_season(row, season)),
-        None => rows.into_iter().next(),
+        Some(season) => rows
+            .iter()
+            .copied()
+            .find(|row| contains_season(row, season)),
+        None => rows.first().copied(),
     }
 }
 
@@ -515,66 +503,45 @@ fn present(text: Option<&String>) -> Option<&str> {
     text.map(String::as_str).filter(|t| !t.is_empty())
 }
 
-type Condition<'a> = (&'static str, Option<&'a str>);
-
-/// 追加值非空的条件。
-fn extend_present<'a>(conditions: &mut Vec<Condition<'a>>, optional: &[Condition<'a>]) {
-    conditions.extend(
-        optional
-            .iter()
-            .filter(|(_, value)| value.is_some_and(|v| !v.is_empty())),
-    );
-}
-
-/// 按条件拼出 `mediaserveritem` 查询（条件按字符串绑定，`None` 为 `IS NULL`），`cross_source` 加跨来源回退的
-/// 来源条件。
-fn item_statement(
-    conditions: &[Condition<'_>],
-    cross_source: Option<&str>,
-    order: bool,
-) -> (String, Vec<String>) {
-    use std::fmt::Write as _;
-    let mut sql =
-        "SELECT server, item_id, media_source, media_id, seasoninfo::text FROM mediaserveritem \
-         WHERE TRUE"
-            .to_owned();
-    let mut binds: Vec<String> = Vec::new();
-    for (column, value) in conditions {
-        let Some(value) = value else {
-            let _ = write!(sql, " AND {column} IS NULL");
-            continue;
-        };
-        binds.push((*value).to_owned());
-        let _ = write!(sql, " AND {column} = ${}", binds.len());
+/// 在候选里挑出查询对应的条目：来源身份优先，未命中时按标题与年份跨来源回退；没有身份时按标题查询。
+fn select_item<'a>(rows: &'a [ItemRow], query: &ItemQuery) -> Option<&'a ItemRow> {
+    let title = present(query.title.as_ref());
+    let year = present(query.year.as_ref());
+    let mtype = present(query.mtype.as_ref());
+    let server = present(query.server.as_ref());
+    // 没有给出的条件不限制。
+    let same = |wanted: Option<&str>, stored: &Option<String>| {
+        wanted.is_none() || wanted == stored.as_deref()
+    };
+    let titled = |row: &&ItemRow| {
+        title == row.title.as_deref()
+            && same(year, &row.year)
+            && same(mtype, &row.item_type)
+            && same(server, &row.server)
+    };
+    let (Some(source), Some(id)) = (
+        present(query.media_source.as_ref()),
+        present(query.media_id.as_ref()),
+    ) else {
+        title?;
+        return rows.iter().find(titled);
+    };
+    let exact = rows.iter().find(|row| {
+        row.media_source.as_deref() == Some(source)
+            && row.media_id.as_deref() == Some(id)
+            && row.item_type == query.mtype
+            && same(server, &row.server)
+    });
+    if exact.is_some() || title.is_none() || year.is_none() {
+        return exact;
     }
-    if let Some(source) = cross_source {
-        binds.push(source.to_owned());
-        let _ = write!(
-            sql,
-            " AND (media_source IS NULL OR media_source != ${})",
-            binds.len()
-        );
-    }
-    if order {
-        sql.push_str(" ORDER BY id");
-    }
-    (sql, binds)
-}
-
-async fn fetch_items(
-    conn: &mut sqlx::PgConnection,
-    (sql, binds): (String, Vec<String>),
-) -> Result<Vec<ItemRow>, sqlx::Error> {
-    let mut statement = sqlx::query_as::<_, RawRow>(sqlx::AssertSqlSafe(sql));
-    for value in binds {
-        statement = statement.bind(value);
-    }
-    Ok(statement
-        .fetch_all(&mut *conn)
-        .await?
-        .into_iter()
-        .map(ItemRow::from)
-        .collect())
+    // 媒体库只保存一个主来源，非主来源卡片需要标题和年份兜底。
+    let candidates: Vec<&ItemRow> = rows
+        .iter()
+        .filter(titled)
+        .filter(|row| row.media_source.as_deref() != Some(source))
+        .collect();
+    select_cross_source(&candidates, query.season)
 }
 
 impl MediaServerItemCache {
@@ -600,55 +567,53 @@ impl MediaServerItemCache {
     ///
     /// 数据库错误。
     pub async fn get_item_ref(&self, query: &ItemQuery) -> Result<Option<ItemRef>, sqlx::Error> {
-        let mut conn = self.pool.acquire().await?;
-        let title = present(query.title.as_ref());
-        let year = present(query.year.as_ref());
-        let mtype = ("item_type", query.mtype.as_deref());
-        let server = ("server", present(query.server.as_ref()));
-        let item = if let (Some(source), Some(id)) = (
-            present(query.media_source.as_ref()),
-            present(query.media_id.as_ref()),
-        ) {
-            let mut conditions = vec![
-                ("media_source", Some(source)),
-                ("media_id", Some(id)),
-                mtype,
-            ];
-            extend_present(&mut conditions, &[server]);
-            let exact = fetch_items(&mut conn, item_statement(&conditions, None, false))
-                .await?
-                .into_iter()
-                .next();
-            if exact.is_none() && title.is_some() && year.is_some() {
-                // 媒体库只保存一个主来源，非主来源卡片需要标题和年份兜底。
-                let mut conditions = vec![("title", title), ("year", year)];
-                extend_present(&mut conditions, &[mtype, server]);
-                let rows =
-                    fetch_items(&mut conn, item_statement(&conditions, Some(source), true)).await?;
-                select_cross_source(rows, query.season)
-            } else {
-                exact
-            }
-        } else if title.is_some() {
-            let mut conditions = vec![("title", title)];
-            extend_present(&mut conditions, &[mtype, ("year", year), server]);
-            fetch_items(&mut conn, item_statement(&conditions, None, false))
-                .await?
-                .into_iter()
-                .next()
-        } else {
-            None
-        };
-        Ok(item
-            .filter(|item| {
-                query
-                    .season
-                    .is_none_or(|season| contains_season(item, season))
+        Ok(self
+            .get_item_refs(std::slice::from_ref(query))
+            .await?
+            .pop()
+            .flatten())
+    }
+
+    /// 一次查询多个条目，结果与输入同序；规则见 [`Self::get_item_ref`]。
+    ///
+    /// # Errors
+    ///
+    /// 数据库错误。
+    pub async fn get_item_refs(
+        &self,
+        queries: &[ItemQuery],
+    ) -> Result<Vec<Option<ItemRef>>, sqlx::Error> {
+        let ids: Vec<&str> = queries
+            .iter()
+            .filter_map(|query| present(query.media_id.as_ref()))
+            .collect();
+        let titles: Vec<&str> = queries
+            .iter()
+            .filter_map(|query| present(query.title.as_ref()))
+            .collect();
+        if ids.is_empty() && titles.is_empty() {
+            return Ok(vec![None; queries.len()]);
+        }
+        // 只按两个索引列粗取，来源、类型等条件在下面逐条比对。
+        let rows: Vec<ItemRow> = sqlx::query_as(
+            "SELECT server, item_id, item_type, title, year, media_source, media_id, seasoninfo \
+             FROM mediaserveritem WHERE media_id = ANY($1) OR title = ANY($2) ORDER BY id",
+        )
+        .bind(&ids)
+        .bind(&titles)
+        .fetch_all(&self.pool)
+        .await?;
+        let find = |query: &ItemQuery| {
+            let item = select_item(&rows, query)?;
+            let wanted = query
+                .season
+                .is_none_or(|season| contains_season(item, season));
+            wanted.then(|| ItemRef {
+                server: item.server.clone().unwrap_or_default(),
+                item_id: item.item_id.clone().unwrap_or_else(|| "None".to_owned()),
             })
-            .map(|item| ItemRef {
-                server: item.server.unwrap_or_default(),
-                item_id: item.item_id.unwrap_or_else(|| "None".to_owned()),
-            }))
+        };
+        Ok(queries.iter().map(find).collect())
     }
 }
 

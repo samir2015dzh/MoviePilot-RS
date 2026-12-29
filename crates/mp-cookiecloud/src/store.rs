@@ -36,6 +36,13 @@ fn data_file(dir: &Path, uuid: &str) -> std::io::Result<PathBuf> {
     }
 }
 
+/// 同时上传时各写各的临时文件。
+fn rand_suffix() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
 /// 保存密文并回读核对，返回内容是否一致。
 ///
 /// # Errors
@@ -44,7 +51,17 @@ fn data_file(dir: &Path, uuid: &str) -> std::io::Result<PathBuf> {
 pub async fn save(dir: &Path, uuid: &str, encrypted: &str) -> std::io::Result<bool> {
     let path = data_file(dir, uuid)?;
     let content = mp_core::pyjson::dumps_default(&json!({"encrypted": encrypted}));
-    tokio::fs::write(&path, &content).await?;
+    // 先写临时文件再改名：写到一半断电或磁盘满时，上一份还在。
+    let partial = path.with_extension(format!("{:x}.tmp", rand_suffix()));
+    let written = async {
+        tokio::fs::write(&partial, &content).await?;
+        tokio::fs::rename(&partial, &path).await
+    }
+    .await;
+    if written.is_err() {
+        let _ = tokio::fs::remove_file(&partial).await;
+    }
+    written?;
     Ok(tokio::fs::read(&path).await? == content.as_bytes())
 }
 

@@ -455,13 +455,6 @@ impl TransferResultEffects {
             .write()
             .unwrap_or_else(PoisonError::into_inner) = extensions;
     }
-
-    /// 替换蓝光目录判定。
-    #[must_use]
-    pub fn with_bluray_probe(mut self, probe: BlurayProbe) -> Self {
-        self.bluray = probe;
-        self
-    }
 }
 
 impl SettlementEffects for TransferResultEffects {

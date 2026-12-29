@@ -4,7 +4,7 @@
 //! （仅密码 + OTP）、`set_or_refresh_resource_token_cookie`、`verify_token` 的 API 密钥分支、
 //! 首次初始化（`login.py` 与启动时的 `_backfill_superuser_setting`）和个人 MCP 密钥认证。
 
-use std::sync::{Arc, Mutex, RwLock, RwLockReadGuard};
+use std::sync::{Arc, Mutex, OnceLock, RwLock, RwLockReadGuard};
 
 use mp_config::{PyValue, Settings};
 use mp_db::PgPool;
@@ -98,7 +98,7 @@ pub type AuthLevelProvider = Arc<dyn Fn() -> i64 + Send + Sync>;
 pub struct AuthService {
     pool: PgPool,
     settings: Arc<RwLock<Settings>>,
-    throttle: LoginThrottle,
+    throttle: Arc<LoginThrottle>,
     challenges: ChallengeStore,
     mcp_limiter: McpKeyRateLimiter,
     superuser_binding: Mutex<Option<(String, i64)>>,
@@ -112,13 +112,33 @@ impl std::fmt::Debug for AuthService {
     }
 }
 
+/// 同时核对密码的上限。bcrypt 每次要占满一个核约 0.2 秒，不限制的话一批登录请求就能拖住整个服务。
+static PASSWORD_CHECKS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+
+/// 在阻塞线程核对密码；`hashed` 为空时用假哈希走完同样的计算，结果恒为假。
+async fn check_password(password: &str, hashed: Option<String>) -> bool {
+    static ABSENT: OnceLock<String> = OnceLock::new();
+    let password = password.to_owned();
+    let _permit = PASSWORD_CHECKS.acquire().await;
+    tokio::task::spawn_blocking(move || {
+        if let Some(hashed) = hashed {
+            return password::verify_password(&password, &hashed);
+        }
+        let absent = ABSENT.get_or_init(|| password::get_password_hash("-").unwrap_or_default());
+        let _ = password::verify_password(&password, absent);
+        false
+    })
+    .await
+    .unwrap_or(false)
+}
+
 impl AuthService {
     /// 构造服务；站点认证等级默认为 1（未接入站点资源包，见 crate 文档）。
     pub fn new(pool: PgPool, settings: Arc<RwLock<Settings>>) -> Self {
         Self {
             pool,
             settings,
-            throttle: LoginThrottle::default(),
+            throttle: Arc::default(),
             challenges: ChallengeStore::default(),
             mcp_limiter: McpKeyRateLimiter::default(),
             superuser_binding: Mutex::new(None),
@@ -155,7 +175,7 @@ impl AuthService {
 
     /// 登录限流器。
     #[must_use]
-    pub fn throttle(&self) -> &LoginThrottle {
+    pub fn throttle(&self) -> &Arc<LoginThrottle> {
         &self.throttle
     }
 
@@ -210,6 +230,14 @@ impl AuthService {
 
     /// 解码认证令牌并校验身份（Python `verify_token` 的 JWT 分支，不含 Cookie 刷新）。
     pub async fn verify_jwt(&self, token: &str) -> Result<TokenPayload, AuthError> {
+        Ok(self.authenticate_jwt(token).await?.0)
+    }
+
+    /// 同 [`verify_jwt`](Self::verify_jwt)，另带核对身份时读到的账号记录（不含头像），免得再查一遍。
+    pub async fn authenticate_jwt(
+        &self,
+        token: &str,
+    ) -> Result<(TokenPayload, UserRecord), AuthError> {
         let payload = token::decode_access_token(
             &self.token_config(),
             Some(token),
@@ -217,8 +245,8 @@ impl AuthService {
             token::unix_now(),
         )
         .map_err(|e| AuthError::Unauthorized(e.to_string()))?;
-        self.validate_token_identity(&payload).await?;
-        Ok(payload)
+        let user = self.token_user(&payload).await?;
+        Ok((payload, user))
     }
 
     /// 解码资源令牌并校验身份（Python `verify_resource_token`）。
@@ -244,6 +272,10 @@ impl AuthService {
     ///
     /// 渠道授权令牌（`agent_authorization_id`）一律拒绝：Python 版也不再签发，渠道成员的权限见 `mp-authorization`。
     pub async fn validate_token_identity(&self, payload: &TokenPayload) -> Result<(), AuthError> {
+        self.token_user(payload).await.map(drop)
+    }
+
+    async fn token_user(&self, payload: &TokenPayload) -> Result<UserRecord, AuthError> {
         if payload
             .agent_authorization_id
             .as_deref()
@@ -255,7 +287,7 @@ impl AuthService {
         let Some(sub) = payload.sub else {
             return Err(denied());
         };
-        let user = store::user_by_id(&self.pool, sub)
+        let user = store::session_user(&self.pool, sub)
             .await?
             .ok_or_else(denied)?;
         if !user.is_active {
@@ -279,7 +311,7 @@ impl AuthService {
                 "登录凭据已变更，请重新登录".to_owned(),
             ));
         }
-        Ok(())
+        Ok(user)
     }
 
     /// 当前账号的凭据指纹。
@@ -396,12 +428,15 @@ impl AuthService {
         }
         let user = store::user_by_name(&self.pool, username)
             .await?
-            .filter(UserRecord::is_local)
-            .ok_or(LoginError::Invalid)?;
-        let hashed = user.hashed_password.as_deref().unwrap_or("None");
-        if !user.is_active || !password::verify_password(password, hashed) {
-            return Err(LoginError::Invalid);
-        }
+            .filter(|user| user.is_local() && user.is_active);
+        // 没有这个账号也照样核对一次，免得从响应快慢看出用户名是否存在。
+        let hashed = user.as_ref().map(|user| {
+            user.hashed_password
+                .clone()
+                .unwrap_or_else(|| "None".to_owned())
+        });
+        let matched = check_password(password, hashed).await;
+        let user = user.filter(|_| matched).ok_or(LoginError::Invalid)?;
         if user.is_otp {
             let Some(code) = mfa_code.filter(|c| !c.is_empty()) else {
                 return Err(LoginError::MfaRequired);
@@ -459,11 +494,11 @@ impl AuthService {
         let Some(user) = store::user_by_id(&self.pool, user_id).await? else {
             return Ok(false);
         };
-        Ok(user.is_active
-            && user
-                .hashed_password
-                .as_deref()
-                .is_some_and(|h| !h.is_empty() && password::verify_password(password, h)))
+        let hashed = user.hashed_password.filter(|hash| !hash.is_empty());
+        match hashed {
+            Some(hashed) if user.is_active => Ok(check_password(password, Some(hashed)).await),
+            _ => Ok(false),
+        }
     }
 
     // -----------------------------------------------------------------------

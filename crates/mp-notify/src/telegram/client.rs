@@ -1,7 +1,7 @@
 //! Telegram 客户端（Python `app/modules/telegram/telegram.py` 的 `Telegram`）。
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use mp_http::{Method, Verify};
@@ -169,7 +169,8 @@ pub struct Telegram {
     chat_id: Option<String>,
     topic_id: Option<i64>,
     api: Option<BotApi>,
-    bot_username: Option<String>,
+    /// 启动时没取到就在收到消息前补取。
+    bot_username: OnceLock<String>,
     user_chat_mapping: Mutex<HashMap<String, String>>,
     rate: Mutex<RateState>,
 }
@@ -219,7 +220,7 @@ impl Telegram {
             chat_id,
             topic_id,
             api: None,
-            bot_username: None,
+            bot_username: OnceLock::new(),
             user_chat_mapping: Mutex::new(HashMap::new()),
             rate: Mutex::new(RateState::default()),
         };
@@ -235,16 +236,28 @@ impl Telegram {
             client.env.proxy.clone(),
             client.env.trust_env,
         );
+        client.api = Some(api);
+        client.ensure_identity().await;
+        client
+    }
+
+    /// 还不知道自己的用户名时向平台查询。不知道就分不清群里哪些消息是发给自己的，会每条都回。
+    pub async fn ensure_identity(&self) {
+        let Some(api) = self
+            .api
+            .as_ref()
+            .filter(|_| self.bot_username.get().is_none())
+        else {
+            return;
+        };
         match api.get_me().await {
             Ok(me) => {
-                client.bot_username = py::get(&me, "username")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned);
+                if let Some(name) = py::get(&me, "username").and_then(Value::as_str) {
+                    let _ = self.bot_username.set(name.to_owned());
+                }
             }
             Err(e) => tracing::error!(target: "mp_notify", "获取bot信息失败: {e}"),
         }
-        client.api = Some(api);
-        client
     }
 
     /// Bot API（配置不完整时为 `None`）。
@@ -256,7 +269,7 @@ impl Telegram {
     /// 机器人用户名。
     #[must_use]
     pub fn bot_username(&self) -> Option<&str> {
-        self.bot_username.as_deref()
+        self.bot_username.get().map(String::as_str)
     }
 
     /// `get_state`。
@@ -1978,7 +1991,7 @@ impl Telegram {
             return true;
         }
         if matches!(chat_type, Some("group" | "supergroup")) {
-            let Some(username) = self.bot_username.as_deref() else {
+            let Some(username) = self.bot_username.get().map(String::as_str) else {
                 return true;
             };
             let mention = format!("@{username}");

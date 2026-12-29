@@ -271,9 +271,16 @@ async fn music_admissions_are_left_alone() {
     }
     let mut conn = pool.acquire().await.unwrap();
     let states = ["accepted".to_owned()];
-    let rows = mp_history::pending::list_claimable_candidates(&mut conn, &states, EXPIRES, 2, None)
-        .await
-        .unwrap();
+    let rows = mp_history::pending::list_claimable_candidates(
+        &mut conn,
+        &states,
+        EXPIRES,
+        2,
+        None,
+        &["t9".to_owned()],
+    )
+    .await
+    .unwrap();
     let ids: Vec<&str> = rows.iter().map(|row| row.0.as_str()).collect();
     assert_eq!(ids, ["t3", "t4"]);
 }

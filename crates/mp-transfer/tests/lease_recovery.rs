@@ -195,7 +195,7 @@ async fn racing_workers_never_share_a_lease() {
     for (index, repo) in repos.iter().enumerate() {
         let repo = repo.clone();
         handles.push(tokio::spawn(async move {
-            repo.claim_recoverable(&format!("recover-{index}"), 2, WORKER_LEASE_SECONDS)
+            repo.claim_recoverable(&format!("recover-{index}"), 2, WORKER_LEASE_SECONDS, &[])
                 .await
                 .unwrap()
                 .into_iter()

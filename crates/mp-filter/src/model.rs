@@ -4,7 +4,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use jiff::ZonedDateTime;
 use jiff::civil::DateTime;
 use serde::{Deserialize, Serialize};
 
@@ -274,15 +273,6 @@ impl TorrentSnapshot {
         };
         let seconds = now_ts.duration_since(pub_ts).as_secs_f64();
         (seconds / 60.0).floor()
-    }
-
-    /// 以当前系统本地时间计算发布时长（分钟）。
-    #[must_use]
-    pub fn pub_minutes_now(&self) -> f64 {
-        if let Some(explicit) = self.pub_minutes {
-            return explicit;
-        }
-        self.pub_minutes_at(ZonedDateTime::now().datetime())
     }
 
     /// 拼接规则过滤默认匹配文本：`"{title} {description} {labels}"`（缺失的 `Option` 按 Python `None` 格式化）。

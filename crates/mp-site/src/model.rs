@@ -130,31 +130,6 @@ impl SiteRecord {
             "downloader": self.downloader,
         })
     }
-
-    /// 普通登录用户可读的站点（Python `_project_agent_site(site, include_secrets=False)`）：
-    /// 不含 `rss`、`cookie`、`apikey`、`token`。
-    #[must_use]
-    pub fn to_readable(&self) -> Value {
-        json!({
-            "id": self.id,
-            "name": self.name,
-            "domain": self.domain,
-            "url": self.url,
-            "pri": self.pri,
-            "is_active": self.is_active,
-            "downloader": self.downloader,
-            "ua": self.ua,
-            "proxy": self.proxy,
-            "filter": self.filter,
-            "render": self.render,
-            "public": self.public,
-            "note": self.note.clone().unwrap_or(Value::Null),
-            "limit_interval": self.limit_interval,
-            "limit_count": self.limit_count,
-            "limit_seconds": self.limit_seconds,
-            "timeout": self.timeout,
-        })
-    }
 }
 
 /// `siteuserdata` 表的一行（Python `SiteUserDataSnapshot`）。

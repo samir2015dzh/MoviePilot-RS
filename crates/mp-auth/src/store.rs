@@ -68,9 +68,15 @@ impl UserRecord {
 
 macro_rules! user_columns {
     () => {
-        "id, name, account_type, email, hashed_password, is_active, is_superuser, \
-     avatar, is_otp, otp_secret, permissions::text AS permissions, settings::text AS settings, \
+        user_columns!("avatar")
+    };
+    ($avatar:literal) => {
+        concat!(
+            "id, name, account_type, email, hashed_password, is_active, is_superuser, ",
+            $avatar,
+            ", is_otp, otp_secret, permissions::text AS permissions, settings::text AS settings, \
      notification_identity"
+        )
     };
 }
 
@@ -122,6 +128,32 @@ pub async fn user_by_id(pool: &PgPool, id: i64) -> DbResult<Option<UserRecord>> 
     .fetch_optional(pool)
     .await?;
     row.as_ref().map(user_from_row).transpose()
+}
+
+/// 按主键取用户，不取头像（记录的 `avatar` 恒为空）。每个请求都要核对身份，头像可能有 1 MB。
+pub async fn session_user(pool: &PgPool, id: i64) -> DbResult<Option<UserRecord>> {
+    let Some(id) = to_i32(id) else {
+        return Ok(None);
+    };
+    let row = sqlx::query(concat!(
+        "SELECT ",
+        user_columns!("NULL::text AS avatar"),
+        " FROM \"user\" WHERE id = $1"
+    ))
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    row.as_ref().map(user_from_row).transpose()
+}
+
+/// 用户头像。
+pub async fn user_avatar(pool: &PgPool, id: i64) -> DbResult<Option<String>> {
+    let avatar: Option<Option<String>> =
+        sqlx::query_scalar("SELECT avatar::text FROM \"user\" WHERE id = $1")
+            .bind(to_i32(id))
+            .fetch_optional(pool)
+            .await?;
+    Ok(avatar.flatten())
 }
 
 /// 按用户名取用户（不限账号类型）。

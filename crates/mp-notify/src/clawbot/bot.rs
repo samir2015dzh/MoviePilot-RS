@@ -254,6 +254,21 @@ fn now_seconds(env: &NotifyEnv) -> i64 {
     now
 }
 
+/// 一次轮询失败。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PollError {
+    /// 原因。
+    pub message: String,
+    /// 是平台明确拒绝，而不是没有收到答复。
+    pub rejected: bool,
+}
+
+impl std::fmt::Display for PollError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
 /// 微信 `ClawBot` 客户端。
 pub struct WechatClawBot {
     env: NotifyEnv,
@@ -757,7 +772,7 @@ impl WechatClawBot {
     }
 
     /// `_poll_loop` 的单次循环体：保存游标、记录目标并把消息交给转发器；失败返回错误描述。
-    pub async fn poll_once(&self, forwarder: &dyn MessageForwarder) -> Result<usize, String> {
+    pub async fn poll_once(&self, forwarder: &dyn MessageForwarder) -> Result<usize, PollError> {
         let (messages, sync_buf, result) = self.poll_updates().await;
         if let Some(buf) = sync_buf
             && opt_text(Some(&self.state_value("sync_buf"))).as_deref() != Some(buf.as_str())
@@ -771,7 +786,9 @@ impl WechatClawBot {
                 .get("message")
                 .filter(|m| py::truthy(m))
                 .map_or_else(|| "poll failed".to_owned(), py::py_str);
-            return Err(message);
+            // 有正文的失败是平台给出的答复；断网、超时没有正文。
+            let rejected = result.get("raw").is_some_and(py::truthy);
+            return Err(PollError { message, rejected });
         }
         for message in &messages {
             self.remember_target(

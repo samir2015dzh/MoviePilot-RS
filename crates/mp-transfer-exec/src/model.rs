@@ -231,16 +231,6 @@ impl StepResult {
         })
     }
 
-    /// 指定版本（校验版本号）。
-    pub fn with_version(payload: Map<String, Value>, version: i32) -> ExecResult<Self> {
-        if version != STEP_RESULT_VERSION {
-            return Err(ExecError::invalid(format!(
-                "不支持的整理步骤结果版本：{version}"
-            )));
-        }
-        Ok(Self { payload, version })
-    }
-
     /// 读取字段。
     #[must_use]
     pub fn get(&self, key: &str) -> Option<&Value> {

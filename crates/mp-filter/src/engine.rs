@@ -588,20 +588,23 @@ pub fn check_publish_time(publish_time: &str) -> FilterResult<()> {
 /// 执行带缓存的忽略大小写正则搜索（支持前后行断言）。
 pub(crate) fn regex_search_ignorecase(pattern: &str, content: &str) -> FilterResult<bool> {
     let cache_key = format!("(?i){pattern}");
-    let mut cache = REGEX_CACHE
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    if let Some(regex) = cache.get_cloned(&cache_key) {
-        return regex
-            .is_match(content)
-            .map_err(|error| FilterError::new(error.to_string()));
-    }
-    let regex = compile_rule_pattern(pattern)?;
-    let matched = regex
+    let cache = || {
+        REGEX_CACHE
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    };
+    // 只在取放缓存时持锁，匹配本身不占锁，多路筛选可以并行。
+    let cached = cache().get_cloned(&cache_key);
+    let regex = if let Some(regex) = cached {
+        regex
+    } else {
+        let regex = compile_rule_pattern(pattern)?;
+        cache().insert(cache_key, regex.clone());
+        regex
+    };
+    regex
         .is_match(content)
-        .map_err(|error| FilterError::new(error.to_string()))?;
-    cache.insert(cache_key, regex);
-    Ok(matched)
+        .map_err(|error| FilterError::new(error.to_string()))
 }
 
 fn effective_group_name(group: &FilterGroup) -> String {
