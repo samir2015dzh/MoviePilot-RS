@@ -316,8 +316,13 @@ impl SubscribeChain {
             .filter(|key| !key.is_empty())
             .or(own_key.as_deref())
             .unwrap_or_default();
-        let total = effective_total_episode(subscribe, media);
         let is_tv = meta.media_type == MediaType::Tv;
+        // 开始集还没到（如资料里只有 12 集、从第 13 集订起）：范围是空的，但等的就是开始那一集，不能当作已经下完。
+        let total = match effective_total_episode(subscribe, media) {
+            0 => 0,
+            total if is_tv => total.max(subscribe.start_episode.unwrap_or(0)),
+            total => total,
+        };
 
         let mut satisfied = false;
         let mut no_exists = NoExists::new();

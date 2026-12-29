@@ -250,6 +250,14 @@ async fn subscribe_chain_matches_python_contract() {
             }
             let got = masked(&result);
             let at = format!("{name}#{index} {}", step["args"]);
+            if name == "missing_scope" && step["args"] == json!({"id": 8}) {
+                // 从第 20 集订起而资料里只有 12 集：Python 当作已经下完并删除订阅，这里继续等第 20 集。
+                assert_eq!(want["result"], json!([true, []]), "{at}");
+                let range = &got["result"][1][0][1][0][1];
+                assert_eq!(got["result"][0], json!(false), "{at}");
+                assert_eq!(range["episodes"], json!([20]), "{at}");
+                continue;
+            }
             if want != got {
                 failures.push(format!("{at}\n  期望 {want}\n  实际 {got}"));
             }

@@ -7,7 +7,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use mp_meta::{ParseOptions, parse_metainfo};
 use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 use super::client::{ClientDeps, InitError, Qbittorrent, TextOrList};
 use crate::config::{
@@ -865,16 +865,4 @@ impl QbittorrentModule {
             }
         }
     }
-}
-
-/// 文件列表转为 JSON（测试与调试用）。
-#[must_use]
-pub fn files_to_value(files: &[DownloaderFile]) -> Value {
-    serde_json::to_value(files).unwrap_or(Value::Array(Vec::new()))
-}
-
-/// 由 `Map` 构造 `DownloaderInfo` 所需的辅助（保持与 Python `info.get` 一致的缺省 `None`）。
-#[must_use]
-pub fn info_value(info: &Map<String, Value>, key: &str) -> Option<f64> {
-    opt_float(info.get(key))
 }

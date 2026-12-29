@@ -188,7 +188,22 @@ impl<'a> BatchRun<'a> {
     }
 
     /// `run`：准备候选，核对关联待确认提交，再依次匹配电影、整季、完整集和拆包补集。
+    ///
+    /// 中途出错时，已经提交成功的照常返回：丢掉它们会让调用方以为这些集还缺，下一轮又下一遍。
     pub(super) async fn run(&mut self) -> Result<(), SubmissionError> {
+        match self.run_stages().await {
+            Err(error) if !self.downloaded.is_empty() => {
+                tracing::error!(
+                    "批量下载中断，保留已提交的 {} 个：{error}",
+                    self.downloaded.len()
+                );
+                Ok(())
+            }
+            other => other,
+        }
+    }
+
+    async fn run_stages(&mut self) -> Result<(), SubmissionError> {
         self.prepare().await;
         // 插件可替换整个候选列表，批次范围必须独立保留并作用于最终候选。
         if let Some(allowed) = self.allowed_episodes.clone() {

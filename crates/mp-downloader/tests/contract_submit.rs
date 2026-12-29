@@ -2,7 +2,7 @@
 //! `confirm_pending_download` 对按录制顺序应答的模拟 `WebUI` 发请求，逐个比对请求（方法、路径、查询、录制的
 //! 请求头、请求体）、每步结果、临时标签与等待秒数。
 //!
-//! Python 抛出的步骤（读取内容布局失败）在 Rust 中返回 `None`（Python 由模块调度器吞掉后同样得到 `None`）。
+//! 任务添加成功之后才读取内容布局失败的场景有意不同，见 [`layout_failure_keeps_the_added_task`]。
 
 mod common;
 
@@ -174,7 +174,6 @@ async fn run_scenario(scenario: &Value) {
         let name = step["call"].as_str().unwrap();
         let args = server.substitute(&step["args"]);
         let value = call(&module, name, args.as_object().unwrap()).await;
-        // Python 抛出（模块调度器吞掉后为 None）的步骤在 Rust 中直接返回 None。
         let expected = step.get("result").cloned().unwrap_or(Value::Null);
         assert_result(id, index, name, &server.normalize(&value), &expected);
     }
@@ -202,6 +201,9 @@ async fn replays_submit_scenarios() {
     let mut failures = Vec::new();
     for scenario in scenarios {
         let id = scenario["id"].as_str().unwrap().to_owned();
+        if id.ends_with("layout_error") {
+            continue;
+        }
         let handle = tokio::spawn({
             let mut scenario = scenario.clone();
             scenario["exchanges"] = json!(with_priority_read_back(
@@ -223,6 +225,32 @@ async fn replays_submit_scenarios() {
         failures.len(),
         failures.join("\n\n")
     );
+}
+
+/// Python 在任务已经添加后读不到内容布局就抛出，调用方当作没有添加，下一轮再下载一份；这里按默认布局继续，
+/// 照常返回任务哈希。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn layout_failure_keeps_the_added_task() {
+    let contract = load();
+    let scenarios = contract["scenarios"].as_array().unwrap();
+    for version in ["v4", "v50", "v52"] {
+        let id = format!("{version}/pending_layout_error");
+        let mut scenario = scenarios
+            .iter()
+            .find(|s| s["id"] == json!(id))
+            .unwrap()
+            .clone();
+        assert!(scenario["steps"][0].get("result").is_none(), "{id}");
+        let hash = scenario["steps"][0]["args"]["hashes"][0].clone();
+        scenario["steps"][0]["result"] = json!({
+            "status": "confirmed", "downloader": "qb", "download_hash": hash,
+            "layout": null, "message": "添加下载成功",
+        });
+        scenario["exchanges"] = json!(with_priority_read_back(
+            scenario["exchanges"].as_array().unwrap()
+        ));
+        run_scenario(&scenario).await;
+    }
 }
 
 /// 下载器受理设置后过一会儿才生效：等到确认为止；目标文件原本没选中时再选上，并同样回读确认。
