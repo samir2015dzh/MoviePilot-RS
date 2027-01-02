@@ -49,6 +49,12 @@ fn replay_units() {
 
     for (i, case) in cases(&contract, "format_emby_item").iter().enumerate() {
         let actual = json!({"result": to_value(&format_emby_item(&case["input"], "emby"))});
+        if case["input"]["ProviderIds"]["tmdb"] == 0 {
+            // 编号为 0 是占位：条目照常保留，只是没有媒体身份；契约是整条丢弃。
+            assert_eq!(actual["result"]["item_id"], "1");
+            assert!(actual["result"]["media_id"].is_null());
+            continue;
+        }
         assert_result(
             "format_emby_item",
             i,
@@ -61,6 +67,11 @@ fn replay_units() {
     for (i, case) in cases(&contract, "from_provider_ids").iter().enumerate() {
         let (source, id) = from_provider_ids(&case["input"]);
         let actual = json!({"result": [source.map(MediaSource::as_str), id]});
+        if case["result"][1] == "0" {
+            // 编号为 0 是占位，不当作媒体身份；契约照收。
+            assert_eq!(actual, json!({"result": [null, null]}));
+            continue;
+        }
         assert_result(
             "from_provider_ids",
             i,
@@ -157,4 +168,14 @@ fn replay_units() {
             &expected(case, &["input"]),
         );
     }
+}
+
+/// 编号为 0 是占位，接着看其他来源。
+#[test]
+fn placeholder_ids_are_skipped() {
+    use mp_mediaserver::model::MediaSource;
+    let found = from_provider_ids(&serde_json::json!({"Tmdb": "0", "tmdb": 0, "Imdb": "tt1"}));
+    assert_eq!(found, (Some(MediaSource::Imdb), Some("tt1".to_owned())));
+    let found = from_provider_ids(&serde_json::json!({"Tmdb": " 0 "}));
+    assert_eq!(found, (None, None));
 }

@@ -32,8 +32,8 @@ pub use identity::{ExplicitMetaInfo, FindMetaInfoResult, MediaSource, MediaType,
 pub use model::{MetaDerived, MetaInfo, MetaKind};
 pub use options::{DEFAULT_MEDIA_EXTS, ParseOptions, ParseOptionsInput};
 pub use parser::{
-    clear_parsed_title_for_parent_merge, is_anime, parse_metainfo, parse_metainfo_path,
-    should_use_parent_title_for_file_stem,
+    clear_parsed_title_for_parent_merge, disc_number, is_anime, parse_metainfo,
+    parse_metainfo_path, should_use_parent_title_for_file_stem,
 };
 pub use release_group::{
     BUILTIN_RELEASE_GROUPS, ReleaseGroupsMatcher, build_release_groups_pattern,

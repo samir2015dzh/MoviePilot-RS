@@ -22,7 +22,7 @@ use crate::matching::{
 };
 use crate::plan::{CandidateFilter, text};
 use crate::ports::{SearchConfig, SearchProgress};
-use crate::rules::{RuleSet, torrent_snapshot};
+use crate::rules::{Explained, RuleSet, torrent_snapshot};
 
 /// 一次后台解析的资源数；块间检查停止与取消。
 const CHUNK: usize = 32;
@@ -455,14 +455,29 @@ impl SearchChain {
             let names = names.to_vec();
             let media = request.media.clone();
             let options = self.deps.recognizer.parse_options();
-            let outcome =
-                blocking(move || rules.filter(&names, &selected, Some(&media), &options)).await?;
+            let explain = activity.is_some();
+            let mut rejections = HashMap::new();
+            let outcome = blocking(move || {
+                if explain {
+                    return rules.filter_explained(&names, &selected, Some(&media), &options);
+                }
+                let found = rules.filter(&names, &selected, Some(&media), &options)?;
+                Ok(found.map(|matches| Explained {
+                    matches,
+                    ..Explained::default()
+                }))
+            })
+            .await?;
             kept = match outcome {
                 Ok(None) => before.clone(),
-                Ok(Some(matches)) => matches
-                    .into_iter()
-                    .map(|(at, order)| (before[at].0, Some(order)))
-                    .collect(),
+                Ok(Some(found)) => {
+                    rejections = found.rejections;
+                    found
+                        .matches
+                        .into_iter()
+                        .map(|(at, order)| (before[at].0, Some(order)))
+                        .collect()
+                }
                 // 与 Python 的模块调度一致：规则出错时记日志，这个站点的资源全部排除。
                 Err(error) => {
                     tracing::error!("过滤规则执行失败：{error}");
@@ -470,8 +485,13 @@ impl SearchChain {
                 }
             };
             let accepted: HashSet<usize> = kept.iter().map(|(at, _)| *at).collect();
-            for (at, _) in before.iter().filter(|(at, _)| !accepted.contains(at)) {
-                reject(&torrents[*at], "不符合优先级过滤规则");
+            if let Some(activity) = activity {
+                for (order, (at, _)) in before.iter().enumerate() {
+                    if !accepted.contains(at) {
+                        let rejection = rejections.remove(&order).unwrap_or_default();
+                        activity.rejected_by_rules(&torrents[*at], &rejection);
+                    }
+                }
             }
             let rejected = before.len() - kept.len();
             count(counts, "filter_rules", rejected);

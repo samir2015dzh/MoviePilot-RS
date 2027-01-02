@@ -233,6 +233,33 @@ fn extract_year(meta: Option<&MetaInfo>, media: Option<&MediaInfo>) -> Option<St
     (!year.is_empty()).then_some(year)
 }
 
+/// 识别结果的年份是否与资源标的年份一致，电视剧也可以与所在季的年份一致；有一边没有年份时算一致（官方 1ddc9d38e）。
+///
+/// 按年份找不到时会放宽到同名的其他年份，这种结果不能写进按关键字与年份索引的共享识别。
+fn same_year(meta: &MetaInfo, media: &MediaInfo) -> bool {
+    let year = |text: &str| {
+        mp_config::py_strip(text)
+            .chars()
+            .take(4)
+            .collect::<String>()
+    };
+    let expected = year(meta.year.as_deref().unwrap_or_default());
+    let text = |value: Option<&Value>| value.filter(|v| truthy(Some(v))).map(py_str);
+    let actual = year(&text(media.year()).unwrap_or_default());
+    if expected.is_empty() || actual.is_empty() || expected == actual {
+        return true;
+    }
+    let season = meta
+        .begin_season
+        .or_else(|| media.get("season").and_then(Value::as_i64));
+    let season = season.filter(|_| media.media_type() == Some(mp_meta::MediaType::Tv));
+    season.is_some_and(|season| {
+        let years = media.get("season_years");
+        let found = years.and_then(|years| years.get(season.to_string()));
+        text(found).is_some_and(|text| year(&text) == expected)
+    })
+}
+
 /// `AttributeError: 'list' object has no attribute 'get'`。
 fn attribute_error(value: &Value) -> RecognizeError {
     RecognizeError {
@@ -359,6 +386,10 @@ impl ShareClient {
             Some((source, id)) => (Value::String(source), id),
             None => return None,
         };
+        if !same_year(meta, media) {
+            tracing::warn!("识别结果的年份与资源不符，不上报到共享识别：{keyword}");
+            return None;
+        }
         let title = media
             .title()
             .filter(|t| truthy(Some(t)))
@@ -721,5 +752,28 @@ mod tests {
             ShareClient::to_recognize_params(json!({"media_id": 1}).as_object()),
             None
         );
+    }
+
+    #[test]
+    fn results_of_another_year_are_not_shared() {
+        let media = |kind: &str| {
+            let data = json!({
+                "type": kind, "title": "片名", "year": "2020", "media_source": "tmdb",
+                "media_id": "1", "tmdb_id": 1, "season_years": {"2": "2022"},
+            });
+            MediaInfo::from_dict(data.as_object().unwrap()).unwrap()
+        };
+        let options = mp_meta::ParseOptions::empty();
+        for (title, kind, shared) in [
+            ("Show.2020.1080p.WEB-DL", "电影", true),
+            ("Show.1080p.WEB-DL", "电影", true),
+            ("Show.2019.1080p.WEB-DL", "电影", false),
+            ("Show.S02.2022.1080p.WEB-DL", "电视剧", true),
+            ("Show.S01.2022.1080p.WEB-DL", "电视剧", false),
+        ] {
+            let meta = mp_meta::parse_metainfo(title, None, None, &options);
+            let payload = ShareClient::report_payload(&meta, &media(kind), None);
+            assert_eq!(payload.is_some(), shared, "{title}");
+        }
     }
 }

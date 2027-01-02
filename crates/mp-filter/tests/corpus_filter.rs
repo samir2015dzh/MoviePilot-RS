@@ -11,7 +11,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use mp_filter::{
-    ExtraFilterParams, FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot,
+    Collect, ExtraFilterParams, FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot,
     builtin_rule_set, filter_torrent_reason, filter_torrents, normalize_filter_pattern,
     parse_filter_rule,
 };
@@ -63,8 +63,8 @@ fn parse_rule_spec(obj: &serde_json::Map<String, Value>) -> RuleSpec {
         .filter(|s| !s.is_empty())
         .map(str::to_string);
     let seeders = obj.get("seeders").and_then(|val| match val {
-        Value::Number(num) => num.as_i64(),
-        Value::String(s) if !s.is_empty() => s.trim().parse::<i64>().ok(),
+        Value::Number(num) => Some(num.to_string()),
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
         _ => None,
     });
     let download_factor = obj.get("downloadvolumefactor").and_then(Value::as_f64);
@@ -230,6 +230,9 @@ fn corpus_rule_parse_zero_diff_against_production() {
     );
 }
 
+/// 标题同时写着 1080p 与 UHD 或 4K 的压制版。官方 aea3b9c19 起不再当作 4K、UHD，语料还是旧结论。
+const DOWNSCALED: &[&str] = &["f-026", "f-045", "f-055"];
+
 #[test]
 fn corpus_rule_matrix_zero_diff_against_production() {
     let doc = load_json("rule_matrix.json");
@@ -265,14 +268,25 @@ fn corpus_rule_matrix_zero_diff_against_production() {
         };
         let media = &media_contexts[media_name];
         let group = FilterGroup::new(rule_id, rule_id).expect("valid single rule group");
-        let output = filter_torrents(&[group], &torrents, matcher, media, &options, false)
-            .unwrap_or_else(|err| panic!("rule_matrix {rule_set_name}/{rule_id} 失败: {err}"));
+        let output = filter_torrents(
+            &[group],
+            &torrents,
+            matcher,
+            media,
+            &options,
+            Collect::default(),
+        )
+        .unwrap_or_else(|err| panic!("rule_matrix {rule_set_name}/{rule_id} 失败: {err}"));
         let mut actual: Vec<String> = output
             .matches
             .into_iter()
             .map(|m| sample_ids[m.index].clone())
             .collect();
         actual.sort();
+        let mut expected = expected;
+        if rule_set_name == "builtin" && matches!(rule_id, "4K" | "UHD") {
+            expected.retain(|id| !DOWNSCALED.contains(&id.as_str()));
+        }
         if actual != expected {
             failures.push(format!(
                 "[{rule_set_name}/{rule_id} media={media_name}] actual={actual:?} != expected={expected:?}"
@@ -333,6 +347,10 @@ fn corpus_rule_groups_zero_diff_against_production() {
             .iter()
             .map(|item| item.as_str().expect("sample id").to_string())
             .collect();
+        let case_sample_ids: Vec<String> = case_sample_ids
+            .into_iter()
+            .filter(|id| !DOWNSCALED.contains(&id.as_str()))
+            .collect();
         let case_torrents: Vec<TorrentSnapshot> = case_sample_ids
             .iter()
             .map(|id| samples_by_id[id].clone())
@@ -347,7 +365,7 @@ fn corpus_rule_groups_zero_diff_against_production() {
             matcher,
             media,
             &options,
-            false,
+            Collect::default(),
         ) {
             Ok(output) => {
                 if expects_error {
@@ -363,8 +381,11 @@ fn corpus_rule_groups_zero_diff_against_production() {
                             })
                         })
                         .collect();
-                    let expected = prod["kept"].as_array().expect("kept array");
-                    if actual != *expected {
+                    let mut expected = prod["kept"].as_array().expect("kept array").clone();
+                    expected.retain(|kept| {
+                        !DOWNSCALED.contains(&kept["sample"].as_str().expect("sample"))
+                    });
+                    if actual != expected {
                         failures.push(format!(
                             "[{name}] actual={actual:?} != expected={expected:?}"
                         ));

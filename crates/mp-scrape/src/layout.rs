@@ -13,6 +13,8 @@ use mp_storage::pathutil;
 use regex::Regex;
 
 use crate::policy::{ScrapingConfig, ScrapingMetadata, ScrapingTarget};
+use crate::preferences::{named_paths, season_prefix, split_season};
+use crate::settings::ScrapeSettings;
 use crate::storage::ScrapeStorage;
 
 /// 图片文件名（词干）→ 元数据类型（`IMAGE_METADATA_MAP`）。
@@ -425,6 +427,85 @@ pub async fn target_paths(
     targets
 }
 
+/// 指定了命名或季图片位置的图片写到哪里：同目录按各个指定的名称，剧集根目录用季前缀、海报固定为 `poster`。
+///
+/// `names` 为空表示沿用来源的名称；没有指定位置时仍按 `SCRAP_SEASON_IMAGE_TO_ROOT`。
+#[allow(clippy::too_many_arguments)]
+pub async fn preferred_paths(
+    storage: &dyn ScrapeStorage,
+    settings: &ScrapeSettings,
+    current: &FileItem,
+    item_type: ScrapingTarget,
+    metadata: ScrapingMetadata,
+    hint: &str,
+    parent: Option<&FileItem>,
+    season: Option<i64>,
+    video_stems: &[String],
+) -> Vec<Target> {
+    let (item, path) = target_path(storage, current, item_type, metadata, Some(hint), parent).await;
+    let Some(path) = path else {
+        return Vec::new();
+    };
+    let names = settings.artwork.names(item_type, metadata, hint);
+    let own_name = pathutil::name(item_path(current));
+    let own_stem = [if current.kind.as_deref() == Some("file") {
+        pathutil::stem(own_name)
+    } else {
+        own_name
+    }
+    .to_string_lossy()
+    .into_owned()];
+    let videos = if video_stems.is_empty() {
+        &own_stem[..]
+    } else {
+        video_stems
+    };
+    let paths = names.map_or_else(
+        || vec![path.clone()],
+        |names| named_paths(&path, names, videos),
+    );
+    let beside = paths.iter().map(|path| (item.clone(), path.clone()));
+    if item_type != ScrapingTarget::Season {
+        return beside.collect();
+    }
+    let (source_season, source_name) = split_season(&path_stem(hint).to_lowercase());
+    let (in_season, in_root) = settings.artwork.season_places(metadata).unwrap_or((
+        true,
+        settings.season_image_to_root && source_season.is_some(),
+    ));
+    let mut targets = Vec::new();
+    if let Some(number) = source_season.or(season).filter(|_| in_root) {
+        let root = match parent {
+            Some(parent) => Some(parent.clone()),
+            None => storage.get_parent_item(current).await,
+        };
+        if let Some(root) = root {
+            let stems: Vec<String> = if metadata == ScrapingMetadata::Poster {
+                vec!["poster".to_owned()]
+            } else if names.is_some() {
+                paths.iter().map(|path| path_stem(&os_text(path))).collect()
+            } else {
+                vec![source_name]
+            };
+            let prefix = season_prefix(number);
+            let suffix = path_suffix(&os_text(&path));
+            targets.extend(stems.iter().filter_map(|stem| {
+                let name = format!("{prefix}{stem}{suffix}");
+                Some((root.clone(), pathutil::with_name(item_path(current), name)?))
+            }));
+        } else {
+            tracing::warn!(
+                "无法获取季目录 {} 的父目录项，跳过根目录季图片",
+                current.path_os().to_string_lossy()
+            );
+        }
+    }
+    if in_season {
+        targets.extend(beside);
+    }
+    targets
+}
+
 /// `_expand_with_aliases`：开启 `SCRAP_IMAGE_ALIAS` 时为背景图/fanart、缩略图/横版缩略图补写别名文件
 /// （别名类型被设为跳过时不写；季图片不补）。
 #[must_use]
@@ -474,13 +555,14 @@ pub fn expand_with_aliases(
 /// 已列举目录的文件名缓存（键：存储与目录路径）。
 pub type DirectoryCache = HashMap<(String, PathBuf), BTreeSet<String>>;
 
-/// `_image_exists_for_type`：目标文件本身存在，或同目录已有同类图片（别名词干、任一认可后缀）。
+/// `_image_exists_for_type`：目标文件本身存在，或同目录已有同类图片（别名词干、任一认可后缀）；`exact` 时只认同名的。
 pub async fn image_exists_for_type(
     storage: &dyn ScrapeStorage,
     dir_item: &FileItem,
     image_path: &Path,
     metadata: ScrapingMetadata,
     cache: &mut DirectoryCache,
+    exact: bool,
 ) -> bool {
     let Some(storage_name) = dir_item.storage.as_deref().filter(|s| !s.is_empty()) else {
         return false;
@@ -510,7 +592,11 @@ pub async fn image_exists_for_type(
             .collect();
         cache.insert(key.clone(), names);
     }
-    let stems = image_type_stems(image_path, metadata);
+    let stems = if exact {
+        BTreeSet::from([path_stem(&os_text(image_path)).to_lowercase()])
+    } else {
+        image_type_stems(image_path, metadata)
+    };
     cache[&key].iter().any(|name| {
         let suffix = path_suffix(name).to_lowercase();
         let suffix = if suffix == ".jpeg" {

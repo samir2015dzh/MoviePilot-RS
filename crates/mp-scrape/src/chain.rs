@@ -579,6 +579,7 @@ impl ScrapingChain {
                     overwrite,
                     None,
                     None,
+                    &[],
                 )
                 .await;
             }
@@ -591,15 +592,19 @@ impl ScrapingChain {
             .unwrap_or_default();
         let bluray = contains_bluray_subdirectories(&files);
         let mut failures = Failures::default();
-        if recursive && !bluray {
-            for file in &files {
-                if file.kind.as_deref() == Some("dir") || !file.has_path() {
-                    continue;
-                }
-                let suffix = pathutil::suffix(pathutil::name(path_of(file)));
-                if !ctx.settings.is_video_suffix(&suffix.to_string_lossy()) {
-                    continue;
-                }
+        let is_video = |file: &&FileItem| {
+            let suffix = pathutil::suffix(pathutil::name(path_of(file)));
+            file.kind.as_deref() != Some("dir")
+                && file.has_path()
+                && ctx.settings.is_video_suffix(&suffix.to_string_lossy())
+        };
+        let videos: Vec<&FileItem> = if bluray {
+            Vec::new()
+        } else {
+            files.iter().filter(is_video).collect()
+        };
+        if recursive {
+            for &file in &videos {
                 let result = self
                     .scrape(
                         ctx,
@@ -616,7 +621,11 @@ impl ScrapingChain {
             }
         }
         let own = if init_folder {
-            self.init_movie_directory(ctx, fileitem, meta, media, bluray, overwrite)
+            let stems: Vec<String> = videos
+                .iter()
+                .map(|file| layout::path_stem(&path_text(&path_of(file))))
+                .collect();
+            self.init_movie_directory(ctx, fileitem, meta, media, bluray, overwrite, &stems)
                 .await
         } else {
             Ok(())
@@ -624,7 +633,8 @@ impl ScrapingChain {
         failures.finish(own)
     }
 
-    /// 电影目录自身的图片；原盘目录另写目录级 NFO。
+    /// 电影目录自身的图片；原盘目录另写目录级 NFO。`video_stems` 为目录里各视频的文件名，供图片按视频命名。
+    #[allow(clippy::too_many_arguments)]
     async fn init_movie_directory(
         &self,
         ctx: &Ctx,
@@ -633,6 +643,7 @@ impl ScrapingChain {
         media: &mut MediaInfo,
         bluray: bool,
         overwrite: bool,
+        video_stems: &[String],
     ) -> Flow {
         if bluray {
             self.scrape_nfo(
@@ -657,6 +668,7 @@ impl ScrapingChain {
             overwrite,
             None,
             None,
+            video_stems,
         )
         .await;
         Ok(())
@@ -793,6 +805,7 @@ impl ScrapingChain {
             overwrite,
             season,
             episode,
+            &[],
         )
         .await;
         Ok(())
@@ -844,6 +857,7 @@ impl ScrapingChain {
                 overwrite,
                 Some(season),
                 None,
+                &[],
             )
             .await;
         } else if !season_meta.name().is_empty() {
@@ -868,6 +882,7 @@ impl ScrapingChain {
                 overwrite,
                 None,
                 None,
+                &[],
             )
             .await;
         } else {
@@ -965,6 +980,58 @@ impl ScrapingChain {
         }
     }
 
+    /// 一张图片要写到哪些位置：有命名或位置偏好的按偏好，其余按原来的规则并补别名。
+    #[allow(clippy::too_many_arguments)]
+    async fn image_targets(
+        ctx: &Ctx,
+        current: &FileItem,
+        item_type: ScrapingTarget,
+        metadata: ScrapingMetadata,
+        image_name: &str,
+        parent: Option<&FileItem>,
+        season: Option<i64>,
+        video_stems: &[String],
+    ) -> Vec<Target> {
+        let artwork = &ctx.settings.artwork;
+        let settings = ctx.settings.layout();
+        let named = artwork.names(item_type, metadata, image_name).is_some();
+        let placed =
+            item_type == ScrapingTarget::Season && artwork.season_places(metadata).is_some();
+        let targets = if named || placed {
+            layout::preferred_paths(
+                ctx.storage(),
+                &ctx.settings,
+                current,
+                item_type,
+                metadata,
+                image_name,
+                parent,
+                season,
+                video_stems,
+            )
+            .await
+        } else {
+            layout::target_paths(
+                ctx.storage(),
+                &settings,
+                current,
+                item_type,
+                metadata,
+                Some(image_name),
+                parent,
+            )
+            .await
+        };
+        if named {
+            return targets;
+        }
+        let targets = targets.into_iter().map(|(i, p)| (i, Some(p))).collect();
+        layout::expand_with_aliases(&settings, &ctx.policies, targets, item_type)
+            .into_iter()
+            .filter_map(|(item, path)| Some((item, path?)))
+            .collect()
+    }
+
     /// `_scrape_images_generic`：取图片清单，逐个判断类型、开关、季匹配与已有文件，同一地址合并下载。
     #[allow(clippy::too_many_arguments)]
     async fn scrape_images(
@@ -977,6 +1044,7 @@ impl ScrapingChain {
         overwrite: bool,
         season: Option<i64>,
         episode: Option<i64>,
+        video_stems: &[String],
     ) {
         let (img_season, img_episode) = match item_type {
             ScrapingTarget::Episode => (season, episode),
@@ -992,7 +1060,7 @@ impl ScrapingChain {
             tracing::info!("未获取到 {} 的图片信息，跳过图片刮削。", item_type.value());
             return;
         };
-        let layout_settings = ctx.settings.layout();
+        let artwork = &ctx.settings.artwork;
         let mut pending: IndexMap<String, Vec<Target>> = IndexMap::new();
         let mut cache = DirectoryCache::new();
         let mut seen: HashSet<(String, PathBuf, String)> = HashSet::new();
@@ -1020,26 +1088,19 @@ impl ScrapingChain {
             if !layout::matches_image_season(image_name, item_type, season) {
                 continue;
             }
-            let targets = layout::target_paths(
-                ctx.storage(),
-                &layout_settings,
+            let named = artwork.names(item_type, metadata, image_name).is_some();
+            let targets = Self::image_targets(
+                ctx,
                 current,
                 item_type,
                 metadata,
-                Some(image_name),
+                image_name,
                 parent,
+                season,
+                video_stems,
             )
             .await;
-            let targets = layout::expand_with_aliases(
-                &layout_settings,
-                &ctx.policies,
-                targets.into_iter().map(|(i, p)| (i, Some(p))).collect(),
-                item_type,
-            );
             for (base_item, image_path) in targets {
-                let Some(image_path) = image_path else {
-                    continue;
-                };
                 let Some(storage) = base_item.storage.clone().filter(|s| !s.is_empty()) else {
                     continue;
                 };
@@ -1057,6 +1118,7 @@ impl ScrapingChain {
                     &image_path,
                     metadata,
                     &mut cache,
+                    named,
                 )
                 .await;
                 if should_scrape(&option, exists, overwrite) {

@@ -19,7 +19,7 @@ use mp_filter::{ExtraFilterParams, filter_torrent_reason};
 use mp_meta::{MediaType, MetaInfo, ParseOptions, is_global_custom_words_token, parse_metainfo};
 use mp_recognize::MediaInfo;
 use mp_search::matching::{label, match_torrent};
-use mp_search::rules::{RuleSet, torrent_snapshot};
+use mp_search::rules::{RuleRejection, RuleSet, torrent_snapshot};
 use serde_json::{Value, json};
 
 use crate::candidates::{CandidateGroups, CandidateIndex, media_identity};
@@ -224,39 +224,42 @@ impl Matcher<'_> {
         Ok(())
     }
 
-    /// 按附加参数与规则组筛选并写入规则优先级；被排除时返回原因。
+    /// 按附加参数与规则组筛选并写入规则优先级；被排除时返回原因，被规则组排除的另带逐档结论。
     fn filter(
         &self,
         torrent: &mut TorrentInfo,
         media: &MediaInfo,
-    ) -> SubscribeResult<Result<(), String>> {
+    ) -> SubscribeResult<Result<(), RuleRejection>> {
         if let Some(reason) = filter_torrent_reason(&torrent_snapshot(torrent, None), &self.params)
         {
-            return Ok(Err(reason));
+            return Ok(Err(RuleRejection {
+                reason,
+                levels: Vec::new(),
+            }));
         }
         let found = self
             .rules
-            .filter(
+            .filter_explained(
                 &self.groups,
                 std::slice::from_ref(torrent),
                 Some(media),
                 self.options,
             )
             .map_err(|error| SubscribeError::Config(format!("过滤规则执行失败：{error}")))?;
-        if let Some(found) = found {
-            let Some((_, order)) = found.first() else {
-                return Ok(Err("不符合优先级过滤规则".to_owned()));
+        if let Some(mut found) = found {
+            let Some((_, order)) = found.matches.first() else {
+                return Ok(Err(found.rejections.remove(&0).unwrap_or_default()));
             };
             torrent.set("pri_order", json!(order));
         }
         Ok(Ok(()))
     }
 
-    /// 洗版资源的优先级是否达到升级条件；分集洗版同时限定允许下载的集。
-    fn upgrades(&self, context: &mut DownloadContext, title: &str) -> bool {
+    /// 洗版资源的优先级是否达到升级条件，没达到时返回原因；分集洗版同时限定允许下载的集。
+    fn upgrades(&self, context: &mut DownloadContext, title: &str) -> Result<(), &'static str> {
         let subscribe = self.subscribe;
         if !flag(subscribe.best_version) {
-            return true;
+            return Ok(());
         }
         let torrent = context.torrent.as_ref();
         let priority = torrent
@@ -269,8 +272,9 @@ impl Matcher<'_> {
                     "{} 正在洗版，{title} 优先级未达到当前模式的升级条件",
                     subscribe.name
                 );
+                return Err("优先级未达到当前模式的升级条件");
             }
-            return accepted;
+            return Ok(());
         }
         let current = subscribe.current_priority.filter(|current| *current != 0);
         let accepted = current.is_none_or(|current| priority > current);
@@ -279,8 +283,9 @@ impl Matcher<'_> {
                 "{} 正在洗版，{title} 优先级低于或等于已下载优先级",
                 subscribe.name
             );
+            return Err("优先级低于或等于已下载版本");
         }
-        accepted
+        Ok(())
     }
 }
 
@@ -677,13 +682,13 @@ impl SubscribeChain {
             reject(reason.unwrap_or("季、集范围不符合订阅"));
             return Ok(None);
         }
-        if let Err(reason) = matcher.filter(torrent, media)? {
-            tracing::debug!("{title} 不匹配过滤规则：{reason}");
-            reject(&reason);
+        if let Err(rejection) = matcher.filter(torrent, media)? {
+            tracing::debug!("{title} 不匹配过滤规则：{}", rejection.reason);
+            run.rejected_by_rules(torrent, &rejection);
             return Ok(None);
         }
-        if !matcher.upgrades(&mut context, &title) {
-            reject("不符合优先级过滤规则");
+        if let Err(reason) = matcher.upgrades(&mut context, &title) {
+            reject(reason);
             return Ok(None);
         }
         let Some(media) = context.media.take() else {

@@ -357,6 +357,11 @@ async fn module_plan(
             TargetError::Rejected(message) => TransferError::Rejected(message),
             TargetError::Rename(error) => TransferError::invalid(error.to_string()),
         })?;
+    if directory.is_none() && plan.skip_reason.is_none() {
+        let requested = task.target_path.as_deref().unwrap_or_default();
+        let (root, target) = (&plan.root_target_path, &plan.final_target_path);
+        reject_repeated_levels(requested, root, target, frozen.is_dir())?;
+    }
     let preview = task.is_preview();
     let (items, skip_reason) = if frozen.is_dir() {
         let items = if preview {
@@ -397,6 +402,33 @@ async fn module_plan(
     checkpoint.preview = preview;
     checkpoint.skip_reason = skip_reason;
     Ok(checkpoint)
+}
+
+/// 显式指定的目标路径末尾已经是命名模板要建的那几层目录时拒绝，否则会再套一层剧名和季（官方 1d14d7f17）。
+fn reject_repeated_levels(
+    requested: &str,
+    root: &str,
+    target: &str,
+    source_is_directory: bool,
+) -> TransferResult<()> {
+    let segments = |path: &str| -> Vec<String> {
+        let parts = path.split('/').filter(|part| !part.is_empty());
+        parts.map(str::to_owned).collect()
+    };
+    let (requested_parts, root) = (segments(requested), segments(root));
+    let target = segments(target);
+    let Some(rendered) = target.strip_prefix(root.as_slice()) else {
+        return Ok(());
+    };
+    let levels = rendered.len() - usize::from(!source_is_directory && !rendered.is_empty());
+    let repeated = (1..=levels.min(requested_parts.len()))
+        .any(|depth| requested_parts[requested_parts.len() - depth..] == rendered[..depth]);
+    if repeated {
+        return Err(TransferError::Rejected(format!(
+            "目标路径已包含重命名模板的目录层级：{requested}；请指定媒体库根目录，或将目标路径设为自动匹配后重新整理"
+        )));
+    }
+    Ok(())
 }
 
 /// 目录配置优先于显式目标路径；两者都没有时业务拒绝。
@@ -794,5 +826,51 @@ impl TransferPlanner<'_> {
         {
             tracing::error!("记录整理规划失败原因出错：{record_error}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn explicit_targets_must_not_repeat_the_template() {
+        let season = "剧 (2024)/Season 1";
+        for (requested, root, file, directory, allowed) in [
+            ("/media/tv", "/media/tv", "e.mkv", false, true),
+            (
+                "/media/剧 (2024)",
+                "/media/剧 (2024)",
+                "e.mkv",
+                false,
+                false,
+            ),
+            (
+                "/media/剧 (2024)/Season 1/",
+                "/media/剧 (2024)/Season 1",
+                "e.mkv",
+                false,
+                false,
+            ),
+            // 只有末尾一段是季，前面是别的剧。
+            ("/media/Season 1", "/media/Season 1", "e.mkv", false, true),
+            // 本次追加的类型目录不算调用方写的。
+            ("/media", "/media/电视剧", "e.mkv", false, true),
+            (
+                "/media/剧 (2024)",
+                "/media/剧 (2024)",
+                "Disc 1",
+                true,
+                false,
+            ),
+        ] {
+            let target = format!("{root}/{season}/{file}");
+            let found = reject_repeated_levels(requested, root, &target, directory);
+            assert_eq!(found.is_ok(), allowed, "{requested}");
+        }
+        // 模板没有目录、文件名恰好相同时不算重复。
+        let found =
+            reject_repeated_levels("/media/a.mkv", "/media/a.mkv", "/media/a.mkv/a.mkv", false);
+        assert!(found.is_ok());
     }
 }

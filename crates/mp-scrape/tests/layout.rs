@@ -434,6 +434,7 @@ async fn existing_images() {
                 Path::new(case["image"].as_str().unwrap()),
                 metadata_of(case["metadata"].as_str().unwrap()),
                 &mut cache,
+                false,
             )
             .await,
         ];
@@ -445,6 +446,7 @@ async fn existing_images() {
                     Path::new(twice),
                     ScrapingMetadata::Thumb,
                     &mut cache,
+                    false,
                 )
                 .await,
             );

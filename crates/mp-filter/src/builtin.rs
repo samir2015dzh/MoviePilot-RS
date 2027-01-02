@@ -6,6 +6,21 @@ use std::sync::LazyLock;
 
 use crate::model::{RuleMatcher, RuleSpec};
 
+/// 超高清分辨率的写法。
+macro_rules! uhd_resolution {
+    () => {
+        r"2160[pi]|x2160|(?:3840|4096)\s*[x×*]\s*2160"
+    };
+}
+
+/// 标着低分辨率、又没有超高清分辨率或原盘标记的，是 4K 源的压制版。
+const LOW_RESOLUTION: &str = concat!(
+    r"\A(?![\s\S]*(?:",
+    uhd_resolution!(),
+    r"|(?:^|[^A-Za-z0-9])BD(?:66|100)(?:[^A-Za-z0-9]|$)))",
+    r"[\s\S]*(?:^|[^A-Za-z0-9])(?:1080[pi]|x1080|720[pi]|x720|576[pi]|480[pi])(?:[^A-Za-z0-9]|$)"
+);
+
 static BUILTIN_RULES: LazyLock<HashMap<String, RuleSpec>> = LazyLock::new(build_builtin_rule_set);
 
 /// 返回只读内置过滤规则集（共 35 条内置规则）。
@@ -37,6 +52,15 @@ fn include_rule(patterns: &[&str]) -> RuleSpec {
     }
 }
 
+/// 只看主标题与站点标签（副标题可能在介绍母盘、花絮或其他版本），并排除低分辨率压制（官方 aea3b9c19）。
+fn uhd_rule(patterns: &[&str]) -> RuleSpec {
+    RuleSpec {
+        excludes: vec![LOW_RESOLUTION.to_owned()],
+        match_fields: vec!["title".to_owned(), "labels".to_owned()],
+        ..include_rule(patterns)
+    }
+}
+
 fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
     let mut map = HashMap::with_capacity(35);
 
@@ -55,7 +79,10 @@ fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
     );
 
     // 分辨率
-    map.insert("4K".to_string(), include_rule(&[r"4k|2160p|x2160"]));
+    map.insert(
+        "4K".to_string(),
+        uhd_rule(&[uhd_resolution!(), r"4k(?<![0-9]4k)(?!bps|hz)"]),
+    );
     map.insert("1080P".to_string(), include_rule(&[r"1080[pi]|x1080"]));
     map.insert("720P".to_string(), include_rule(&[r"720[pi]|x720"]));
 
@@ -90,12 +117,19 @@ fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
     // 特效字幕、来源、编码、画面/音效特效
     map.insert("SPECSUB".to_string(), include_rule(&["特效"]));
     map.insert("BLURAY".to_string(), include_rule(&[r"Blu-?Ray"]));
-    map.insert("UHD".to_string(), include_rule(&[r"UHD|UltraHD"]));
+    map.insert(
+        "UHD".to_string(),
+        uhd_rule(&[
+            r"(?:^|[^A-Za-z0-9])(?:(?:4K)?UHD(?:BD|TV|Blu-?Ray|Remux|Rip)?|Ultra[\s.-]?HD)(?:[^A-Za-z0-9]|$)",
+        ]),
+    );
     map.insert("H265".to_string(), include_rule(&[r"[Hx].?265|HEVC"]));
     map.insert("H264".to_string(), include_rule(&[r"[Hx].?264|AVC"]));
     map.insert(
         "DOLBY".to_string(),
-        include_rule(&[r"Dolby[\s.]+Vision|DOVI|[\s.]+DV[\s.]+|杜比视界"]),
+        include_rule(&[
+            r"Dolby[\s._-]+Vision|DOVI|(?:^|[^A-Za-z0-9\x{4e00}-\x{9fff}])DV(?:[^A-Za-z0-9\x{4e00}-\x{9fff}]|$)|杜比[视視]界",
+        ]),
     );
     map.insert(
         "ATMOS".to_string(),
@@ -103,7 +137,9 @@ fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
     );
     map.insert(
         "HDR".to_string(),
-        include_rule(&[r"[\s.]+HDR[\s.]+|HDR10|HDR10\+|HDRVivid"]),
+        include_rule(&[
+            r"(?:^|[^A-Za-z0-9\x{4e00}-\x{9fff}])(?:HDR|HLG)(?:[^A-Za-z0-9\x{4e00}-\x{9fff}]|$)|HDR10|HDRVivid",
+        ]),
     );
     map.insert("SDR".to_string(), include_rule(&[r"[\s.]+SDR[\s.]+"]));
     map.insert("REMUX".to_string(), include_rule(&["REMUX"]));
@@ -131,10 +167,26 @@ fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
 
     // 帧率与 3D
     map.insert("60FPS".to_string(), include_rule(&[r"60fps|60帧"]));
-    map.insert("3D".to_string(), include_rule(&["3D"]));
+    insert_stereo_rule(&mut map);
 
     insert_audio_builtin_rules(&mut map);
     map
+}
+
+/// 立体片源。后一条认单独的 3D，不含“3D 动画、动漫、国漫”这类画风说明。
+fn insert_stereo_rule(map: &mut HashMap<String, RuleSpec>) {
+    map.insert(
+        "3D".to_string(),
+        include_rule(&[
+            r"(?:^|[^A-Za-z0-9])(?:BD3D|3DBD|Blu-?Ray3D|3DBlu-?Ray)(?:[^A-Za-z0-9]|$)",
+            r"(?:^|[^A-Za-z0-9])(?:[HF](?:SBS|OU)|(?:Half|Full)[\s.-]?(?:SBS|OU))(?:[^A-Za-z0-9]|$)",
+            concat!(
+                r"(?:^|[^A-Za-z0-9])(?:3D(?:SBS|HSBS|FSBS|OU|HOU|FOU|TAB|MVC)",
+                r"|(?:SBS|HSBS|FSBS|OU|HOU|FOU|TAB|MVC)3D)(?:[^A-Za-z0-9]|$)",
+            ),
+            r"3D(?<![A-Za-z0-9]3D)(?!\s*(?:[动動][画畫漫]|[国國]漫))(?![A-Za-z0-9])",
+        ]),
+    );
 }
 
 /// 插入音频质量与码率相关内置规则（与 Python `BUILTIN_RULE_SET` 保持一致）。

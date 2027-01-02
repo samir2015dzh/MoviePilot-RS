@@ -7,7 +7,7 @@ use axum::Router;
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::{AppendHeaders, IntoResponse, Response};
 use axum::routing::get;
 use mp_torrent::cache::{InvalidTorrentCache, TorrentFileCache};
 use mp_torrent::helper::{DownloadRequest, TorrentContent, TorrentHelper};
@@ -83,6 +83,19 @@ async fn serve(seen: Seen) -> SocketAddr {
         .route("/download", get(download))
         .route("/files/a.torrent", get(file))
         .route("/confirm", get(confirm_page).post(confirm_submit))
+        .route(
+            "/issue",
+            get(|| async {
+                let header = |value: &'static str| (header::SET_COOKIE, value);
+                let cookies = [
+                    header("token=t1; Path=/; HttpOnly"),
+                    header("pass=new"),
+                    header("uid=gone; Max-Age=0"),
+                ];
+                let location = [(header::LOCATION, "/files/a.torrent")];
+                (StatusCode::FOUND, AppendHeaders(cookies), location)
+            }),
+        )
         .with_state(seen);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -182,5 +195,22 @@ async fn unreachable_site_reports_reason() {
         "{}",
         outcome.error
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// 站点在跳转途中下发的 Cookie 带到后面的请求，过期的去掉。
+#[tokio::test]
+async fn issued_cookies_are_sent_back() {
+    let seen = Seen::default();
+    let addr = serve(seen.clone()).await;
+    let dir = temp_dir("issue");
+    let request = DownloadRequest {
+        cookie: Some("uid=1; pass=old".to_owned()),
+        ..DownloadRequest::new(format!("http://{addr}/issue"))
+    };
+    let outcome = helper(&dir).download_torrent(request).await;
+    assert_eq!(outcome.error, "");
+    let expected = "GET /files/a.torrent cookie=pass=new; token=t1";
+    assert_eq!(seen.take(), [expected]);
     let _ = std::fs::remove_dir_all(&dir);
 }

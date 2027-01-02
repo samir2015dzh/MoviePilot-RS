@@ -411,6 +411,9 @@ impl TorrentHelper {
                 let retry_get = retry && !self.protocol.is_expiring_download_url(&url);
                 self.request_torrent_get(retry_get, site, &request).await?
             };
+            if let Some(response) = &response {
+                cookie = with_issued_cookies(cookie, response);
+            }
             let response = match response {
                 Some(r) if matches!(r.status, 301 | 302 | 303 | 307 | 308) => r,
                 other => return Ok((other, url, cookie)),
@@ -623,6 +626,40 @@ impl TorrentHelper {
         }
         DownloadOutcome::failed(cp, "种子数据有误，请确认链接是否正确")
     }
+}
+
+/// 站点在首次下载确认与跳转途中下发的 Cookie，后续请求要带上（官方 137b86b5c）；立即过期的去掉。
+///
+/// 只在同一来源内使用，不看 `Path`；没有站点 Cookie 的下载（公开站点）同样保留。
+fn with_issued_cookies(cookie: Option<String>, response: &TorrentResponse) -> Option<String> {
+    let issued = response
+        .headers
+        .iter()
+        .filter(|(name, _)| name.eq_ignore_ascii_case("set-cookie"));
+    let mut issued = issued.peekable();
+    if issued.peek().is_none() {
+        return cookie;
+    }
+    let mut cookies = mp_http::cookie_parse(cookie.as_deref().unwrap_or_default());
+    for (_, line) in issued {
+        let mut parts = line.split(';').map(str::trim);
+        let Some((name, value)) = parts.next().and_then(|pair| pair.split_once('=')) else {
+            continue;
+        };
+        let (name, value) = (name.trim(), value.trim());
+        let expired = parts
+            .filter_map(|part| part.split_once('='))
+            .any(|(key, age)| {
+                key.trim().eq_ignore_ascii_case("max-age")
+                    && age.trim().parse::<i64>().is_ok_and(|age| age <= 0)
+            });
+        if expired || value == "deleted" {
+            cookies.shift_remove(name);
+        } else if !name.is_empty() {
+            cookies.insert(name.to_owned(), value.to_owned());
+        }
+    }
+    (!cookies.is_empty()).then(|| mp_http::cookie_header(&cookies))
 }
 
 /// 跳转处理的起点。

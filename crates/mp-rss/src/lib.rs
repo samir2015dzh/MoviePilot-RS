@@ -19,6 +19,7 @@ pub mod helper;
 pub mod link;
 pub mod recovery;
 mod scan;
+mod subtitle;
 pub mod torrents;
 mod xml;
 

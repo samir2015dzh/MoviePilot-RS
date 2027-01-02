@@ -17,6 +17,7 @@ use mp_search::ports::{
     PluginResources, SearchActivity, SearchConfig, SearchProgress, SearchSites, SiteActivity,
     SiteBudget, SiteUpload, WaitReason,
 };
+use mp_search::rules::RuleRejection;
 use mp_search::{MediaSearchPlan, SearchChain, SearchDeps, SearchSettings};
 use mp_site_access::{SearchOutcome, SearchReport};
 use mp_torrent::helper::Sleeper;
@@ -564,6 +565,10 @@ impl SearchActivity for Stage {
             decision,
             reason
         ]));
+    }
+
+    fn rejected_by_rules(&self, torrent: &TorrentInfo, rejection: &RuleRejection) {
+        self.resource(torrent, "rejected", Some(&rejection.reason));
     }
 }
 

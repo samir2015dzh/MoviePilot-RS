@@ -1136,7 +1136,18 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 网页接口按账号开通的功能逐项核对权限，不再只隐藏前端入口，没开通的返回 403「用户权限不足」。网络测试、模块测试、规则测试与站点认证参数只给超级管理员（`mp-api/src/access.rs`、`mp-api/tests/config_write_http.rs` 的 `web_accounts_are_limited_to_their_features`）。与官方不同的两处：完整的站点列表 `GET /site/` 含 Cookie，要有站点管理权限；没有移植的“发现”“媒体库”两类权限仍按原来的判断；
   - 同一个文件系统上复制时先尝试写时复制，不再因为临时文件还不存在而每次都完整复制；克隆用的暂存名只有随机标识（`mp-storage/tests/partials.rs`）；
   - 开启数据清理时，空跑的订阅轮次保留 14 天，其他已结束的保留 90 天（`DATA_CLEANUP_SUBSCRIBE_ACTIVITY_EMPTY_DAYS`、`DATA_CLEANUP_SUBSCRIBE_ACTIVITY_DAYS`，`config/fields.json` 里还没有；官方为此加的索引没有移植，数据库结构不变）；
-  - 种子缓存没有变化时不重写文件（`mp-rss/tests/flows.rs`）。
+  - 种子缓存没有变化时不重写文件（`mp-rss/tests/flows.rs`）；
+  - 内置规则 `4K` 不再把从 UHD 压成低分辨率的资源算进去，`UHD`、`DOLBY`、`HDR`、`3D` 用官方 v3.4.2 的写法（`filter/corpus.json` 的 `f-026`、`f-045`、`f-055`）；
+  - 自定义规则的做种人数可以写范围 `a-b`，只收 ASCII 数字；大小规则可以只写一个下限（`config_write/api.json` 的自定义规则场景、`filter/corpus.json`）；
+  - 资料里没有中文名时，从 TMDB 的其他标题与翻译里找中文名；年份和资源标的对不上的识别结果不上报到共享识别；
+  - 多碟原盘的 `Disc 1`、`S01D02` 这类目录，剧名与季用上级目录的，重命名后的碟目录统一为 `Disc N`；以 `.en`、`.english` 结尾的字幕认作英文；
+  - 媒体服务器把没有的编号写成 `0` 时当作没有；
+  - RSS 条目从描述里取副标题与标签；下载种子途中站点下发的 Cookie，后续同源请求会带上；
+  - 要求直连的图片连不上时，改走系统代理再试一次（内网地址除外）；
+  - 手动整理指定的目标目录已经含有媒体目录名时拒绝执行，不再套出两层同名目录；
+  - 订阅活动写明资源被哪个优先级规则组排除（「未命中优先级规则组「…」」）并附逐档结论 `priority_levels`；洗版没达到升级条件时写明具体原因。原来一律是「不符合优先级过滤规则」（`mp-filter/src/engine.rs`、`mp-subscribe-refresh/tests/`）；
+  - `GET /subscribe/page` 在服务端筛选、排序、分页订阅列表，每页最多 200 条（`mp-api/src/routes/subscribe.rs`，不在 openapi 快照里）；原来的整表接口不变；
+  - 刮削图片偏好 `ScrapingArtwork`：指定图片的首选来源、文件名、季图片的保存位置，以及海报和背景图的分辨率、有无文字（`mp-scrape/src/preferences.rs`、`mp-scrape/tests/artwork.rs`）。没有设置时与原来完全一样；它不在设置合同的 210 项里，只能用 `/system/setting/ScrapingArtwork` 读写。
 
 - 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
   - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；

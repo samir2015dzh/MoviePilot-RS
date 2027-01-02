@@ -355,7 +355,7 @@ fn source_identity(keyword: &Map<String, Value>) -> Option<SubscriptionIdentity>
 }
 
 /// 解析已存储的时间文本：带偏移的按该偏移，没有时区的按本地时间；无法解析时为 `None`。
-fn parse_stored_time(text: &str, zone: &TimeZone) -> Option<Timestamp> {
+pub(crate) fn parse_stored_time(text: &str, zone: &TimeZone) -> Option<Timestamp> {
     if let Ok(timestamp) = text.parse::<Timestamp>() {
         return Some(timestamp);
     }

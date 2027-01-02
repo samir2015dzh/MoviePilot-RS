@@ -661,34 +661,59 @@ pub fn update_extra_title(info: &mut Record) {
     info.insert("sg_title".to_owned(), sg_title);
 }
 
-/// `__update_tmdbinfo_cn_title`：标题不含中文时，改用已是简体的 CN 别名，否则用含中文的新加坡译名。
+/// 某个地区的正式中文译名。
+fn translated_chinese_title(info: &Record, region: &str, is_movie: bool) -> Option<String> {
+    let field = if is_movie { "title" } else { "name" };
+    nested_list(info, "translations", "translations")
+        .into_iter()
+        .filter(|item| get_str(item, "iso_3166_1") == Some(region))
+        .filter(|item| get_str(item, "iso_639_1") == Some("zh"))
+        .filter_map(|item| item.get("data").and_then(Value::as_object))
+        .filter_map(|data| get_str(data, field).map(py_strip))
+        .find(|title| contains_chinese(title))
+        .map(str::to_owned)
+}
+
+/// 标题不含中文时的中文名：依次取大陆、新加坡的正式译名，简体原名，大陆的简体别名，新加坡名（官方 d5a8267cb；原版只看
+/// 别名与新加坡名，常取到别名里的俗称）。
+fn chinese_fallback(
+    info: &Record,
+    is_movie: bool,
+    to_hans: &dyn Fn(&str) -> String,
+) -> Option<String> {
+    let simplified = |title: &str| {
+        let title = py_strip(title);
+        (contains_chinese(title) && to_hans(title) == title).then(|| title.to_owned())
+    };
+    let (original, alternatives) = if is_movie {
+        ("original_title", "titles")
+    } else {
+        ("original_name", "results")
+    };
+    translated_chinese_title(info, "CN", is_movie)
+        .or_else(|| translated_chinese_title(info, "SG", is_movie))
+        .or_else(|| get_str(info, original).and_then(simplified))
+        .or_else(|| {
+            nested_list(info, "alternative_titles", alternatives)
+                .into_iter()
+                .filter(|item| get_str(item, "iso_3166_1") == Some("CN"))
+                .find_map(|item| get_str(item, "title").and_then(simplified))
+        })
+        .or_else(|| {
+            let title = get_str(info, "sg_title").map(py_strip)?;
+            contains_chinese(title).then(|| title.to_owned())
+        })
+}
+
+/// `__update_tmdbinfo_cn_title`：标题不含中文时换成中文名，找不到就不动。
 pub fn update_cn_title(info: &mut Record, to_hans: &dyn Fn(&str) -> String) {
     let is_movie = media_type_of(info.get("media_type")) == Some(MediaType::Movie);
     let title_key = if is_movie { "title" } else { "name" };
-    let org_title = info.get(title_key).cloned().unwrap_or(Value::Null);
-    if contains_chinese(org_title.as_str().unwrap_or("")) {
+    if contains_chinese(get_str(info, title_key).unwrap_or("")) {
         return;
     }
-    let alt_key = if is_movie { "titles" } else { "results" };
-    let cn_title = nested_list(info, "alternative_titles", alt_key)
-        .into_iter()
-        .filter(|alternative| get_str(alternative, "iso_3166_1") == Some("CN"))
-        .filter_map(|alternative| get_str(alternative, "title"))
-        .find(|title| contains_chinese(title) && to_hans(title) == *title)
-        .map(str::to_owned)
-        .or_else(|| get_str(info, title_key).map(str::to_owned));
-    if let Some(cn_title) = cn_title.filter(|title| !title.is_empty())
-        && org_title.as_str() != Some(cn_title.as_str())
-    {
-        info.insert(title_key.to_owned(), Value::String(cn_title));
-        return;
-    }
-    if let Some(sg_title) = get_str(info, "sg_title")
-        .filter(|title| !title.is_empty() && contains_chinese(title))
-        .map(str::to_owned)
-        && org_title.as_str() != Some(sg_title.as_str())
-    {
-        info.insert(title_key.to_owned(), Value::String(sg_title));
+    if let Some(title) = chinese_fallback(info, is_movie, to_hans) {
+        info.insert(title_key.to_owned(), Value::String(title));
     }
 }
 
@@ -730,5 +755,40 @@ mod tests {
         );
         assert_eq!(normalize_imdb_id(Some("tt")), None);
         assert_eq!(normalize_imdb_id(None), None);
+    }
+
+    #[test]
+    fn chinese_titles_prefer_official_translations() {
+        // 繁体一律当作转换后会变。
+        let to_hans = |text: &str| text.replace('門', "门");
+        let titled = |title: &str, original: &str, translations: Value, aliases: Value| {
+            let mut info = json!({
+                "media_type": "电影",
+                "title": title,
+                "original_title": original,
+                "translations": {"translations": translations},
+                "alternative_titles": {"titles": aliases},
+                "sg_title": "新名",
+            })
+            .as_object()
+            .unwrap()
+            .clone();
+            update_cn_title(&mut info, &to_hans);
+            info["title"].as_str().unwrap().to_owned()
+        };
+        let translated = |region: &str, language: &str, title: &str| json!({"iso_3166_1": region, "iso_639_1": language, "data": {"title": title}});
+        let alias = json!([{"iso_3166_1": "CN", "title": "俗称"}]);
+        let official = json!([
+            translated("SG", "zh", "新加坡名"),
+            translated("CN", "bo", "藏文"),
+            translated("CN", "zh", " 正式名 "),
+        ]);
+        assert_eq!(titled("中文", "x", official.clone(), alias.clone()), "中文");
+        assert_eq!(titled("Title", "x", official, alias.clone()), "正式名");
+        let singapore = json!([translated("SG", "zh", "新加坡名")]);
+        assert_eq!(titled("Title", "x", singapore, alias.clone()), "新加坡名");
+        assert_eq!(titled("Title", "原名", json!([]), alias.clone()), "原名");
+        assert_eq!(titled("Title", "原名門", json!([]), alias), "俗称");
+        assert_eq!(titled("Title", "x", json!([]), json!([])), "新名");
     }
 }

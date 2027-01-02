@@ -36,8 +36,41 @@ pub struct FilterMatch {
 pub struct FilterOutput {
     /// 按输入顺序保留的命中种子及对应 `pri_order`。
     pub matches: Vec<FilterMatch>,
-    /// 可选规则级追踪调试日志（仅当 `collect_trace = true` 时填充）。
+    /// 可选规则级追踪调试日志（仅当 [`Collect::traces`] 为真时填充）。
     pub traces: Vec<String>,
+    /// 落选种子在淘汰它的规则组里逐档检查的经过（仅当 [`Collect::rejections`] 为真时填充）。
+    pub rejections: Vec<FilterRejection>,
+}
+
+/// 过滤时额外收集哪些信息；默认都不收集。
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Collect {
+    /// 规则级追踪日志。
+    pub traces: bool,
+    /// 落选种子的逐档原因。
+    pub rejections: bool,
+}
+
+/// 一条种子被哪个规则组淘汰，以及该组每一档没命中的原因。
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FilterRejection {
+    /// 种子在输入切片中的下标。
+    pub index: usize,
+    /// 淘汰它的规则组名称。
+    pub group_name: String,
+    /// 逐档检查的经过，按优先级从高到低。
+    pub levels: Vec<RejectedLevel>,
+}
+
+/// 规则组中没有命中的一档。
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RejectedLevel {
+    /// 第几档，从 1 开始。
+    pub priority: usize,
+    /// 这一档的规则表达式。
+    pub expression: String,
+    /// 实际检查过的规则与结论；被短路跳过的规则不在其中，同一条规则只留最后一次结论。
+    pub checks: Vec<(String, &'static str)>,
 }
 
 struct FilterContext<'a> {
@@ -47,10 +80,17 @@ struct FilterContext<'a> {
     now: DateTime,
 }
 
-#[derive(Default)]
 struct FilterTrace {
+    collect: Collect,
     messages: Vec<String>,
+    /// 当前档里已经检查过的规则与结论。
+    checks: Vec<(String, &'static str)>,
+    /// 正在检查的规则的结论。
+    verdict: &'static str,
 }
+
+/// 规则命中时的结论。
+const HIT: &str = "命中";
 
 enum TraceEvent {
     RuleMissing { rule_name: String },
@@ -58,7 +98,7 @@ enum TraceEvent {
     IncludeMissing { includes: Vec<String> },
     ExcludeMatched { exclude: String },
     SizeMismatch { size_range: String },
-    SeedersMismatch { seeders: i64 },
+    SeedersMismatch { rule: String, below: bool },
     DownloadFactorMismatch { download_factor: f64 },
     PublishTimeBelow { min_minutes: f64 },
     PublishTimeRangeMismatch { min_minutes: f64, max_minutes: f64 },
@@ -73,7 +113,7 @@ pub fn filter_torrents(
     matcher: &RuleMatcher,
     media: &MediaSnapshot,
     metainfo_options: &ParseOptions,
-    collect_trace: bool,
+    collect: Collect,
 ) -> FilterResult<FilterOutput> {
     filter_torrents_at(
         groups,
@@ -82,7 +122,7 @@ pub fn filter_torrents(
         media,
         metainfo_options,
         ZonedDateTime::now().datetime(),
-        collect_trace,
+        collect,
     )
 }
 
@@ -97,13 +137,14 @@ pub fn filter_torrents_at(
     media: &MediaSnapshot,
     metainfo_options: &ParseOptions,
     now: DateTime,
-    collect_trace: bool,
+    collect: Collect,
 ) -> FilterResult<FilterOutput> {
     if groups.is_empty() {
         return Ok(FilterOutput::default());
     }
     let mut matched_items = Vec::new();
     let mut traces = Vec::new();
+    let mut rejections = Vec::new();
     let mut parsed_rule_cache: HashMap<String, RuleExpr> = HashMap::new();
     let mut episode_count_cache: HashMap<String, i64> = HashMap::new();
     let context = FilterContext {
@@ -114,8 +155,13 @@ pub fn filter_torrents_at(
     };
 
     for (index, torrent) in torrents.iter().enumerate() {
-        let mut trace = collect_trace.then(FilterTrace::default);
-        if let Some(pri_order) = match_torrent(
+        let mut trace = (collect != Collect::default()).then(|| FilterTrace {
+            collect,
+            messages: Vec::new(),
+            checks: Vec::new(),
+            verdict: HIT,
+        });
+        match match_torrent(
             torrent,
             groups,
             &context,
@@ -123,7 +169,13 @@ pub fn filter_torrents_at(
             &mut episode_count_cache,
             trace.as_mut(),
         )? {
-            matched_items.push(FilterMatch { index, pri_order });
+            Ok(pri_order) => matched_items.push(FilterMatch { index, pri_order }),
+            Err((group_name, levels)) if collect.rejections => rejections.push(FilterRejection {
+                index,
+                group_name,
+                levels,
+            }),
+            Err(_) => {}
         }
         if let Some(trace) = trace {
             traces.extend(trace.messages);
@@ -132,11 +184,37 @@ pub fn filter_torrents_at(
     Ok(FilterOutput {
         matches: matched_items,
         traces,
+        rejections,
     })
+}
+
+impl TraceEvent {
+    /// 给用户看的结论。
+    const fn verdict(&self) -> Option<&'static str> {
+        Some(match self {
+            Self::RuleMissing { .. } => "规则不存在",
+            Self::TmdbMatched { .. } => "命中 TMDB 条件",
+            Self::IncludeMissing { .. } => "未命中包含条件",
+            Self::ExcludeMatched { .. } => "命中排除条件",
+            Self::SizeMismatch { .. } => "单集大小不在允许范围内",
+            Self::SeedersMismatch { below: true, .. } => "做种人数不足",
+            Self::SeedersMismatch { below: false, .. } => "做种人数超过上限",
+            Self::DownloadFactorMismatch { .. } => "下载计费倍率不符",
+            Self::PublishTimeBelow { .. } => "发布时长不足",
+            Self::PublishTimeRangeMismatch { .. } => "发布时长不在允许范围内",
+            Self::PriorityMatched { .. } | Self::GroupMismatch { .. } => return None,
+        })
+    }
 }
 
 impl FilterTrace {
     fn push(&mut self, torrent: &TorrentSnapshot, event: TraceEvent) {
+        if let Some(verdict) = event.verdict() {
+            self.verdict = verdict;
+        }
+        if !self.collect.traces {
+            return;
+        }
         let site = torrent.site_label();
         let title = torrent.title_label();
         let message = match event {
@@ -157,9 +235,10 @@ impl FilterTrace {
                 "种子 {site} - {title} 大小 {} 不在范围 {size_range}MB",
                 format_filesize(torrent.size)
             ),
-            TraceEvent::SeedersMismatch { seeders } => {
+            TraceEvent::SeedersMismatch { rule, below } => {
+                let direction = if below { "低于" } else { "高于" };
                 format!(
-                    "种子 {site} - {title} 做种人数 {} 小于 {seeders}",
+                    "种子 {site} - {title} 做种人数 {} {direction}规则 {rule}",
                     torrent.seeders
                 )
             }
@@ -192,9 +271,21 @@ impl FilterTrace {
         };
         self.messages.push(message);
     }
+
+    /// 记下刚检查完的规则；同一条规则在一档里出现多次时只留一条。
+    fn checked(&mut self, rule_name: &str) {
+        if !self.collect.rejections {
+            return;
+        }
+        let verdict = std::mem::replace(&mut self.verdict, HIT);
+        match self.checks.iter_mut().find(|(name, _)| name == rule_name) {
+            Some(check) => check.1 = verdict,
+            None => self.checks.push((rule_name.to_owned(), verdict)),
+        }
+    }
 }
 
-/// 按规则组依次评估单条种子，返回最后一个规则组命中的优先级；任一组未命中返回 `Ok(None)`。
+/// 按规则组依次评估单条种子，返回最后一个规则组命中的优先级；任一组未命中时返回该组的名称与逐档经过。
 fn match_torrent(
     torrent: &TorrentSnapshot,
     groups: &[FilterGroup],
@@ -202,12 +293,13 @@ fn match_torrent(
     parsed_rule_cache: &mut HashMap<String, RuleExpr>,
     episode_count_cache: &mut HashMap<String, i64>,
     mut trace: Option<&mut FilterTrace>,
-) -> FilterResult<Option<i64>> {
+) -> FilterResult<Result<i64, (String, Vec<RejectedLevel>)>> {
     let mut last_priority = None;
     for group in groups {
         let mut priority = 100i64;
         let mut matched_priority = None;
-        for level in group.levels() {
+        let mut rejected = Vec::new();
+        for (at, level) in group.levels().iter().enumerate() {
             let expr = parse_cached_expr(level, parsed_rule_cache)?;
             if match_group(
                 torrent,
@@ -219,8 +311,19 @@ fn match_torrent(
                 matched_priority = Some(priority);
                 if let Some(trace) = trace.as_deref_mut() {
                     trace.push(torrent, TraceEvent::PriorityMatched { priority });
+                    trace.checks.clear();
                 }
                 break;
+            }
+            if let Some(trace) = trace
+                .as_deref_mut()
+                .filter(|trace| trace.collect.rejections)
+            {
+                rejected.push(RejectedLevel {
+                    priority: at + 1,
+                    expression: level.trim().to_owned(),
+                    checks: std::mem::take(&mut trace.checks),
+                });
             }
             priority -= 1;
         }
@@ -235,10 +338,10 @@ fn match_torrent(
                     },
                 );
             }
-            return Ok(None);
+            return Ok(Err((group.name.clone(), rejected)));
         }
     }
-    Ok(last_priority)
+    Ok(last_priority.ok_or_else(Default::default))
 }
 
 /// 延迟解析并缓存单层规则表达式，保持高优先级命中时不解析低优先级层级的语义。
@@ -262,7 +365,19 @@ fn match_group(
     mut trace: Option<&mut FilterTrace>,
 ) -> FilterResult<bool> {
     match expr {
-        RuleExpr::Name(name) => match_rule(torrent, name, context, episode_count_cache, trace),
+        RuleExpr::Name(name) => {
+            let matched = match_rule(
+                torrent,
+                name,
+                context,
+                episode_count_cache,
+                trace.as_deref_mut(),
+            )?;
+            if let Some(trace) = trace {
+                trace.checked(name);
+            }
+            Ok(matched)
+        }
         RuleExpr::Not(inner) => Ok(!match_group(
             torrent,
             inner,
@@ -402,13 +517,16 @@ fn match_numeric_conditions(
         }
         return Ok(false);
     }
-    if let Some(seeders) = rule.seeders
-        && torrent.seeders < seeders
-    {
-        if let Some(trace) = trace.as_mut() {
-            trace.push(torrent, TraceEvent::SeedersMismatch { seeders });
+    if let Some(seeders) = &rule.seeders {
+        let (minimum, maximum) = parse_seeders(seeders)?;
+        let below = torrent.seeders < minimum;
+        if below || maximum.is_some_and(|maximum| torrent.seeders > maximum) {
+            if let Some(trace) = trace.as_mut() {
+                let rule = seeders.clone();
+                trace.push(torrent, TraceEvent::SeedersMismatch { rule, below });
+            }
+            return Ok(false);
         }
-        return Ok(false);
     }
     if let Some(download_factor) = rule.download_factor
         && torrent.downloadvolumefactor != Some(download_factor)
@@ -500,7 +618,7 @@ pub(crate) enum SizeRange {
     Unknown,
 }
 
-/// 解析 MiB 大小范围字符串（`a-b`、`>a`、`<a`）。
+/// 解析 MiB 大小范围字符串（`a`、`a-b`、`>a`、`<a`）。
 pub(crate) fn parse_size_range(size_range: &str) -> FilterResult<SizeRange> {
     let size_range = size_range.trim();
     if let Some((left, right)) = size_range.split_once('-') {
@@ -519,7 +637,40 @@ pub(crate) fn parse_size_range(size_range: &str) -> FilterResult<SizeRange> {
             parse_f64(value.trim(), "大小范围")? * SIZE_UNIT,
         ));
     }
+    if size_range.splitn(2, '.').all(is_digits) {
+        return Ok(SizeRange::Gte(
+            parse_f64(size_range, "大小范围")? * SIZE_UNIT,
+        ));
+    }
     Ok(SizeRange::Unknown)
+}
+
+fn is_digits(value: &str) -> bool {
+    !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// 解析做种人数规则：最少人数，或含两端的范围 `a-b`（官方 MoviePilot-Rust 46e8b61）。
+///
+/// # Errors
+///
+/// 不是非负整数，或范围的起点大于终点。
+pub fn parse_seeders(value: &str) -> FilterResult<(i64, Option<i64>)> {
+    let bound = |text: &str| {
+        let text = text.trim();
+        if !is_digits(text) {
+            return Err(FilterError::new("做种人数须为非负整数下限或闭区间"));
+        }
+        text.parse::<i64>()
+            .map_err(|_| FilterError::new("做种人数超出范围"))
+    };
+    let Some((left, right)) = value.split_once('-') else {
+        return Ok((bound(value)?, None));
+    };
+    let (minimum, maximum) = (bound(left)?, bound(right)?);
+    if minimum > maximum {
+        return Err(FilterError::new("做种人数范围起点不能大于终点"));
+    }
+    Ok((minimum, Some(maximum)))
 }
 
 fn parse_publish_time(publish_time: &str) -> FilterResult<Vec<f64>> {
@@ -567,7 +718,7 @@ pub fn compile_rule_pattern(pattern: &str) -> FilterResult<FancyRegex> {
     FancyRegex::new(&format!("(?i){pattern}")).map_err(|error| FilterError::new(error.to_string()))
 }
 
-/// 检查大小范围的写法；返回是否是认识的写法（`a-b`、`>a`、`<a`），不认识的写法匹配时一律不通过。
+/// 检查大小范围的写法；返回是否是认识的写法（`a`、`a-b`、`>a`、`<a`），不认识的写法匹配时一律不通过。
 ///
 /// # Errors
 ///
@@ -675,7 +826,7 @@ mod tests {
 
     use mp_meta::ParseOptions;
 
-    use super::{FilterMatch, filter_torrents};
+    use super::{Collect, FilterMatch, RejectedLevel, filter_torrents};
     use crate::model::{FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot};
 
     #[test]
@@ -702,7 +853,7 @@ mod tests {
             &RuleMatcher::new(rules),
             &MediaSnapshot::none(),
             &ParseOptions::empty(),
-            false,
+            Collect::default(),
         )
         .unwrap();
         assert_eq!(
@@ -736,7 +887,7 @@ mod tests {
             &matcher,
             &MediaSnapshot::none(),
             &ParseOptions::empty(),
-            false,
+            Collect::default(),
         )
         .expect("high priority hit should not parse bad lower level");
         assert_eq!(ok.matches.len(), 1);
@@ -750,9 +901,190 @@ mod tests {
                 &matcher,
                 &MediaSnapshot::none(),
                 &ParseOptions::empty(),
-                false,
+                Collect::default(),
             )
             .is_err()
+        );
+    }
+
+    fn kept(spec: RuleSpec, torrents: &[TorrentSnapshot]) -> crate::FilterResult<Vec<usize>> {
+        let matcher = RuleMatcher::new(HashMap::from([("RULE".to_string(), spec)]));
+        let groups = [FilterGroup::new("g", "RULE").unwrap()];
+        let output = filter_torrents(
+            &groups,
+            torrents,
+            &matcher,
+            &MediaSnapshot::none(),
+            &ParseOptions::empty(),
+            Collect::default(),
+        )?;
+        Ok(output
+            .matches
+            .into_iter()
+            .map(|found| found.index)
+            .collect())
+    }
+
+    #[test]
+    fn seeders_accept_a_minimum_or_a_closed_range() {
+        let counted = |seeders: i64| TorrentSnapshot {
+            title: Some("Movie".to_owned()),
+            seeders,
+            ..TorrentSnapshot::default()
+        };
+        let torrents = [0, 1, 5, 10, 11].map(counted);
+        let kept = |rule: &str| {
+            let spec = RuleSpec {
+                seeders: Some(rule.to_owned()),
+                ..RuleSpec::default()
+            };
+            kept(spec, &torrents)
+        };
+        assert_eq!(kept("5").unwrap(), [2, 3, 4]);
+        assert_eq!(kept(" 1 - 10 ").unwrap(), [1, 2, 3]);
+        assert_eq!(kept("0-0").unwrap(), [0]);
+        for wrong in ["10-1", "-5", "5-", "a", "1-2-3", "1.5"] {
+            assert!(kept(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn a_single_size_is_the_lower_bound() {
+        let sized = |mib: f64| TorrentSnapshot {
+            title: Some("Movie".to_owned()),
+            size: mib * 1024.0 * 1024.0,
+            ..TorrentSnapshot::default()
+        };
+        let torrents = [499.0, 500.0, 501.0].map(sized);
+        for (rule, expected) in [("500", vec![1, 2]), (" 500.5 ", vec![2]), ("5e2", vec![])] {
+            let spec = RuleSpec {
+                size_range: Some(rule.to_owned()),
+                ..RuleSpec::default()
+            };
+            assert_eq!(kept(spec, &torrents).unwrap(), expected, "{rule}");
+        }
+    }
+
+    #[test]
+    fn builtin_rules_tell_resolution_and_dynamic_range_apart() {
+        let cases = [
+            ("4K", "Movie.2026.2160p.BluRay", true),
+            ("4K", "Movie 2026 4K WEB-DL", true),
+            ("4K", "Movie.2026.3840x2160.HEVC", true),
+            ("4K", "Movie.2026.1080p.4K.Remaster.BluRay", false),
+            ("4K", "Movie.2026.1080p.14K", false),
+            ("4K", "Movie.2026.UHD.BluRay.2160p.1080p.Extras", true),
+            ("UHD", "Movie.2026.UHD.BluRay.2160p", true),
+            ("UHD", "Movie.2026.1080p.UHD.BluRay.x265", false),
+            ("UHD", "Movie.2026.Ultra HD", true),
+            ("DOLBY", "Movie.2026.2160p.DV.HDR10", true),
+            ("DOLBY", "Movie.2026[DV]", true),
+            ("DOLBY", "Movie.2026.DVD", false),
+            ("HDR", "Movie.2026.2160p.HLG", true),
+            ("HDR", "Movie.2026-HDR-GRP", true),
+            ("HDR", "Movie.2026.HDRip", false),
+            ("3D", "Movie.2026.3D.1080p", true),
+            ("3D", "Movie.2026.1080p.Half-SBS", true),
+            ("3D", "某某 3D动画 2026", false),
+            ("3D", "Movie.2026.S3D2", false),
+        ];
+        let matcher = RuleMatcher::new(crate::builtin_rule_set().clone());
+        for (rule, title, expected) in cases {
+            let torrent = TorrentSnapshot {
+                title: Some(title.to_owned()),
+                extra_fields: HashMap::from([("title".to_owned(), vec![title.to_owned()])]),
+                ..TorrentSnapshot::default()
+            };
+            let groups = [FilterGroup::new("g", rule).unwrap()];
+            let output = filter_torrents(
+                &groups,
+                &[torrent],
+                &matcher,
+                &MediaSnapshot::none(),
+                &ParseOptions::empty(),
+                Collect::default(),
+            );
+            assert_eq!(
+                !output.unwrap().matches.is_empty(),
+                expected,
+                "{rule} {title}"
+            );
+        }
+    }
+
+    /// 落选的种子说得出是哪个规则组、哪几档、因为哪条规则；被短路的规则和已经通过的规则组不出现。
+    #[test]
+    fn rejected_torrents_explain_every_level_of_the_failing_group() {
+        let rule = |include: &str, exclude: &str| RuleSpec {
+            includes: include.split_whitespace().map(str::to_owned).collect(),
+            excludes: exclude.split_whitespace().map(str::to_owned).collect(),
+            ..RuleSpec::default()
+        };
+        let matcher = RuleMatcher::new(HashMap::from([
+            ("UHD".to_owned(), rule("2160p", "")),
+            ("HD".to_owned(), rule("1080p", "")),
+            ("CLEAN".to_owned(), rule("", "CAM")),
+        ]));
+        let groups = [
+            FilterGroup::new("画面", "UHD > HD").unwrap(),
+            FilterGroup::new("来源", "UHD & CLEAN > HD & CLEAN & !UNKNOWN & !HD").unwrap(),
+        ];
+        let torrents =
+            ["Movie 1080p CAM", "Movie 720p", "Movie 2160p"].map(|title| TorrentSnapshot {
+                title: Some(title.to_owned()),
+                ..TorrentSnapshot::default()
+            });
+        let output = filter_torrents(
+            &groups,
+            &torrents,
+            &matcher,
+            &MediaSnapshot::none(),
+            &ParseOptions::empty(),
+            Collect {
+                rejections: true,
+                ..Collect::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(output.matches.len(), 1);
+        assert!(output.traces.is_empty());
+        let level = |priority, expression: &str, checks: &[(&str, &'static str)]| RejectedLevel {
+            priority,
+            expression: expression.to_owned(),
+            checks: checks
+                .iter()
+                .map(|(name, verdict)| ((*name).to_owned(), *verdict))
+                .collect(),
+        };
+        let found: Vec<_> = output
+            .rejections
+            .into_iter()
+            .map(|rejection| (rejection.index, rejection.group_name, rejection.levels))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    0,
+                    "来源".to_owned(),
+                    vec![
+                        level(1, "UHD & CLEAN", &[("UHD", "未命中包含条件")]),
+                        level(
+                            2,
+                            "HD & CLEAN & !UNKNOWN & !HD",
+                            &[("HD", "命中"), ("CLEAN", "命中排除条件")],
+                        ),
+                    ]
+                ),
+                (
+                    1,
+                    "画面".to_owned(),
+                    vec![
+                        level(1, "UHD", &[("UHD", "未命中包含条件")]),
+                        level(2, "HD", &[("HD", "未命中包含条件")]),
+                    ]
+                ),
+            ]
         );
     }
 }

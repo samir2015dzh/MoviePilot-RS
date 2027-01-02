@@ -439,3 +439,66 @@ async fn default_runtime_publishes_through_the_event_bus() {
         assert_eq!(data["subscribe_id"], 1, "{data}");
     }
 }
+
+/// 分页列表：各页拼起来就是全部订阅；普通用户只看到自己的；自定义顺序取自用户配置；只回传变了的块。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn subscriptions_are_paged_on_the_server() {
+    let contract = contract();
+    let harness = Harness::new("subscribe_http_page", &contract, None).await;
+    let scenarios = contract["scenarios"].as_array().unwrap();
+    let list = scenarios.iter().find(|s| s["name"] == "list").unwrap();
+    reset(&harness.pool, list).await;
+    let get = async |user: &str, path: &str, query: Value| {
+        let request = json!({"method": "GET", "path": path, "user": user, "query": query});
+        harness.request(&request).await.0["json"]["data"].clone()
+    };
+    let ids = |items: &Value| -> Vec<i64> {
+        let items = items.as_array().unwrap().iter();
+        items.map(|item| item["id"].as_i64().unwrap()).collect()
+    };
+
+    let mut expected = ids(&get("admin", "/subscribe/", json!({})).await);
+    let mut found = Vec::new();
+    for page in 1..=4 {
+        let query = json!({"page": page.to_string(), "count": "2"});
+        let body = get("admin", "/subscribe/page", query).await;
+        assert_eq!(body["total"], 7);
+        assert_eq!(body["has_more"], page < 4, "第 {page} 页");
+        assert!(body.get("block_versions").is_none());
+        found.extend(ids(&body["items"]));
+    }
+    found.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(found, expected);
+
+    let owned = ids(&get("user", "/subscribe/", json!({})).await);
+    let body = get("user", "/subscribe/page", json!({})).await;
+    assert!(owned.len() < 7);
+    assert_eq!(body["total"], owned.len());
+    assert_eq!(body["usernames"], json!(["user"]));
+
+    let shows = json!({"type": "电视剧", "sort_by": "custom"});
+    let before = ids(&get("admin", "/subscribe/page", shows.clone()).await["items"]);
+    let wanted: Vec<i64> = before.iter().rev().copied().collect();
+    assert!(wanted.len() > 1);
+    let order: Vec<Value> = wanted.iter().map(|id| json!({"id": id})).collect();
+    let saved = json!({"method": "POST", "path": "/user/config/SubscribeTvOrder", "user": "admin", "body": order});
+    assert_eq!(harness.request(&saved).await.0["status"], 200);
+    let body = get("admin", "/subscribe/page", shows).await;
+    assert_eq!(ids(&body["items"]), wanted);
+
+    let first = get("admin", "/subscribe/page", json!({"blocks": "v1"})).await;
+    let version = first["block_versions"][0].as_str().unwrap();
+    assert_eq!(first["items"].as_array().unwrap().len(), 7);
+    let blocks = json!({"blocks": format!("v1.{version}")});
+    let second = get("admin", "/subscribe/page", blocks.clone()).await;
+    assert_eq!(second["items"], json!([]));
+    assert_eq!(second["block_versions"], first["block_versions"]);
+    sqlx::query("UPDATE subscribe SET name = name || ' 改' WHERE id = 1")
+        .execute(&harness.pool)
+        .await
+        .unwrap();
+    let third = get("admin", "/subscribe/page", blocks).await;
+    assert_eq!(third["items"].as_array().unwrap().len(), 7);
+    assert_ne!(third["block_versions"], first["block_versions"]);
+}

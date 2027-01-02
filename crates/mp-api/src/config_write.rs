@@ -301,10 +301,11 @@ pub(crate) async fn update_setting(
         }
         return Ok((result.success != Some(false), result.message));
     }
-    if !catalog::system_config_keys()
-        .iter()
-        .any(|item| item[1] == key.as_str())
-    {
+    let known = key == crate::scraping::SCRAPING_ARTWORK_KEY
+        || catalog::system_config_keys()
+            .iter()
+            .any(|item| item[1] == key.as_str());
+    if !known {
         return Ok((false, format!("配置项 '{key}' 不存在")));
     }
     let value = match value {

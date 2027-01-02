@@ -31,7 +31,8 @@ pub fn from_provider_ids(provider_ids: &Value) -> (Option<MediaSource>, Option<S
             if let Some(value) = map.get(*key).filter(|v| !v.is_null()) {
                 let text = py_str(value);
                 let text = py_strip(&text);
-                if !text.is_empty() {
+                // 有的媒体服务器用 0 占位（官方 aae20747b）。
+                if !text.is_empty() && text != "0" {
                     return (Some(source), Some(text.to_owned()));
                 }
             }

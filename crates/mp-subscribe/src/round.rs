@@ -21,6 +21,7 @@ use indexmap::IndexMap;
 use jiff::Timestamp;
 use mp_download::submission::TorrentInfo;
 use mp_runtime::clock::Clock;
+use mp_search::rules::RuleRejection;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
@@ -87,6 +88,8 @@ pub struct ActivityResource {
     pub title: Option<String>,
     /// 下载回执（Python `Context.subscription_download`），只在结论为 `submitted` 时保存
     pub download: Option<Map<String, Value>>,
+    /// 淘汰它的规则组逐档的表达式与结论，只在结论为 `rejected` 时保存
+    pub priority_levels: Vec<Value>,
 }
 
 impl From<&TorrentInfo> for ActivityResource {
@@ -96,6 +99,7 @@ impl From<&TorrentInfo> for ActivityResource {
             site_name: torrent.site_name(),
             title: torrent.title(),
             download: None,
+            priority_levels: Vec::new(),
         }
     }
 }
@@ -428,6 +432,11 @@ impl ActivityRun {
         } else if state.resources.get(&key).is_some_and(|previous| {
             previous.get("decision").and_then(Value::as_str) == Some(decision)
                 && previous.get("reason").and_then(Value::as_str) == reason
+                && previous
+                    .get("priority_levels")
+                    .and_then(Value::as_array)
+                    .map_or(&[][..], Vec::as_slice)
+                    == resource.priority_levels
         }) {
             return;
         }
@@ -489,7 +498,7 @@ impl ActivityRun {
             .flatten();
         state.make_room(&key, decision);
         if state.resources.contains_key(&key) || state.resources.len() < DETAIL_LIMIT {
-            let Value::Object(item) = json!({
+            let Value::Object(mut item) = json!({
                 "resource_id": key,
                 "title": title,
                 "site": resource.site_name.as_deref().unwrap_or(""),
@@ -499,6 +508,10 @@ impl ActivityRun {
             }) else {
                 unreachable!("宏生成的是对象")
             };
+            if decision == "rejected" && !resource.priority_levels.is_empty() {
+                let levels = Value::Array(resource.priority_levels.clone());
+                item.insert("priority_levels".into(), levels);
+            }
             state.resources.insert(key, item);
         }
         let omitted = state.related.len().saturating_sub(DETAIL_LIMIT);
@@ -506,6 +519,13 @@ impl ActivityRun {
             .details
             .insert("resources_omitted".into(), omitted.into());
         state.stale = true;
+    }
+
+    /// 记录一条资源没通过优先级规则，以及规则组逐档的结论。
+    pub fn rejected_by_rules(&self, torrent: &TorrentInfo, rejection: &RuleRejection) {
+        let mut resource = ActivityResource::from(torrent);
+        resource.priority_levels.clone_from(&rejection.levels);
+        self.resource(&resource, "rejected", Some(&rejection.reason));
     }
 
     /// 累计同轮实际计划过的站点；恢复时只补查一个站点也保留原计划的总数。

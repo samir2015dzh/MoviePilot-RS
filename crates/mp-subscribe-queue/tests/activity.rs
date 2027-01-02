@@ -104,6 +104,7 @@ fn act(run: &ActivityRun, action: &Value) {
                 site_name: string(&action["site_name"]),
                 title: string(&action["title"]),
                 download: action["download"].as_object().cloned(),
+                priority_levels: Vec::new(),
             };
             run.resource(&resource, decision, reason);
         }
@@ -115,6 +116,7 @@ fn act(run: &ActivityRun, action: &Value) {
                     site_name: Some("站点1".into()),
                     title: Some(format!("资源{i}")),
                     download: None,
+                    priority_levels: Vec::new(),
                 };
                 run.resource(&resource, decision, reason);
             }

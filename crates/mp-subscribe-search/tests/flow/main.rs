@@ -18,6 +18,9 @@ mod downloads;
 mod logs;
 mod reliability;
 #[allow(dead_code)]
+#[path = "../../../mp-subscribe/tests/rule_reasons/mod.rs"]
+mod rule_reasons;
+#[allow(dead_code)]
 #[path = "../../../mp-subscribe/tests/scenario/mod.rs"]
 mod scenario;
 #[path = "../../../mp-search/tests/support/mod.rs"]
@@ -291,7 +294,7 @@ async fn queue_tasks_match_python() {
             let result = execute(&world, &mut process, &mut held, step).await;
             process.flush();
             let (calls, logs) = (Value::Array(world.fakes.take()), captured.take());
-            let current = snapshot(&world.pool, &TABLES).await;
+            let current = rule_reasons::as_python(&snapshot(&world.pool, &TABLES).await);
             mask.learn(&current);
             // 新订阅入队没有返回值，批次在表里比较
             if step["op"] != "new" && mask.apply(&result) != step["result"] {

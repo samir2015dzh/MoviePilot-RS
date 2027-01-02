@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use crate::layout::LayoutSettings;
+use crate::preferences::ArtworkPreferences;
 
 /// 刮削配置快照。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,6 +29,8 @@ pub struct ScrapeSettings {
     pub video_extensions: Vec<String>,
     /// `RENAME_FORMAT_S0_NAMES`（特别篇季目录名）
     pub season_zero_names: Vec<String>,
+    /// 图片偏好（系统配置 `ScrapingArtwork`）
+    pub artwork: ArtworkPreferences,
 }
 
 impl ScrapeSettings {
@@ -45,6 +48,7 @@ impl ScrapeSettings {
             scrap_4k_background: settings.scrap_4k_background,
             video_extensions: settings.rmt_mediaext.clone(),
             season_zero_names: settings.rename_format_s0_names.clone(),
+            artwork: ArtworkPreferences::default(),
         }
     }
 

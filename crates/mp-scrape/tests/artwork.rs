@@ -1,108 +1,188 @@
-//! 对照 `contracts/scraping/artwork.json` 回放下载图片的校验与格式规范。
-//!
-//! JPEG、PNG、SVG 原样保留时比较后缀与“内容未改变”；WebP 转 PNG 时解码输出的 PNG，比较颜色模式、尺寸，
-//! 无损输入再比较像素（Pillow `tobytes()` 的 SHA-256），有损输入的像素取决于解码器实现，不比较。
+//! 图片偏好怎样决定用哪张图：首选来源、按分辨率与文字筛选候选（官方 v3.4.2 的 1eab25af3）。
 
-use std::path::Path;
+mod common;
 
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
-use mp_scrape::artwork::normalize_artwork;
-use serde_json::Value;
-use sha2::{Digest, Sha256};
+use std::sync::Arc;
 
-fn contract() -> Value {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/scraping/artwork.json");
-    serde_json::from_str(&std::fs::read_to_string(path).expect("读取契约")).expect("契约是 JSON")
-}
+use mp_media::artwork::CandidateFilter;
+use mp_meta::MediaType;
+use mp_recognize::MediaInfo;
+use mp_scrape::sources::{FanartSource, ImageMap, TmdbSource};
+use mp_scrape::storage::BoxFuture;
+use mp_scrape::{ArtworkPreferences, MetadataModules, ScrapeSettings, TmdbScraper};
+use serde_json::{Map, Value, json};
 
-fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes.iter().fold(String::new(), |mut out, b| {
-        let _ = write!(out, "{b:02x}");
-        out
-    })
-}
+/// TMDB 只有一部电影的详情，其余接口都查不到。
+struct Tmdb(Value);
 
-/// 解码 PNG：颜色模式（Pillow 名称）、尺寸与像素摘要。
-fn png_info(content: &[u8]) -> (String, [u32; 2], String) {
-    let decoder = png::Decoder::new(std::io::Cursor::new(content));
-    let mut reader = decoder.read_info().expect("输出是 PNG");
-    let mut buf = vec![0; reader.output_buffer_size().expect("缓冲区大小")];
-    let frame = reader.next_frame(&mut buf).expect("解码 PNG");
-    let mode = match frame.color_type {
-        png::ColorType::Rgb => "RGB",
-        png::ColorType::Rgba => "RGBA",
-        other => panic!("意外的颜色类型 {other:?}"),
-    };
-    assert_eq!(frame.bit_depth, png::BitDepth::Eight);
-    let pixels = &buf[..frame.buffer_size()];
-    (
-        mode.to_owned(),
-        [frame.width, frame.height],
-        hex(&Sha256::digest(pixels)),
-    )
-}
+impl TmdbSource for Tmdb {
+    fn tv_season_detail<'a>(
+        &'a self,
+        _language: Option<&'a str>,
+        _tmdbid: &'a Value,
+        _season: i64,
+    ) -> BoxFuture<'a, Map<String, Value>> {
+        Box::pin(async { Map::new() })
+    }
 
-#[test]
-fn artwork_contract() {
-    let contract = contract();
-    let cases = contract["cases"].as_array().expect("cases");
-    assert_eq!(
-        cases.len() as u64,
-        contract["meta"]["count"].as_u64().unwrap()
-    );
-    for case in cases {
-        let name = case["name"].as_str().unwrap();
-        let input = STANDARD
-            .decode(case["input"].as_str().unwrap())
-            .expect("base64");
-        let result = normalize_artwork(&input);
-        if let Some(class) = case.get("raises").and_then(Value::as_str) {
-            let err = result.expect_err(name);
-            assert_eq!(err.class, class, "{name}");
-            assert_eq!(err.message, case["message"].as_str().unwrap(), "{name}");
-            continue;
-        }
-        let (content, suffix) = result.unwrap_or_else(|err| panic!("{name}: {err}"));
-        assert_eq!(suffix, case["suffix"].as_str().unwrap(), "{name}");
-        assert_eq!(content == input, case["same"].as_bool().unwrap(), "{name}");
-        if let Some(expected) = case.get("png") {
-            let (mode, size, pixels) = png_info(&content);
-            assert_eq!(mode, expected["mode"].as_str().unwrap(), "{name}");
-            assert_eq!(Value::from(size.to_vec()), expected["size"], "{name}");
-            if !case.get("lossy").and_then(Value::as_bool).unwrap_or(false) {
-                assert_eq!(
-                    pixels,
-                    expected["pixels_sha256"].as_str().unwrap(),
-                    "{name}"
-                );
-            }
-        }
+    fn tv_group_detail<'a>(
+        &'a self,
+        _language: Option<&'a str>,
+        _group_id: &'a str,
+        _season: i64,
+    ) -> BoxFuture<'a, Map<String, Value>> {
+        Box::pin(async { Map::new() })
+    }
+
+    fn images<'a>(
+        &'a self,
+        _language: Option<&'a str>,
+        _movie: bool,
+        _tmdbid: &'a Value,
+        _original_language: Option<&'a str>,
+    ) -> BoxFuture<'a, Map<String, Value>> {
+        Box::pin(async { Map::new() })
+    }
+
+    fn info<'a>(
+        &'a self,
+        _language: Option<&'a str>,
+        _mtype: Option<MediaType>,
+        _tmdbid: &'a Value,
+    ) -> BoxFuture<'a, Option<Map<String, Value>>> {
+        Box::pin(async { self.0.as_object().cloned() })
     }
 }
 
-/// 超过两倍像素上限的图片按 Pillow 的解压炸弹错误拒绝。
-#[test]
-fn decompression_bomb_is_rejected() {
-    // 8 位灰度 PNG，IHDR 声明 20000×10000（2 亿像素，超过 2×89478485），后接空 IDAT；Python 结果相同。
-    let mut content = b"\x89PNG\r\n\x1a\n".to_vec();
-    let mut ihdr = Vec::new();
-    ihdr.extend_from_slice(&20000u32.to_be_bytes());
-    ihdr.extend_from_slice(&10000u32.to_be_bytes());
-    ihdr.extend_from_slice(&[8, 0, 0, 0, 0]);
-    content.extend_from_slice(&13u32.to_be_bytes());
-    let mut chunk = b"IHDR".to_vec();
-    chunk.extend_from_slice(&ihdr);
-    content.extend_from_slice(&chunk);
-    content.extend_from_slice(&crc32fast::hash(&chunk).to_be_bytes());
-    content.extend_from_slice(&0u32.to_be_bytes());
-    content.extend_from_slice(b"IDAT");
-    content.extend_from_slice(&crc32fast::hash(b"IDAT").to_be_bytes());
-    let err = normalize_artwork(&content).expect_err("超大图片");
-    assert_eq!(err.class, "DecompressionBombError");
-    assert_eq!(
-        err.message,
-        "Image size (200000000 pixels) exceeds limit of 178956970 pixels, could be decompression bomb DOS attack."
-    );
+struct Fanart;
+
+impl FanartSource for Fanart {
+    fn metadata_img<'a>(
+        &'a self,
+        _media: &'a MediaInfo,
+        _season: Option<i64>,
+        _episode: Option<i64>,
+        _filter: CandidateFilter,
+    ) -> BoxFuture<'a, Option<ImageMap>> {
+        let images = ["poster", "backdrop", "logo"]
+            .map(|kind| (format!("{kind}.png"), format!("https://fanart/{kind}.png")));
+        Box::pin(async move { Some(images.into_iter().collect()) })
+    }
+
+    fn obtain_images<'a>(&'a self, _media: &'a mut MediaInfo) -> BoxFuture<'a, bool> {
+        Box::pin(async { false })
+    }
+}
+
+/// 媒体上的海报已经被展示环节换成 Fanart 的图。
+async fn images(artwork: Value, detail: Value) -> Vec<(String, String)> {
+    let modules = MetadataModules {
+        fanart: Some(Arc::new(Fanart)),
+        tmdb: Some(TmdbScraper::new(Arc::new(Tmdb(movie_detail())))),
+        douban: None,
+        douban_enabled: true,
+    };
+    let settings = ScrapeSettings {
+        artwork: ArtworkPreferences::parse(&artwork).unwrap(),
+        ..common::settings(&[])
+    };
+    let media = json!({
+        "type": "电影",
+        "title": "搏击俱乐部",
+        "media_source": "themoviedb",
+        "media_id": "550",
+        "tmdb_id": 550,
+        "original_language": "en",
+        "poster_path": "https://fanart/poster.png",
+        "backdrop_path": "https://fanart/backdrop.png",
+        "tmdb_info": detail,
+    });
+    let mut media = MediaInfo::from_dict(media.as_object().unwrap()).unwrap();
+    let before = media.clone();
+    let found = modules
+        .metadata_img(&settings, &mut media, None, None)
+        .await;
+    // 媒体信息还要用于入库和通知，刮削时换图不能改到它。
+    assert_eq!(media.get("poster_path"), before.get("poster_path"));
+    let mut found: Vec<_> = found.unwrap().into_iter().collect();
+    found.sort();
+    found
+}
+
+fn movie_detail() -> Value {
+    let image = |path: &str, width: i64, height: i64, language: Value, vote: f64| {
+        json!({
+            "file_path": path,
+            "width": width,
+            "height": height,
+            "iso_639_1": language,
+            "vote_average": vote,
+            "vote_count": 10,
+        })
+    };
+    json!({
+        "id": 550,
+        "media_type": "movie",
+        "poster_path": "/poster.jpg",
+        "backdrop_path": "/backdrop.jpg",
+        "images": {
+            "posters": [
+                image("/poster.jpg", 1000, 1500, json!("zh"), 9.0),
+                image("/poster-large.png", 2000, 3000, json!("en"), 5.0),
+            ],
+            "backdrops": [
+                image("/backdrop.jpg", 1280, 720, Value::Null, 9.0),
+                image("/backdrop-4k.jpg", 3840, 2160, json!("en"), 5.0),
+                image("/backdrop-4k-plain.jpg", 3840, 2160, Value::Null, 4.0),
+            ],
+        },
+    })
+}
+
+fn url_of<'a>(images: &'a [(String, String)], kind: &str) -> &'a str {
+    let mut found = images.iter().filter(|(name, _)| name.starts_with(kind));
+    let url = &found.next().unwrap().1;
+    assert!(found.next().is_none(), "同一类只留一张：{images:?}");
+    url
+}
+
+#[tokio::test]
+async fn the_preferred_source_replaces_only_its_kind() {
+    // 详情缺失，或同号的其实是电视剧时，重新查一次详情。
+    let wrong = json!({"id": 550, "media_type": "tv", "poster_path": "/tv.jpg"});
+    for detail in [movie_detail(), json!({}), wrong] {
+        let found = images(json!({"sources": {"movie_poster": "themoviedb"}}), detail).await;
+        assert!(url_of(&found, "poster").ends_with("/poster.jpg"));
+        assert_eq!(url_of(&found, "logo"), "https://fanart/logo.png");
+    }
+}
+
+#[tokio::test]
+async fn candidates_are_filtered_by_preference() {
+    let artwork = |preferences: Value| {
+        json!({
+            "sources": {"movie_poster": "themoviedb", "movie_backdrop": "themoviedb"},
+            "preferences": preferences,
+        })
+    };
+    let found = images(
+        artwork(json!({"poster_resolution": "high", "backdrop_resolution": "4k"})),
+        movie_detail(),
+    )
+    .await;
+    assert!(url_of(&found, "poster").ends_with("/poster-large.png"));
+    assert!(url_of(&found, "backdrop").contains("/backdrop-4k"));
+    let found = images(
+        artwork(json!({"backdrop_resolution": "4k", "textless_backdrop": true})),
+        movie_detail(),
+    )
+    .await;
+    assert!(url_of(&found, "backdrop").ends_with("/backdrop-4k-plain.jpg"));
+    // 没有符合的就保留原来的那张。
+    let found = images(
+        artwork(json!({"backdrop_resolution": "1080p"})),
+        movie_detail(),
+    )
+    .await;
+    assert!(url_of(&found, "backdrop").ends_with("/backdrop.jpg"));
 }

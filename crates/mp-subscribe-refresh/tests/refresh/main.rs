@@ -17,6 +17,8 @@ mod chain_support;
 #[path = "../../../mp-subscribe/tests/completion/support.rs"]
 mod downloads;
 mod polling;
+#[path = "../../../mp-subscribe/tests/rule_reasons/mod.rs"]
+mod rule_reasons;
 mod rules;
 mod safety;
 #[path = "../../../mp-subscribe/tests/scenario/mod.rs"]
@@ -178,7 +180,7 @@ async fn rounds_match_python_contract() {
         if stage.downloads.used() + unused != batches {
             failures.push(format!("{name} 用了 {} 次批量下载", stage.downloads.used()));
         }
-        let rows = tables(&stage.pool).await;
+        let rows = rule_reasons::as_python(&tables(&stage.pool).await);
         let masked = mask(&rows);
         for (index, (step, (failed, calls, saved))) in steps.iter().zip(actual).enumerate() {
             let at = format!("{name}#{index} {}", step["op"]);

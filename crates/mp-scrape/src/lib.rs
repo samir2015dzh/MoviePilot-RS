@@ -3,6 +3,7 @@
 //! `metadata_nfo`/`metadata_img`/`obtain_images` 与 `app/chain/transfer/scrape.py` 的批次聚合）。
 //!
 //! - [`policy`]：刮削开关（系统配置 `ScrapingSwitchs`）与策略枚举。
+//! - [`preferences`]：图片偏好（系统配置 `ScrapingArtwork`）：首选来源、命名、季图片位置与分辨率。
 //! - [`xml`] / [`nfo`]：`minidom.toprettyxml` 逐字节一致的 NFO 生成（TMDB 电影/电视剧/季/集、豆瓣、
 //!   `MediaScraperHelper` 通用 NFO 与图片清单）。
 //! - [`sources`]：TMDB/豆瓣/Fanart 数据源端口、图片清单、`obtain_images` 补图与模块分派。
@@ -40,6 +41,7 @@ pub mod fetch;
 pub mod layout;
 pub mod nfo;
 pub mod policy;
+pub mod preferences;
 pub mod pyval;
 pub mod scope;
 pub mod settings;
@@ -57,6 +59,7 @@ pub use fetch::{HttpImageFetcher, ImageFetcher};
 pub use policy::{
     ScrapingConfig, ScrapingMetadata, ScrapingOption, ScrapingPolicy, ScrapingTarget,
 };
+pub use preferences::ArtworkPreferences;
 pub use scope::ScrapeScope;
 pub use settings::{ScrapeSettings, SettingsProvider};
 pub use sources::{MetadataModules, TmdbApiSource, TmdbScraper};

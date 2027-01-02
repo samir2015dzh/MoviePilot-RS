@@ -627,7 +627,11 @@ impl TorrentsChain {
             .filter(|item| !item.title.is_empty())
             .map(|item| {
                 let mut torrent = base.clone();
+                let (description, labels) =
+                    crate::subtitle::from_description(&item.description, &item.title);
                 torrent.set("title", json!(item.title));
+                torrent.set("description", json!(description));
+                torrent.set("labels", json!(labels));
                 torrent.set("enclosure", json!(item.enclosure));
                 torrent.set("page_url", json!(item.link));
                 torrent.set("size", json!(item.size));

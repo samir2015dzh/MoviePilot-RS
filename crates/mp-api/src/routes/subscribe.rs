@@ -4,6 +4,7 @@
 //! | 接口 | 依赖 | 说明 |
 //! | --- | --- | --- |
 //! | `GET /subscribe/` | 当前用户 | 订阅列表：管理员看全部，其他人只看自己的（兼容分页） |
+//! | `GET /subscribe/page` | 当前用户 | 服务端筛选、排序、分页的订阅列表（官方 v3.4.2） |
 //! | `GET /subscribe/list` | API 令牌 | 全部用户的订阅（兼容分页） |
 //! | `GET /subscribe/user/{username}` | 当前用户 | 指定用户的订阅；非管理员查别人时为空列表 |
 //! | `GET /subscribe/{subscribe_id}` | 当前用户 | 详情；不存在或无权访问时为空订阅 |
@@ -22,6 +23,8 @@
 //! [`super::subscribe_activity`]，文件明细在 [`super::subscribe_files`]；搜索与刷新接口由后续工单移植，在那之前
 //! `/subscribe/search`、`/subscribe/refresh` 会落到 `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
 
+use std::collections::BTreeSet;
+
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, Method, StatusCode};
@@ -31,6 +34,7 @@ use mp_auth::lax::{optional_int, py_truthy};
 use mp_meta::{MediaType, parse_metainfo};
 use mp_recognize::identity::{py_strip, resolve_explicit, type_from_agent};
 use mp_subscribe::meta::media_type_from_value;
+use mp_subscribe::page::{self, PageFilter, SortBy};
 use mp_subscribe::query::View;
 use mp_subscribe::service::{DeletionStatus, UpdateOutcome};
 use mp_subscribe::{
@@ -81,6 +85,16 @@ pub fn routes() -> Vec<Route> {
         Param::int_range("page", Some(1), None),
         Param::int_range("count", Some(1), None),
     ];
+    const PAGE: &[Param] = &[
+        Param::int_range("page", Some(1), None),
+        Param::int_range("count", Some(1), Some(200)),
+        Param::str("type"),
+        Param::str("status"),
+        Param::str("keyword"),
+        Param::str("sort_by"),
+        Param::str("sort_order"),
+        Param::bounded_str("blocks", 300),
+    ];
     let user = Guard::ActiveUser;
     vec![
         route(
@@ -105,6 +119,13 @@ pub fn routes() -> Vec<Route> {
             get(read_subscribes),
         )
         .collection(PLAIN),
+        route(
+            Method::GET,
+            "/subscribe/page",
+            user,
+            PAGE,
+            get(read_subscribe_page),
+        ),
         route(
             Method::GET,
             "/subscribe/list",
@@ -273,6 +294,104 @@ async fn page_of(
 async fn read_subscribes(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
     let actor = actor(&ctx)?;
     page_of(&state, &ctx, scope(&actor)).await
+}
+
+/// 前端每次滚动加载的条数，也是静默刷新比较变化的单位。
+const BLOCK: usize = 24;
+
+/// `GET /subscribe/page`：当前用户可见的订阅，在服务端筛选、排序、分页。
+///
+/// `usernames` 是可见的全部订阅的来源，不受筛选与翻页影响。带 `blocks=v1.<版本>.<版本>…` 时每 24 条一块，只返回版本变了的块，另给出各块当前的版本；前端据此刷新而不重复传输。
+async fn read_subscribe_page(
+    State(state): State<AppState>,
+    ctx: Ctx,
+) -> Result<Response, ApiError> {
+    let actor = actor(&ctx)?;
+    let service = state.auth()?;
+    let text = |name: &str| ctx.query.str(name).unwrap_or_default();
+    let sort_by = SortBy::parse(text("sort_by"));
+    let order = match sort_by {
+        SortBy::Custom => custom_order(&state, &actor.name, text("type")).await?,
+        _ => Vec::new(),
+    };
+    let views = state
+        .subscription_query(&service)
+        .list_public(scope(&actor), None, None)
+        .await
+        .map_err(|e| internal(&e))?;
+    let usernames: BTreeSet<String> = views
+        .iter()
+        .filter_map(|view| view.get("username")?.as_str().map(str::to_owned))
+        .collect();
+    let found = page::select(
+        views,
+        &PageFilter {
+            media_type: text("type"),
+            status: text("status"),
+            keyword: text("keyword"),
+            sort_by,
+            ascending: match text("sort_order") {
+                "asc" => Some(true),
+                "desc" => Some(false),
+                _ => None,
+            },
+            order: &order,
+        },
+    );
+    let number = |name: &str, default: usize| {
+        let given = ctx.query.int(name);
+        given.map_or(default, |given| usize::try_from(given).unwrap_or(default))
+    };
+    let (page, count, total) = (number("page", 1), number("count", BLOCK), found.len());
+    let start = (page - 1).saturating_mul(count);
+    let mut items: Vec<View> = found.into_iter().skip(start).take(count).collect();
+    let more = start.saturating_add(items.len()) < total && !items.is_empty();
+    view::attach_execution_status(&mut items, state.execution_source(&service).as_ref())
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    let mut items: Vec<Value> = items.into_iter().map(Value::Object).collect();
+    let mut body = json!({
+        "total": total, "page": page, "count": count, "has_more": more, "usernames": usernames,
+    });
+    let mut known = text("blocks").split('.');
+    if known.next() == Some("v1") {
+        let (mut versions, mut changed) = (Vec::new(), Vec::new());
+        for block in items.chunks(BLOCK) {
+            // 换了账号，同样的内容也算变化。
+            let source = json!([actor.name, actor.is_superuser, block]).to_string();
+            let mut version = mp_outbox::sha256_hex(source.as_bytes());
+            version.truncate(32);
+            if known.next() != Some(version.as_str()) {
+                changed.extend_from_slice(block);
+            }
+            versions.push(version);
+        }
+        items = changed;
+        body["block_versions"] = json!(versions);
+    }
+    body["items"] = Value::Array(items);
+    Ok(response::ok(body))
+}
+
+/// 用户保存的自定义顺序；没有限定类型时剧集在前、电影在后。
+async fn custom_order(
+    state: &AppState,
+    username: &str,
+    media_type: &str,
+) -> Result<Vec<i64>, ApiError> {
+    let keys: &[&str] = match media_type {
+        "电影" | "movie" => &["SubscribeMovieOrder"],
+        "电视剧" | "tv" => &["SubscribeTvOrder"],
+        _ => &["SubscribeTvOrder", "SubscribeMovieOrder"],
+    };
+    let service = state.auth()?;
+    let mut order = Vec::new();
+    for key in keys {
+        let saved = crate::store::user_config(service.pool(), username, key).await?;
+        let entries = saved.as_array().into_iter().flatten();
+        order.extend(entries.filter_map(|entry| entry.get("id").unwrap_or(entry).as_i64()));
+    }
+    Ok(order)
 }
 
 /// `GET /subscribe/list`：全部订阅。
