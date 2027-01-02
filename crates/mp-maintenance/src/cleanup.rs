@@ -321,13 +321,7 @@ fn plans(
 ) -> Result<Vec<Plan>, CleanupError> {
     let day = |days: i64| Ok(civil_text(minus(local, days)?)[..10].to_owned());
     let second = |days: i64| Ok(civil_text(minus(local, days)?));
-    let utc = |days: i64| {
-        // UTC 没有时差变化，一天就是 24 小时；先按日历检查范围。
-        minus(now.to_zoned_datetime(TimeZone::UTC).into(), days)?;
-        now.checked_sub(SignedDuration::from_hours(24 * days))
-            .map(utc_isoformat)
-            .map_err(|_| CleanupError::OutOfRange(days))
-    };
+    let utc = |days: i64| utc_cutoff(now, days);
     let parent = || "follow-parent-history".to_owned();
     let items = [
         (
@@ -409,26 +403,8 @@ fn plans(
             utc(policy.outbox_dead_days)?,
         ),
     ];
-    // 轮次的结束时间有的带毫秒、有的只到秒，截止时间取整到秒。
-    let whole = |days: i64| utc(days).map(|text| text[..19].to_owned());
-    let rounds = [
-        (
-            "subscribeactivity_empty",
-            Target::SubscribeActivityEmpty,
-            policy.subscribe_activity_empty_days,
-            whole(policy.subscribe_activity_empty_days)?,
-        ),
-        (
-            "subscribeactivity_terminal",
-            Target::SubscribeActivityTerminal,
-            policy.subscribe_activity_days,
-            whole(policy.subscribe_activity_days)?,
-        ),
-    ];
-    let rounds = rounds.into_iter().filter(|(_, _, days, _)| *days > 0);
     Ok(items
         .into_iter()
-        .chain(rounds)
         .map(|(name, target, retention_days, cutoff)| Plan {
             name,
             target,
@@ -436,7 +412,47 @@ fn plans(
             cutoff,
             retention_required: target != Target::SubscribeActivityOrphans,
         })
+        .chain(round_plans(policy, now)?)
         .collect())
+}
+
+/// 订阅搜索与刷新轮次的清理；保留天数为 0 的不列出来。
+fn round_plans(policy: &CleanupPolicy, now: Timestamp) -> Result<Vec<Plan>, CleanupError> {
+    let rounds = [
+        (
+            "subscribeactivity_empty",
+            Target::SubscribeActivityEmpty,
+            policy.subscribe_activity_empty_days,
+        ),
+        (
+            "subscribeactivity_terminal",
+            Target::SubscribeActivityTerminal,
+            policy.subscribe_activity_days,
+        ),
+    ];
+    let rounds = rounds.into_iter().filter(|(_, _, days)| *days > 0);
+    rounds
+        .map(|(name, target, retention_days)| {
+            // 轮次的结束时间有的带毫秒、有的只到秒，截止时间取整到秒。
+            let cutoff = utc_cutoff(now, retention_days)?[..19].to_owned();
+            Ok(Plan {
+                name,
+                target,
+                retention_days,
+                cutoff,
+                retention_required: true,
+            })
+        })
+        .collect()
+}
+
+/// UTC 的截止时间。
+fn utc_cutoff(now: Timestamp, days: i64) -> Result<String, CleanupError> {
+    // UTC 没有时差变化，一天就是 24 小时；先按日历检查范围。
+    minus(now.to_zoned_datetime(TimeZone::UTC).into(), days)?;
+    now.checked_sub(SignedDuration::from_hours(24 * days))
+        .map(utc_isoformat)
+        .map_err(|_| CleanupError::OutOfRange(days))
 }
 
 /// 减去天数；结果早于公元 1 年（Python `datetime` 的下限）时失败，不能退回到任何会多删的截止时间。
