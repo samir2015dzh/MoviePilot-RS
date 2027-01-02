@@ -589,7 +589,11 @@ fn prepare_load_case(input: &Value, tmp: &TempDir) -> (Environment, Vec<(String,
 fn check_values(id: &str, settings: &Settings, want: &serde_json::Map<String, Value>, t: &str) {
     for spec in FIELDS {
         let actual = settings.get(spec.name).unwrap();
-        let raw = &want[spec.name];
+        // 基线里没有官方 v3.3.6 加的清理天数。
+        let Some(raw) = want.get(spec.name) else {
+            assert!(spec.name.starts_with("DATA_CLEANUP_SUBSCRIBE_ACTIVITY_"));
+            continue;
+        };
         // Python 的 update_setting 不做类型校验，内存里可能留着字符串；按字段类型转换后比较。
         let want = SettingValues::coerce(spec.name, &expected(raw, t))
             .unwrap_or_else(|e| panic!("{id} {}：期望值无法转换：{e}", spec.name));
