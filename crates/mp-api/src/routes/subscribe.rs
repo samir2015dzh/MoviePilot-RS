@@ -23,6 +23,8 @@
 //! [`super::subscribe_activity`]，文件明细在 [`super::subscribe_files`]；搜索与刷新接口由后续工单移植，在那之前
 //! `/subscribe/search`、`/subscribe/refresh` 会落到 `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
 
+use std::collections::BTreeSet;
+
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, Method, StatusCode};
@@ -299,7 +301,7 @@ const BLOCK: usize = 24;
 
 /// `GET /subscribe/page`：当前用户可见的订阅，在服务端筛选、排序、分页。
 ///
-/// 带 `blocks=v1.<版本>.<版本>…` 时每 24 条一块，只返回版本变了的块，另给出各块当前的版本；前端据此刷新而不重复传输。
+/// `usernames` 是可见的全部订阅的来源，不受筛选与翻页影响。带 `blocks=v1.<版本>.<版本>…` 时每 24 条一块，只返回版本变了的块，另给出各块当前的版本；前端据此刷新而不重复传输。
 async fn read_subscribe_page(
     State(state): State<AppState>,
     ctx: Ctx,
@@ -317,6 +319,10 @@ async fn read_subscribe_page(
         .list_public(scope(&actor), None, None)
         .await
         .map_err(|e| internal(&e))?;
+    let usernames: BTreeSet<String> = views
+        .iter()
+        .filter_map(|view| view.get("username")?.as_str().map(str::to_owned))
+        .collect();
     let found = page::select(
         views,
         &PageFilter {
@@ -344,7 +350,9 @@ async fn read_subscribe_page(
         .await
         .map_err(|e| ApiError::internal(&e))?;
     let mut items: Vec<Value> = items.into_iter().map(Value::Object).collect();
-    let mut body = json!({"total": total, "page": page, "count": count, "has_more": more});
+    let mut body = json!({
+        "total": total, "page": page, "count": count, "has_more": more, "usernames": usernames,
+    });
     let mut known = text("blocks").split('.');
     if known.next() == Some("v1") {
         let (mut versions, mut changed) = (Vec::new(), Vec::new());

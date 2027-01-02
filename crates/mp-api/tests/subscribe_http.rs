@@ -475,6 +475,7 @@ async fn subscriptions_are_paged_on_the_server() {
     let body = get("user", "/subscribe/page", json!({})).await;
     assert!(owned.len() < 7);
     assert_eq!(body["total"], owned.len());
+    assert_eq!(body["usernames"], json!(["user"]));
 
     let shows = json!({"type": "电视剧", "sort_by": "custom"});
     let before = ids(&get("admin", "/subscribe/page", shows.clone()).await["items"]);

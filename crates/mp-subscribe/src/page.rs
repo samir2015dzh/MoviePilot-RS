@@ -99,7 +99,7 @@ fn number(view: &View, name: &str) -> i64 {
 
 fn time(view: &View, name: &str) -> i64 {
     parse_stored_time(&text(view, name).replace('/', "-"), &TimeZone::UTC)
-        .map_or(0, |time| time.as_millisecond())
+        .map_or(0, jiff::Timestamp::as_millisecond)
 }
 
 fn mentions(view: &View, keyword: &str) -> bool {
