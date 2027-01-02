@@ -15,6 +15,8 @@ use mp_torrent::transport::BoxFuture;
 use serde_json::{Map, Value};
 use sqlx::PgPool;
 
+use crate::rules::RuleRejection;
+
 /// 站点目录与单页搜索；单个站点的失败体现在 [`SearchReport`] 里，不影响其他站点。
 pub trait SearchSites: Send + Sync {
     /// 全部可用站点的索引配置。
@@ -403,6 +405,8 @@ pub trait SearchActivity: Send + Sync {
     fn site(&self, activity: SiteActivity);
     /// 记录一条资源的处理结论（`related` 或 `rejected`）与原因。
     fn resource(&self, torrent: &TorrentInfo, decision: &str, reason: Option<&str>);
+    /// 记录一条资源没通过优先级规则，以及规则组逐档的结论。
+    fn rejected_by_rules(&self, torrent: &TorrentInfo, rejection: &RuleRejection);
 }
 
 /// 当前时刻。

@@ -1136,7 +1136,16 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 网页接口按账号开通的功能逐项核对权限，不再只隐藏前端入口，没开通的返回 403「用户权限不足」。网络测试、模块测试、规则测试与站点认证参数只给超级管理员（`mp-api/src/access.rs`、`mp-api/tests/config_write_http.rs` 的 `web_accounts_are_limited_to_their_features`）。与官方不同的两处：完整的站点列表 `GET /site/` 含 Cookie，要有站点管理权限；没有移植的“发现”“媒体库”两类权限仍按原来的判断；
   - 同一个文件系统上复制时先尝试写时复制，不再因为临时文件还不存在而每次都完整复制；克隆用的暂存名只有随机标识（`mp-storage/tests/partials.rs`）；
   - 开启数据清理时，空跑的订阅轮次保留 14 天，其他已结束的保留 90 天（`DATA_CLEANUP_SUBSCRIBE_ACTIVITY_EMPTY_DAYS`、`DATA_CLEANUP_SUBSCRIBE_ACTIVITY_DAYS`，`config/fields.json` 里还没有；官方为此加的索引没有移植，数据库结构不变）；
-  - 种子缓存没有变化时不重写文件（`mp-rss/tests/flows.rs`）。
+  - 种子缓存没有变化时不重写文件（`mp-rss/tests/flows.rs`）；
+  - 内置规则 `4K` 不再把从 UHD 压成低分辨率的资源算进去，`UHD`、`DOLBY`、`HDR`、`3D` 用官方 v3.4.2 的写法（`filter/corpus.json` 的 `f-026`、`f-045`、`f-055`）；
+  - 自定义规则的做种人数可以写范围 `a-b`，只收 ASCII 数字；大小规则可以只写一个下限（`config_write/api.json` 的自定义规则场景、`filter/corpus.json`）；
+  - 资料里没有中文名时，从 TMDB 的其他标题与翻译里找中文名；分享来的识别结果年份对不上时不采用；
+  - 原盘目录名里的 `DISC`、`D1` 之后的编号不当作季号，数字超过两位的也不算碟号；`.en.`、`.english.` 结尾的字幕认作英文；
+  - Emby、Jellyfin 把没有的编号写成 `0` 时当作没有；
+  - RSS 条目从描述里取副标题与促销标签；站点下载链接跳转时带上它刚下发的 Cookie；
+  - 图片代理连不上图床时改为直接跳转原地址；
+  - 手动整理指定的目标目录已经含有媒体目录名时拒绝执行，不再套出两层同名目录；
+  - 订阅活动写明资源被哪个优先级规则组排除（「未命中优先级规则组「…」」）并附逐档结论 `priority_levels`；洗版没达到升级条件时写明具体原因。原来一律是「不符合优先级过滤规则」（`search/`、`subscribe_match/`）。
 
 - 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
   - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；

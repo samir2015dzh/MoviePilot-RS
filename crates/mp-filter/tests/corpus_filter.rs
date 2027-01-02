@@ -11,7 +11,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use mp_filter::{
-    ExtraFilterParams, FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot,
+    Collect, ExtraFilterParams, FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot,
     builtin_rule_set, filter_torrent_reason, filter_torrents, normalize_filter_pattern,
     parse_filter_rule,
 };
@@ -268,8 +268,15 @@ fn corpus_rule_matrix_zero_diff_against_production() {
         };
         let media = &media_contexts[media_name];
         let group = FilterGroup::new(rule_id, rule_id).expect("valid single rule group");
-        let output = filter_torrents(&[group], &torrents, matcher, media, &options, false)
-            .unwrap_or_else(|err| panic!("rule_matrix {rule_set_name}/{rule_id} 失败: {err}"));
+        let output = filter_torrents(
+            &[group],
+            &torrents,
+            matcher,
+            media,
+            &options,
+            Collect::default(),
+        )
+        .unwrap_or_else(|err| panic!("rule_matrix {rule_set_name}/{rule_id} 失败: {err}"));
         let mut actual: Vec<String> = output
             .matches
             .into_iter()
@@ -358,7 +365,7 @@ fn corpus_rule_groups_zero_diff_against_production() {
             matcher,
             media,
             &options,
-            false,
+            Collect::default(),
         ) {
             Ok(output) => {
                 if expects_error {

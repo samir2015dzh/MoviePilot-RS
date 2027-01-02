@@ -10,6 +10,7 @@ use std::sync::Arc;
 use jiff::Timestamp;
 use mp_download::submission::TorrentInfo;
 use mp_search::ports::{SearchActivity, SiteActivity};
+use mp_search::rules::RuleRejection;
 use mp_subscribe::activity::{self, SubscriptionActivity};
 use mp_subscribe::round::{
     ActivityResource, ActivityRun, ActivitySite, RoundEnd, RoundError, queued_activity,
@@ -173,6 +174,10 @@ impl SearchActivity for RoundActivity {
     fn resource(&self, torrent: &TorrentInfo, decision: &str, reason: Option<&str>) {
         self.0
             .resource(&ActivityResource::from(torrent), decision, reason);
+    }
+
+    fn rejected_by_rules(&self, torrent: &TorrentInfo, rejection: &RuleRejection) {
+        self.0.rejected_by_rules(torrent, rejection);
     }
 }
 

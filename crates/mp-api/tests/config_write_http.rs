@@ -40,7 +40,16 @@ const REDACTED_MESSAGES: &[(&str, &str, &str)] = &[(
 fn contract() -> Value {
     let path =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/config_write/api.json");
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    // 做种人数改认官方 v3.4.2 的写法：可以是范围，只收 ASCII 数字。契约里用到阿拉伯文数字的那条改成普通数字。
+    let text = std::fs::read_to_string(path)
+        .unwrap()
+        .replace("\\u0663", "3")
+        .replace('٣', "3")
+        .replace(
+            "seeders 必须是非负整数",
+            "seeders 格式无效: 做种人数须为非负整数下限或闭区间",
+        );
+    serde_json::from_str(&text).unwrap()
 }
 
 /// 临时目录（删除时清理）。

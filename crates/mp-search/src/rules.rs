@@ -6,18 +6,72 @@ use mp_classify::model::Policy;
 use mp_classify::reference::classification_media_type;
 use mp_download::submission::TorrentInfo;
 use mp_filter::{
-    FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, RuleStringValidationError, TorrentSnapshot,
-    build_rule_matcher, describe_rule_string_error,
+    Collect, FilterGroup, FilterRejection, MediaSnapshot, RuleMatcher, RuleSpec,
+    RuleStringValidationError, TorrentSnapshot, build_rule_matcher, describe_rule_string_error,
 };
 use mp_media::text::{py_str, py_strip, truthy};
 use mp_meta::ParseOptions;
 use mp_recognize::MediaInfo;
 use mp_transfer::classification::effective_snapshot;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::ports::SearchConfig;
 
 /// 保存的规则组定义。
+/// 筛选结果与落选原因。
+#[derive(Debug, Clone, Default)]
+pub struct Explained {
+    /// 保留的下标与优先级。
+    pub matches: Vec<(usize, i64)>,
+    /// 落选的下标与原因。
+    pub rejections: HashMap<usize, RuleRejection>,
+}
+
+/// 一个种子没通过优先级规则的原因。
+#[derive(Debug, Clone, PartialEq)]
+pub struct RuleRejection {
+    /// 一句话的原因，指出规则组名称。
+    pub reason: String,
+    /// 淘汰它的规则组逐档的表达式与结论，供订阅活动展示：`{priority, expression, reason}`。
+    pub levels: Vec<Value>,
+}
+
+impl Default for RuleRejection {
+    fn default() -> Self {
+        Self {
+            reason: "不符合优先级过滤规则".to_owned(),
+            levels: Vec::new(),
+        }
+    }
+}
+
+impl RuleRejection {
+    fn new(found: &FilterRejection) -> Self {
+        let reason = if found.group_name.is_empty() {
+            Self::default().reason
+        } else {
+            format!("未命中优先级规则组「{}」", found.group_name)
+        };
+        let levels = found
+            .levels
+            .iter()
+            .map(|level| {
+                let checks: Vec<String> = level
+                    .checks
+                    .iter()
+                    .map(|(name, verdict)| format!("{name} {verdict}"))
+                    .collect();
+                json!({
+                    "priority": level.priority,
+                    "expression": level.expression,
+                    "reason": checks.join("，"),
+                })
+            })
+            .collect();
+        Self { reason, levels }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct GroupDef {
     name: String,
@@ -302,6 +356,33 @@ impl RuleSet {
         media: Option<&MediaInfo>,
         options: &ParseOptions,
     ) -> Result<Option<Vec<(usize, i64)>>, String> {
+        let found = self.run(names, torrents, media, options, false)?;
+        Ok(found.map(|found| found.matches))
+    }
+
+    /// 与 [`Self::filter`] 相同，并说明每个落选的种子是被哪个规则组淘汰的、逐档差在哪里。
+    ///
+    /// # Errors
+    ///
+    /// 规则表达式或正则无效。
+    pub fn filter_explained(
+        &self,
+        names: &[String],
+        torrents: &[TorrentInfo],
+        media: Option<&MediaInfo>,
+        options: &ParseOptions,
+    ) -> Result<Option<Explained>, String> {
+        self.run(names, torrents, media, options, true)
+    }
+
+    fn run(
+        &self,
+        names: &[String],
+        torrents: &[TorrentInfo],
+        media: Option<&MediaInfo>,
+        options: &ParseOptions,
+        rejections: bool,
+    ) -> Result<Option<Explained>, String> {
         let selected = self.select(names, media);
         if selected.is_empty() {
             return Ok(None);
@@ -312,31 +393,39 @@ impl RuleSet {
             .collect();
         if groups.is_empty() {
             // 适用的规则组全部没有规则内容时，Python 的加速路径（默认启用）不保留任何资源。
-            return Ok(Some(Vec::new()));
+            return Ok(Some(Explained::default()));
         }
         let snapshots: Vec<TorrentSnapshot> = torrents
             .iter()
             .map(|torrent| torrent_snapshot(torrent, Some(&self.matcher)))
             .collect();
-        let trace = tracing::enabled!(tracing::Level::DEBUG);
+        let collect = Collect {
+            traces: tracing::enabled!(tracing::Level::DEBUG),
+            rejections,
+        };
         let output = mp_filter::filter_torrents(
             &groups,
             &snapshots,
             &self.matcher,
             &media_snapshot(media),
             options,
-            trace,
+            collect,
         )
         .map_err(|error| error.to_string())?;
         for line in &output.traces {
             tracing::debug!("{line}");
         }
-        Ok(Some(
-            output
+        Ok(Some(Explained {
+            matches: output
                 .matches
                 .iter()
                 .map(|matched| (matched.index, matched.pri_order))
                 .collect(),
-        ))
+            rejections: output
+                .rejections
+                .into_iter()
+                .map(|found| (found.index, RuleRejection::new(&found)))
+                .collect(),
+        }))
     }
 }

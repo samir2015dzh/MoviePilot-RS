@@ -18,8 +18,8 @@ pub mod sort;
 
 pub use builtin::{build_rule_matcher, builtin_rule_set};
 pub use engine::{
-    FilterMatch, FilterOutput, check_publish_time, check_size_range, compile_rule_pattern,
-    filter_torrents, filter_torrents_at, parse_seeders,
+    Collect, FilterMatch, FilterOutput, FilterRejection, RejectedLevel, check_publish_time,
+    check_size_range, compile_rule_pattern, filter_torrents, filter_torrents_at, parse_seeders,
 };
 pub use expression::{
     CanonicalExpr, FilterError, FilterResult, ParsedRuleLevel, ParsedRuleString, RuleExpr,
