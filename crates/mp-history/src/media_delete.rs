@@ -101,28 +101,44 @@ impl<'a> MediaFileDeleter<'a> {
         self.supports(item.storage.as_deref()) && self.storage.delete(item).await
     }
 
-    async fn list(&self, item: &FileItem) -> Vec<FileItem> {
+    /// 目录的直接子项。读取失败必须报错：当成空目录会让上级清理把仍有媒体的目录整个删掉。
+    async fn list(&self, item: &FileItem) -> Result<Vec<FileItem>, StorageFailure> {
         if !self.supports(item.storage.as_deref()) {
-            return Vec::new();
+            return Ok(Vec::new());
         }
-        self.storage.list(item).await.unwrap_or_default()
+        self.storage
+            .list(item)
+            .await
+            .map_err(|e| StorageFailure(e.to_string()))
     }
 
     /// `any_files(dir, extensions)`：不支持的存储为 `None`。
+    ///
+    /// 目录读不出来时也为 `None`（Python 由模块调度器吞掉异常后得到 `None`），调用方只在确认没有媒体时才删除目录。
     async fn any_files(&self, item: &FileItem) -> Option<bool> {
         if !self.supports(item.storage.as_deref()) {
             return None;
         }
-        Some(Box::pin(self.any_file(item)).await)
+        match Box::pin(self.any_file(item)).await {
+            Ok(found) => Some(found),
+            Err(error) => {
+                tracing::warn!(
+                    "{} 读取失败，无法确认是否还有媒体文件，不清理该目录：{}",
+                    path_of(item).display(),
+                    error.0
+                );
+                None
+            }
+        }
     }
 
-    async fn any_file(&self, item: &FileItem) -> bool {
-        let children = self.list(item).await;
+    async fn any_file(&self, item: &FileItem) -> Result<bool, StorageFailure> {
+        let children = self.list(item).await?;
         if children.is_empty() {
-            return false;
+            return Ok(false);
         }
         if self.media_exts.is_empty() {
-            return true;
+            return Ok(true);
         }
         for child in children {
             if child.kind.as_deref() == Some("file") {
@@ -135,14 +151,15 @@ impl<'a> MediaFileDeleter<'a> {
                         .media_exts
                         .contains(&format!(".{}", ext.to_lowercase()))
                 {
-                    return true;
+                    return Ok(true);
                 }
-            } else if child.kind.as_deref() == Some("dir") && Box::pin(self.any_file(&child)).await
+            } else if child.kind.as_deref() == Some("dir")
+                && Box::pin(self.any_file(&child)).await?
             {
-                return true;
+                return Ok(true);
             }
         }
-        false
+        Ok(false)
     }
 
     async fn is_bluray_folder(&self, item: &FileItem) -> Result<bool, StorageFailure> {
@@ -213,7 +230,8 @@ impl<'a> MediaFileDeleter<'a> {
                 if root.starts_with(&dir_path) {
                     break;
                 }
-            } else if !self.list(&dir).await.is_empty() {
+            } else if !self.list(&dir).await.is_ok_and(|items| items.is_empty()) {
+                // 不在任何已配置目录里：只删确认为空的目录，读不出来也停下。
                 break;
             }
             if self.any_files(&dir).await != Some(false) {

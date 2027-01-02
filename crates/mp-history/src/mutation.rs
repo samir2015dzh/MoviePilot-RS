@@ -9,10 +9,12 @@ use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
 use crate::error::HistoryResult;
+use crate::feedback::refused_existing_target;
 use crate::media_delete::MediaFileDeleter;
 use crate::py::{py_float, py_int};
 use crate::recovery::TransferRecovery;
 use crate::retry::RetryPolicy;
+use crate::transfer_history::TransferHistoryRow;
 use crate::{download_history, transfer_history};
 
 /// `HistoryMutationResult`。
@@ -294,24 +296,14 @@ impl<'a> TransferHistoryMutation<'a> {
             }
         }
         let snapshot = StorageSnapshot::new(self.records);
-        let destination = if delete_destination
-            && history.dest_fileitem.is_none()
-            && history.status == Some(false)
-            && history.dest.as_deref().is_none_or(str::is_empty)
-        {
-            DeleteStep {
-                status: StepStatus::AlreadyMissing,
-                message: "整理失败，未生成目标文件".into(),
-            }
-        } else {
-            self.delete_file(
-                &snapshot,
-                history.dest_fileitem.as_ref(),
-                delete_destination,
-                "目标文件",
-            )
-            .await
-        };
+        let refused = refused_existing_target(
+            history.status,
+            history.failure_stage.as_deref(),
+            history.errmsg.as_deref(),
+        );
+        let destination = self
+            .delete_destination(&snapshot, &history, refused, delete_destination)
+            .await;
         let source = self
             .delete_file(
                 &snapshot,
@@ -340,7 +332,9 @@ impl<'a> TransferHistoryMutation<'a> {
             self.retry
                 .clear_transfer_failures(history.src.as_deref(), Some(&history.src_storage));
         }
-        let message = if all_completed {
+        let message = if all_completed && delete_destination && refused {
+            "已删除整理记录，目标位置原有的文件已保留".to_owned()
+        } else if all_completed {
             "已删除整理记录".to_owned()
         } else {
             [&source, &destination]
@@ -359,6 +353,44 @@ impl<'a> TransferHistoryMutation<'a> {
             history: if all_completed { "deleted" } else { "retained" },
             message,
         })
+    }
+
+    /// 删除目标文件。没有生成目标的失败记录无需处理；因同名文件拒绝覆盖（`refused`）的失败记录，目标是整理前就有的
+    /// 文件，不是本任务的产物，予以保留。
+    async fn delete_destination(
+        &self,
+        snapshot: &StorageSnapshot,
+        history: &TransferHistoryRow,
+        refused: bool,
+        requested: bool,
+    ) -> DeleteStep {
+        if requested && refused {
+            tracing::info!(
+                "{} 是整理前就已存在的文件，删除整理记录时保留",
+                history.dest.as_deref().unwrap_or_default()
+            );
+            return DeleteStep {
+                status: StepStatus::AlreadyMissing,
+                message: "目标位置是整理前就有的文件，已保留".into(),
+            };
+        }
+        if requested
+            && history.dest_fileitem.is_none()
+            && history.status == Some(false)
+            && history.dest.as_deref().is_none_or(str::is_empty)
+        {
+            return DeleteStep {
+                status: StepStatus::AlreadyMissing,
+                message: "整理失败，未生成目标文件".into(),
+            };
+        }
+        self.delete_file(
+            snapshot,
+            history.dest_fileitem.as_ref(),
+            requested,
+            "目标文件",
+        )
+        .await
     }
 
     async fn delete_file(
