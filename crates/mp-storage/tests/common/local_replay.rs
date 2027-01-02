@@ -322,6 +322,7 @@ pub async fn replay(contract: &Value, mode: &str, temp_base: &Path, make_fs: &dy
                 }
                 fs::rename(src, dst)
             }),
+            ..LocalHooks::default()
         };
         let try_reflink = scenario
             .get("settings")

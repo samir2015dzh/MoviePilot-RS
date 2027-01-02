@@ -135,6 +135,17 @@ async fn failed_reads_never_remove_directories_with_media() {
     }
 }
 
+async fn add_record(pool: &sqlx::PgPool, write: &TransferHistoryWrite, date: &str) -> i32 {
+    let mut conn = pool.acquire().await.unwrap();
+    transfer_history::replace_by_src(&mut conn, write, date)
+        .await
+        .unwrap();
+    sqlx::query_scalar("SELECT max(id) FROM transferhistory")
+        .fetch_one(&mut *conn)
+        .await
+        .unwrap()
+}
+
 async fn delete_record(
     dir: &Dir,
     db: &TestDb,
@@ -142,16 +153,11 @@ async fn delete_record(
 ) -> (StepStatus, String) {
     let pool = db.pool().await;
     mp_db::prepare_database(&pool).await.unwrap();
-    let id: i32 = {
-        let mut conn = pool.acquire().await.unwrap();
-        transfer_history::replace_by_src(&mut conn, write, "2026-12-10 16:00:00")
-            .await
-            .unwrap();
-        sqlx::query_scalar("SELECT max(id) FROM transferhistory")
-            .fetch_one(&mut *conn)
-            .await
-            .unwrap()
-    };
+    let id = add_record(&pool, write, "2026-12-10 16:00:00").await;
+    delete_by_id(dir, &pool, id).await
+}
+
+async fn delete_by_id(dir: &Dir, pool: &sqlx::PgPool, id: i32) -> (StepStatus, String) {
     let (storage, _) = storage(0);
     let helper = library(Some(&dir.0.join("movie")));
     let exts = media_exts();
@@ -159,12 +165,13 @@ async fn delete_record(
     let recovery = TransferRecovery::new(pool.clone(), HistoryClock::system());
     let cache = FailedRetryCache::new();
     let policy = RetryPolicy::new(&cache, 3);
-    let result = TransferHistoryMutation::new(&pool, &recovery, &[], &files, &policy)
+    let result = TransferHistoryMutation::new(pool, &recovery, &[], &files, &policy)
         .delete(i64::from(id), false, true)
         .await
         .unwrap();
-    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM transferhistory")
-        .fetch_one(&pool)
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM transferhistory WHERE id = $1")
+        .bind(id)
+        .fetch_one(pool)
         .await
         .unwrap();
     assert_eq!(left, 0, "{}", result.message);
@@ -210,4 +217,88 @@ async fn refused_targets_survive_record_deletion() {
     assert_eq!(status, StepStatus::Deleted);
     assert_eq!(message, "已删除整理记录");
     assert!(!film.parent().unwrap().exists());
+}
+
+/// 洗版前后两条记录指向同一路径：删旧记录、删失败记录都保留新文件，删最新的成功记录才删文件。
+#[tokio::test]
+async fn overwritten_records_keep_the_newer_file() {
+    let dir = Dir::new("superseded");
+    let db = TestDb::create("media_delete_superseded").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let film = dir.write("movie/Film (2020)/Film.mkv");
+    let record = |src: &str, storage: Option<&str>, status: bool| {
+        let mut write = TransferHistoryWrite::new(src);
+        write.dest = Some(film.to_string_lossy().into_owned());
+        write.dest_storage = storage.map(str::to_owned);
+        write.dest_fileitem = Some(fileitem(&film));
+        write.status = status;
+        write
+    };
+    // 旧记录没有目标存储，按本地存储看待。
+    let old = add_record(
+        &pool,
+        &record("/downloads/old.mkv", None, true),
+        "2026-12-10 16:00:00",
+    )
+    .await;
+    let new = add_record(
+        &pool,
+        &record("/downloads/new.mkv", Some("local"), true),
+        "2026-12-11 16:00:00",
+    )
+    .await;
+    let mut write = record("/downloads/failed.mkv", Some("local"), false);
+    write.errmsg = Some("目标存储写入超时".into());
+    let failed = add_record(&pool, &write, "2026-12-12 16:00:00").await;
+    for id in [old, failed] {
+        let (status, message) = delete_by_id(&dir, &pool, id).await;
+        assert_eq!(status, StepStatus::AlreadyMissing, "{message}");
+        assert_eq!(
+            message,
+            "已删除整理记录，目标位置的文件属于其他整理记录，已保留"
+        );
+        assert!(film.exists());
+    }
+    // 另一个存储里的同名路径不算。
+    add_record(
+        &pool,
+        &record("/downloads/nas.mkv", Some("nas"), true),
+        "2026-12-13 16:00:00",
+    )
+    .await;
+    let (status, _) = delete_by_id(&dir, &pool, new).await;
+    assert_eq!(status, StepStatus::Deleted);
+    assert!(!film.exists());
+}
+
+/// 移动一集之后清理源目录：还没下完的文件、没整理走的字幕和整理中间文件都不能随空目录一起删掉。
+#[tokio::test]
+async fn source_cleanup_keeps_unfinished_files() {
+    let (subtitles, temporary) = ([".ass".to_owned()], [".!QB".to_owned(), ".td".to_owned()]);
+    for (left, removed) in [
+        ("Season 1/S01E02.mkv.!qB", false),
+        ("Season 1/S01E02.mkv.part", false),
+        ("Season 1/S01E02.mkv.td", false),
+        ("Season 1/S01E01.ass", false),
+        ("Season 1/.S01E02.mkv.0123.mp-partial", false),
+        ("Season 1/.mp-backup-0123", false),
+        ("Season 1/info.nfo", true),
+    ] {
+        let dir = Dir::new("unfinished");
+        let moved = dir.write("downloads/Show/Season 1/S01E01.mkv");
+        let left = dir.write(&format!("downloads/Show/{left}"));
+        let root = dir.0.join("downloads");
+        let helper = library(Some(&root));
+        let exts = media_exts();
+        let (storage, _) = storage(0);
+        let item = storage.get_item(&moved).await.unwrap().unwrap();
+        std::fs::remove_file(&moved).unwrap();
+        let deleter = MediaFileDeleter::new(&storage, &[], &helper, &exts)
+            .keeping(&temporary)
+            .keeping(&subtitles);
+        assert_eq!(deleter.delete_media_file_with(&item, false).await, Ok(true));
+        assert_eq!(!left.exists(), removed, "{}", left.display());
+        assert!(root.exists());
+    }
 }

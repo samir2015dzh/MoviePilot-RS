@@ -288,6 +288,7 @@ fn main() -> ExitCode {
         return precheck_cli::main(std::env::args_os().skip(2));
     }
     let _log = mp_log::init();
+    log_panics();
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -307,6 +308,17 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// 程序异常（panic）也写进日志文件：默认只打印到标准错误，在日志页面里看不到。
+fn log_panics() {
+    let default = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |panic| {
+        let place = panic.location().map(ToString::to_string);
+        let reason = panic.payload_as_str().unwrap_or("未知原因");
+        error!("程序异常（{}）：{reason}", place.unwrap_or_default());
+        default(panic);
+    }));
 }
 
 #[allow(clippy::too_many_lines)] // 组合根：按启动顺序逐项组装

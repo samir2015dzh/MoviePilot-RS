@@ -10,9 +10,10 @@ mod common;
 
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use mp_history::retry::{FailedRetryCache, RetryPolicy};
+use mp_storage::LocalHooks;
 use mp_transfer_exec::ExecResult;
 use mp_transfer_exec::executor::{SettledTask, TaskExecutor};
 use mp_transfer_exec::model::TerminalState;
@@ -23,7 +24,7 @@ use sqlx::PgConnection;
 
 use common::{
     Fixture, LEASE, MAX_FAILED_RETRIES, TASK_ID, TempRoot, clock, contract, database,
-    prepare_scenario,
+    prepare_scenario, tree,
 };
 
 /// 记录事务内收到的结算事实；同时确认此刻历史行已在同一事务内可见。
@@ -143,4 +144,57 @@ async fn overwrite_declined_settlement_carries_event_context() {
     // 覆盖拒绝复用同源已有成功历史并按成功收口。
     assert_eq!(staged.command.outcome, TerminalState::Succeeded);
     assert_eq!(staged.history.status, Some(true));
+}
+
+/// 覆盖式移动：新文件没能写到磁盘时，不删源文件，也不删被替换的旧文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn overwrite_keeps_source_and_backup_until_the_target_is_on_disk() {
+    let document = contract("scenarios.json");
+    let (_db, pool) = database("transfer_exec_sync").await;
+    let base = TempRoot::new("sync");
+    for (code, moved) in [(None, true), (Some(5), false)] {
+        let root = base.0.join(format!("{code:?}"));
+        std::fs::create_dir_all(&root).unwrap();
+        prepare_scenario(&pool, scenario(&document, "overwrite_always_move"), &root).await;
+        let before = tree(&root);
+        let mut fixture = Fixture::new();
+        if let Some(code) = code {
+            fixture.storage = fixture.storage.with_hooks(LocalHooks {
+                sync: Arc::new(move |_| Err(std::io::Error::from_raw_os_error(code))),
+                ..LocalHooks::default()
+            });
+        }
+        let env = fixture.env();
+        let repository = ExecutionRepository::new(pool.clone(), clock());
+        let cache = FailedRetryCache::new();
+        let executor = TaskExecutor {
+            repository: &repository,
+            env: &env,
+            retry: RetryPolicy::new(&cache, MAX_FAILED_RETRIES),
+            fault: None,
+            effects: None,
+            followup: None,
+            transfer_batch_id: None,
+        };
+        let outcome = executor.execute(TASK_ID, LEASE).await;
+        assert_eq!(outcome.status, moved, "{}", outcome.message);
+        let (before, after) = (contents(&before), contents(&tree(&root)));
+        assert_eq!(before, ["new-version-bytes", "old"]);
+        let expected: &[&str] = if moved {
+            &["new-version-bytes"]
+        } else {
+            &["new-version-bytes", "new-version-bytes", "old"]
+        };
+        assert_eq!(after, expected);
+    }
+}
+
+/// 目录树里全部文件的内容，已排序。
+fn contents(tree: &Value) -> Vec<String> {
+    let entries = tree.as_array().unwrap().iter();
+    let mut out: Vec<String> = entries
+        .filter_map(|entry| entry["content"].as_str().map(str::to_owned))
+        .collect();
+    out.sort();
+    out
 }

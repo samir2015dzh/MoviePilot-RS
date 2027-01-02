@@ -4,6 +4,7 @@
 //! 所有函数只在调用方给出的连接（通常是事务）里执行，不提交；SQL 条件、排序与分页和 Python 版
 //! 生成的语句一致。`json` 列按原始文本读取，Python `None` 写成 JSON `null`、未赋值的列写 SQL `NULL`。
 
+use mp_storage::instances::StorageSnapshot;
 use serde_json::Value;
 use sqlx::postgres::PgRow;
 use sqlx::{PgConnection, Postgres, QueryBuilder, Row};
@@ -352,6 +353,34 @@ pub async fn list_success_move_by_dest(
     recursive: bool,
 ) -> HistoryResult<Vec<TransferHistoryRow>> {
     list_success_by_column(conn, "dest", dest, storage, recursive, true).await
+}
+
+/// 占用同一目标位置的其他成功记录：删除 `row` 的目标文件会误删它的文件。返回其主键，没有时为 `None`。
+///
+/// 命名模板不含版本信息时，洗版前后两条记录指向同一路径。成功记录只看比自己新的（旧文件已被自己覆盖）；失败记录没有
+/// 写成目标，任何成功记录都算。空存储的旧记录按本地存储看待。
+pub async fn other_target_owner(
+    conn: &mut PgConnection,
+    row: &TransferHistoryRow,
+    snapshot: &StorageSnapshot,
+) -> HistoryResult<Option<i32>> {
+    let Some(dest) = row.dest.as_deref().filter(|dest| !dest.is_empty()) else {
+        return Ok(None);
+    };
+    let storage = row.dest_storage.as_deref().filter(|s| !s.is_empty());
+    let storages = snapshot.get_aliases(storage.unwrap_or(mp_storage::fileitem::LOCAL));
+    Ok(sqlx::query_scalar(
+        "SELECT id FROM transferhistory WHERE dest = $1 AND id <> $2 AND status IS true \
+         AND COALESCE(NULLIF(dest_storage, ''), 'local') = ANY($3) \
+         AND (NOT $4 OR (COALESCE(date, ''), id) > ($5, $2)) ORDER BY id DESC LIMIT 1",
+    )
+    .bind(dest)
+    .bind(row.id)
+    .bind(storages)
+    .bind(row.status.unwrap_or(false))
+    .bind(row.date.as_deref().unwrap_or_default())
+    .fetch_optional(conn)
+    .await?)
 }
 
 /// `list_by_hash`：同一下载任务的全部历史。

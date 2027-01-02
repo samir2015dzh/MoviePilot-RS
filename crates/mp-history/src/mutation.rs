@@ -301,8 +301,19 @@ impl<'a> TransferHistoryMutation<'a> {
             history.failure_stage.as_deref(),
             history.errmsg.as_deref(),
         );
+        let superseded = if delete_destination && !refused {
+            let mut conn = self.pool.acquire().await?;
+            transfer_history::other_target_owner(&mut conn, &history, &snapshot).await?
+        } else {
+            None
+        };
+        let kept = if refused {
+            Some("目标位置是整理前就有的文件，已保留")
+        } else {
+            superseded.map(|_| "目标位置是其他整理记录的文件，已保留")
+        };
         let destination = self
-            .delete_destination(&snapshot, &history, refused, delete_destination)
+            .delete_destination(&snapshot, &history, kept, delete_destination)
             .await;
         let source = self
             .delete_file(
@@ -332,8 +343,12 @@ impl<'a> TransferHistoryMutation<'a> {
             self.retry
                 .clear_transfer_failures(history.src.as_deref(), Some(&history.src_storage));
         }
-        let message = if all_completed && delete_destination && refused {
-            "已删除整理记录，目标位置原有的文件已保留".to_owned()
+        let message = if all_completed && delete_destination && kept.is_some() {
+            if refused {
+                "已删除整理记录，目标位置原有的文件已保留".to_owned()
+            } else {
+                "已删除整理记录，目标位置的文件属于其他整理记录，已保留".to_owned()
+            }
         } else if all_completed {
             "已删除整理记录".to_owned()
         } else {
@@ -355,23 +370,24 @@ impl<'a> TransferHistoryMutation<'a> {
         })
     }
 
-    /// 删除目标文件。没有生成目标的失败记录无需处理；因同名文件拒绝覆盖（`refused`）的失败记录，目标是整理前就有的
-    /// 文件，不是本任务的产物，予以保留。
+    /// 删除目标文件。没有生成目标的失败记录无需处理；`kept` 为保留目标的原因：因同名文件拒绝覆盖的失败记录，目标是
+    /// 整理前就有的文件；被后来的整理覆盖过的记录，目标是另一条记录的文件。
     async fn delete_destination(
         &self,
         snapshot: &StorageSnapshot,
         history: &TransferHistoryRow,
-        refused: bool,
+        kept: Option<&str>,
         requested: bool,
     ) -> DeleteStep {
-        if requested && refused {
+        if requested && let Some(reason) = kept {
             tracing::info!(
-                "{} 是整理前就已存在的文件，删除整理记录时保留",
+                "删除整理记录 #{}：{}，{reason}",
+                history.id,
                 history.dest.as_deref().unwrap_or_default()
             );
             return DeleteStep {
                 status: StepStatus::AlreadyMissing,
-                message: "目标位置是整理前就有的文件，已保留".into(),
+                message: reason.to_owned(),
             };
         }
         if requested

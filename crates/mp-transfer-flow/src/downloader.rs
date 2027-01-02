@@ -730,7 +730,11 @@ impl TransferFlow {
                     &env.storages,
                     &env.directories,
                     &rules.media_exts,
-                );
+                )
+                // 源目录里没整理走的字幕和音轨也留着。
+                .keeping(&rules.unfinished_exts)
+                .keeping(&rules.subtitle_exts)
+                .keeping(&rules.audio_exts);
                 if let Err(error) = deleter.delete_media_file_with(&item.fileitem, false).await {
                     tracing::error!(
                         "清理源空目录失败：{} - {}",

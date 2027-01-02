@@ -80,6 +80,9 @@ impl Default for LocalSettings {
 /// `os.replace` 的实现。
 pub type ReplaceFn = Arc<dyn Fn(&Path, &Path) -> io::Result<()> + Send + Sync>;
 
+/// 把文件与所在目录的改名落到磁盘的实现。
+pub type SyncFn = Arc<dyn Fn(&Path) -> io::Result<()> + Send + Sync>;
+
 /// 可替换的外部依赖。
 #[derive(Clone)]
 pub struct LocalHooks {
@@ -93,6 +96,8 @@ pub struct LocalHooks {
     pub reflink: ReflinkFn,
     /// `os.replace`。
     pub replace: ReplaceFn,
+    /// 把写好的文件落到磁盘。
+    pub sync: SyncFn,
 }
 
 impl std::fmt::Debug for LocalHooks {
@@ -135,6 +140,7 @@ impl Default for LocalHooks {
             name_max: None,
             reflink: system::default_reflink(),
             replace: Arc::new(|src, dst| fs::rename(src, dst)),
+            sync: Arc::new(sync_file),
         }
     }
 }
@@ -673,6 +679,29 @@ impl LocalStorage {
         .await
     }
 
+    async fn sync_written(&self, path: &Path) -> io::Result<()> {
+        let sync = self.hooks.sync.clone();
+        let path = path.to_path_buf();
+        blocking(move || sync(&path)).await
+    }
+
+    /// 确认写好的文件已经落到磁盘，之后才能删除它的另一份。文件系统不支持同步时无从确认，只记日志。
+    pub async fn ensure_written(&self, path: &Path) -> io::Result<()> {
+        match self.sync_written(path).await {
+            Err(e)
+                if e.kind() == io::ErrorKind::Unsupported
+                    || e.raw_os_error() == Some(rustix::io::Errno::INVAL.raw_os_error()) =>
+            {
+                warn!(
+                    "【本地】文件系统不支持同步，无法确认已写入磁盘：{}",
+                    path.display()
+                );
+                Ok(())
+            }
+            other => other,
+        }
+    }
+
     async fn replace(&self, src: &Path, dest: &Path) -> io::Result<()> {
         let replace = self.hooks.replace.clone();
         let (src, dest) = (src.to_path_buf(), dest.to_path_buf());
@@ -801,6 +830,7 @@ impl LocalStorage {
                 info!("【本地】{} 复制未完成", src.display());
                 return Ok(false);
             }
+            same_size(&src, &partial).await?;
             self.publish(&partial, &dest, keep_existing)
                 .await
                 .map_err(|e| system::os_error_text(&e, None))?;
@@ -900,8 +930,7 @@ impl LocalStorage {
             return false;
         }
         // 源文件是唯一的另一份：目标真正写到磁盘之后才能删，否则此时断电两份都没了。
-        let written = dest.clone();
-        if let Err(e) = blocking(move || sync_file(&written)).await {
+        if let Err(e) = self.sync_written(&dest).await {
             warn!(
                 "【本地】无法确认目标文件已写入磁盘，保留源文件：{} - {}",
                 src.display(),
@@ -1038,6 +1067,26 @@ impl LocalStorage {
         let (total, available) = system::space_usage(paths);
         StorageUsage { total, available }
     }
+}
+
+/// 复制出来的文件与源文件大小不同时报错：网络挂载读到一半就报文件结束，或源文件还在写入，都会得到不完整的副本。
+async fn same_size(src: &Path, copied: &Path) -> Result<(), String> {
+    let (source, partial) = (src.to_path_buf(), copied.to_path_buf());
+    let sizes = blocking(move || -> io::Result<(fs::Metadata, u64)> {
+        Ok((fs::metadata(source)?, fs::metadata(partial)?.len()))
+    });
+    let (source, actual) = sizes
+        .await
+        .map_err(|e| system::os_error_text(&e, Some(src)))?;
+    let expected = source.len();
+    // 管道一类的文件没有大小可比。
+    if expected == actual || !source.is_file() {
+        return Ok(());
+    }
+    Err(format!(
+        "{} 有 {expected} 字节，只复制出 {actual} 字节，已放弃这次复制",
+        src.display()
+    ))
 }
 
 /// 把文件内容与所在目录的改名都落到磁盘。

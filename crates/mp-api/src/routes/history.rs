@@ -1054,8 +1054,9 @@ async fn delete_transfer_history(
     let env = Env::load(&state)?;
     let (records, helper) = mutation_parts(&state, &env).await?;
     let storage = state.storage(&env.service);
-    let media_exts = env.service.settings().rmt_mediaext.clone();
-    let files = MediaFileDeleter::new(&storage, &records, &helper, &media_exts);
+    let settings = env.service.settings();
+    let files = MediaFileDeleter::new(&storage, &records, &helper, &settings.rmt_mediaext)
+        .keeping(&settings.download_tmpext);
     let recovery = env.recovery();
     let policy = env.policy();
     let command = TransferHistoryMutation::new(&env.pool, &recovery, &records, &files, &policy);

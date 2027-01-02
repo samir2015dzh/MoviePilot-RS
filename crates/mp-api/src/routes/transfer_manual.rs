@@ -21,10 +21,12 @@ use axum::extract::State;
 use axum::http::{HeaderMap, Method};
 use axum::response::Response;
 use axum::routing::post;
+use mp_auth::service::AuthService;
 use mp_history::feedback::refused_existing_target;
 use mp_history::transfer_history::{self, TransferHistoryRow};
 use mp_meta::MediaType;
 use mp_storage::FileItem;
+use mp_storage::instances::StorageSnapshot;
 use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::recognizer::IdQuery;
 use mp_transfer_flow::workflow::TransferRequest;
@@ -37,7 +39,7 @@ use crate::AppState;
 use crate::query::Param;
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, ValidationIssue, int_message};
-use crate::routes::history::{Body, json_object, optional_identity};
+use crate::routes::history::{Body, json_object, optional_identity, storage_records};
 use crate::routes::storage_files::item_from_object;
 use crate::routes::system::system_config;
 
@@ -685,6 +687,18 @@ fn restore_history_metadata(item: &mut ManualItem, history: &TransferHistoryRow)
     }
 }
 
+/// 历史的目标位置是否已是其他成功记录的文件：是则不能当旧目标清理。
+async fn target_taken_over(
+    service: &AuthService,
+    conn: &mut sqlx::PgConnection,
+    history: &TransferHistoryRow,
+) -> Result<bool, ApiError> {
+    let records = storage_records(service).await?;
+    let snapshot = StorageSnapshot::new(&records);
+    let owner = transfer_history::other_target_owner(conn, history, &snapshot).await?;
+    Ok(owner.is_some())
+}
+
 /// `POST /transfer/manual`：手动整理（`_route_manual_transfer` 与 `_execute_manual_transfer`）。
 #[allow(clippy::too_many_lines)]
 async fn manual_transfer(
@@ -735,6 +749,7 @@ async fn manual_transfer(
                     history.failure_stage.as_deref(),
                     history.errmsg.as_deref(),
                 )
+                && !target_taken_over(service, &mut conn, &history).await?
             {
                 cleanup_dest_fileitem = restore_history_fileitem(dest)?;
             }

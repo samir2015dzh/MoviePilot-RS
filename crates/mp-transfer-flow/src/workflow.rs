@@ -1150,6 +1150,30 @@ impl TransferFlow {
         }
     }
 
+    /// 历史的目标位置是否已是其他成功记录的文件（洗版覆盖后两条记录同路径），是则重新整理前不能当旧目标删除。
+    /// 拒绝覆盖的失败记录由调用方按是否确认重新整理决定，这里不拦。
+    pub(crate) async fn target_taken_over(
+        &self,
+        env: &FlowEnv,
+        history: &TransferHistorySnapshot,
+    ) -> FlowResult<bool> {
+        if history.refused_existing_target() {
+            return Ok(false);
+        }
+        let mut conn = self.deps.pool.acquire().await?;
+        let snapshot = StorageSnapshot::new(&env.storages);
+        let owner =
+            transfer_history::other_target_owner(&mut conn, &history.row, &snapshot).await?;
+        if let Some(owner) = owner {
+            tracing::info!(
+                "重新整理历史 #{}：{} 已是整理记录 #{owner} 的文件，予以保留",
+                history.row.id,
+                history.row.dest.as_deref().unwrap_or_default()
+            );
+        }
+        Ok(owner.is_some())
+    }
+
     /// `_delete_manual_transfer_history`：放弃旧任务、删除旧目标与历史。
     pub(crate) async fn delete_manual_history(
         &self,
@@ -1179,6 +1203,7 @@ impl TransferFlow {
             .as_ref()
             .filter(|v| truthy(Some(v)))
             && !is_successful_move(history)
+            && !self.target_taken_over(env, history).await?
         {
             let Value::Object(dest) = dest else {
                 return Ok((
@@ -1208,7 +1233,8 @@ impl TransferFlow {
                 &env.storages,
                 &env.directories,
                 &rules.media_exts,
-            );
+            )
+            .keeping(&rules.unfinished_exts);
             let outcome: Result<Option<(bool, String)>, String> = async {
                 if deleter.exists(&dest_item).await.map_err(|e| e.0)? {
                     let removed = deleter.delete_media_file(&dest_item).await.map_err(|e| e.0)?;
@@ -1855,7 +1881,8 @@ impl TransferFlow {
             &env.storages,
             &env.directories,
             &rules.media_exts,
-        );
+        )
+        .keeping(&rules.unfinished_exts);
         let cleanup = Cleanup { deleter };
         let handler_env = HandlerEnv {
             storage: &self.deps.storage,

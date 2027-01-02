@@ -101,7 +101,9 @@ impl TransferFlow {
             let Some(dest) = file_item(dest) else {
                 return failed("目标文件历史数据无效");
             };
-            self.storage().delete(&dest).await;
+            if !self.target_taken_over(&env, &history).await? {
+                self.storage().delete(&dest).await;
+            }
         }
         let (media_source, media_id) = identity
             .map(|identity| (identity.source, identity.media_id))

@@ -56,6 +56,7 @@ fn recommend_matches_python() {
         media_exts: strings(&doc["media_extensions"]),
         subtitle_exts: strings(&doc["subtitle_extensions"]),
         audio_exts: strings(&doc["audio_extensions"]),
+        unfinished_exts: Vec::new(),
     };
     let all: Vec<String> = [&rules.media_exts, &rules.subtitle_exts, &rules.audio_exts]
         .into_iter()

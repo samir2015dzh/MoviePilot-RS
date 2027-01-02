@@ -56,6 +56,7 @@ impl FlowRecognizer for MovieRecognizer {
             "Intake" => media_from_spec(&json!({
                 "type": "电影", "title": "Intake", "year": "2023", "tmdb_id": 553,
                 "media_source": "themoviedb", "media_id": "553", "category": "外语电影"})),
+            "Panic" => panic!("识别时程序异常"),
             _ => None,
         };
         Box::pin(async move { media })
@@ -711,6 +712,104 @@ async fn retrying_a_refused_overwrite_keeps_the_existing_file() {
             "{retry}"
         );
     }
+}
+
+/// 洗版前后两条记录指向同一路径：重新整理旧的那条，不能删掉后来覆盖上去的文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn redoing_an_overwritten_record_keeps_the_newer_file() {
+    let temp = TempDir::new("mp-transfer-flow-superseded-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("superseded_redo").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-s");
+    let source = temp.0.join("downloads/Movie.2026.1080p.mkv");
+    let target = temp
+        .0
+        .join("library/电影/Movie (2026)/Movie (2026) - 1080p.mkv");
+    let task = "UPDATE transferhistory SET transfer_task_id = NULL, \
+         transfer_settlement_revision = NULL WHERE transfer_task_id IS NOT NULL";
+    for durable in [true, false] {
+        sqlx::query("DELETE FROM transferhistory")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let _ = std::fs::remove_dir_all(temp.0.join("library"));
+        let item = local_storage().get_item(&source).await.unwrap().unwrap();
+        let mut request = TransferRequest::new(item);
+        request.background = false;
+        assert!(
+            flow.do_transfer(request.clone(), None)
+                .await
+                .unwrap()
+                .success
+        );
+        if !durable {
+            sqlx::query(task).execute(&pool).await.unwrap();
+        }
+        let old: i32 = sqlx::query_scalar(
+            "INSERT INTO transferhistory (src, src_storage, dest, dest_storage, dest_fileitem, status, \
+             mode, date, auto_paused) SELECT '/downloads/newer.mkv', 'local', dest, dest_storage, \
+             dest_fileitem, true, mode, '2099-01-01 00:00:00', false FROM transferhistory \
+             RETURNING id - 1",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        std::fs::remove_file(&target).unwrap();
+        std::fs::write(&target, "newer").unwrap();
+        let identity = RedoIdentity {
+            source: "themoviedb".into(),
+            media_id: "560".into(),
+            mtype: Some(MediaType::Movie),
+        };
+        let result = flow.redo(old.into(), Some(identity), false).await.unwrap();
+        assert_eq!(result, (true, String::new()), "{durable}");
+        assert!(
+            std::fs::read(&target).is_ok_and(|content| content == b"newer"),
+            "{durable}"
+        );
+    }
+}
+
+/// 某个文件触发程序异常：这个文件的租约释放、留待重试，队列继续处理后面的文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_panicking_task_does_not_stop_the_queue() {
+    let temp = TempDir::new("mp-transfer-flow-panic-");
+    let root = temp.root();
+    let mut files = tree();
+    files.push(json!({"path": "downloads/Panic.2020.1080p.mkv", "size": 2 * MB}));
+    build_sized_tree(&temp.0, &files, 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("queue_panic").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-p");
+    flow.start(1);
+    assert!(submit(&flow, item(&temp, "Panic.2020.1080p.mkv").await).await);
+    assert!(submit(&flow, item(&temp, "Movie.2026.1080p.mkv").await).await);
+    let idle = wait_until_idle(&flow).await;
+    let jobs = flow.queue_list(0).len();
+    let rows: Vec<(String, Option<String>, Option<String>)> =
+        sqlx::query_as("SELECT src_path, lease_token, last_error FROM transferpending")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    flow.close().await;
+    assert!(idle, "{rows:?}");
+    assert_eq!(
+        library_files(&root),
+        ["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"]
+    );
+    assert_eq!(jobs, 0);
+    let [(path, lease, error)] = &rows[..] else {
+        panic!("{rows:?}");
+    };
+    assert!(path.ends_with("Panic.2020.1080p.mkv"));
+    assert_eq!(*lease, None);
+    assert!(
+        error
+            .as_deref()
+            .is_some_and(|e| e.contains("识别时程序异常"))
+    );
 }
 
 /// 停在 worker 刚取走 `Movie` 的时刻，`Other` 在队列里等待。
