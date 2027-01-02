@@ -24,7 +24,7 @@ async fn cross_seeds_follow_their_source() {
     let app = world.boot(start()).await;
     let auth = app.state.auth().unwrap();
     let downloader = app.state.downloader(&auth).await.unwrap();
-    crate::register_download_file_deleted(&app.bus, downloader);
+    crate::register_download_file_deleted(&app.bus, downloader, Arc::clone(auth.settings_handle()));
     let token = app.admin().await;
     app.plugins_ready(&token).await;
     assert!(app.has_job("DownloaderHelper_DownloaderHelperTimerService"));

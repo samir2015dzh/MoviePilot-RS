@@ -9,8 +9,8 @@ use mp_torrent::pyurl::{UrlError, urljoin, urlsplit_raw};
 use serde_json::{Map, Value};
 
 use crate::adapter::SearchFailure;
-use crate::http::{SiteBody, SiteRequest};
-use crate::module::SiteAccess;
+use crate::http::{SiteBody, SiteRequest, SiteResponse};
+use crate::module::{SiteAccess, rate_config};
 use crate::page::{is_logged_in, is_valid_http_header_value, under_challenge};
 use crate::time::{normalize_datetime, now};
 use crate::value::{py_str, site_name, text_or_empty, truthy};
@@ -342,21 +342,43 @@ impl<'a> Session<'a> {
     }
 
     /// 请求完整地址并返回可供解析的文本；请求失败、状态码不支持、JSON 无效或遇到人机验证时为空串。
-    pub(crate) async fn fetch(&mut self, url: &str, page: &Page) -> String {
+    ///
+    /// 站点要求放慢访问时出错，整次放弃：只读到一部分的数据会把做种数记少。
+    pub(crate) async fn fetch(&mut self, url: &str, page: &Page) -> Step<String> {
         let Some(headers) = self.request_headers(&page.headers) else {
-            return String::new();
+            return Ok(String::new());
         };
-        let header = |name: &str| {
-            headers
-                .iter()
-                .find(|(k, _)| k == name)
-                .map(|(_, v)| v.as_str())
+        let json_reply = header(&headers, "Accept").is_some_and(|v| v.contains("application/json"));
+        let request = self.request(url, page, headers);
+        Ok(match self.send(request).await? {
+            Some(response) => self.text(&response, json_reply),
+            None => String::new(),
+        })
+    }
+
+    /// 按站点额度发出请求；没有响应时为 `None`。
+    ///
+    /// # Errors
+    ///
+    /// 站点要求放慢访问。
+    pub(crate) async fn send(&self, request: SiteRequest) -> Step<Option<SiteResponse>> {
+        let rate = rate_config(self.site);
+        self.access.pace(&rate).await?;
+        let Ok(response) = self.access.http().send(request).await else {
+            tracing::warn!("{} 用户数据请求未收到响应", self.name);
+            return Ok(None);
         };
-        let json_reply = header("Accept").is_some_and(|v| v.contains("application/json"));
+        match self.access.throttled(&rate, &response) {
+            Some(reason) => Err(reason.into()),
+            None => Ok(Some(response)),
+        }
+    }
+
+    fn request(&self, url: &str, page: &Page, headers: Headers) -> SiteRequest {
         let post = page.post || !page.params.is_empty();
         let body = if !post {
             SiteBody::Empty
-        } else if header("Content-Type") == Some("application/json") {
+        } else if header(&headers, "Content-Type") == Some("application/json") {
             SiteBody::Json(Value::Object(
                 page.params.iter().cloned().collect::<Map<_, _>>(),
             ))
@@ -371,7 +393,7 @@ impl<'a> Session<'a> {
                     .collect(),
             )
         };
-        let request = SiteRequest {
+        SiteRequest {
             post,
             url: url.to_owned(),
             headers,
@@ -381,11 +403,11 @@ impl<'a> Session<'a> {
             body,
             follow_redirects: true,
             ..SiteRequest::default()
-        };
-        let Ok(response) = self.access.http().send(request).await else {
-            tracing::warn!("{} 用户数据请求未收到响应", self.name);
-            return String::new();
-        };
+        }
+    }
+
+    /// 响应里可供解析的文本。
+    fn text(&self, response: &SiteResponse, json_reply: bool) -> String {
         if response.status != 200 {
             // 不输出带用户标识或令牌的地址，保留状态码用于诊断入口失效和访问限制。
             tracing::warn!("{} 用户数据请求返回 HTTP {}", self.name, response.status);
@@ -420,8 +442,13 @@ impl<'a> Session<'a> {
     /// 请求相对站点根地址的页面。
     pub(crate) async fn fetch_page(&mut self, path: &str, page: &Page) -> Step<String> {
         let url = self.url(path)?;
-        Ok(self.fetch(&url, page).await)
+        self.fetch(&url, page).await
     }
+}
+
+fn header<'h>(headers: &'h Headers, name: &str) -> Option<&'h str> {
+    let found = headers.iter().find(|(key, _)| key == name);
+    found.map(|(_, value)| value.as_str())
 }
 
 /// `etree.HTML(text)`：没有任何元素时为 `None`；带编码声明的文本同 `lxml` 报错。

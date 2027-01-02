@@ -93,7 +93,7 @@ fn readable(visit: Visit) -> Result<String, String> {
             Err("，站点被Cloudflare防护，请打开站点的「用 FlareSolverr 打开」".to_owned())
         }
         Visit::Status(status) => Err(format!("，状态码：{status}！")),
-        Visit::NoSolver(reason) => Err(format!("：{reason}！")),
+        Visit::Refused(reason) => Err(format!("：{reason}！")),
         Visit::Page { away: true, .. } => {
             Err("，网站跳转到了别的地址，没有带上 Cookie，请核对站点地址".to_owned())
         }

@@ -812,6 +812,16 @@ impl QbittorrentModule {
         Some(files.iter().map(downloader_file).collect())
     }
 
+    /// 把任务里的文件设为不下载；找不到实例或设置失败时为 `false`。
+    pub async fn skip_files(&self, tid: &str, ids: &[Value], downloader: Option<&str>) -> bool {
+        let Some(server) = self.get_instance(downloader) else {
+            return false;
+        };
+        server
+            .set_files(&Value::from(tid), &Value::from(ids), &Value::from(0))
+            .await
+    }
+
     /// 各实例的速度与累计传输量；指定实例不可用时为 `None`，统计失败的实例跳过。
     pub async fn downloader_info(&self, downloader: Option<&str>) -> Option<Vec<DownloaderInfo>> {
         let servers = self.servers(downloader)?;

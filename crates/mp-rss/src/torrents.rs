@@ -670,6 +670,7 @@ impl TorrentsChain {
 
     fn fetch_options(&self, site: &Value) -> FetchOptions {
         FetchOptions {
+            rate: Some(rate_config(site)),
             proxy: truthy(site.get("proxy")),
             timeout: site.get("timeout").and_then(|timeout| match timeout {
                 Value::String(text) => mp_config::py_strip(text).parse().ok(),

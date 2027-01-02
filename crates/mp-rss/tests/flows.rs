@@ -22,7 +22,7 @@ use mp_rss::{
     CacheKind, CacheSettings, CandidateRecognizer, FetchOptions, Fetched, LinkRecovery, RssRuntime,
     TorrentsChain, helper,
 };
-use mp_site::throttle::RequestRateLimiter;
+use mp_site::throttle::{RequestRateLimiter, SiteRateConfig};
 use mp_site_access::SiteAccess;
 use mp_torrent::transport::BoxFuture;
 use mp_torrent::{InvalidTorrentCache, TorrentFileCache};
@@ -199,6 +199,7 @@ fn options(value: &Value) -> FetchOptions {
         proxy: value["proxy"].as_bool().unwrap_or(false),
         timeout: value["timeout"].as_i64(),
         ua: value["ua"].as_str().map(str::to_owned),
+        rate: None,
     }
 }
 
@@ -525,6 +526,59 @@ async fn throttled_sites_are_left_alone() {
     assert_eq!(fact(1)["status"], "deferred", "{steps}");
     assert_eq!(fact(1)["attempted"], false, "{steps}");
     assert_eq!(world.http.requests.lock().unwrap().len(), 1);
+}
+
+/// 取 RSS 遵守站点的访问频率设置：额度要等太久就不请求；站点返回 429 后暂停访问。
+#[tokio::test]
+async fn feeds_respect_site_limits() {
+    let contract = contract();
+    let db = TestDb::create("rss_limits").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let url = "https://pt.example.org/torrentrss.php?passkey=FAKE";
+    let run = async |rate: SiteRateConfig, replies: Vec<Value>| {
+        let world = World::new(&pool, &contract, &contract["scenarios"][0]).await;
+        *world.http.replies.lock().unwrap() = replies;
+        let options = FetchOptions {
+            rate: Some(rate),
+            ..FetchOptions::default()
+        };
+        let first = helper::fetch(&world.access, url, &options).await;
+        let second = helper::fetch(&world.access, url, &options).await;
+        let link = helper::site_link(
+            &world.access,
+            "https://pt.example.org/",
+            "uid=1",
+            false,
+            &options,
+        );
+        let link = link.await.unwrap_err();
+        let sent = world.http.requests.lock().unwrap().len();
+        (first, second, link, sent)
+    };
+    let feed = "<rss version=\"2.0\"><channel><title>x</title></channel></rss>";
+    let page = |status: u16, body: &str| json!({"status": status, "headers": {"content-type": "text/xml"}, "body": body});
+    let limited = SiteRateConfig {
+        id: Some(1),
+        limit_interval: Some(3600),
+        limit_count: Some(1),
+        ..SiteRateConfig::default()
+    };
+    let (first, second, link, sent) = run(limited, vec![page(200, feed)]).await;
+    assert_eq!(
+        (first, second),
+        (Fetched::Items(Vec::new()), Fetched::Failed)
+    );
+    assert!(link.contains("站点限流"), "{link}");
+    assert_eq!(sent, 1);
+    let open = SiteRateConfig {
+        id: Some(1),
+        ..SiteRateConfig::default()
+    };
+    let (first, second, link, sent) = run(open, vec![page(429, "")]).await;
+    assert_eq!((first, second), (Fetched::Failed, Fetched::Failed));
+    assert!(link.contains("HTTP 429"), "{link}");
+    assert_eq!(sent, 1);
 }
 
 /// 各站按现在的页面取 RSS 地址（官方 940c3e995 的例子）：先取令牌再提交、用浏览器打开、直接读取页面。

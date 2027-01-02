@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
 use mp_resource::fetch::mask_url_credentials;
+use mp_site::throttle::SiteRateConfig;
 use mp_site::{SiteRecord, repository};
 use mp_site_access::SiteAccess;
 use mp_torrent::pyurl::normalize_http_url;
@@ -265,6 +266,13 @@ async fn attempt(
         return Ok(LinkResult::failed("站点缺少地址或Cookie，无法自动获取RSS"));
     }
     let options = FetchOptions {
+        rate: Some(SiteRateConfig {
+            id: Some(site.id),
+            domain: site.domain.clone(),
+            limit_seconds: site.limit_seconds,
+            limit_interval: site.limit_interval,
+            limit_count: site.limit_count,
+        }),
         proxy: flag(site.proxy),
         timeout: site.timeout,
         ua: access.settings().site_ua(site.ua.as_deref()),

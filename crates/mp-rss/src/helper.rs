@@ -2,6 +2,7 @@
 
 use mp_http::decode::{decode_xml, requests_encoding};
 use mp_resource::fetch::mask_url_credentials;
+use mp_site::throttle::SiteRateConfig;
 use mp_site_access::connection::RenderRequest;
 use mp_site_access::{HttpError, SiteAccess, SiteBody, SiteRequest, SiteResponse};
 use mp_torrent::pyurl::normalize_http_url;
@@ -32,6 +33,8 @@ pub struct FetchOptions {
     pub timeout: Option<i64>,
     /// User-Agent
     pub ua: Option<String>,
+    /// 站点的访问频率设置；没有对应站点时为 `None`
+    pub rate: Option<SiteRateConfig>,
 }
 
 impl FetchOptions {
@@ -40,6 +43,19 @@ impl FetchOptions {
             .and_then(|t| u64::try_from(t).ok())
             .filter(|t| *t > 0)
             .unwrap_or(default)
+    }
+
+    /// 等待站点额度；没有对应站点时不等。
+    async fn wait(&self, access: &SiteAccess) -> Result<(), String> {
+        match &self.rate {
+            Some(rate) => access.wait_for_site(rate).await,
+            None => Ok(()),
+        }
+    }
+
+    /// 站点返回 429 时暂停后续访问并返回说明。
+    fn throttled(&self, access: &SiteAccess, response: &SiteResponse) -> Option<String> {
+        access.throttled(self.rate.as_ref()?, response)
     }
 
     fn request(&self, access: &SiteAccess, url: &str) -> SiteRequest {
@@ -60,6 +76,10 @@ pub async fn fetch(access: &SiteAccess, url: &str, options: &FetchOptions) -> Fe
         return Fetched::Failed;
     };
     let shown = mask_url_credentials(&url);
+    if let Err(reason) = options.wait(access).await {
+        tracing::warn!("暂不获取RSS：{reason}，URL: {shown}");
+        return Fetched::Failed;
+    }
     let response = match access.http().send(options.request(access, &url)).await {
         Ok(response) => response,
         Err(HttpError::NoResponse) => {
@@ -71,6 +91,10 @@ pub async fn fetch(access: &SiteAccess, url: &str, options: &FetchOptions) -> Fe
             return Fetched::Failed;
         }
     };
+    if let Some(reason) = options.throttled(access, &response) {
+        tracing::warn!("RSS请求失败，{reason}，URL: {shown}");
+        return Fetched::Failed;
+    }
     let detect = access.settings().detect;
     let tz = access.tz().clone();
     // 解码与解析可能处理几十兆报文，放到阻塞线程。
@@ -155,20 +179,27 @@ pub async fn site_link(
             proxy: options.proxy,
             timeout: options.timeout(60),
         };
+        options.wait(access).await.map_err(|reason| hide(&reason))?;
         let page = access.browser().render(request).await;
         page.map_err(|reason| {
             // 站点自己没有打开开关，关不掉，只能填地址或手工填写。
             hide(if render { &reason } else { NEEDS_SOLVER })
         })?
     } else {
-        let send = async |request: SiteRequest| match access.http().send(request).await {
-            Ok(response) if response.status == 200 => Ok(response.text),
-            Ok(response) => Err(format!(
-                "获取 {url} RSS链接失败，错误码：{}，错误原因：{}",
-                response.status, response.reason
-            )),
-            Err(HttpError::NoResponse) => Err(format!("获取RSS链接失败：无法连接 {url} ")),
-            Err(error) => Err(hide(&error.to_string())),
+        let send = async |request: SiteRequest| {
+            options.wait(access).await.map_err(|reason| hide(&reason))?;
+            match access.http().send(request).await {
+                Ok(response) if response.status == 200 => Ok(response.text),
+                Ok(response) => Err(match options.throttled(access, &response) {
+                    Some(reason) => hide(&reason),
+                    None => format!(
+                        "获取 {url} RSS链接失败，错误码：{}，错误原因：{}",
+                        response.status, response.reason
+                    ),
+                }),
+                Err(HttpError::NoResponse) => Err(format!("获取RSS链接失败：无法连接 {url} ")),
+                Err(error) => Err(hide(&error.to_string())),
+            }
         };
         let open = || SiteRequest {
             headers: vec![("Cookie".to_owned(), cookie.to_owned())],

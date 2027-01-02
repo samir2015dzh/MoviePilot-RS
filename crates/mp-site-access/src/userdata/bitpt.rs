@@ -135,7 +135,7 @@ pub(super) async fn count_pages(
 ) -> Step {
     let mut previous = String::new();
     for number in 1_u32.. {
-        let html = s.fetch(&url(number), &Page::default()).await;
+        let html = s.fetch(&url(number), &Page::default()).await?;
         let sizes = torrents(&html)?;
         if sizes.is_empty() {
             break;

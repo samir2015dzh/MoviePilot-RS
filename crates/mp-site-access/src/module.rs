@@ -439,6 +439,32 @@ impl SiteAccess {
         throttle::wait_for_site_request(&self.deps.limiter, site, &self.deps.tz).await
     }
 
+    /// 按站点额度放慢访问，只在站点要求暂停时返回原因（见 [`throttle::pace_site_request`]）。
+    ///
+    /// # Errors
+    ///
+    /// 站点仍在冷却时的说明。
+    pub async fn pace(&self, site: &SiteRateConfig) -> Result<(), String> {
+        throttle::pace_site_request(&self.deps.limiter, site).await
+    }
+
+    /// 站点返回 429 时按它要求的时长暂停后续访问，并返回说明；其他响应为 `None`。
+    pub fn throttled(
+        &self,
+        site: &SiteRateConfig,
+        response: &crate::SiteResponse,
+    ) -> Option<String> {
+        if response.status != 429 {
+            return None;
+        }
+        let seconds = retry_after(response.header("retry-after"));
+        let message = format!("站点要求放慢访问（HTTP 429），暂停访问 {seconds} 秒");
+        #[allow(clippy::cast_precision_loss)]
+        let duration = seconds as f64;
+        self.deps.limiter.defer(&site.key(), duration, &message);
+        Some(message)
+    }
+
     /// 记录站点返回的明确限流，后续请求共用冷却。
     pub fn defer_site(&self, site: &SiteRateConfig, reason: &str) {
         throttle::defer_site_request(&self.deps.limiter, site, reason);
@@ -500,13 +526,8 @@ impl SiteAccess {
             .await
             .ok();
         let status = response.as_ref().map(|r| r.status);
-        if status == Some(429) {
-            let seconds = retry_after(response.as_ref().and_then(|r| r.header("retry-after")));
-            let message = format!("站点要求放慢访问（HTTP 429），暂停访问 {seconds} 秒");
-            #[allow(clippy::cast_precision_loss)]
-            self.deps
-                .limiter
-                .defer(&rate.key(), seconds as f64, &message);
+        let throttled = response.as_ref().and_then(|r| self.throttled(&rate, r));
+        if let Some(message) = throttled {
             return Err(SearchFailure {
                 status,
                 ..SearchFailure::rate_limited(message)

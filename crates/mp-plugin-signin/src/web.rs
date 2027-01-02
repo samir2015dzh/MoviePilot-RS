@@ -4,6 +4,7 @@ use mp_http::decode::decode_html;
 use mp_resource::fetch::mask_url_credentials;
 use mp_site_access::connection::RenderRequest;
 use mp_site_access::http::{RedirectPolicy, open_get_at, open_post};
+use mp_site_access::module::rate_config;
 use mp_site_access::{SiteAccess, SiteBody, SiteRequest, SiteResponse};
 use mp_torrent::pyurl::{Netloc, urlsplit_raw};
 use serde_json::Value;
@@ -63,8 +64,8 @@ pub(crate) enum Visit {
     Blocked,
     /// 状态码不是 200。
     Status(u16),
-    /// 站点要用 `FlareSolverr` 打开，却没有配置。
-    NoSolver(String),
+    /// 没有去访问：站点要用 `FlareSolverr` 打开却没有配置，或要求暂停访问。
+    Refused(String),
     /// 页面；`away` 为真说明途中被带到了别的地址，Cookie 没有带过去。空页面也在这里。
     Page { html: String, away: bool },
 }
@@ -123,10 +124,14 @@ impl Site {
 
     /// 打开一个页面，按站点设置决定用不用 `FlareSolverr`。
     pub(crate) async fn visit(&self, access: &SiteAccess, url: &str) -> Visit {
+        let rate = rate_config(&self.raw);
+        if let Err(reason) = access.pace(&rate).await {
+            return Visit::Refused(reason);
+        }
         if self.render {
             return match self.render(access, url).await {
                 Ok(html) => Visit::Page { html, away: false },
-                Err(reason) => Visit::NoSolver(reason),
+                Err(reason) => Visit::Refused(reason),
             };
         }
         let request = self.request(access, url, self.timeout.unwrap_or(PAGE_TIMEOUT));
@@ -134,6 +139,9 @@ impl Site {
         let Some((response, away)) = landed else {
             return Visit::Unreachable;
         };
+        if let Some(reason) = access.throttled(&rate, &response) {
+            return Visit::Refused(reason);
+        }
         if is_challenge_page(&response.text) {
             Visit::Blocked
         } else if response.status != 200 {
@@ -148,6 +156,12 @@ impl Site {
 
     /// 专用签到取页面（原 `get_page_source`）：只认 200，取不到时为空文本。
     pub(crate) async fn source(&self, access: &SiteAccess, url: &str, render: bool) -> String {
+        // 提交表单不等额度：它接着刚打开的页面，等久了验证码会过期。
+        let rate = rate_config(&self.raw);
+        if let Err(reason) = access.pace(&rate).await {
+            tracing::error!("{} 打不开页面：{reason}", self.name);
+            return String::new();
+        }
         if render {
             return match self.render(access, url).await {
                 Ok(html) => html,
@@ -166,6 +180,11 @@ impl Site {
             .filter_map(|(name, value)| Some((name.to_owned(), value?)))
             .collect();
         let landed = open_get_at(access.http(), request, RedirectPolicy::Page).await;
+        if let Some((page, _)) = &landed
+            && let Some(reason) = access.throttled(&rate, page)
+        {
+            tracing::error!("{} 打不开页面：{reason}", self.name);
+        }
         match landed {
             Some((page, false)) if page.status == 200 => {
                 let kind = page.header("content-type");
