@@ -34,7 +34,7 @@ use sqlx::PgPool;
 use crate::candidates::{
     Candidate, CollectRequest, ContinueCallback, ContinueFn, Scan, resolve_download_history,
 };
-use crate::error::{FlowError, FlowResult};
+use crate::error::{FlowError, FlowResult, SOURCE_OFFLINE_MESSAGE};
 use crate::files::{SharedRules, display_name, file_key, media_year_conflict, path_text, posix};
 use crate::format::{EpisodeFormat, FormatParser};
 use crate::jobs::{JobId, JobTaskRef, JobView};
@@ -1782,7 +1782,10 @@ impl TransferFlow {
             MANUAL_REVIEW_MESSAGE.to_owned()
         } else {
             tracing::error!("{} 整理任务处理出现错误：{error}", task.name());
-            if matches!(error, FlowError::Transfer(TransferError::Conflict(_))) {
+            if matches!(
+                error,
+                FlowError::Transfer(TransferError::Conflict(_)) | FlowError::SourceOffline
+            ) {
                 error.to_string()
             } else {
                 FAILURE_MESSAGE.to_owned()
@@ -2034,6 +2037,74 @@ impl TransferFlow {
         })
     }
 
+    /// 识别任务的媒体：下载记录带编号时按编号，否则按文件名元数据。
+    async fn identify(&self, task: &mut FlowTask) -> Option<MediaInfo> {
+        let mut media;
+        let mut need_images = false;
+        if let Some(history) = task.download_history.clone() {
+            let conflict = task.task.meta.as_ref().is_some_and(|meta| {
+                crate::files::is_movie_year_conflict(
+                    meta,
+                    history.year.clone().map(Value::String).as_ref(),
+                    Some(history.media_type.as_str()),
+                )
+            });
+            let has_identity = history
+                .media_source
+                .as_deref()
+                .is_some_and(|s| !s.is_empty())
+                && history.media_id.as_deref().is_some_and(|s| !s.is_empty());
+            if has_identity && !conflict {
+                media = self
+                    .deps
+                    .recognizer
+                    .recognize_media(IdQuery {
+                        mtype: history_media_type(&history.media_type, task.task.mtype),
+                        media_source: history.media_source.clone().unwrap_or_default(),
+                        media_id: history.media_id.clone().unwrap_or_default(),
+                        episode_group: history.episode_group.clone(),
+                    })
+                    .await;
+                need_images = true;
+                media = media.map(|m| apply_history_classification(&m, &history));
+            } else {
+                if conflict {
+                    tracing::info!(
+                        "{} 文件年份 {} 与下载记录年份 {} 不一致，按文件名重新识别",
+                        task.name(),
+                        task.task
+                            .meta
+                            .as_ref()
+                            .and_then(|m| m.year.clone())
+                            .unwrap_or_else(|| "None".into()),
+                        history.year.clone().unwrap_or_else(|| "None".into())
+                    );
+                }
+                media = self.recognize_task_meta(task).await;
+            }
+        } else {
+            media = self.recognize_task_meta(task).await;
+        }
+        if need_images && let Some(found) = media.take() {
+            media = Some(self.deps.recognizer.obtain_images(found).await);
+        }
+        if let (Some(found), Some(source)) = (media.as_mut(), task.task.media_source.clone()) {
+            found.set("scrape_source", Value::String(source));
+        }
+        media
+    }
+
+    /// 数据源连不上时把任务留到稍后重试，不记失败：否则断网期间下完的文件失败几次后就停掉自动整理了。
+    async fn defer_offline(&self, task: &FlowTask) -> FlowError {
+        if let Some(task_id) = task.task.admission_task_id() {
+            self.leases.postpone(task_id);
+        }
+        self.leases
+            .release_task(&task.task, Some(SOURCE_OFFLINE_MESSAGE))
+            .await;
+        FlowError::SourceOffline
+    }
+
     /// `__perform_transfer`：执行冻结计划，或识别、规划并执行新任务。
     #[allow(clippy::too_many_lines)]
     async fn perform_transfer(&self, env: &FlowEnv, task: &mut FlowTask) -> FlowResult<Performed> {
@@ -2066,60 +2137,14 @@ impl TransferFlow {
         let mut media = task.task.mediainfo.clone();
         let mut changed = false;
         if media.is_none() {
-            let mut need_images = false;
-            if let Some(history) = task.download_history.clone() {
-                let conflict = task.task.meta.as_ref().is_some_and(|meta| {
-                    crate::files::is_movie_year_conflict(
-                        meta,
-                        history.year.clone().map(Value::String).as_ref(),
-                        Some(history.media_type.as_str()),
-                    )
-                });
-                let has_identity = history
-                    .media_source
-                    .as_deref()
-                    .is_some_and(|s| !s.is_empty())
-                    && history.media_id.as_deref().is_some_and(|s| !s.is_empty());
-                if has_identity && !conflict {
-                    media = self
-                        .deps
-                        .recognizer
-                        .recognize_media(IdQuery {
-                            mtype: history_media_type(&history.media_type, task.task.mtype),
-                            media_source: history.media_source.clone().unwrap_or_default(),
-                            media_id: history.media_id.clone().unwrap_or_default(),
-                            episode_group: history.episode_group.clone(),
-                        })
-                        .await;
-                    need_images = true;
-                    media = media.map(|m| apply_history_classification(&m, &history));
-                } else {
-                    if conflict {
-                        tracing::info!(
-                            "{} 文件年份 {} 与下载记录年份 {} 不一致，按文件名重新识别",
-                            task.name(),
-                            task.task
-                                .meta
-                                .as_ref()
-                                .and_then(|m| m.year.clone())
-                                .unwrap_or_else(|| "None".into()),
-                            history.year.clone().unwrap_or_else(|| "None".into())
-                        );
-                    }
-                    media = self.recognize_task_meta(task).await;
-                }
-            } else {
-                media = self.recognize_task_meta(task).await;
-            }
-            if need_images && let Some(found) = media.take() {
-                media = Some(self.deps.recognizer.obtain_images(found).await);
-            }
-            if let (Some(found), Some(source)) = (media.as_mut(), task.task.media_source.clone()) {
-                found.set("scrape_source", Value::String(source));
-            }
+            let (found, offline) = mp_media::outage::watch(self.identify(task)).await;
+            media = found;
             if media.is_none() {
                 if task.preview() {
                     return Ok(Performed::plain(false, "未识别到媒体信息"));
+                }
+                if offline {
+                    return Err(self.defer_offline(task).await);
                 }
                 return self.reject(env, task, "未识别到媒体信息").await;
             }

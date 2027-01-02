@@ -8,7 +8,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use common::{TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec};
@@ -36,6 +36,9 @@ const MB: u64 = 1024 * 1024;
 /// 按识别名返回固定电影。
 struct MovieRecognizer;
 
+/// 数据源是否已恢复（只有 `an_unreachable_source_defers_the_task` 使用）。
+static RECOVERED: AtomicBool = AtomicBool::new(false);
+
 impl FlowRecognizer for MovieRecognizer {
     fn recognize_by_meta<'a>(
         &'a self,
@@ -56,6 +59,16 @@ impl FlowRecognizer for MovieRecognizer {
             "Intake" => media_from_spec(&json!({
                 "type": "电影", "title": "Intake", "year": "2023", "tmdb_id": 553,
                 "media_source": "themoviedb", "media_id": "553", "category": "外语电影"})),
+            // 数据源第一次连不上，之后恢复。
+            "Flaky" if !RECOVERED.swap(true, Ordering::SeqCst) => {
+                return Box::pin(async {
+                    mp_media::outage::note();
+                    None
+                });
+            }
+            "Flaky" => media_from_spec(&json!({
+                "type": "电影", "title": "Flaky", "year": "2019", "tmdb_id": 554,
+                "media_source": "themoviedb", "media_id": "554", "category": "外语电影"})),
             "Panic" => panic!("识别时程序异常"),
             _ => None,
         };
@@ -810,6 +823,58 @@ async fn a_panicking_task_does_not_stop_the_queue() {
             .as_deref()
             .is_some_and(|e| e.contains("识别时程序异常"))
     );
+}
+
+/// 数据源连不上：不写失败记录、不计失败次数，登记保留；恢复后再处理同一登记就能入库。真的查无此片仍记失败。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_unreachable_source_defers_the_task() {
+    let temp = TempDir::new("mp-transfer-flow-offline-");
+    let root = temp.root();
+    let files = [
+        json!({"path": "downloads/Flaky.2019.1080p.mkv", "size": 2 * MB}),
+        json!({"path": "downloads/Nothing.2018.1080p.mkv", "size": 2 * MB}),
+    ];
+    build_sized_tree(&temp.0, &files, 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("source_offline").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-o");
+    let run = async |name: &str| {
+        let mut request = TransferRequest::new(item(&temp, name).await);
+        request.background = false;
+        let result = flow.do_transfer(request, None).await.unwrap();
+        (result.success, result.payload.to_string())
+    };
+    let (success, message) = run("Flaky.2019.1080p.mkv").await;
+    assert!(
+        !success && message.contains("连接不上媒体数据源"),
+        "{message}"
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferhistory").await,
+        0
+    );
+    let (lease, error): (Option<String>, Option<String>) =
+        sqlx::query_as("SELECT lease_token, last_error FROM transferpending")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(lease, None);
+    assert!(error.is_some_and(|e| e.contains("连接不上媒体数据源")));
+
+    // 本进程要过几分钟才再试；新启动的流程立即回放。
+    let restarted = self::flow(&pool, &root, &temp.0.join("config"), "owner-n");
+    restarted.start(1);
+    let settled = wait_until_settled(&pool, 1).await;
+    restarted.close().await;
+    settled.unwrap();
+    assert_eq!(
+        library_files(&root),
+        ["<root>/library/电影/Flaky (2019)/Flaky (2019) - 1080p.mkv"]
+    );
+    let failed = "SELECT count(*) FROM transferhistory WHERE NOT status";
+    assert_eq!(count(&pool, failed).await, 0);
+    assert!(!run("Nothing.2018.1080p.mkv").await.0);
+    assert_eq!(count(&pool, failed).await, 1);
 }
 
 /// 停在 worker 刚取走 `Movie` 的时刻，`Other` 在队列里等待。

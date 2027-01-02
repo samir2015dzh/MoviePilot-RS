@@ -749,7 +749,7 @@ async fn manual_transfer(
                     history.failure_stage.as_deref(),
                     history.errmsg.as_deref(),
                 )
-                && !target_taken_over(service, &mut conn, &history).await?
+                && !target_taken_over(&service, &mut conn, &history).await?
             {
                 cleanup_dest_fileitem = restore_history_fileitem(dest)?;
             }
