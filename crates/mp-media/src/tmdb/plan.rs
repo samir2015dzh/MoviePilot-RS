@@ -756,4 +756,39 @@ mod tests {
         assert_eq!(normalize_imdb_id(Some("tt")), None);
         assert_eq!(normalize_imdb_id(None), None);
     }
+
+    #[test]
+    fn chinese_titles_prefer_official_translations() {
+        // 繁体一律当作转换后会变。
+        let to_hans = |text: &str| text.replace('門', "门");
+        let titled = |title: &str, original: &str, translations: Value, aliases: Value| {
+            let mut info = json!({
+                "media_type": "电影",
+                "title": title,
+                "original_title": original,
+                "translations": {"translations": translations},
+                "alternative_titles": {"titles": aliases},
+                "sg_title": "新名",
+            })
+            .as_object()
+            .unwrap()
+            .clone();
+            update_cn_title(&mut info, &to_hans);
+            info["title"].as_str().unwrap().to_owned()
+        };
+        let translated = |region: &str, language: &str, title: &str| json!({"iso_3166_1": region, "iso_639_1": language, "data": {"title": title}});
+        let alias = json!([{"iso_3166_1": "CN", "title": "俗称"}]);
+        let official = json!([
+            translated("SG", "zh", "新加坡名"),
+            translated("CN", "bo", "藏文"),
+            translated("CN", "zh", " 正式名 "),
+        ]);
+        assert_eq!(titled("中文", "x", official.clone(), alias.clone()), "中文");
+        assert_eq!(titled("Title", "x", official, alias.clone()), "正式名");
+        let singapore = json!([translated("SG", "zh", "新加坡名")]);
+        assert_eq!(titled("Title", "x", singapore, alias.clone()), "新加坡名");
+        assert_eq!(titled("Title", "原名", json!([]), alias.clone()), "原名");
+        assert_eq!(titled("Title", "原名門", json!([]), alias), "俗称");
+        assert_eq!(titled("Title", "x", json!([]), json!([])), "新名");
+    }
 }

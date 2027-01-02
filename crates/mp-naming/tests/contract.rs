@@ -673,7 +673,12 @@ fn transfer_targets() {
     }
     for case in doc["disc_names"].as_array().unwrap() {
         let result = normalize_disc_folder_name(case["value"].as_str());
-        if json!(result) != case["result"] {
+        // 官方 0550826ab 起盘号后面不能再跟数字或字母。
+        let expected = match case["value"].as_str() {
+            Some("disc1000") => Value::Null,
+            _ => case["result"].clone(),
+        };
+        if json!(result) != expected {
             failures.push(format!("disc {case}: {result:?}"));
         }
     }

@@ -753,4 +753,27 @@ mod tests {
             None
         );
     }
+
+    #[test]
+    fn results_of_another_year_are_not_shared() {
+        let media = |kind: &str| {
+            let data = json!({
+                "type": kind, "title": "片名", "year": "2020", "media_source": "tmdb",
+                "media_id": "1", "tmdb_id": 1, "season_years": {"2": "2022"},
+            });
+            MediaInfo::from_dict(data.as_object().unwrap()).unwrap()
+        };
+        let options = mp_meta::ParseOptions::empty();
+        for (title, kind, shared) in [
+            ("Show.2020.1080p.WEB-DL", "电影", true),
+            ("Show.1080p.WEB-DL", "电影", true),
+            ("Show.2019.1080p.WEB-DL", "电影", false),
+            ("Show.S02.2022.1080p.WEB-DL", "电视剧", true),
+            ("Show.S01.2022.1080p.WEB-DL", "电视剧", false),
+        ] {
+            let meta = mp_meta::parse_metainfo(title, None, None, &options);
+            let payload = ShareClient::report_payload(&meta, &media(kind), None);
+            assert_eq!(payload.is_some(), shared, "{title}");
+        }
+    }
 }

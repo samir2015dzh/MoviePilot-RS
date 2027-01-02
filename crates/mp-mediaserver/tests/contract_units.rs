@@ -158,3 +158,13 @@ fn replay_units() {
         );
     }
 }
+
+/// 编号为 0 是占位，接着看其他来源。
+#[test]
+fn placeholder_ids_are_skipped() {
+    use mp_mediaserver::model::MediaSource;
+    let found = from_provider_ids(&serde_json::json!({"Tmdb": "0", "tmdb": 0, "Imdb": "tt1"}));
+    assert_eq!(found, (Some(MediaSource::Imdb), Some("tt1".to_owned())));
+    let found = from_provider_ids(&serde_json::json!({"Tmdb": " 0 "}));
+    assert_eq!(found, (None, None));
+}

@@ -676,3 +676,43 @@ async fn cookies_are_sent_in_the_order_they_were_set() {
         assert_eq!(requests[1].cookie.as_deref(), Some("d=1; a=5; c=3; b=4"));
     }
 }
+
+/// 直连失败时改走系统代理；站点明确拒绝、没有配置代理时不重试。
+#[tokio::test]
+async fn failed_direct_requests_fall_back_to_the_system_proxy() {
+    let url = "https://image.example/a.png";
+    let system = Some("http://proxy.example:7890".to_owned());
+    for (first, configured, expected) in [
+        (None, system.clone(), true),
+        (None, None, false),
+        (Some(status(403)), system, false),
+    ] {
+        let dir = TempDir::new();
+        let direct = first.clone();
+        let mut script = Script::default();
+        for _ in 0..2 {
+            script = script.on(url, direct.clone());
+        }
+        let script = script.on(url, Some(png()));
+        let config = ImageConfig {
+            proxy: configured,
+            ..allow(&["image.example"])
+        };
+        let resolver = Lookup::default().on("image.example", &[PUBLIC]);
+        let request = ImageRequest {
+            proxy: Some(false),
+            ..get(url)
+        };
+        let image = proxy(&dir, resolver, &script).fetch(&config, request).await;
+        assert_eq!(image.is_some(), expected, "{first:?}");
+        let used: Vec<bool> = {
+            let requests = script.requests.lock().unwrap();
+            requests.iter().map(|r| r.proxy.is_some()).collect()
+        };
+        if expected {
+            assert_eq!(used, [false, false, true]);
+        } else {
+            assert!(!used.contains(&true));
+        }
+    }
+}

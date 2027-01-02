@@ -300,3 +300,23 @@ fn corpus_release_groups_resource_team_zero_diff_against_production() {
             .join("\n")
     );
 }
+
+/// 多碟原盘的盘片目录用上级目录的名称与季；电影分碟不受影响。
+#[test]
+fn disc_folders_take_the_season_from_their_parents() {
+    let options = ParseOptions::default_shared();
+    let parsed = |path: &str| parse_metainfo_path(path, None, &options);
+    for path in [
+        "/downloads/Show.S02.2024.COMPLETE.BluRay/Disc 1",
+        "/downloads/Show.S02.2024.COMPLETE.BluRay/DISC_02",
+        "/downloads/Show.S02.2024.COMPLETE.BluRay/BD/Disc.3",
+    ] {
+        let meta = parsed(path);
+        assert_eq!(meta.begin_season, Some(2), "{path}");
+        assert_eq!(meta.en_name.as_deref(), Some("Show"), "{path}");
+        assert_eq!(meta.media_type, mp_meta::MediaType::Tv, "{path}");
+    }
+    let movie = parsed("/downloads/Movie.2024.COMPLETE.BluRay/Disc 1");
+    assert_eq!(movie.begin_season, None);
+    assert_ne!(movie.media_type, mp_meta::MediaType::Tv);
+}
