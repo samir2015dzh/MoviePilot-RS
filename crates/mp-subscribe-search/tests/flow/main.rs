@@ -6,7 +6,6 @@
 //!
 //! 时刻由可推进的时钟给出，不依赖真实等待。需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 
-#[allow(dead_code)]
 #[path = "../../../mp-subscribe/tests/chain_support/mod.rs"]
 mod chain_support;
 #[path = "../../../mp-subscribe-queue/tests/common/mod.rs"]
@@ -17,6 +16,9 @@ mod downloads;
 #[path = "../support/mod.rs"]
 mod logs;
 mod reliability;
+#[allow(dead_code)]
+#[path = "../../../mp-subscribe/tests/rule_reasons/mod.rs"]
+mod rule_reasons;
 #[allow(dead_code)]
 #[path = "../../../mp-subscribe/tests/scenario/mod.rs"]
 mod scenario;
@@ -291,7 +293,7 @@ async fn queue_tasks_match_python() {
             let result = execute(&world, &mut process, &mut held, step).await;
             process.flush();
             let (calls, logs) = (Value::Array(world.fakes.take()), captured.take());
-            let current = snapshot(&world.pool, &TABLES).await;
+            let current = rule_reasons::as_python(&snapshot(&world.pool, &TABLES).await);
             mask.learn(&current);
             // 新订阅入队没有返回值，批次在表里比较
             if step["op"] != "new" && mask.apply(&result) != step["result"] {

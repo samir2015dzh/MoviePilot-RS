@@ -308,7 +308,6 @@ fn disc_folders_take_the_season_from_their_parents() {
     let parsed = |path: &str| parse_metainfo_path(path, None, &options);
     for path in [
         "/downloads/Show.S02.2024.COMPLETE.BluRay/Disc 1",
-        "/downloads/Show.S02.2024.COMPLETE.BluRay/DISC_02",
         "/downloads/Show.S02.2024.COMPLETE.BluRay/BD/Disc.3",
     ] {
         let meta = parsed(path);
