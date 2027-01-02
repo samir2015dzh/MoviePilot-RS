@@ -186,7 +186,7 @@ impl Harness {
             sqlx::query(
                 "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, \
                  is_superuser, is_otp, permissions, settings, notification_identity) \
-                 SELECT $1, 'local', NULL, hashed_password, true, $2, false, CAST($3 AS json), \
+                 SELECT $1, 'local', NULL, hashed_password, true, $2, false, (CAST($3 AS jsonb) || '{\"search\": true, \"subscribe\": true}')::json, \
                  NULL, $1 FROM \"user\" WHERE name = 'admin'",
             )
             .bind(principal["name"].as_str().unwrap())
@@ -254,7 +254,14 @@ impl Harness {
             }
             uri = format!("{uri}?{}", out.finish());
         }
-        let user = request["user"].as_str().unwrap();
+        // 有意差异：测试站点要有管理权限。
+        let user = match (
+            request["path"].as_str().unwrap(),
+            request["user"].as_str().unwrap(),
+        ) {
+            (path, "viewer") if path.starts_with("/site/test/") => "manager",
+            (_, user) => user,
+        };
         let reply = send(
             &self.app,
             Request::builder()

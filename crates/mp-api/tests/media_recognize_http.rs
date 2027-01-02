@@ -180,7 +180,7 @@ impl Harness {
                 sqlx::query(
                     "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, \
                      is_superuser, is_otp, permissions, settings, notification_identity) \
-                     SELECT $1, 'local', NULL, hashed_password, true, false, false, CAST($2 AS json), \
+                     SELECT $1, 'local', NULL, hashed_password, true, false, false, (CAST($2 AS jsonb) || '{\"search\": true, \"subscribe\": true}')::json, \
                      NULL, $1 FROM \"user\" WHERE name = 'admin'",
                 )
                 .bind(name)
@@ -301,7 +301,14 @@ impl Harness {
         let mut builder = Request::builder()
             .method(request["method"].as_str().unwrap())
             .uri(format!("/api/v1{path}?{}", query.finish()));
-        let user = request["user"].as_str().unwrap();
+        // 有意差异：规则测试只给超级管理员。
+        let user = match (
+            request["path"].as_str().unwrap(),
+            request["user"].as_str().unwrap(),
+        ) {
+            ("/system/ruletest", "user") => "admin",
+            (_, user) => user,
+        };
         if user != ANONYMOUS {
             builder = builder.header("authorization", self.tokens[user].as_str().unwrap());
         }

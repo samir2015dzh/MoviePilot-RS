@@ -43,6 +43,37 @@ fn rand_suffix() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
+/// 没有设认证头时，最多保存的用户 KEY 数与总字节数：那时谁都能上传，不能任它写满磁盘。
+pub const OPEN_MAX_FILES: usize = 20;
+/// 见 [`OPEN_MAX_FILES`]。
+pub const OPEN_MAX_BYTES: u64 = 256 * 1024 * 1024;
+
+/// 没有设认证头时，再保存这份密文是否仍在限额内；已有的 KEY 可以继续更新。
+///
+/// # Errors
+///
+/// KEY 不合法或目录无法读取。
+pub async fn has_room(dir: &Path, uuid: &str, encrypted: &str) -> std::io::Result<bool> {
+    let own = data_file(dir, uuid)?;
+    let mut entries = match tokio::fs::read_dir(dir).await {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(true),
+        Err(error) => return Err(error),
+    };
+    let (mut files, mut bytes) = (1, u64::try_from(encrypted.len()).unwrap_or(u64::MAX));
+    while let Some(entry) = entries.next_entry().await? {
+        let path = entry.path();
+        if path == own || path.extension().is_none_or(|kind| kind != "json") {
+            continue;
+        }
+        files += 1;
+        // 期间被删掉的不算。
+        let size = entry.metadata().await.map_or(0, |found| found.len());
+        bytes = bytes.saturating_add(size);
+    }
+    Ok(files <= OPEN_MAX_FILES && bytes <= OPEN_MAX_BYTES)
+}
+
 /// 保存密文并回读核对，返回内容是否一致。
 ///
 /// # Errors
@@ -146,6 +177,25 @@ mod tests {
     use std::io::Write as _;
 
     use super::*;
+
+    #[tokio::test]
+    async fn open_uploads_are_bounded() {
+        let dir = std::env::temp_dir().join(format!("mp-cookiecloud-room-{}", std::process::id()));
+        assert!(has_room(&dir, "a", "x").await.unwrap());
+        std::fs::create_dir_all(&dir).unwrap();
+        for index in 0..OPEN_MAX_FILES {
+            assert!(has_room(&dir, &format!("k{index}"), "x").await.unwrap());
+            save(&dir, &format!("k{index}"), "x").await.unwrap();
+        }
+        assert!(!has_room(&dir, "other", "x").await.unwrap());
+        // 已有的照常更新；总量也有上限。
+        assert!(has_room(&dir, "k0", "xx").await.unwrap());
+        let big = std::fs::File::create(dir.join("k1.json")).unwrap();
+        big.set_len(OPEN_MAX_BYTES).unwrap();
+        assert!(!has_room(&dir, "k0", "xx").await.unwrap());
+        assert!(has_room(&dir, "k1", "xx").await.unwrap());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     fn gzip(data: &[u8]) -> Vec<u8> {
         let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());

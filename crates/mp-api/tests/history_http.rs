@@ -424,7 +424,14 @@ impl Harness {
         if let Some(query) = request.get("query").and_then(Value::as_object) {
             uri = format!("{uri}?{}", query_string(query, root));
         }
-        let user = request["user"].as_str().unwrap();
+        // 有意差异：查看整理历史要有管理权限。
+        let user = match (
+            request["path"].as_str().unwrap(),
+            request["user"].as_str().unwrap(),
+        ) {
+            ("/history/transfer", "viewer") => "manager",
+            (_, user) => user,
+        };
         let mut builder = Request::builder()
             .method(request["method"].as_str().unwrap())
             .uri(uri)

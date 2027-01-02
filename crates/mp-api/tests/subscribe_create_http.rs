@@ -212,7 +212,7 @@ impl Harness {
             let created: i32 = sqlx::query_scalar(
                 "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, \
                  is_superuser, is_otp, permissions, settings, notification_identity) \
-                 SELECT $1, 'local', NULL, hashed_password, true, false, false, '{}'::json, \
+                 SELECT $1, 'local', NULL, hashed_password, true, false, false, '{\"search\": true, \"subscribe\": true}'::json, \
                  NULL, $1 FROM \"user\" WHERE name = 'admin' RETURNING id",
             )
             .bind(name)

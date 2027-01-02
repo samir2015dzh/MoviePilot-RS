@@ -595,7 +595,11 @@ impl Harness {
             }
             uri = format!("{uri}?{}", out.finish());
         }
-        let user = request["user"].as_str().unwrap();
+        // 有意差异：查看整理队列要有管理权限。
+        let user = match request["path"].as_str() {
+            Some("/transfer/queue") => "manager",
+            _ => request["user"].as_str().unwrap(),
+        };
         let mut builder = Request::builder()
             .method(request["method"].as_str().unwrap())
             .uri(uri)

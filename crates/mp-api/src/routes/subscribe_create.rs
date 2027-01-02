@@ -173,6 +173,7 @@ async fn create_subscribe(
     body: Bytes,
 ) -> Result<Response, ApiError> {
     let submitted = submitted(&headers, &body)?;
+    crate::access::ensure(ctx.user()?, "subscription.add", submitted.media_type())?;
     let actor = actor(&ctx)?;
     let chain = state.subscribe_chain(&state.auth()?).await?;
     let options = chain.media.parse_options();

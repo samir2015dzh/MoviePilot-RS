@@ -1132,7 +1132,8 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 只要有一条订阅没有限定站点就刷新全部站点，不再只刷新其他订阅限定的那几个；
   - 平铺种子的文件路径按任务目录换算，只选中部分文件时不再整轮不整理；
   - 补取详情页后重新套用过滤规则；
-  - et8、PTT、我堡、莫妮卡、观众、U2、UBits、UHDBits、GPW、DICMusic、JPopsuki 等站按现在的页面取 RSS 地址（`rss/link.json`、`rss/flows.json` 的 `pttime`、`ourbits`、`monika`、`audiences`）。
+  - et8、PTT、我堡、莫妮卡、观众、U2、UBits、UHDBits、GPW、DICMusic、JPopsuki 等站按现在的页面取 RSS 地址（`rss/link.json`、`rss/flows.json` 的 `pttime`、`ourbits`、`monika`、`audiences`）；
+  - 网页接口按账号开通的功能逐项核对权限，不再只隐藏前端入口，没开通的返回 403「用户权限不足」。网络测试、模块测试、规则测试与站点认证参数只给超级管理员（`mp-api/src/access.rs`、`mp-api/tests/config_write_http.rs` 的 `web_accounts_are_limited_to_their_features`）。与官方不同的两处：完整的站点列表 `GET /site/` 含 Cookie，要有站点管理权限；没有移植的“发现”“媒体库”两类权限仍按原来的判断。
 
 - 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
   - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；
@@ -1154,7 +1155,11 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 搜索与刷新首页拿到 401、403、5xx 或人机验证页、又没有解析出种子时算失败，不再当作“搜过了、没有结果”；返回 429 时按 `Retry-After`（一分钟到一小时，缺省五分钟）暂停访问该站（`search/` 的 `forbidden_page`、`server_error_page`，`rss/flows.json` 的 `forbidden`、`rate_limited`）；
   - 读取用户数据、取 RSS 与签到遵守站点的访问频率设置：RSS 额度要等一分钟以上时这一轮不取；用户数据与签到最多等一分钟，之后照常访问。读取用户数据途中遇到 429 时整次放弃（`site_userdata/` 的 `*_http_429`）；
   - 连接不上 TMDB、豆瓣时，订阅候选的识别失败不计次数；
-  - 删掉种子里一集的源文件、其余视频还在磁盘上时，保留下载任务，只把这一集设为不下载（`mp-download/src/source_deleted.rs`、`mp-api/tests/download_transfer.rs`）。
+  - 删掉种子里一集的源文件、其余视频还在磁盘上时，保留下载任务，只把这一集设为不下载（`mp-download/src/source_deleted.rs`、`mp-api/tests/download_transfer.rs`）；
+  - 下载站点资源包时校验证书，并核对仓库目录里给出的 SHA-1；配置了 GitHub 代理而拿不到 SHA-1 时不安装。GitHub 令牌只发给 GitHub 自己的域名，不发给代理（`mp-resource/tests/contract.rs`）；
+  - 同时核对密码的登录超过 32 个时返回 503 与 `Retry-After: 2`，不再无限排队；
+  - CookieCloud 没有开启鉴权时，最多存 20 个 KEY、共 256 MiB，满了返回 507，已有的 KEY 仍可更新；
+  - 读取外部响应最多 128 MiB，超过算请求失败。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 

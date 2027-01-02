@@ -184,6 +184,7 @@
 //! 与 Python 版的差异（#74）：媒体搜索的完成事件在结果写入缓存之后发出（Python 先发事件，紧接着读
 //! `/search/last` 可能读到旧结果）；其余见 `mp-search`。
 
+mod access;
 pub mod api_docs;
 mod avatar;
 pub mod catalog;

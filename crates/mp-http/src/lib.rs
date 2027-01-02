@@ -39,8 +39,9 @@ mod response;
 mod transport;
 
 pub use client::{
-    Body, CORRELATION_ID_HEADER, ClientOptions, DEFAULT_CONTENT_TYPE, DEFAULT_TIMEOUT, HttpClient,
-    IDEMPOTENT_METHODS, ProxyInput, RequestOptions, convert_proxies, proxy_from_settings,
+    Body, CORRELATION_ID_HEADER, ClientOptions, DEFAULT_CONTENT_TYPE, DEFAULT_MAX_BODY,
+    DEFAULT_TIMEOUT, HttpClient, IDEMPOTENT_METHODS, ProxyInput, RequestOptions, convert_proxies,
+    proxy_from_settings,
 };
 pub use cookies::{Cookies, cookie_header, cookie_parse};
 pub use decode::DetectMode;

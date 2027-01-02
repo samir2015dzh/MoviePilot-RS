@@ -63,6 +63,38 @@ async fn serve(app: Router) -> String {
     format!("http://{addr}")
 }
 
+/// 响应超过上限时报错，不论有没有声明长度；刚好等于上限的正常返回。
+#[tokio::test]
+async fn bodies_over_the_limit_are_refused() {
+    let chunked = || async {
+        let chunks = (0..4).map(|_| Ok::<_, std::io::Error>("0123456789"));
+        axum::body::Body::from_stream(futures_util::stream::iter(chunks))
+    };
+    let app = Router::new()
+        .route("/declared", get(|| async { "0".repeat(40) }))
+        .route("/chunked", get(chunked));
+    let base = serve(app).await;
+    for (limit, fits) in [(39, false), (40, true)] {
+        let client = HttpClient::new(ClientOptions {
+            max_body: limit,
+            ..options()
+        });
+        for path in ["declared", "chunked"] {
+            let url = format!("{base}/{path}");
+            let result = client
+                .request(Method::GET, &url, RequestOptions::default())
+                .await;
+            match result {
+                Ok(response) => assert!(fits && response.bytes().len() == 40, "{path}"),
+                Err(error) => {
+                    let refused = matches!(error, HttpError::TooLarge(size) if size == limit);
+                    assert!(!fits && refused, "{path} {error}");
+                }
+            }
+        }
+    }
+}
+
 async fn app_server() -> String {
     let app = Router::new()
         .route("/echo", any(echo))

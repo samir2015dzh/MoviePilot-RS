@@ -602,6 +602,11 @@ pub(super) fn submitted(headers: &HeaderMap, body: &[u8]) -> Result<SubmittedSub
 }
 
 impl SubmittedSubscribe {
+    /// 提交的媒体类型。
+    pub(super) fn media_type(&self) -> Option<&str> {
+        self.0.get("type").and_then(Value::as_str)
+    }
+
     fn int(&self, field: &str) -> Option<i64> {
         self.0.get(field).and_then(Value::as_i64)
     }
@@ -709,6 +714,7 @@ async fn update_subscribe(
     body: Bytes,
 ) -> Result<Response, ApiError> {
     let submitted = submitted(&headers, &body)?;
+    crate::access::ensure(ctx.user()?, "subscription.update", submitted.media_type())?;
     let actor = actor(&ctx)?;
     let Some(subscribe_id) = submitted.int("id") else {
         return Ok(response::fail(MISSING));
