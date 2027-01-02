@@ -6,6 +6,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use mp_rss::torrents::CacheKind;
 use mp_subscribe::activity::{activity_time, new_hex};
 use mp_subscribe::candidates::{CandidateGroups, CandidateIndex, recognition_candidates};
 use mp_subscribe::matching::{MatchOutcome, MatchRequest};
@@ -17,6 +18,8 @@ use mp_subscribe::{SubscribeChain, SubscribeResult, SubscriptionSnapshot, redact
 use mp_subscribe_queue::admission::{ExecutionAdmission, ExecutionLease};
 use mp_subscribe_queue::observability::{MatchSummary, RoundOutcome};
 use serde_json::{Value, json};
+
+use crate::ports::RefreshSites;
 
 /// 单条订阅的执行时限，也是等待上一轮匹配的上限。
 const EXECUTION_TTL: Duration = Duration::from_hours(2);
@@ -54,6 +57,10 @@ pub struct MatchRound {
     pub activity: ActivityService,
     /// 全进程共用的互斥状态。
     pub shared: MatchShared,
+    /// 共享候选所在的缓存，重新识别的结论写回这里。
+    pub sites: Arc<dyn RefreshSites>,
+    /// 当前订阅模式。
+    pub kind: CacheKind,
 }
 
 impl std::fmt::Debug for MatchRound {
@@ -170,7 +177,16 @@ impl MatchRound {
         let subscribes = self.chain.searchable(batch.mtype).await?;
         let candidates = recognition_candidates(batch.candidates, &subscribes);
         let stopped = || host.stopped();
-        let candidates = self.chain.identify_candidates(candidates, &stopped).await;
+        let (candidates, changed) = self.chain.identify_candidates(candidates, &stopped).await;
+        if !changed.is_empty() {
+            match self.sites.remember(&changed, self.kind).await {
+                Ok(saved) => tracing::debug!("重新识别的结果已写回资源缓存：{saved} 条"),
+                // 只影响下一轮是否跳过，不中断本轮匹配。
+                Err(error) => {
+                    tracing::warn!("重新识别的结果写回资源缓存失败：{}", redact(&error));
+                }
+            }
+        }
         let total = subscribes.len();
         summary.total = total;
         tracing::info!("{}", summary.start_log());

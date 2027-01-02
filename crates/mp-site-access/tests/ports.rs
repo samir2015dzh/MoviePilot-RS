@@ -377,3 +377,88 @@ async fn http_site_reports_failures() {
         Err(HttpError::NoResponse)
     );
 }
+
+/// 站点返回错误页、限流或人机验证页时报告失败，不当成“搜过了、没有结果”；限流后全站共用冷却，不再发请求。
+#[tokio::test]
+async fn error_pages_are_not_empty_results() {
+    let db = db::TestDb::create("site_access_errors").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let site = json!({
+        "id": 1, "name": "合成", "domain": "https://pt.example.org/",
+        "search": {"paths": [{"path": "torrents.php"}], "params": {}},
+        "torrents": {
+            "list": {"selector": "table.torrents > tr"},
+            "fields": {"title": {"selector": "a"}, "download": {"selector": "a", "attribute": "href"}},
+        },
+    });
+    let rows = "<table class=\"torrents\"><tbody></tbody><tr><td><a href=\"download.php?id=1\">T</a></td></tr></table>";
+    let empty = "<html><body><h1>503</h1></body></html>";
+    let challenge = "<html><head><title>Just a moment...</title></head><body></body></html>";
+    let search = async |status: u16, headers: Value, body: &str| {
+        let http = Arc::new(FakeHttp::default());
+        http.replies
+            .lock()
+            .unwrap()
+            .push(json!({"status": status, "headers": headers, "body": body}));
+        let access = build(pool.clone(), AdapterRegistry::default(), &http);
+        let report = access.search_torrents(&site, None, None, None, 0).await;
+        let again = access.search_torrents(&site, None, None, None, 0).await;
+        let sent = http.requests.lock().unwrap().len();
+        (
+            report.outcome,
+            report.torrents.len(),
+            report.error.unwrap_or_default(),
+            again.outcome,
+            sent,
+        )
+    };
+    let none = || json!({});
+    for (status, body, outcome, message) in [
+        (403, empty, SearchOutcome::Forbidden, "HTTP 403"),
+        (502, empty, SearchOutcome::Error, "HTTP 502"),
+        (503, empty, SearchOutcome::Error, "HTTP 503"),
+        (503, challenge, SearchOutcome::Forbidden, "人机验证"),
+        (200, challenge, SearchOutcome::Forbidden, "人机验证"),
+    ] {
+        let found = search(status, none(), body).await;
+        assert_eq!((found.0, found.1), (outcome, 0), "{status} {found:?}");
+        assert!(found.2.contains(message), "{status} {found:?}");
+        assert!(found.4 == 2, "{status} {found:?}");
+    }
+    // 正常的空列表、翻过最后一页，以及用错误状态码返回的正常列表，都不算失败。
+    for (status, body, count) in [
+        (200, empty, 0),
+        (404, empty, 0),
+        (200, rows, 1),
+        (503, rows, 1),
+    ] {
+        let found = search(status, none(), body).await;
+        assert_eq!(
+            (found.0, found.1),
+            (SearchOutcome::Success, count),
+            "{status} {found:?}"
+        );
+    }
+    for (headers, seconds) in [
+        (none(), 300),
+        (json!({"retry-after": "90"}), 90),
+        (json!({"retry-after": "5"}), 60),
+        (json!({"retry-after": "86400"}), 3600),
+        (json!({"retry-after": "Wed, 21 Oct 2015 07:28:00 GMT"}), 60),
+        (json!({"retry-after": "soon"}), 300),
+    ] {
+        let found = search(429, headers, rows).await;
+        assert_eq!(
+            found,
+            (
+                SearchOutcome::RateLimited,
+                0,
+                format!("站点要求放慢访问（HTTP 429），暂停访问 {seconds} 秒"),
+                SearchOutcome::Deferred,
+                1
+            )
+        );
+    }
+    pool.close().await;
+}

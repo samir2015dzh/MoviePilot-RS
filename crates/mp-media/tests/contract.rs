@@ -716,10 +716,8 @@ fn units_match_python() {
         Vec::new(),
     );
     let settings = settings.expect("默认配置可以加载");
-    assert_eq!(
-        constants["empty_result_cache_ttl"],
-        json!(settings.empty_result_cache_ttl)
-    );
+    // 官方新版把默认值由 30 分钟改为 2 小时，基线还是旧值。
+    assert_eq!(settings.empty_result_cache_ttl, 7200);
     let conf = settings.conf();
     assert_eq!(constants["cache_maxsize"], json!(conf.tmdb));
     assert_eq!(constants["cache_ttl"], json!(conf.meta));

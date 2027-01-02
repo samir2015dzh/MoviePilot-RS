@@ -43,6 +43,17 @@ pub struct Recipe {
     pub render: bool,
     /// 是否用 GET 读取（默认 POST 提交生成表单）
     pub get: bool,
+    /// 提交前要先从生成页取的防跨站令牌
+    pub token: Option<FormToken>,
+}
+
+/// 表单里的防跨站令牌。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FormToken {
+    /// 令牌选择器
+    pub xpath: &'static str,
+    /// 随表单提交时的字段名
+    pub field: &'static str,
 }
 
 /// 专站相对于通用配方的差异。
@@ -53,6 +64,7 @@ struct Special {
     params: Params,
     render: bool,
     get: bool,
+    token: Option<FormToken>,
 }
 
 /// 表单字段：在通用字段上增改，或整体替换。
@@ -76,10 +88,22 @@ const fn special(domain: &'static str) -> Special {
         params: Params::Extend(&[]),
         render: false,
         get: false,
+        token: None,
     }
 }
 
-const SPECIALS: [Special; 19] = [
+/// Gazelle 站点：从推送管理页的头部读取全站种子订阅。
+const fn gazelle(domain: &'static str, page: &'static str) -> Special {
+    Special {
+        url: Some(page),
+        xpath: Some("//link[contains(@href, 'feeds.php?feed=torrents_all')]/@href"),
+        params: Params::Replace(&[]),
+        get: true,
+        ..special(domain)
+    }
+}
+
+const SPECIALS: [Special; 24] = [
     Special {
         url: Some("p_rss/rss_create.php"),
         xpath: Some("//a[contains(@href, 'rss.php?key=')]/@href"),
@@ -92,11 +116,14 @@ const SPECIALS: [Special; 19] = [
         ..special("hares.top")
     },
     Special {
-        xpath: Some("//*[@id='outer']/table/tbody/tr/td/table/tbody/tr/td/a[2]/@href"),
+        xpath: Some("//a[contains(@href, 'torrentrss.php')]/@href"),
         ..special("et8.org")
     },
     Special {
-        xpath: Some("//*[@id='outer']/table/tbody/tr/td/table/tbody/tr/td/text()[5]"),
+        xpath: Some(
+            "//span[contains(@class, 'ccopy') and contains(@data-v, 'torrentrss.php') \
+             and contains(@data-v, 'linktype=dl')]/@data-v",
+        ),
         params: Params::Replace(&[
             ("showrows", 10),
             ("inclbookmarked", 0),
@@ -106,6 +133,7 @@ const SPECIALS: [Special; 19] = [
     },
     Special {
         xpath: Some("//a[@class='gen_rsslink']/@href"),
+        render: true,
         ..special("ourbits.club")
     },
     Special {
@@ -118,8 +146,12 @@ const SPECIALS: [Special; 19] = [
         ..special("totheglory.im")
     },
     Special {
-        xpath: Some(ANY_LINK),
+        xpath: Some(
+            "(//a[contains(@href, '/rss/') and contains(normalize-space(.), 'RSS All Torrents') \
+             and not(contains(normalize-space(.), 'Exclude'))])[1]/@href",
+        ),
         url: Some("rss"),
+        get: true,
         ..special("monikadesign.uk")
     },
     Special {
@@ -133,6 +165,7 @@ const SPECIALS: [Special; 19] = [
         ..special("hdwing.org")
     },
     Special {
+        xpath: Some("//button[@data-rss-key='latest' and @data-rss-dl='1']/@data-rss-copy-text"),
         params: Params::Extend(&[("torrent_type", 1), ("exp", 180)]),
         ..special("audiences.me")
     },
@@ -149,6 +182,10 @@ const SPECIALS: [Special; 19] = [
     Special {
         params: Params::Extend(&[("exp", 180)]),
         ..special("hddolby.com")
+    },
+    Special {
+        params: Params::Extend(&[("exp", 180)]),
+        ..special("uhddolby.com")
     },
     Special {
         params: Params::Extend(&[("exp", 180)]),
@@ -181,8 +218,22 @@ const SPECIALS: [Special; 19] = [
     },
     Special {
         params: Params::Extend(&[("inclautochecked", 1), ("trackerssl", 1)]),
+        token: Some(FormToken {
+            xpath: "//input[@name='_csrf']/@value",
+            field: "_csrf",
+        }),
         ..special("u2.dmhy.org")
     },
+    Special {
+        token: Some(FormToken {
+            xpath: "//form[@action='getrss.php']//input[@name='_token']/@value",
+            field: "_token",
+        }),
+        ..special("ubits.club")
+    },
+    gazelle("greatposterwall.com", "user.php?action=notify"),
+    gazelle("dicmusic.com", "user.php?action=notify"),
+    gazelle("jpopsuki.eu", "index.php"),
 ];
 
 /// `get_rss_recipe`：按主机的精确或子域匹配选择专站配方，未登记的站点使用通用配方。
@@ -222,7 +273,19 @@ pub fn recipe(url: &str) -> Result<Recipe, UrlError> {
         params,
         render: found.is_some_and(|s| s.render),
         get: found.is_some_and(|s| s.get),
+        token: found.and_then(|s| s.token),
     })
+}
+
+/// `_extract_rss_token`：生成页表单里的第一个非空令牌。
+#[must_use]
+pub fn extract_token(html: &str, token: FormToken) -> Option<String> {
+    let values = Document::html(html)?.root().strings(token.xpath).ok()?;
+    values
+        .iter()
+        .map(|value| value.trim_matches(py_isspace))
+        .find(|value| !value.is_empty())
+        .map(str::to_owned)
 }
 
 /// `_extract_rss_link`：从后往前取第一个可抓取的候选；没有时为 `None`。

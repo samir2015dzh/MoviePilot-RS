@@ -266,6 +266,51 @@ pub fn classify_failure(error: Option<&SearchFailure>) -> SearchOutcome {
     }
 }
 
+/// 一次搜索请求得到的页面。
+#[derive(Debug)]
+pub struct SearchPage {
+    /// 页面正文，没有可解析页面时为空。
+    pub html: String,
+    /// 没有拿到页面时的说明。
+    pub detail: Option<String>,
+    /// 响应状态码，没有响应时为空。
+    pub status: Option<u16>,
+}
+
+/// 429 没有给出或给出过短、过长的等待时间时的取值（秒）。
+const RETRY_AFTER: (i64, i64, i64) = (60, 300, 3600);
+
+/// `Retry-After`（秒数或 HTTP 日期），限制在一分钟到一小时，缺失或无效时为五分钟。
+fn retry_after(header: Option<&str>) -> i64 {
+    let (least, default, most) = RETRY_AFTER;
+    let Some(value) = header.map(str::trim) else {
+        return default;
+    };
+    let seconds = value.parse::<i64>().ok().or_else(|| {
+        let until = jiff::fmt::rfc2822::parse(value).ok()?.timestamp();
+        Some(until.as_second() - jiff::Timestamp::now().as_second())
+    });
+    seconds.map_or(default, |seconds| seconds.clamp(least, most))
+}
+
+/// 没有解析出种子的页面是否为错误页或人机验证页。
+fn unusable_page(status: Option<u16>, html: &str) -> Option<SearchFailure> {
+    let failure = |status, message: String| {
+        Some(SearchFailure {
+            kind: "SiteResponseError".into(),
+            message,
+            status: Some(status),
+            ..SearchFailure::default()
+        })
+    };
+    if crate::page::under_challenge(html) {
+        return failure(403, "站点要求人机验证，没有返回搜索结果".into());
+    }
+    // 404 之类可能只是翻过了最后一页。
+    let status = status.filter(|status| matches!(status, 401 | 403) || *status >= 500)?;
+    failure(status, format!("站点返回错误页面（HTTP {status}）"))
+}
+
 /// 种子记录中参与身份判定的字段。
 #[must_use]
 pub fn resource_ref(torrent: &Map<String, Value>) -> ResourceRef {
@@ -394,6 +439,33 @@ impl SiteAccess {
         throttle::wait_for_site_request(&self.deps.limiter, site, &self.deps.tz).await
     }
 
+    /// 按站点额度放慢访问，只在站点要求暂停时返回原因（见 [`throttle::pace_site_request`]）。
+    ///
+    /// # Errors
+    ///
+    /// 站点仍在冷却时的说明。
+    pub async fn pace(&self, site: &SiteRateConfig) -> Result<(), String> {
+        throttle::pace_site_request(&self.deps.limiter, site).await
+    }
+
+    /// 站点返回 429 时按它要求的时长暂停后续访问，并返回说明；其他响应为 `None`。
+    #[must_use]
+    pub fn throttled(
+        &self,
+        site: &SiteRateConfig,
+        response: &crate::SiteResponse,
+    ) -> Option<String> {
+        if response.status != 429 {
+            return None;
+        }
+        let seconds = retry_after(response.header("retry-after"));
+        let message = format!("站点要求放慢访问（HTTP 429），暂停访问 {seconds} 秒");
+        #[allow(clippy::cast_precision_loss)]
+        let duration = seconds as f64;
+        self.deps.limiter.defer(&site.key(), duration, &message);
+        Some(message)
+    }
+
     /// 记录站点返回的明确限流，后续请求共用冷却。
     pub fn defer_site(&self, site: &SiteRateConfig, reason: &str) {
         throttle::defer_site_request(&self.deps.limiter, site, reason);
@@ -429,7 +501,7 @@ impl SiteAccess {
         }
     }
 
-    /// 请求搜索页并解码；没有可解析页面时正文为空并给出说明。
+    /// 请求搜索页并解码；没有可解析页面时正文为空并给出说明。站点返回 429 时全站共用冷却并报告限流。
     ///
     /// # Errors
     ///
@@ -438,7 +510,8 @@ impl SiteAccess {
         &self,
         spider: &mut SiteSpider,
         context: &SpiderContext,
-    ) -> Result<(String, Option<String>), SearchFailure> {
+        rate: &SiteRateConfig,
+    ) -> Result<SearchPage, SearchFailure> {
         let url = spider.search_url().map_err(spider_failure)?;
         tracing::debug!(
             "开始请求：{}",
@@ -453,6 +526,14 @@ impl SiteAccess {
             })
             .await
             .ok();
+        let status = response.as_ref().map(|r| r.status);
+        let throttled = response.as_ref().and_then(|r| self.throttled(rate, r));
+        if let Some(message) = throttled {
+            return Err(SearchFailure {
+                status,
+                ..SearchFailure::rate_limited(message)
+            });
+        }
         let usable = response
             .as_ref()
             .filter(|r| !self.reject_error_status || r.status < 400);
@@ -465,26 +546,43 @@ impl SiteAccess {
                 response.as_ref().map_or("", |r| r.text.as_str()),
             )
         });
-        Ok((html, detail))
+        Ok(SearchPage {
+            html,
+            detail,
+            status,
+        })
     }
 
-    /// 在阻塞线程上解析页面；`detail` 为没有拿到页面时的说明。
+    /// 在阻塞线程上解析页面。
+    ///
+    /// 有意差异：Python 把错误页、人机验证页解析出的空列表当成“搜索成功、没有结果”；这里报告失败，由调用方稍后再搜。
+    /// 有的站点用错误状态码返回正常列表，所以解析出种子时不看状态码。
     ///
     /// # Errors
     ///
-    /// 解析线程异常退出。
+    /// 解析线程异常退出，或站点返回的是错误页、人机验证页。
     pub async fn parse_page(
         spider: SiteSpider,
-        html: String,
-        detail: Option<String>,
+        page: SearchPage,
     ) -> Result<AdapterSearch, SearchFailure> {
-        let outcome = tokio::task::spawn_blocking(move || spider.parse(&html))
-            .await
-            .map_err(|error| SearchFailure {
-                kind: "RuntimeError".into(),
-                message: format!("页面解析异常退出：{error}"),
-                ..SearchFailure::default()
-            })?;
+        let SearchPage {
+            html,
+            detail,
+            status,
+        } = page;
+        let outcome = tokio::task::spawn_blocking(move || {
+            let outcome = spider.parse(&html);
+            if !outcome.torrents.is_empty() {
+                return Ok(outcome);
+            }
+            unusable_page(status, &html).map_or(Ok(outcome), Err)
+        })
+        .await
+        .map_err(|error| SearchFailure {
+            kind: "RuntimeError".into(),
+            message: format!("页面解析异常退出：{error}"),
+            ..SearchFailure::default()
+        })??;
         Ok(AdapterSearch {
             is_error: outcome.is_error,
             torrents: outcome.torrents,
@@ -503,8 +601,10 @@ impl SiteAccess {
             return Ok(AdapterSearch::default());
         }
         let context = self.spider_context(site, &spider);
-        let (html, detail) = self.fetch_page(&mut spider, &context).await?;
-        Self::parse_page(spider, html, detail).await
+        let page = self
+            .fetch_page(&mut spider, &context, &rate_config(site))
+            .await?;
+        Self::parse_page(spider, page).await
     }
 
     /// `__search_check`：语言与资源包流控；不满足时返回没有请求的结论。

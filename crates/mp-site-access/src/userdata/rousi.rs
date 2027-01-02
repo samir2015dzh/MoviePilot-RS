@@ -27,7 +27,7 @@ async fn messages(s: &Session<'_>, headers: &Headers, page: i64) -> Step<Object>
         ],
         ..request(s, headers)
     };
-    let response = s.access.http().send(request).await.ok();
+    let response = s.send(request).await?;
     if let Some(response) = response.as_ref().filter(|response| response.status == 200) {
         let payload: Value = serde_json::from_slice(&response.content)
             .map_err(|_| ParseError("接口响应不是有效 JSON".to_owned()))?;
@@ -163,7 +163,7 @@ impl SiteParser for Rousi {
                 url: s.url("api/messages/read-all")?,
                 ..request(s, &headers)
             };
-            let _ = s.access.http().send(read).await;
+            s.send(read).await?;
             Ok(())
         })
     }

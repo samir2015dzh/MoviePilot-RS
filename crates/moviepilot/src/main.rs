@@ -169,7 +169,13 @@ fn transfer_job_entry(state: mp_api::AppState, handle: tokio::runtime::Handle) -
 }
 
 /// 下载源文件删除（`DownloadFileDeleted`）：从下载器删除对应任务（不含文件）并发出 `DownloadDeleted`（#59）。
-fn register_download_file_deleted(bus: &EventBus, downloader: mp_download::DownloaderRuntime) {
+///
+/// 任务里还有别的视频在磁盘上时保留任务，见 [`mp_download::DownloaderRuntime::download_file_deleted`]。
+fn register_download_file_deleted(
+    bus: &EventBus,
+    downloader: mp_download::DownloaderRuntime,
+    settings: Arc<RwLock<mp_config::Settings>>,
+) {
     let publisher = bus.clone();
     let handler = mp_runtime::event::EventHandler::asynchronous(
         DOWNLOAD_FILE_DELETED_HANDLER,
@@ -177,8 +183,11 @@ fn register_download_file_deleted(bus: &EventBus, downloader: mp_download::Downl
             let downloader = downloader.clone();
             let publisher = publisher.clone();
             let data = event.event_data.clone();
+            let settings = settings.read().unwrap_or_else(PoisonError::into_inner);
+            let extensions = settings.rmt_mediaext.clone();
             Box::pin(async move {
-                if let Some(payload) = downloader.download_file_deleted(&data).await {
+                let removed = downloader.download_file_deleted(&data, &extensions).await;
+                if let Some(payload) = removed {
                     publisher.post(
                         mp_runtime::event::EventType::DownloadDeleted,
                         Some(payload),
@@ -443,7 +452,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     state.set_event_bus(bus.clone());
     // 消息通知（#87）：渠道、发送时段与发送队列；下面各项业务的通知都经它发送。
     let messenger = messages::assemble(&state, &auth, &bus, &clock).await?;
-    register_download_file_deleted(&bus, downloader.clone());
+    register_download_file_deleted(&bus, downloader.clone(), Arc::clone(&settings_handle));
     site_rss::register(&state, &auth, &bus);
     search_sites::register(&db, &bus);
     subscribe_events::register(&state, &auth, &bus);

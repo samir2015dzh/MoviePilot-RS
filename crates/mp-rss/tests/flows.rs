@@ -22,7 +22,7 @@ use mp_rss::{
     CacheKind, CacheSettings, CandidateRecognizer, FetchOptions, Fetched, LinkRecovery, RssRuntime,
     TorrentsChain, helper,
 };
-use mp_site::throttle::RequestRateLimiter;
+use mp_site::throttle::{RequestRateLimiter, SiteRateConfig};
 use mp_site_access::SiteAccess;
 use mp_torrent::transport::BoxFuture;
 use mp_torrent::{InvalidTorrentCache, TorrentFileCache};
@@ -199,6 +199,7 @@ fn options(value: &Value) -> FetchOptions {
         proxy: value["proxy"].as_bool().unwrap_or(false),
         timeout: value["timeout"].as_i64(),
         ua: value["ua"].as_str().map(str::to_owned),
+        rate: None,
     }
 }
 
@@ -465,6 +466,24 @@ async fn matches_python_contract() {
             scenario["kind"].as_str().unwrap(),
             scenario["name"].as_str().unwrap()
         );
+        // 前四站官方后来换了配方，见 `recipes_follow_current_pages`；
+        // 站点返回 429 本仓按限流处理，见 `throttled_sites_are_left_alone`。
+        let changed = [
+            "link/pttime",
+            "link/ourbits",
+            "link/monika",
+            "link/audiences",
+            "refresh/rate_limited",
+        ];
+        if changed.contains(&name.as_str()) {
+            continue;
+        }
+        let mut scenario = scenario.clone();
+        if name == "refresh/forbidden" {
+            // 原版只记成普通错误，本仓写明是被拒绝。
+            scenario["result"][0]["facts"][0]["status"] = json!("forbidden");
+        }
+        let scenario = &scenario;
         let world = World::new(&pool, &contract, scenario).await;
         world.reply(scenario);
         let result = world.run(scenario, &dir).await;
@@ -488,6 +507,181 @@ async fn matches_python_contract() {
         check("地址", &scenario["rss"], &json!(rss));
     }
     diff.finish();
+}
+
+/// 站点返回 429：记成限流并说明要等多久，等待期间不再请求。
+#[tokio::test]
+async fn throttled_sites_are_left_alone() {
+    let contract = contract();
+    let scenario = scenario(&contract, "rate_limited");
+    let db = TestDb::create("rss_throttled").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let dir = TempDir::new("throttled");
+    let world = World::new(&pool, &contract, scenario).await;
+    let steps = world.refresh(scenario, &dir).await;
+    let fact = |step: usize| &steps[step]["facts"][0];
+    assert_eq!(fact(0)["status"], "rate_limited", "{steps}");
+    assert_eq!(fact(0)["retry_after"], 300.0, "{steps}");
+    assert_eq!(fact(1)["status"], "deferred", "{steps}");
+    assert_eq!(fact(1)["attempted"], false, "{steps}");
+    assert_eq!(world.http.requests.lock().unwrap().len(), 1);
+}
+
+/// 取 RSS 遵守站点的访问频率设置：额度要等太久就不请求；站点返回 429 后暂停访问。
+#[tokio::test]
+async fn feeds_respect_site_limits() {
+    let contract = contract();
+    let db = TestDb::create("rss_limits").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let url = "https://pt.example.org/torrentrss.php?passkey=FAKE";
+    let run = async |rate: SiteRateConfig, replies: Vec<Value>| {
+        let world = World::new(&pool, &contract, &contract["scenarios"][0]).await;
+        *world.http.replies.lock().unwrap() = replies;
+        let options = FetchOptions {
+            rate: Some(rate),
+            ..FetchOptions::default()
+        };
+        let first = helper::fetch(&world.access, url, &options).await;
+        let second = helper::fetch(&world.access, url, &options).await;
+        let link = helper::site_link(
+            &world.access,
+            "https://pt.example.org/",
+            "uid=1",
+            false,
+            &options,
+        );
+        let link = link.await.unwrap_err();
+        let sent = world.http.requests.lock().unwrap().len();
+        (first, second, link, sent)
+    };
+    let feed = "<rss version=\"2.0\"><channel><title>x</title></channel></rss>";
+    let page = |status: u16, body: &str| json!({"status": status, "headers": {"content-type": "text/xml"}, "body": body});
+    let limited = SiteRateConfig {
+        id: Some(1),
+        limit_interval: Some(3600),
+        limit_count: Some(1),
+        ..SiteRateConfig::default()
+    };
+    let (first, second, link, sent) = run(limited, vec![page(200, feed)]).await;
+    assert_eq!(
+        (first, second),
+        (Fetched::Items(Vec::new()), Fetched::Failed)
+    );
+    assert!(link.contains("站点限流"), "{link}");
+    assert_eq!(sent, 1);
+    let open = SiteRateConfig {
+        id: Some(1),
+        ..SiteRateConfig::default()
+    };
+    let (first, second, link, sent) = run(open, vec![page(429, "")]).await;
+    assert_eq!((first, second), (Fetched::Failed, Fetched::Failed));
+    assert!(link.contains("HTTP 429"), "{link}");
+    assert_eq!(sent, 1);
+}
+
+/// 各站按现在的页面取 RSS 地址（官方 940c3e995 的例子）：先取令牌再提交、用浏览器打开、直接读取页面。
+#[tokio::test]
+async fn recipes_follow_current_pages() {
+    let contract = contract();
+    let db = TestDb::create("rss_recipes").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let page =
+        |body: &str| json!({"status": 200, "headers": {"content-type": "text/html"}, "body": body});
+    let run = async |url: &str, replies: Vec<Value>, rendered: Option<&str>| {
+        let world = World::new(&pool, &contract, &contract["scenarios"][0]).await;
+        *world.http.replies.lock().unwrap() = replies;
+        *world.sites.rendered.lock().unwrap() = rendered.map(str::to_owned);
+        let options = FetchOptions::default();
+        let link = helper::site_link(&world.access, url, "uid=1", false, &options).await;
+        let requests = world.http.requests.lock().unwrap().clone();
+        let renders = world.sites.renders.lock().unwrap().len();
+        (link, requests, renders)
+    };
+    let feed = "https://ourbits.club/torrentrss.php?passkey=FAKE&rows=10";
+    let html = format!(
+        "<a href=\"{feed}\" id=\"link\" class=\"gen_rsslink\">RSS</a>\
+         <a href=\"{feed}&linktype=dl\" id=\"dl_link\" class=\"gen_rsslink\">BT</a>"
+    );
+    let (link, requests, renders) = run("https://ourbits.club/", Vec::new(), Some(&html)).await;
+    assert_eq!(link.unwrap(), format!("{feed}&linktype=dl"));
+    assert_eq!((requests.len(), renders), (0, 1));
+
+    for (url, field) in [
+        ("https://ubits.club/", "_token"),
+        ("https://u2.dmhy.org/", "_csrf"),
+    ] {
+        let form = format!(
+            "<form method=\"post\" action=\"getrss.php\">\
+             <input type=\"hidden\" name=\"{field}\" value=\" FAKETOKEN \"/></form>"
+        );
+        let result =
+            "<a class=\"faqlink\" href=\"/torrentrss.php?passkey=FAKE&linktype=dl\">BT</a>";
+        let (link, requests, _) = run(url, vec![page(&form), page(result)], None).await;
+        assert_eq!(
+            link.unwrap(),
+            format!("{url}torrentrss.php?passkey=FAKE&linktype=dl")
+        );
+        assert_eq!(requests[0]["method"], "GET");
+        assert_eq!(requests[1]["method"], "POST");
+        let fields = requests[1]["body"]["form"].as_array().unwrap();
+        assert!(fields.contains(&json!([field, "FAKETOKEN"])), "{fields:?}");
+        assert!(fields.contains(&json!(["showrows", "50"])), "{fields:?}");
+        // 没有令牌时不提交缺少令牌的表单。
+        let (link, requests, _) = run(url, vec![page("<form></form>")], None).await;
+        assert_eq!(link.unwrap_err(), format!("获取RSS链接失败：{url}"));
+        assert_eq!(requests.len(), 1);
+    }
+
+    for (url, method, body, want) in [
+        (
+            "https://audiences.me/",
+            "POST",
+            "<button data-rss-key=\"latest\" data-rss-dl=\"0\" data-rss-copy-text=\"https://audiences.me/a\">RSS</button>\
+             <button data-rss-key=\"latest\" data-rss-dl=\"1\" \
+             data-rss-copy-text=\"https://audiences.me/torrentrss.php?linktype=dl&rsskey=FAKE\">BT</button>",
+            "https://audiences.me/torrentrss.php?linktype=dl&rsskey=FAKE",
+        ),
+        (
+            "https://www.pttime.org/",
+            "POST",
+            "<span class=\"ccopy btn\" data-v=\"https://www.pttime.org/torrentrss.php?linktype=dl&passkey=FAKE\">复制</span>",
+            "https://www.pttime.org/torrentrss.php?linktype=dl&passkey=FAKE",
+        ),
+        (
+            "https://et8.org/",
+            "POST",
+            "<a href=\"https://et8.org/torrentrss.php?passkey=FAKE\">RSS</a>\
+             <a href=\"https://et8.org/torrentrss.php?linktype=dl&passkey=FAKE\">BT</a>",
+            "https://et8.org/torrentrss.php?linktype=dl&passkey=FAKE",
+        ),
+        (
+            "https://monikadesign.uk/",
+            "GET",
+            "<a href=\"https://anime-no-index.com/rss/12.FAKE\">RSS All Torrents Exclude Adult</a>\
+             <a href=\"https://anime-no-index.com/rss/13.FAKE\">R全站 . RSS All Torrents</a>\
+             <a href=\"https://monikadesign.uk/rss/13/edit\">编辑</a>",
+            "https://anime-no-index.com/rss/13.FAKE",
+        ),
+        (
+            "https://jpopsuki.eu/",
+            "GET",
+            "<link rel=\"alternate\" href=\"feeds.php?feed=torrents_all&user=1&auth=FAKE\">",
+            "https://jpopsuki.eu/feeds.php?feed=torrents_all&user=1&auth=FAKE",
+        ),
+        (
+            "https://www.uhddolby.com/",
+            "POST",
+            "<a class=\"faqlink\" href=\"https://www.uhddolby.com/torrentrss.php?exp=180&passkey=FAKE\">RSS</a>",
+            "https://www.uhddolby.com/torrentrss.php?exp=180&passkey=FAKE",
+        ),
+    ] {
+        let (link, requests, _) = run(url, vec![page(body)], None).await;
+        assert_eq!(link.as_deref(), Ok(want), "{url}");
+        assert_eq!(requests[0]["method"], method, "{url}");
+    }
 }
 
 /// 站点要用 `FlareSolverr` 打开却没有配置（#118）：说明原因，不改用普通请求；只能这样打开的站点不提示去关开关。
@@ -564,6 +758,55 @@ async fn concurrent_refresh_of_one_site_is_deferred() {
         .unwrap();
     assert!(again.fact.attempted);
     assert!(world.http.requests.lock().unwrap().len() > sent);
+}
+
+/// 匹配阶段重新识别的结论写回缓存：只改标题与副标题没变的条目，下一次刷新保留。
+#[tokio::test]
+async fn recognition_results_are_written_back() {
+    let contract = contract();
+    let scenario = scenario(&contract, "spider");
+    let db = TestDb::create("rss_remember").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let dir = TempDir::new("remember");
+    let world = World::new(&pool, &contract, scenario).await;
+    world.reply(&scenario["steps"][0]);
+    let table = Arc::new(Table::new(scenario["media"].clone()));
+    let chain = world.chain(scenario, &dir, table);
+    let found = chain.refresh(None, &[], None).await.unwrap();
+    let contexts = &found[0].contexts;
+    let unknown = contexts.iter().find(|c| !c.candidate_recognized).unwrap();
+    let known = contexts.iter().find(|c| c.candidate_recognized).unwrap();
+    let kind = CacheKind::Spider;
+    let mut failed = unknown.clone();
+    failed.media_recognize_fail_count = 3;
+    let saved = chain
+        .remember_recognition(std::slice::from_ref(&failed), kind)
+        .await;
+    assert_eq!(saved, Ok(1));
+    // 没有变化时不重写文件。
+    let saved = chain
+        .remember_recognition(std::slice::from_ref(&failed), kind)
+        .await;
+    assert_eq!(saved, Ok(0));
+    // 期间换了标题的资源不沿用旧结论。
+    let mut renamed = known.clone();
+    renamed.media_recognize_fail_count = 3;
+    renamed
+        .torrent
+        .as_mut()
+        .unwrap()
+        .set("title", json!("Other.2026"));
+    assert_eq!(chain.remember_recognition(&[renamed], kind).await, Ok(0));
+    world.reply(&scenario["steps"][0]);
+    let again = chain.refresh(None, &[], None).await.unwrap();
+    let count = |title: Option<String>| {
+        let mut items = again[0].contexts.iter();
+        let same = items.find(|c| c.torrent.as_ref().unwrap().title() == title);
+        same.unwrap().media_recognize_fail_count
+    };
+    assert_eq!(count(unknown.torrent.as_ref().unwrap().title()), 3);
+    assert_eq!(count(known.torrent.as_ref().unwrap().title()), 0);
 }
 
 #[tokio::test]

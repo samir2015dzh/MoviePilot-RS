@@ -3,6 +3,34 @@
 use mp_rss::link::{is_expired, normalize_link, recipe, renew_link};
 use serde_json::{Value, json};
 
+/// 官方 940c3e995（2026-12-27）换了几站的配方，契约仍是换之前导出的。
+fn follow_upstream(case: &mut Value) {
+    let host = case["url"].as_str().unwrap().to_lowercase();
+    let result = &mut case["result"];
+    if result["xpath"]
+        .as_str()
+        .is_some_and(|xpath| xpath.ends_with("/td/a[2]/@href"))
+    {
+        result["xpath"] = json!("//a[contains(@href, 'torrentrss.php')]/@href");
+    } else if host.contains("//pttime.org") {
+        result["xpath"] = json!(
+            "//span[contains(@class, 'ccopy') and contains(@data-v, 'torrentrss.php') \
+             and contains(@data-v, 'linktype=dl')]/@data-v"
+        );
+    } else if host.contains("//ourbits.club") {
+        result["render"] = json!(true);
+    } else if host.contains("//monikadesign.uk") {
+        result["get"] = json!(true);
+        result["xpath"] = json!(
+            "(//a[contains(@href, '/rss/') and contains(normalize-space(.), 'RSS All Torrents') \
+             and not(contains(normalize-space(.), 'Exclude'))])[1]/@href"
+        );
+    } else if host.contains("//audiences.me") {
+        result["xpath"] =
+            json!("//button[@data-rss-key='latest' and @data-rss-dl='1']/@data-rss-copy-text");
+    }
+}
+
 #[test]
 fn matches_python_contract() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../contracts/rss/link.json");
@@ -14,7 +42,8 @@ fn matches_python_contract() {
             wrong.push(format!("{case}\n  实际 {got}"));
         }
     };
-    for case in cases("recipes") {
+    for mut case in cases("recipes") {
+        follow_upstream(&mut case);
         let got = recipe(case["url"].as_str().unwrap()).map_or(json!({"error": true}), |r| {
             json!({
                 "url": r.url, "xpath": r.xpath, "params": r.params,

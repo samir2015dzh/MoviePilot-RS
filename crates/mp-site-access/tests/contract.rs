@@ -220,6 +220,27 @@ async fn prepare(pool: &PgPool, scenario: &Value) {
     }
 }
 
+/// 有意差异：错误页与人机验证页按搜索失败报告；Python 报告“成功、没有结果”，这一轮会被当成搜过了。
+fn error_pages_fail(scenario: &Value) -> Value {
+    let mut scenario = scenario.clone();
+    let (outcome, error) = match (text(&scenario["kind"]), text(&scenario["name"])) {
+        (Some("search"), Some("forbidden_page")) => {
+            ("forbidden", "站点要求人机验证，没有返回搜索结果")
+        }
+        (Some("search"), Some("server_error_page")) => ("error", "站点返回错误页面（HTTP 500）"),
+        _ => return scenario,
+    };
+    let result = &mut scenario["results"][0];
+    assert_eq!(result["outcome"], "success");
+    result["outcome"] = json!(outcome);
+    result["error"] = json!(error);
+    let statistics = &mut scenario["statistics"][0];
+    statistics["success"] = json!(0);
+    statistics["fail"] = json!(1);
+    statistics["lst_state"] = json!(1);
+    scenario
+}
+
 #[tokio::test]
 async fn flows_match_python_contract() {
     let contract = contract("flows");
@@ -228,6 +249,7 @@ async fn flows_match_python_contract() {
     mp_db::prepare_database(&pool).await.unwrap();
     let mut diff = Diff::default();
     for scenario in contract["scenarios"].as_array().unwrap() {
+        let scenario = &error_pages_fail(scenario);
         let kind = text(&scenario["kind"]).unwrap();
         let name = format!("{kind}/{}", text(&scenario["name"]).unwrap());
         prepare(&pool, scenario).await;

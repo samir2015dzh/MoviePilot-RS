@@ -1,5 +1,6 @@
 //! 站点抓取与排程快照的端口。
 
+use mp_download::submission::DownloadContext;
 use mp_rss::torrents::{CacheKind, SiteRefresh, TorrentsChain};
 use mp_subscribe::candidates::CandidateGroups;
 use mp_subscribe::lookup::BoxFuture;
@@ -35,6 +36,17 @@ pub trait RefreshSites: Send + Sync {
     ///
     /// 缓存无法读取。
     fn candidates(&self, kind: CacheKind) -> BoxFuture<'_, Result<CandidateGroups, String>>;
+
+    /// 把匹配前重新识别的结论写回共享候选，返回写回的条数。
+    ///
+    /// # Errors
+    ///
+    /// 缓存无法读取或保存。
+    fn remember<'a>(
+        &'a self,
+        contexts: &'a [DownloadContext],
+        kind: CacheKind,
+    ) -> BoxFuture<'a, Result<usize, String>>;
 }
 
 impl RefreshSites for TorrentsChain {
@@ -52,6 +64,14 @@ impl RefreshSites for TorrentsChain {
 
     fn candidates(&self, kind: CacheKind) -> BoxFuture<'_, Result<CandidateGroups, String>> {
         Box::pin(async move { Ok(self.torrents(kind).await?.0) })
+    }
+
+    fn remember<'a>(
+        &'a self,
+        contexts: &'a [DownloadContext],
+        kind: CacheKind,
+    ) -> BoxFuture<'a, Result<usize, String>> {
+        Box::pin(self.remember_recognition(contexts, kind))
     }
 }
 

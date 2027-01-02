@@ -490,6 +490,44 @@ fn check(failures: &mut Vec<String>, label: &str, actual: &Value, expected: &Val
     }
 }
 
+/// 本仓有意不同：剧集包里只删了一集，任务保留继续做种，只把这一集设为不下载。由录制的单文件场景改成。
+fn one_of_many_deleted(single: &Value) -> Value {
+    let mut scenario = single.clone();
+    scenario["name"] = json!("deleted_one_of_many");
+    let hash = "1111111111111111111111111111111111111111";
+    let src = "<root>/downloads/Show/Show.S01E01.1080p.mkv";
+    scenario["results"][0]["step"]["data"]["src"] = json!(src);
+    scenario["events"] = json!([]);
+    scenario["tree"] = json!(["downloads/Show/Show.S01E02.1080p.mkv"]);
+    scenario["tree_after"] = json!([
+        "downloads/",
+        "downloads/Show/",
+        "downloads/Show/Show.S01E02.1080p.mkv",
+        "library/"
+    ]);
+    let requests = scenario["qbittorrent"].as_array_mut().unwrap();
+    let info = requests[3]["response"]["body"].as_str().unwrap();
+    requests[3]["response"]["body"] =
+        json!(info.replace("/downloads/Show.S01E01.1080p.mkv", "/downloads/Show"));
+    let mut files = requests[3].clone();
+    let names = ["Show/Show.S01E01.1080p.mkv", "Show/Show.S01E02.1080p.mkv"];
+    let listed: Vec<Value> = names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| json!({"index": index, "name": name, "size": 1, "progress": 1, "priority": 1}))
+        .collect();
+    files["request"]["path"] = json!("/api/v2/torrents/files");
+    files["request"]["body"] = json!(format!("hash={hash}"));
+    files["request"]["headers"]["Content-Length"] = json!("45");
+    files["response"]["body"] = json!(Value::from(listed).to_string());
+    let skip = &mut requests[4]["request"];
+    skip["path"] = json!("/api/v2/torrents/filePrio");
+    skip["body"] = json!(format!("hash={hash}&id=0&priority=0"));
+    skip["headers"]["Content-Length"] = json!("61");
+    requests.insert(4, files);
+    scenario
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn download_transfer_matches_python_contract() {
     if std::env::var_os("MOVIEPILOT_TEST_PG_URL").is_none() {
@@ -502,7 +540,11 @@ async fn download_transfer_matches_python_contract() {
     let mut failures = Vec::new();
     for profile in contract["profiles"].as_array().unwrap() {
         let profile_name = profile["name"].as_str().unwrap();
-        for scenario in profile["scenarios"].as_array().unwrap() {
+        let mut scenarios = profile["scenarios"].as_array().unwrap().clone();
+        let single = scenarios.iter().find(|s| s["name"] == "deleted_found");
+        let partial = single.map(one_of_many_deleted);
+        scenarios.extend(partial);
+        for scenario in &scenarios {
             let name = format!("{profile_name}/{}", scenario["name"].as_str().unwrap());
             let mut scenario = scenario.clone();
             if scenario["name"] == json!("cleanup_torrent_not_done") {
@@ -646,7 +688,10 @@ async fn download_transfer_matches_python_contract() {
                     }
                     "deleted" => {
                         let data = replace_strings(&step["data"], ROOT, &root);
-                        if let Some(payload) = runtime.download_file_deleted(&data).await {
+                        let extensions = [".mkv".to_owned()];
+                        if let Some(payload) =
+                            runtime.download_file_deleted(&data, &extensions).await
+                        {
                             recorders
                                 .events
                                 .push(json!({"type": "download.deleted", "data": payload}));

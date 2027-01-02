@@ -274,6 +274,36 @@ pub async fn wait_for_site_request(
     }
 }
 
+/// 按站点额度放慢访问：站点要求暂停时返回原因；本地额度未到时最多等 [`MAX_LOCAL_WAIT_SECONDS`] 秒，之后照常访问。
+///
+/// 读取用户数据与签到用它：一次要连着看好几页，半途放弃会丢掉整次结果，额度很紧的站点就再也更新不了。
+///
+/// # Errors
+///
+/// 站点仍在冷却时的说明。
+pub async fn pace_site_request(
+    limiter: &RequestRateLimiter,
+    site: &SiteRateConfig,
+) -> Result<(), String> {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let count = positive(site.limit_count) as usize;
+    let mut left = MAX_LOCAL_WAIT_SECONDS;
+    loop {
+        let interval = positive(site.limit_seconds);
+        let window = positive(site.limit_interval);
+        let (delay, reason) = limiter.acquire(&site.key(), interval, window, count);
+        if !reason.is_empty() {
+            return Err(reason);
+        }
+        let wait = delay.min(left);
+        if wait <= 0.0 {
+            return Ok(());
+        }
+        left -= wait;
+        tokio::time::sleep(std::time::Duration::from_secs_f64(wait)).await;
+    }
+}
+
 /// 把站点返回的明确限流应用到同站点后续请求（Python `defer_site_request`）：说明里能识别出冷却秒数时才记录。
 pub fn defer_site_request(limiter: &RequestRateLimiter, site: &SiteRateConfig, reason: &str) {
     if let Some(seconds) = mp_torrent::ratelimit::rate_limit_cooldown(Some(reason)) {

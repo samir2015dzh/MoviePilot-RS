@@ -21,7 +21,17 @@ fn contract(name: &str) -> Value {
         .join("../../contracts/config")
         .join(name);
     let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("读取 {}: {e}", path.display()));
-    serde_json::from_str(&text).unwrap()
+    let mut doc: Value = serde_json::from_str(&text).unwrap();
+    // 官方 691689243（v3.3.1）把空结果的保存时间从 30 分钟改为 2 小时，契约按改之前的版本导出。
+    for field in doc["fields"].as_array_mut().into_iter().flatten() {
+        if field["name"] == "EMPTY_RESULT_CACHE_TTL" {
+            field["default"] = Value::from(7200);
+        }
+    }
+    if let Some(ttl) = doc.pointer_mut("/cases/0/output/values/EMPTY_RESULT_CACHE_TTL") {
+        *ttl = Value::from(7200);
+    }
+    doc
 }
 
 fn sentinel_token(nbytes: usize) -> String {

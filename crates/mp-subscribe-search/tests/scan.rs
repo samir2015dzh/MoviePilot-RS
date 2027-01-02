@@ -420,3 +420,39 @@ async fn addresses_in_site_errors_are_not_kept() {
         .collect();
     assert_eq!(keys.len(), 1);
 }
+
+/// 重取下载票据时同页所有候选的标签、促销一起更新：触发重取的和同页其他的都要按新信息重新筛选。
+#[tokio::test]
+async fn refetched_pages_are_filtered_again() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../contracts/subscribe_search/scan.json"
+    );
+    let contract: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let scans = contract["scans"].as_array().unwrap();
+    let scan = scans
+        .iter()
+        .find(|scan| scan["name"] == "续搜时重取下载票据");
+    let rounds = &scan.unwrap()["rounds"];
+    let now = contract["now"].as_i64().unwrap();
+    for changed in [None, Some(0), Some(1)] {
+        let mut steps = [rounds[0]["step"].clone(), rounds[1]["step"].clone()];
+        for step in &mut steps {
+            step["plan"]["filter_params"] = json!({"exclude": "HDR10"});
+        }
+        if let Some(index) = changed {
+            steps[1]["replies"]["1:0"]["items"][index]["labels"] = json!(["HDR10+"]);
+        }
+        let (_, checkpoint) = run_round(&steps[0], None, now).await;
+        let (out, _) = run_round(&steps[1], checkpoint.as_deref(), now).await;
+        let submitted = out["batches"].to_string();
+        for (index, episode) in ["S01E01", "S01E02"].iter().enumerate() {
+            assert_eq!(
+                submitted.contains(episode),
+                changed != Some(index),
+                "{changed:?} {episode}：{submitted}"
+            );
+        }
+        assert!(submitted.contains("S01E03"), "{submitted}");
+    }
+}

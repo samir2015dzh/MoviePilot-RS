@@ -130,7 +130,7 @@ async fn run<P: SiteParser + ?Sized>(p: &mut P, s: &mut Session<'_>) -> Step {
         }
     } else {
         let url = s.site_url.clone();
-        s.index = s.fetch(&url, &Page::default()).await;
+        s.index = s.fetch(&url, &Page::default()).await?;
         let index = std::mem::take(&mut s.index);
         let logged_in = p.logged_in(s, &index)?;
         s.index = index;
@@ -234,7 +234,7 @@ async fn read_seeding<P: SiteParser + ?Sized>(p: &mut P, s: &mut Session<'_>) ->
             tracing::warn!("{} 做种列表的下一页已读取过，停止翻页", s.name);
             break;
         }
-        let html = s.fetch(&url, &page).await;
+        let html = s.fetch(&url, &page).await?;
         next = p.seeding_info(s, &html, true)?;
     }
     Ok(())

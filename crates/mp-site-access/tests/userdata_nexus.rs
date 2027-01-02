@@ -210,3 +210,44 @@ async fn tjupt_account_block() {
         assert_eq!(data[field], want, "{field}");
     }
 }
+
+/// 读取用户数据遵守站点的访问间隔；读到一半站点返回 429 时整次放弃，不留下只读到一部分的做种数，随后暂停访问。
+#[tokio::test]
+async fn site_limits_pace_and_stop_the_visit() {
+    let (_db, pool) = pool("userdata_nexus_limits").await;
+    let home = r#"<a href="userdetails.php?id=123"><b>t</b></a> <a href="logout.php">退出</a>"#;
+    let site = json!({"id": 1, "name": "合成站", "url": "https://pt.example.org/", "limit_seconds": 1,
+        "domain": "https://pt.example.org/", "schema": "NexusPhp", "cookie": "a=1"});
+    let list = rows("12", "");
+    let pages = [
+        ("", home),
+        ("userdetails.php?id=123", "<p>资料</p>"),
+        (LIST, &list),
+    ];
+    let started = std::time::Instant::now();
+    let (data, requests) = refresh(&pool, site.clone(), &pages).await;
+    assert_eq!(data["seeding"], 2);
+    let least = u64::try_from(requests.len()).unwrap() - 1;
+    assert!(started.elapsed().as_secs() >= least, "{requests:?}");
+
+    let http = Arc::new(FakeHttp::default());
+    let reply = |status: u16, body: &str| json!([{"status": status, "headers": {}, "body": body}]);
+    let base = "https://pt.example.org/";
+    *http.routes.lock().unwrap() = Map::from_iter([
+        (base.to_owned(), reply(200, home)),
+        (format!("{base}userdetails.php?id=123"), reply(429, "")),
+    ]);
+    let contract = json!({"site_user_agent": null, "user_agent": "MP/1", "proxy": null});
+    let access = access(
+        pool,
+        Arc::clone(&http),
+        Arc::<FakeSites>::default(),
+        Arc::new(RequestRateLimiter::default()),
+        settings(&contract),
+    );
+    assert!(access.refresh_userdata(&site).await.is_none());
+    let sent = http.requests.lock().unwrap().len();
+    assert_eq!(sent, 2);
+    assert!(access.refresh_userdata(&site).await.is_none());
+    assert_eq!(http.requests.lock().unwrap().len(), sent);
+}

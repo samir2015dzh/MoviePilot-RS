@@ -48,6 +48,15 @@ async fn replay(diff: &mut Diff, pool: &PgPool, contract: &Value, name: &str, sc
         .refresh_userdata(&scenario["site"])
         .await
         .map_or(Value::Null, Value::Object);
+    if label.ends_with("_http_429") && got.is_null() {
+        // 原版把限流当作空页面继续请求，可能留下只读到一部分的数据；本仓整次放弃并暂停访问。
+        let sent = http.requests.lock().unwrap().len();
+        assert!(
+            sent <= scenario["requests"].as_array().unwrap().len(),
+            "{label}"
+        );
+        return;
+    }
     if want["error"] == true {
         // Python 抛出异常，模块分发器记录后返回空结果
         diff.eq(&format!("{label} 结果"), &Value::Null, &got);
