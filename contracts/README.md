@@ -1133,7 +1133,10 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 平铺种子的文件路径按任务目录换算，只选中部分文件时不再整轮不整理；
   - 补取详情页后重新套用过滤规则；
   - et8、PTT、我堡、莫妮卡、观众、U2、UBits、UHDBits、GPW、DICMusic、JPopsuki 等站按现在的页面取 RSS 地址（`rss/link.json`、`rss/flows.json` 的 `pttime`、`ourbits`、`monika`、`audiences`）；
-  - 网页接口按账号开通的功能逐项核对权限，不再只隐藏前端入口，没开通的返回 403「用户权限不足」。网络测试、模块测试、规则测试与站点认证参数只给超级管理员（`mp-api/src/access.rs`、`mp-api/tests/config_write_http.rs` 的 `web_accounts_are_limited_to_their_features`）。与官方不同的两处：完整的站点列表 `GET /site/` 含 Cookie，要有站点管理权限；没有移植的“发现”“媒体库”两类权限仍按原来的判断。
+  - 网页接口按账号开通的功能逐项核对权限，不再只隐藏前端入口，没开通的返回 403「用户权限不足」。网络测试、模块测试、规则测试与站点认证参数只给超级管理员（`mp-api/src/access.rs`、`mp-api/tests/config_write_http.rs` 的 `web_accounts_are_limited_to_their_features`）。与官方不同的两处：完整的站点列表 `GET /site/` 含 Cookie，要有站点管理权限；没有移植的“发现”“媒体库”两类权限仍按原来的判断；
+  - 同一个文件系统上复制时先尝试写时复制，不再因为临时文件还不存在而每次都完整复制；克隆用的暂存名只有随机标识（`mp-storage/tests/partials.rs`）；
+  - 开启数据清理时，空跑的订阅轮次保留 14 天，其他已结束的保留 90 天（`DATA_CLEANUP_SUBSCRIBE_ACTIVITY_EMPTY_DAYS`、`DATA_CLEANUP_SUBSCRIBE_ACTIVITY_DAYS`，`config/fields.json` 里还没有；官方为此加的索引没有移植，数据库结构不变）；
+  - 种子缓存没有变化时不重写文件（`mp-rss/tests/flows.rs`）。
 
 - 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
   - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；
@@ -1159,7 +1162,8 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 下载站点资源包时校验证书，并核对仓库目录里给出的 SHA-1；配置了 GitHub 代理而拿不到 SHA-1 时不安装。GitHub 令牌只发给 GitHub 自己的域名，不发给代理（`mp-resource/tests/contract.rs`）；
   - 同时核对密码的登录超过 32 个时返回 503 与 `Retry-After: 2`，不再无限排队；
   - CookieCloud 没有开启鉴权时，最多存 20 个 KEY、共 256 MiB，满了返回 507，已有的 KEY 仍可更新；
-  - 读取外部响应最多 128 MiB，超过算请求失败。
+  - 读取外部响应最多 128 MiB，超过算请求失败；
+  - 复制文件用单独的 `fsworker` 子进程，复制大文件期间其他文件操作不用等（`moviepilot/tests/fsworker.rs`）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 
