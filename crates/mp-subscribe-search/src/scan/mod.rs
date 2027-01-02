@@ -137,6 +137,8 @@ pub struct SearchScan<'a> {
     identity: IndexMap<String, IdentityRecord>,
     candidates: IndexMap<String, Candidate>,
     live: HashMap<String, DownloadContext>,
+    /// 重取原页后信息已更新、还没重新筛选的候选
+    refetched: HashSet<String>,
     /// 本轮已处理（淘汰、已提交或下载失败）的候选
     attempted: Targets,
     disambiguation: DisambiguationCache,
@@ -252,6 +254,7 @@ impl<'a> SearchScan<'a> {
             identity: IndexMap::new(),
             candidates: IndexMap::new(),
             live: HashMap::new(),
+            refetched: HashSet::new(),
             attempted: Targets::new(),
             disambiguation: DisambiguationCache::new(),
             retry: IndexMap::new(),
@@ -614,6 +617,7 @@ impl<'a> SearchScan<'a> {
             if let Some(candidate) = self.candidates.get_mut(&id) {
                 candidate.torrent = mp_subscribe_queue::checkpoint::torrent_snapshot(torrent);
                 mark(&mut context, &id);
+                self.refetched.insert(id.clone());
                 self.live.insert(id, context);
             }
         }
@@ -645,6 +649,9 @@ impl<'a> SearchScan<'a> {
             filter_params: &self.plan.filter_params,
             candidate_filter: None,
         };
+        for key in contexts.iter().filter_map(context_key) {
+            self.refetched.remove(&key);
+        }
         let contexts = self.chain.apply_rules(contexts, request).await?;
         let contexts = self.run.filter(contexts).await?;
         let contexts = self.chain.sort_contexts(contexts).await?;
@@ -697,6 +704,7 @@ impl<'a> SearchScan<'a> {
                 batch.insert(key);
             }
         }
+        self.recheck_refetched(&mut batch).await?;
         // 交给下载层时仍按规则排序
         let mut goals = Targets::new();
         let mut prepared = Vec::new();
@@ -708,6 +716,32 @@ impl<'a> SearchScan<'a> {
             prepared.extend(self.live.get(&key).cloned());
         }
         Ok((prepared, goals))
+    }
+
+    /// 重取原页会同时更新同页其他候选，包括已选入批次的：提交前只复核还没筛选过的新信息，不再符合的移出批次。
+    async fn recheck_refetched(&mut self, batch: &mut HashSet<String>) -> SearchOutcome<()> {
+        let keys: Vec<String> = batch
+            .iter()
+            .filter(|key| self.refetched.contains(*key) && self.candidates.contains_key(*key))
+            .cloned()
+            .collect();
+        if keys.is_empty() {
+            return Ok(());
+        }
+        let contexts = keys
+            .iter()
+            .filter_map(|key| self.live.get(key).filter(|context| has_enclosure(context)))
+            .cloned()
+            .collect();
+        let accepted = self.filter(contexts).await?;
+        let accepted: HashSet<String> = accepted.iter().filter_map(context_key).collect();
+        for key in keys {
+            if !accepted.contains(&key) {
+                batch.remove(&key);
+                self.attempted.insert(key);
+            }
+        }
+        Ok(())
     }
 
     fn prefer_complete(&self) -> bool {
