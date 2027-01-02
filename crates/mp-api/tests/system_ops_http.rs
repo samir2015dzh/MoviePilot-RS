@@ -964,7 +964,11 @@ async fn module_tests_match_python_contract() {
 
         let (state, messages) = module_app(&h, &server, scenario).await;
         h.app = mp_api::router(state);
-        let got = outcome(h.get(&format!("/system/moduletest/{module}"), "user").await).await;
+        let got = outcome(
+            h.get(&format!("/system/moduletest/{module}"), "admin")
+                .await,
+        )
+        .await;
         messages.stop().await;
         assert!(!got.to_string().contains(SECRET), "{name}: {got}");
         let got: Value = serde_json::from_str(&got.to_string().replace(&root, "{root}")).unwrap();
@@ -1033,7 +1037,11 @@ async fn module_failures_reveal_no_credentials() {
         ),
     ] {
         *h.probe.status.lock().unwrap() = status;
-        let got = outcome(h.get(&format!("/system/moduletest/{module}"), "user").await).await;
+        let got = outcome(
+            h.get(&format!("/system/moduletest/{module}"), "admin")
+                .await,
+        )
+        .await;
         assert_eq!(got["json"]["message"], message);
     }
     messages.stop().await;

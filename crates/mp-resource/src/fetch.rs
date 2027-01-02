@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use regex::Regex;
 use serde_json::{Map, Value, json};
+use sha1::Sha1;
 use sha2::{Digest, Sha256};
 
 use crate::transport::{
@@ -37,6 +38,27 @@ fn fail<T>(message: impl Into<String>) -> Result<T, ResourceError> {
     Err(ResourceError(message.into()))
 }
 
+/// 是否 GitHub 自己的 HTTPS 地址。
+fn is_github(url: &str) -> bool {
+    let Ok(url) = reqwest::Url::parse(url) else {
+        return false;
+    };
+    url.scheme() == "https"
+        && url.host_str().is_some_and(|host| {
+            ["github.com", "githubusercontent.com"].iter().any(|name| {
+                host.strip_suffix(name)
+                    .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+            })
+        })
+}
+
+/// Git 对象摘要：`blob 长度\0` 加文件内容的 SHA-1，与资源目录 API 给出的 `sha` 相同。
+fn blob_digest(size: i64) -> Sha1 {
+    let mut digest = Sha1::new();
+    digest.update(format!("blob {size}\0").as_bytes());
+    digest
+}
+
 /// 请求时读取的配置（`AUTO_UPDATE_RESOURCE`、`GITHUB_PROXY`、`PROXY`、`GITHUB_HEADERS`）。
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ResourceConfig {
@@ -63,6 +85,16 @@ impl ResourceConfig {
             github_headers: settings.github_headers(),
             version_flag: settings.resource_version_flag().to_owned(),
         }
+    }
+
+    /// 访问 `url` 要带的请求头：令牌只发给 GitHub 自己的地址，不发给镜像站。
+    fn headers_for(&self, url: &str) -> Vec<(String, String)> {
+        let trusted = is_github(url);
+        self.github_headers
+            .iter()
+            .filter(|(name, _)| trusted || !name.eq_ignore_ascii_case("authorization"))
+            .cloned()
+            .collect()
     }
 
     fn github_prefix(&self) -> &str {
@@ -417,9 +449,9 @@ impl ResourceFetcher {
             return Ok(None);
         }
         let request = ResourceRequest {
+            headers: config.headers_for(&config.proxied(&config.manifest_url())),
             url: config.proxied(&config.manifest_url()),
             proxy: config.mirror_proxy(),
-            headers: config.github_headers.clone(),
             timeout: Duration::from_secs(10),
         };
         let response = self
@@ -522,9 +554,9 @@ impl ResourceFetcher {
         info: &Value,
     ) -> Result<Vec<Value>, ResourceError> {
         let request = ResourceRequest {
+            headers: config.headers_for(&config.files_api()),
             url: config.files_api(),
             proxy: config.proxy.clone(),
-            headers: config.github_headers.clone(),
             timeout: Duration::from_secs(30),
         };
         let response = self
@@ -560,7 +592,15 @@ impl ResourceFetcher {
             if url.is_empty() {
                 return fail(format!("资源仓库缺少下载地址：{name}"));
             }
+            // 目录来自校验过证书的 GitHub 接口，用它给出的摘要核对从镜像站下载的文件。
+            let sha = py_str(remote.and_then(|r| r.get("sha")));
+            if sha.is_empty() && !config.github_prefix().is_empty() {
+                return fail(format!("资源仓库缺少校验值，不从镜像站下载：{name}"));
+            }
             let mut item = resource.as_object().cloned().unwrap_or_default();
+            if !sha.is_empty() {
+                item.insert("sha".into(), Value::String(sha));
+            }
             item.insert("download_url".into(), Value::String(url));
             item.insert(
                 "size".into(),
@@ -618,10 +658,12 @@ impl ResourceFetcher {
         temporary.push(".part");
         let temporary = PathBuf::from(temporary);
         let total = py_int(resource.get("size"));
+        let sha = py_str(resource.get("sha"));
+        let url = config.proxied(&py_str(resource.get("download_url")));
         let request = ResourceRequest {
-            url: config.proxied(&py_str(resource.get("download_url"))),
+            headers: config.headers_for(&url),
+            url,
             proxy: config.mirror_proxy(),
-            headers: config.github_headers.clone(),
             timeout: Duration::from_mins(3),
         };
         let label = format!(
@@ -635,6 +677,7 @@ impl ResourceFetcher {
             .with_retry(&label, || {
                 let request = request.clone();
                 let temporary = temporary.clone();
+                let expected = (total, sha.as_str());
                 Box::pin(async move {
                     let mut current = 0i64;
                     let outcome = self
@@ -642,7 +685,7 @@ impl ResourceFetcher {
                             request,
                             &temporary,
                             destination,
-                            total,
+                            expected,
                             progress,
                             &mut current,
                         )
@@ -664,7 +707,7 @@ impl ResourceFetcher {
         request: ResourceRequest,
         temporary: &Path,
         destination: &Path,
-        total: i64,
+        (total, sha): (i64, &str),
         progress: Progress<'_>,
         current: &mut i64,
     ) -> Result<String, AttemptError> {
@@ -681,6 +724,7 @@ impl ResourceFetcher {
         let mut output = std::fs::File::create(temporary)
             .map_err(|e| AttemptError::Fatal(ResourceError(format!("无法写入资源文件：{e}"))))?;
         let mut digest = Sha256::new();
+        let mut blob = blob_digest(total);
         while let Some(chunk) = stream.next_chunk().await.map_err(AttemptError::Transport)? {
             if chunk.is_empty() {
                 continue;
@@ -689,6 +733,7 @@ impl ResourceFetcher {
                 AttemptError::Fatal(ResourceError(format!("无法写入资源文件：{e}")))
             })?;
             digest.update(&chunk);
+            blob.update(&chunk);
             let size = i64::try_from(chunk.len()).unwrap_or(i64::MAX);
             *current += size;
             progress(size, total);
@@ -698,6 +743,10 @@ impl ResourceFetcher {
             return Err(AttemptError::Transport(TransportFailure::stream(format!(
                 "资源文件长度不符：预期 {total} 字节，收到 {current} 字节"
             ))));
+        }
+        if !sha.is_empty() && !hex::encode(blob.finalize()).eq_ignore_ascii_case(sha) {
+            let message = "资源文件与仓库里的校验值不符，可能在途中被改动";
+            return Err(AttemptError::Transport(TransportFailure::stream(message)));
         }
         std::fs::rename(temporary, destination)
             .map_err(|e| AttemptError::Fatal(ResourceError(format!("无法写入资源文件：{e}"))))?;
@@ -717,6 +766,38 @@ mod tests {
         assert!(!same_target("app/../app/application/site"));
         assert!(!same_target("/app/application/site"));
         assert!(!same_target(""));
+    }
+
+    #[test]
+    fn tokens_only_go_to_github() {
+        let config = ResourceConfig {
+            github_headers: vec![
+                ("Authorization".into(), "Bearer FAKE".into()),
+                ("User-Agent".into(), "MP".into()),
+            ],
+            ..ResourceConfig::default()
+        };
+        let count = |url: &str| config.headers_for(url).len();
+        assert_eq!(count("https://api.github.com/repos/x"), 2);
+        assert_eq!(count("https://raw.githubusercontent.com/x"), 2);
+        for url in [
+            "http://raw.githubusercontent.com/x",
+            "https://mirror.test/https://raw.githubusercontent.com/x",
+            "https://notgithub.com/x",
+            "https://github.com.evil.test/x",
+            "写错的地址",
+        ] {
+            assert_eq!(count(url), 1, "{url}");
+        }
+    }
+
+    #[test]
+    fn blob_digest_matches_git() {
+        // printf 'hello\n' | git hash-object --stdin
+        let mut digest = blob_digest(6);
+        digest.update(b"hello\n");
+        let digest = hex::encode(digest.finalize());
+        assert_eq!(digest, "ce013625030ba8dba906f756967f9e9ca394464a");
     }
 
     #[test]

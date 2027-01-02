@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use crate::AppState;
 use crate::extract::{is_https, request_cookie};
-use crate::proxy::client_info;
+use crate::proxy::{client_info, outer_proxy};
 use crate::registry::{Guard, Route, route};
 use crate::response::{self, ApiError, Fields, ValidationIssue};
 
@@ -142,6 +142,24 @@ fn parse_login_form(form: &[(String, String)]) -> Result<LoginForm, ApiError> {
 // 登录
 // ---------------------------------------------------------------------------
 
+/// 外层还有反向代理却没有列入可信地址时提示一次：登录限流会把所有访客当成同一个人，别人连续输错就会连带锁住主人。
+fn note_outer_proxy(state: &AppState, request: &Request) {
+    static NOTED: std::sync::Once = std::sync::Once::new();
+    let found = outer_proxy(
+        state.trusted_proxies(),
+        request.extensions(),
+        request.headers(),
+    );
+    if let Some(address) = found {
+        NOTED.call_once(|| {
+            tracing::warn!(
+                "登录请求经过了外层反向代理 {address}，所有访客都会算作这一个地址，别人连续输错密码会连带锁住你。\
+                 它若是你自己的代理，请把环境变量 FORWARDED_ALLOW_IPS 设为 127.0.0.1,{address}"
+            );
+        });
+    }
+}
+
 /// `POST /login/access-token`：密码（+ OTP）登录，原样返回 `Token`。
 async fn access_token(
     State(state): State<AppState>,
@@ -153,6 +171,7 @@ async fn access_token(
         request.extensions(),
         request.headers(),
     );
+    note_outer_proxy(&state, &request);
     let headers = request.headers().clone();
     let form = parse_login_form(&read_form(request).await?)?;
 
@@ -188,6 +207,12 @@ async fn access_token(
         Err(LoginError::Invalid) => {
             throttle.record_failure(&key);
             return Err(ApiError::new(StatusCode::UNAUTHORIZED, "用户名或密码错误"));
+        }
+        Err(error @ LoginError::Busy) => {
+            return Err(
+                ApiError::new(StatusCode::SERVICE_UNAVAILABLE, error.to_string())
+                    .with_header("retry-after", "2"),
+            );
         }
         Err(LoginError::Db(error)) => return Err(ApiError::internal(&error)),
     };

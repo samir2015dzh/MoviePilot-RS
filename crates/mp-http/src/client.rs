@@ -57,7 +57,12 @@ pub struct ClientOptions {
     pub persist_cookies: bool,
     /// 只连接到给定地址（见 [`Pin`]）。设置后不用代理、不读环境代理、不跟随重定向，请求其他主机报错
     pub pin: Option<Pin>,
+    /// 非流式响应正文（解压后）的字节数上限，超过时为 [`HttpError::TooLarge`]
+    pub max_body: usize,
 }
+
+/// 响应正文的缺省上限。
+pub const DEFAULT_MAX_BODY: usize = 128 * 1024 * 1024;
 
 impl Default for ClientOptions {
     fn default() -> Self {
@@ -77,6 +82,7 @@ impl Default for ClientOptions {
             trust_env: true,
             persist_cookies: false,
             pin: None,
+            max_body: DEFAULT_MAX_BODY,
         }
     }
 }
@@ -201,6 +207,7 @@ pub struct HttpClient {
     http2: bool,
     trust_env: bool,
     pin: Option<Pin>,
+    max_body: usize,
 }
 
 struct Prepared {
@@ -250,6 +257,7 @@ impl HttpClient {
             http2: options.http2,
             trust_env: options.trust_env && !pinned,
             pin: options.pin,
+            max_body: options.max_body,
         }
     }
 
@@ -571,7 +579,7 @@ impl HttpClient {
                 .map(str::to_owned);
             let redirect = request.follow && is_redirect(response.status());
             let Some(location) = location.filter(|_| redirect) else {
-                return finish(response, set_cookies, stream).await;
+                return finish(response, set_cookies, stream, self.max_body).await;
             };
             let mut next = url
                 .join(&location)
@@ -607,10 +615,27 @@ impl HttpClient {
     }
 }
 
+/// 读取正文（解压之后），超过 `limit` 字节时停止：对方返回超大内容不能撑满内存。
+async fn read_body(mut response: reqwest::Response, limit: usize) -> Result<Vec<u8>, HttpError> {
+    let declared = response.content_length().unwrap_or(0);
+    if usize::try_from(declared).unwrap_or(usize::MAX) > limit {
+        return Err(HttpError::TooLarge(limit));
+    }
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        if body.len() + chunk.len() > limit {
+            return Err(HttpError::TooLarge(limit));
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
+}
+
 async fn finish(
     response: reqwest::Response,
     cookies: Cookies,
     stream: bool,
+    max_body: usize,
 ) -> Result<Outcome, HttpError> {
     if stream {
         return Ok(Outcome::Stream(response));
@@ -618,7 +643,7 @@ async fn finish(
     let status = response.status();
     let url = response.url().clone();
     let headers = response.headers().clone();
-    let body = response.bytes().await?.to_vec();
+    let body = read_body(response, max_body).await?;
     Ok(Outcome::Full(Response {
         status,
         url,

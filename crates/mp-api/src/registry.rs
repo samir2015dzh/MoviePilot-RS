@@ -369,6 +369,9 @@ pub async fn guard_layer(
         Ok(user) => user,
         Err(error) => return error.into_response(),
     };
+    if let Err(error) = crate::access::check(&spec, user.as_ref(), &mut parts, &state).await {
+        return error.into_response();
+    }
     let query = Query::from_query_string(parts.uri.query());
     let query = if spec.closed_query {
         query.validate_model(spec.query)

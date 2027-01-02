@@ -33,7 +33,7 @@ pub mod rules;
 mod service;
 pub mod web;
 
-pub use web::authorize_web_operation;
+pub use web::{authorize_web_operation, web_requirements};
 
 pub use service::{
     AuthorizationError, BINDING_SECONDS, BindingCode, ChannelAuthorization, Member, MemberChange,

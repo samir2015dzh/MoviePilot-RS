@@ -170,7 +170,7 @@ impl Harness {
             sqlx::query(
                 "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, \
                  is_superuser, is_otp, permissions, settings, notification_identity) \
-                 SELECT $1, 'local', NULL, hashed_password, true, false, false, CAST($2 AS json), \
+                 SELECT $1, 'local', NULL, hashed_password, true, false, false, (CAST($2 AS jsonb) || '{\"search\": true, \"subscribe\": true}')::json, \
                  NULL, $1 FROM \"user\" WHERE name = 'admin'",
             )
             .bind(name)
@@ -333,7 +333,12 @@ async fn storage_api_matches_python_contract() {
             if let Some(query) = request.get("query").and_then(Value::as_object) {
                 uri = format!("{uri}?{}", query_string(query));
             }
-            let user = request["user"].as_str().unwrap();
+            // 有意差异：浏览存储目录要有管理权限。
+            let path = request["path"].as_str().unwrap();
+            let user = match request["user"].as_str().unwrap() {
+                "user" if path.ends_with("/storage/agent/list") => "manager",
+                user => user,
+            };
             let mut builder = Request::builder()
                 .method(request["method"].as_str().unwrap())
                 .uri(&uri)

@@ -249,9 +249,16 @@ fn python_requests(requests: &Value) -> Vec<Value> {
         .unwrap()
         .iter()
         .map(|r| {
+            let mut headers = r["headers"].clone();
+            // 原版把 GitHub 令牌也发给镜像站，本仓只发给 GitHub。
+            if r["url"].as_str().is_some_and(|url| url.contains("ghproxy"))
+                && let Some(headers) = headers.as_object_mut()
+            {
+                headers.shift_remove("Authorization");
+            }
             json!({
                 "url": r["url"], "stream": r["stream"], "timeout": r["timeout"],
-                "proxy": proxy_url(&r["proxies"]), "headers": r["headers"],
+                "proxy": proxy_url(&r["proxies"]), "headers": headers,
             })
         })
         .collect()
@@ -381,6 +388,10 @@ async fn fetch_matches_python() {
                 }),
         };
         match outcome {
+            // 有意差异：配置了 GitHub 代理时，目录里必须有校验值。
+            Err(error) if name == "files_github_proxy_ignored" => {
+                assert!(error.0.contains("缺少校验值"), "{error:?}");
+            }
             Ok(value) => assert_eq!(value, scenario["result"], "{name}"),
             Err(error) => assert_eq!(
                 error.0,
@@ -423,6 +434,62 @@ async fn fetch_matches_python() {
             "{name}"
         );
     }
+}
+
+/// 下载的内容按 GitHub 目录给出的摘要核对；用镜像站而目录没有摘要时不下载。
+#[tokio::test]
+async fn downloads_are_checked_against_the_repository() {
+    let doc = load("fetch.json");
+    let named = |op: &str| {
+        let mut all = doc["scenarios"].as_array().unwrap().iter();
+        all.find(|s| s["op"] == op && s["exception"].is_null())
+            .unwrap()
+    };
+    let scenario = named("download");
+    let config = config(&scenario["settings"]);
+    // 校验不符会重试，每次都返回同样的内容。
+    let mut routes = scenario["routes"].clone();
+    for (_, replies) in routes.as_object_mut().unwrap() {
+        *replies = vec![replies[0].clone(); 5].into();
+    }
+    let download = async |sha: &str| {
+        let transport = FakeTransport::new(&routes);
+        let (fetcher, sleeps) = fetcher(transport);
+        let mut files = scenario["files"].as_array().unwrap().clone();
+        files.truncate(1);
+        files[0]["sha"] = json!(sha);
+        let tmp = TempDir::new();
+        let dir = tmp.0.join("dl");
+        let result = fetcher
+            .download_files(&config, &files, &dir, &|_, _| {})
+            .await;
+        let left = std::fs::read_dir(&dir).unwrap().count();
+        let tries = sleeps.lock().unwrap().len();
+        (
+            result.map(|_| std::fs::read(dir.join(files[0]["name"].as_str().unwrap())).unwrap()),
+            left,
+            tries,
+        )
+    };
+    let (content, _, _) = download("").await;
+    let content = content.unwrap();
+    let mut digest = sha1::Sha1::new();
+    digest.update(format!("blob {}\0", content.len()));
+    digest.update(&content);
+    let right = hex::encode(digest.finalize());
+    assert_eq!(download(&right).await.0.unwrap(), content);
+    let (result, left, tries) = download(&"0".repeat(40)).await;
+    let error = result.unwrap_err().0;
+    assert!(error.contains("校验值不符"), "{error}");
+    assert_eq!(left, 0);
+    assert!(tries > 0);
+
+    let scenario = named("files");
+    let mut config = self::config(&scenario["settings"]);
+    config.github_proxy = Some("https://ghproxy.example.org".into());
+    let (fetcher, _) = fetcher(FakeTransport::new(&scenario["routes"]));
+    let result = fetcher.get_download_files(&config, &scenario["info"]).await;
+    assert!(result.unwrap_err().0.contains("缺少校验值"));
 }
 
 // ---------------------------------------------------------------------------

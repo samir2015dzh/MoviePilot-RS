@@ -151,6 +151,13 @@ const REQUIREMENTS: &[(&[Requirement], &[&str])] = &[
             "media.scrape",
         ],
     ),
+    // 以下只用于网页接口，不在 MCP 的操作目录里。
+    (&[("manage", None)], &["media.select"]),
+    (
+        &[("manage", Some("manage.downloading"))],
+        &["download.manage"],
+    ),
+    (&[("manage", Some("manage.site"))], &["site.get"]),
 ];
 
 fn feature_label(feature: &str) -> &str {

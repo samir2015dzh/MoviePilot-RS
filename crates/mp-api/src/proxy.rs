@@ -165,6 +165,32 @@ pub struct ClientInfo {
     pub scheme: String,
 }
 
+/// 外层反向代理没有列入 `FORWARDED_ALLOW_IPS` 时，返回它的地址。
+///
+/// 可信代理转来的地址是内网地址、左边还有别的地址，说明前面多半还有一层代理；此时所有访客看起来是同一个地址。
+#[must_use]
+pub fn outer_proxy(
+    trusted: &TrustedHosts,
+    extensions: &Extensions,
+    headers: &HeaderMap,
+) -> Option<String> {
+    let host = client_info(trusted, extensions, headers).host?;
+    let internal = match host.parse::<IpAddr>().ok()? {
+        IpAddr::V4(ip) => ip.is_private() || ip.is_loopback() || ip.is_link_local(),
+        IpAddr::V6(ip) => ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local(),
+    };
+    let peer = extensions.get::<ConnectInfo<SocketAddr>>()?;
+    let hops = headers
+        .get_all("x-forwarded-for")
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(','))
+        .map(|hop| parse_host(hop.trim()))
+        .collect::<Vec<_>>();
+    let at = hops.iter().rposition(|hop| *hop == host)?;
+    (internal && at > 0 && trusted.contains(&peer.0.ip().to_string())).then_some(host)
+}
+
 /// 计算客户端信息。直连地址来自 `ConnectInfo<SocketAddr>`（以
 /// `into_make_service_with_connect_info` 启动时才有）。
 #[must_use]
@@ -234,6 +260,31 @@ mod tests {
         assert_eq!(trusted.client_from_forwarded_for("3.3.3.3:8080"), "3.3.3.3");
         assert_eq!(trusted.client_from_forwarded_for(""), "");
         assert!(TrustedHosts::parse("*").contains("anything"));
+    }
+
+    #[test]
+    fn unlisted_outer_proxies_are_noticed() {
+        let check = |allowed: &str, peer: [u8; 4], forwarded: &str| {
+            let mut headers = HeaderMap::new();
+            headers.append("x-forwarded-for", forwarded.parse().unwrap());
+            let mut extensions = Extensions::new();
+            extensions.insert(ConnectInfo(SocketAddr::from((peer, 5000))));
+            outer_proxy(&TrustedHosts::parse(allowed), &extensions, &headers)
+        };
+        let local = [127, 0, 0, 1];
+        let found = check("127.0.0.1", local, "8.8.8.8, 172.17.0.1");
+        assert_eq!(found.as_deref(), Some("172.17.0.1"));
+        // 已经列入、没有外层代理，或直接连上来的都不提示。
+        assert_eq!(
+            check("127.0.0.1,172.17.0.1", local, "8.8.8.8, 172.17.0.1"),
+            None
+        );
+        assert_eq!(check("127.0.0.1", local, "192.168.1.5"), None);
+        assert_eq!(check("127.0.0.1", local, "1.1.1.1, 8.8.8.8"), None);
+        assert_eq!(
+            check("127.0.0.1", [192, 168, 1, 2], "8.8.8.8, 172.17.0.1"),
+            None
+        );
     }
 
     #[test]

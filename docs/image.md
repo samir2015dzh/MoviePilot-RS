@@ -144,6 +144,7 @@ docker exec <容器> moviepilot database list
 |---|---|---|
 | `SITEBRIDGE_PYTHON` | `/opt/venv/bin/python3` | 辅助进程的解释器，一般不用改 |
 | `SITE_RESOURCE_PATH` | `/app/app/application/site` | 站点资源包目录，一般不用改；改了要自己保证运行用户能写它和它的上级目录 |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | 受信的反向代理，逗号分隔。容器外面还有一层反向代理时，设为 `127.0.0.1,外层代理的地址`；不设的话所有访客都算同一个来源，登录限流会互相影响（日志会提示一次）。原版同样支持，只是文档没写 |
 | `MOVIEPILOT_RESTART_MANAGED` | 由入口设为 `true` | 让主程序受理网页上的重启 |
 
 ## 镜像里有什么
