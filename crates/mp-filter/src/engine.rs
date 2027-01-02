@@ -158,7 +158,7 @@ impl FilterTrace {
                 format_filesize(torrent.size)
             ),
             TraceEvent::SeedersMismatch { rule, below } => {
-                let direction = if *below { "低于" } else { "高于" };
+                let direction = if below { "低于" } else { "高于" };
                 format!(
                     "种子 {site} - {title} 做种人数 {} {direction}规则 {rule}",
                     torrent.seeders
