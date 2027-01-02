@@ -13,8 +13,7 @@
 //!
 //! - 整理后的刮削事件（#113）发到 [`AppState::event_bus`]，载荷不含站点凭据；没有事件总线时不发出。
 //!
-//! 与 Python 版的差异：识别结果不补充 TMDB 辅助信息（`supplement_tmdb_info`），见 `mp-recognize` 的说明；
-//! 扩展名规则（工作流与结果事件主题判定）取组合时的
+//! 与 Python 版的差异：扩展名规则（工作流与结果事件主题判定）取组合时的
 //! 部署配置。
 
 use std::sync::{Arc, PoisonError};
@@ -96,6 +95,14 @@ impl FlowRecognizer for ApiFlowRecognizer {
             }
             media
         })
+    }
+
+    fn supplement_tmdb_info<'a>(
+        &'a self,
+        media: MediaInfo,
+        _meta: &'a MetaInfo,
+    ) -> BoxFuture<'a, MediaInfo> {
+        self.recognizer.supplement_tmdb_info(media)
     }
 
     fn recognize_media(&self, query: IdQuery) -> BoxFuture<'_, Option<MediaInfo>> {

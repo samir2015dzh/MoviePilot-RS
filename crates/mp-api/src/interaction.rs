@@ -222,7 +222,10 @@ impl MediaActions for ApiActions {
                 return None;
             }
             let (source, id) = media.identity()?;
-            let converter = ApiSubmissionRecognizer::new(self.state.recognizer(&self.service));
+            let converter = ApiSubmissionRecognizer::new(
+                self.state.recognizer(&self.service),
+                self.state.media_mapping(),
+            );
             let options = ConvertOptions {
                 source_media: Some(media),
                 ..ConvertOptions::default()

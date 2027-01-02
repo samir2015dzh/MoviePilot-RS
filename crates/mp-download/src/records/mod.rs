@@ -25,8 +25,6 @@ pub mod failure;
 pub mod pending;
 pub mod settlement;
 
-mod pyurl;
-
 use mp_core::pyjson::{self, DumpOptions};
 use mp_meta::{MediaType, MetaInfo};
 use serde_json::Value;

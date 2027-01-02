@@ -1528,15 +1528,7 @@ impl DownloadSubmitter {
             &self.tz,
         );
         if let Some(write) = write {
-            let stored = match self.pool.acquire().await {
-                Ok(mut conn) => mp_history::download_pending::upsert(&mut conn, &write)
-                    .await
-                    .map_err(|e| e.to_string()),
-                Err(e) => Err(e.to_string()),
-            };
-            if let Err(error) = stored {
-                error!("保存待确认下载状态失败：{error}");
-            }
+            crate::unsaved::save(&self.pool, write).await;
         }
         let title_year = media_title_year(&prepared.media);
         let error_msg = result.message.as_str();

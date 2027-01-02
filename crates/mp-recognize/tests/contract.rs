@@ -439,6 +439,62 @@ async fn replay_supplement_scenarios() {
     replay("search_api/supplement.json").await;
 }
 
+/// 整理与下载前为其他来源补上 TMDB 标识，身份仍是原来的；已是 TMDB 来源的不再请求。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn tmdb_details_are_added_to_other_sources() {
+    let document = contract("search_api/supplement.json");
+    let root =
+        std::env::temp_dir().join(format!("mp-recognize-supplement-p{}", std::process::id()));
+    let harness = Harness {
+        proxy: MockProxy::start(document["materials"].as_object().unwrap().clone()).await,
+        meta: document["meta"].clone(),
+        root: root.clone(),
+    };
+    for (name, identity, supplemented) in [
+        ("douban_movie", ("douban", "3001114"), true),
+        // 只开了豆瓣搜索时也要补：整理与下载用的是 TMDB 标识，和搜索来源无关。
+        ("only_douban", ("douban", "3001114"), true),
+        ("tmdb_movie", ("themoviedb", "550"), false),
+    ] {
+        let mut scenario = document["scenarios"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|scenario| scenario["name"] == name)
+            .unwrap()
+            .clone();
+        if name == "only_douban" {
+            // 契约里这个场景不查 TMDB，路由借用内容相同的 all_sources。
+            let all = document["scenarios"].as_array().unwrap().iter();
+            scenario["routes"] = all
+                .clone()
+                .find(|scenario| scenario["name"] == "all_sources")
+                .unwrap()["routes"]
+                .clone();
+        }
+        let context = harness.scenario(&scenario);
+        harness
+            .proxy
+            .configure(scenario["routes"].as_array().unwrap(), None);
+        let (source, id) = identity;
+        let request = RecognizeRequest {
+            media_source: Some(source),
+            media_id: Some(id),
+            mtype: media_type(scenario["calls"][0].get("mtype")),
+            flavor: ChainFlavor::Media,
+            ..RecognizeRequest::default()
+        };
+        let media = context.chain.recognize_media(None, request).await;
+        let media = media.unwrap().unwrap();
+        let media = context.chain.supplement_tmdb_info(media).await;
+        assert!(media.get("tmdb_id").is_some_and(Value::is_number), "{name}");
+        assert_eq!(media.identity(), Some((source.into(), id.into())), "{name}");
+        let requests = harness.proxy.take().0.len();
+        assert_eq!(requests > 1, supplemented, "{name}");
+    }
+    let _ = std::fs::remove_dir_all(root);
+}
+
 async fn replay(name: &str) {
     let document = contract(name);
     let meta = document["meta"].clone();

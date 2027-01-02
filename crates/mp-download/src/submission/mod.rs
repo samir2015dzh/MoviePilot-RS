@@ -18,10 +18,8 @@
 //!
 //! # 与 Python 的有意差异
 //!
-//! - 跨来源投影（`convert_media_identity`）与 `supplement_tmdb_info` 由宿主实现；Rust 尚未移植投影，生产装配返回
-//!   “无法投影”，非 TMDB 身份保持原样。
+//! - 跨来源投影（`convert_media_identity`）与 `supplement_tmdb_info` 由宿主实现（`mp-api` 的识别服务）。
 //! - 下载器模块健康诊断（`_missing_downloader_diagnostic`，读取模块初始化错误）未移植，实例缺失提示不带诊断后缀。
-//! - 待确认记录写库失败时只记错误日志，不使用 Python 的进程内兜底缓存（核对见 [`crate::pending`]，同样不用）。
 //! - 结算事务失败时返回错误（Python 抛出异常，接口返回 500）；提交后立即投递 `download.added` 的错误只记日志
 //!   （Python 抛出 `PostCommitEffectError`）。
 //! - 添加失败的日志写站点与种子名称，不写下载地址；失败原因里的磁力链接在日志里只留开头。两者都可能带有 passkey，

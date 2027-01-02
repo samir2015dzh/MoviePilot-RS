@@ -84,10 +84,13 @@ cargo workspace，crate 按分层放在 `crates/`：
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --all-targets --locked
+python3 scripts/run_tests.py
 cargo deny check advisories bans licenses sources
 python3 scripts/check_contracts.py
 ```
+
+`scripts/run_tests.py` 编译并同时运行全部测试程序，内容与 `cargo test --workspace --all-targets --locked` 相同，只是快几倍；
+只跑一部分时照常用 `cargo test -p <crate>`。
 
 新增、删除路由后运行 `scripts/update_api_docs.sh`（需要数据库），重写接口文档、`docs/api-coverage.json` 与 `docs/p8-acceptance.md`，提交改动的文件；
 没有更新时 `mp-api` 的测试报错。

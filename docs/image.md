@@ -188,7 +188,8 @@ docker exec <容器> moviepilot database list
 
 工作流 `.github/workflows/image.yml`：
 
-- PR 改到镜像相关文件时，两个架构各在原生机器上构建并自检。不登录，不读 Docker Hub 密钥。
+- PR 改到 Rust 代码时，在 amd64 上构建、自检并走一遍主流程（建管理员、搜索下载、整理入库、通知）；改到镜像、依赖或浏览器助手时，
+  两个架构都构建。不登录，不读 Docker Hub 密钥。
 - 在 `main` 上手动运行时，自检通过后推送。需要仓库密钥 `DOCKER_USERNAME`、`DOCKER_PASSWORD`（用 Docker Hub 访问令牌，权限选读写）；没有设置会在
   开头报错。在别的分支上手动运行只构建，不推送。
 - 前端从 `samir2015dzh/MoviePilot-Frontend` 的固定提交现场编译，换前端时改工作流里的 `FRONTEND_REF`。不用前端仓的 Release：Python 版镜像按版本号

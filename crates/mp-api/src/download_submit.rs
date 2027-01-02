@@ -1,8 +1,7 @@
 //! 单个下载提交链的组合（工单 #56）：以 `mp-api` 的识别服务、分类目录规则与认证服务的连接池装配
 //! [`mp_download::submission::DownloadSubmitter`]。
 //!
-//! - 媒体补全（`supplement_tmdb_info`）原样返回，跨来源投影（`convert_media_identity`）尚未移植、返回“无法投影”，
-//!   与整理链（`transfer_flow`）相同；
+//! - 媒体补全（`supplement_tmdb_info`）与跨来源投影（`convert_media_identity`）经当前的识别服务；
 //! - 下载目录取当前系统配置 `Directories`、`Storages` 与活动分类策略（每次提交读取）；
 //! - 种子获取经 `mp-torrent` 的资源获取服务（站点 Cookie/UA 只读 `site` 表，缓存在 `TEMP_PATH`）；
 //! - 通知端口由调用方给出（正式服务为 [`AppState::download_messenger`]，缺省写日志），提交前钩子默认放行。
@@ -18,7 +17,8 @@ use mp_download::submission::{
 };
 use mp_meta::{MediaType, MetaInfo};
 use mp_naming::{CategoryResolver, DirectoryHelper};
-use mp_recognize::MediaInfo;
+use mp_recognize::identity::TMDB;
+use mp_recognize::{MediaInfo, MediaMappingPort};
 use mp_runtime::clock::{Clock, SystemClock};
 use serde_json::{Map, Value};
 
@@ -39,27 +39,43 @@ pub(crate) fn invalid_torrents() -> &'static mp_torrent::InvalidTorrentCache {
 #[derive(Debug, Clone)]
 pub struct ApiSubmissionRecognizer {
     recognizer: Arc<dyn MediaRecognizer>,
+    mapping: Option<Arc<dyn MediaMappingPort>>,
 }
 
 impl ApiSubmissionRecognizer {
-    /// 包装识别服务。
+    /// 包装识别服务；`mapping` 为转换身份时先查的共享关系。
     #[must_use]
-    pub fn new(recognizer: Arc<dyn MediaRecognizer>) -> Self {
-        Self { recognizer }
+    pub fn new(
+        recognizer: Arc<dyn MediaRecognizer>,
+        mapping: Option<Arc<dyn MediaMappingPort>>,
+    ) -> Self {
+        Self {
+            recognizer,
+            mapping,
+        }
     }
 }
 
 impl IdentityConverter for ApiSubmissionRecognizer {
     fn convert_media_identity<'a>(
         &'a self,
-        _target_source: &'a str,
-        _media_source: &'a str,
-        _media_id: &'a str,
-        _mtype: Option<MediaType>,
-        _season: Option<i64>,
+        target_source: &'a str,
+        media_source: &'a str,
+        media_id: &'a str,
+        mtype: Option<MediaType>,
+        season: Option<i64>,
     ) -> BoxFuture<'a, Result<Option<Map<String, Value>>, String>> {
-        // 跨来源投影（共享映射、豆瓣名称匹配、IMDb 外部标识匹配）尚未移植。
-        Box::pin(async { Ok(None) })
+        Box::pin(async move {
+            if target_source != TMDB {
+                return Ok(None);
+            }
+            let mapping = self.mapping.clone();
+            let converted = self
+                .recognizer
+                .convert_to_tmdb(mapping, media_source, media_id, mtype, season)
+                .await;
+            Ok(converted)
+        })
     }
 
     fn recognize_media<'a>(
@@ -80,7 +96,15 @@ impl IdentityConverter for ApiSubmissionRecognizer {
     }
 }
 
-impl SubmissionRecognizer for ApiSubmissionRecognizer {}
+impl SubmissionRecognizer for ApiSubmissionRecognizer {
+    fn supplement_tmdb_info<'a>(
+        &'a self,
+        media: MediaInfo,
+        _meta: &'a MetaInfo,
+    ) -> BoxFuture<'a, Option<MediaInfo>> {
+        Box::pin(async move { Some(self.recognizer.supplement_tmdb_info(media).await) })
+    }
+}
 
 /// 每次提交读取当前目录配置与活动分类策略。
 #[derive(Debug, Clone)]
@@ -232,7 +256,10 @@ pub async fn compose(
         clock: options.clock,
         tz: options.tz,
         occurrence: options.occurrence,
-        recognizer: Arc::new(ApiSubmissionRecognizer::new(Arc::clone(&recognizer))),
+        recognizer: Arc::new(ApiSubmissionRecognizer::new(
+            Arc::clone(&recognizer),
+            state.media_mapping(),
+        )),
         hooks: options.hooks,
         messenger: options.messenger,
         directories: Arc::new(ApiDirectories {

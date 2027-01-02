@@ -1,0 +1,23 @@
+# 每周查一次依赖的安全公告：新公告出来时可能很久没人提交，只靠 CI 里的 cargo-deny 发现不了。
+# 失败时 GitHub 会通知最后改动这个文件的人。
+name: Advisories
+
+on:
+  schedule:
+    # 每周一 09:17（北京时间）
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    name: advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories
