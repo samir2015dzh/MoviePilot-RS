@@ -167,7 +167,14 @@ fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
 
     // 帧率与 3D
     map.insert("60FPS".to_string(), include_rule(&[r"60fps|60帧"]));
-    // 后一条认单独的 3D，不含“3D 动画、动漫、国漫”这类画风说明。
+    insert_stereo_rule(&mut map);
+
+    insert_audio_builtin_rules(&mut map);
+    map
+}
+
+/// 立体片源。后一条认单独的 3D，不含“3D 动画、动漫、国漫”这类画风说明。
+fn insert_stereo_rule(map: &mut HashMap<String, RuleSpec>) {
     map.insert(
         "3D".to_string(),
         include_rule(&[
@@ -180,9 +187,6 @@ fn build_builtin_rule_set() -> HashMap<String, RuleSpec> {
             r"3D(?<![A-Za-z0-9]3D)(?!\s*(?:[动動][画畫漫]|[国國]漫))(?![A-Za-z0-9])",
         ]),
     );
-
-    insert_audio_builtin_rules(&mut map);
-    map
 }
 
 /// 插入音频质量与码率相关内置规则（与 Python `BUILTIN_RULE_SET` 保持一致）。

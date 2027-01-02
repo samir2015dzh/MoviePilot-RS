@@ -698,7 +698,7 @@ async fn failed_direct_requests_fall_back_to_the_system_proxy() {
             proxy: configured,
             ..allow(&["image.example"])
         };
-        let resolver = Lookup::default().on("image.example", &[PUBLIC]);
+        let resolver = Lookup::new(&json!({"image.example": [PUBLIC]}));
         let request = ImageRequest {
             proxy: Some(false),
             ..get(url)
