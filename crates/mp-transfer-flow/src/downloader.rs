@@ -288,6 +288,18 @@ impl TransferFlow {
         }
     }
 
+    /// 本轮有文件没能登记（目录读不出来、入队失败、被停止）：丢掉扫描记录，种子就不会打上“已整理”，由下一轮扫描补上
+    /// 漏掉的文件。
+    pub(crate) fn forget_transfer_scan(&self, downloader: Option<&str>, hash: Option<&str>) {
+        let Some(hash) = hash.filter(|hash| !hash.is_empty()) else {
+            return;
+        };
+        let key = (downloader.map(str::to_owned), hash.to_owned());
+        if self.downloader.sizes().remove(&key).is_some() {
+            tracing::warn!("种子 {hash} 本轮有文件没有登记，暂不标记已整理，下一轮继续扫描");
+        }
+    }
+
     /// 预置一条“交给整理时的选中大小”记录（契约回放与测试用；正常由定时整理写入）。
     pub fn set_transfer_scan_size(
         &self,
@@ -449,6 +461,7 @@ impl TransferFlow {
             probe(&request);
         } else if let Err(error) = self.do_transfer(request, None).await {
             tracing::error!("下载任务 {name} 整理失败：{error}");
+            self.forget_transfer_scan(torrent.downloader.as_deref(), torrent.hash.as_deref());
         }
     }
 

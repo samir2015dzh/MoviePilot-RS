@@ -239,6 +239,11 @@ pub fn local_storage() -> mp_storage::LocalStorage {
         enabled: false,
         ..mp_fsworker::FsProxySettings::default()
     });
+    storage_with(settings)
+}
+
+/// 按给定的文件系统代理配置建本地存储；启用代理时因程序不存在而操作失败。
+pub fn storage_with(settings: mp_fsworker::SettingsProvider) -> mp_storage::LocalStorage {
     let fs = mp_fsworker::FsProxy::new(PathBuf::from("/nonexistent"), Vec::new(), settings);
     mp_storage::LocalStorage::new(
         Arc::new(fs),

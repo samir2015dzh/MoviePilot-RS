@@ -44,6 +44,8 @@ pub struct Scan<'a> {
     pub stopped: &'a AtomicBool,
     /// 继续处理回调。
     pub continue_callback: ContinueCallback<'a>,
+    /// 有目录读不出来时置真：找到的候选不完整。
+    pub unreadable: &'a AtomicBool,
 }
 
 impl std::fmt::Debug for Scan<'_> {
@@ -92,20 +94,25 @@ async fn get_path_item(storage: &LocalStorage, kind: &str, path: &str) -> Option
 /// 文件系统上顺序不同，进而影响回执/入队顺序与附加文件归属的主文件；这里固定为目录在前、
 /// 同类按路径字节序排序。契约导出脚本把 Python 侧固定为同一顺序。
 pub async fn list_files(storage: &LocalStorage, item: &FileItem) -> Vec<FileItem> {
+    try_list_files(storage, item).await.unwrap_or_default()
+}
+
+/// 同 [`list_files`]，读取失败时为 `None`。
+async fn try_list_files(storage: &LocalStorage, item: &FileItem) -> Option<Vec<FileItem>> {
     if item.storage.as_deref().unwrap_or("local") != "local" {
-        return Vec::new();
+        return Some(Vec::new());
     }
     match storage.list(item).await {
         Ok(mut items) => {
             sort_listing(&mut items);
-            items
+            Some(items)
         }
         Err(error) => {
             tracing::warn!(
                 "列举目录失败：{} - {error}",
                 item.path_os().to_string_lossy()
             );
-            Vec::new()
+            None
         }
     }
 }
@@ -185,7 +192,11 @@ impl Scan<'_> {
                 self.check()?;
                 return Ok(vec![(fileitem, false)]);
             }
-            let sub_items = list_files(self.storage, &fileitem).await;
+            let sub_items = try_list_files(self.storage, &fileitem).await;
+            let sub_items = sub_items.unwrap_or_else(|| {
+                self.unreadable.store(true, Ordering::Relaxed);
+                Vec::new()
+            });
             if contains_bluray_subdirectories(&sub_items) {
                 self.check()?;
                 return Ok(vec![(fileitem, true)]);

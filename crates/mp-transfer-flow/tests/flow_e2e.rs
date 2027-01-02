@@ -11,7 +11,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use common::{TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec};
+use common::{
+    TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec, storage_with,
+};
 use mp_history::retry::FailedRetryCache;
 use mp_meta::{MediaType, MetaInfo, ParseOptions, ParseOptionsInput, parse_metainfo_path};
 use mp_monitor::{TransferIntake, TransferSubmission};
@@ -165,12 +167,22 @@ fn flow_with(
     rules: FileRules,
     env: Arc<dyn FlowEnvSource>,
 ) -> Arc<TransferFlow> {
+    flow_on(local_storage(), pool, owner, rules, env)
+}
+
+fn flow_on(
+    storage: mp_storage::LocalStorage,
+    pool: &PgPool,
+    owner: &str,
+    rules: FileRules,
+    env: Arc<dyn FlowEnvSource>,
+) -> Arc<TransferFlow> {
     let (_manual, history_clock) = clock();
     Arc::new(TransferFlow::new(FlowDeps {
         pool: pool.clone(),
         clock: history_clock,
         owner_id: owner.into(),
-        storage: local_storage(),
+        storage,
         rules: rules.into(),
         recognizer: Arc::new(MovieRecognizer),
         env,
@@ -875,6 +887,63 @@ async fn an_unreachable_source_defers_the_task() {
     assert_eq!(count(&pool, failed).await, 0);
     assert!(!run("Nothing.2018.1080p.mkv").await.0);
     assert_eq!(count(&pool, failed).await, 1);
+}
+
+/// 本轮有文件没登记成功（目录读不出来、入队失败）时丢掉扫描记录，种子因此不会打上“已整理”；全部登记时保留。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn incomplete_scans_leave_the_torrent_for_the_next_round() {
+    let temp = TempDir::new("mp-transfer-flow-scan-");
+    let root = temp.root();
+    let config = temp.0.join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    for name in [
+        "downloads/Pack/Movie.2026.1080p.mkv",
+        "downloads/Pack/Extra/Other.2025.1080p.mkv",
+    ] {
+        build_sized_tree(
+            &temp.0,
+            &[json!({"path": name, "size": 2 * MB})],
+            1_767_225_600.0,
+        );
+    }
+    let (_db, pool) = fresh_db("incomplete_scan").await;
+    // 剩余正常的磁盘操作次数，用完后的那一次失败。
+    let left = Arc::new(AtomicUsize::new(usize::MAX));
+    let calls = Arc::clone(&left);
+    let storage = storage_with(Arc::new(move || mp_fsworker::FsProxySettings {
+        enabled: calls.fetch_sub(1, Ordering::SeqCst) == 0,
+        ..mp_fsworker::FsProxySettings::default()
+    }));
+    let env = Env {
+        root: root.clone(),
+        settings: settings(&config),
+    };
+    let flow = flow_on(storage, &pool, "owner-c", env.rules(), Arc::new(env));
+    let pack = item(&temp, "Pack").await;
+    let scan = async |fail_after: usize| {
+        flow.set_transfer_scan_size(Some("qb".into()), "hash".into(), Some(1.0));
+        let mut request = TransferRequest::new(pack.clone());
+        request.downloader = Some("qb".into());
+        request.download_hash = Some("hash".into());
+        left.store(fail_after, Ordering::SeqCst);
+        flow.do_transfer(request, None).await.unwrap();
+        left.store(usize::MAX, Ordering::SeqCst);
+        flow.transfer_scan_sizes().len()
+    };
+    // 队列还没启动，入队失败。
+    assert_eq!(scan(usize::MAX).await, 0);
+    flow.start(1);
+    // 前两次操作核对根目录；之后五次列出根目录与子目录，任何一次失败都是扫描不完整。
+    let mut forgotten = Vec::new();
+    for fail_after in 2..=6 {
+        forgotten.push(scan(fail_after).await);
+    }
+    let complete = scan(usize::MAX).await;
+    let idle = wait_until_idle(&flow).await;
+    flow.close().await;
+    assert!(idle);
+    assert_eq!((forgotten, complete), (vec![0; 5], 1));
+    assert_eq!(library_files(&root).len(), 2);
 }
 
 /// 停在 worker 刚取走 `Movie` 的时刻，`Other` 在队列里等待。

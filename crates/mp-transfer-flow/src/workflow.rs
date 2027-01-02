@@ -762,13 +762,23 @@ impl TransferFlow {
             .map(FormatParser::from_episode_format)
             .transpose()?;
         let rules = self.deps.rules.current();
+        let unreadable = std::sync::atomic::AtomicBool::new(false);
         let scan = Scan {
             storage: &self.deps.storage,
             rules: &rules,
             stopped: &self.stopped,
             continue_callback,
+            unreadable: &unreadable,
+        };
+        // 有文件没能登记时，种子留给下一轮扫描补齐。
+        let forget_scan = || {
+            self.forget_transfer_scan(
+                request.downloader.as_deref(),
+                request.download_hash.as_deref(),
+            );
         };
         let cancelled = |submission: SubmissionCollector| {
+            forget_scan();
             submission.result(
                 false,
                 &[format!("{} 已取消", display_name(&fileitem))],
@@ -791,6 +801,9 @@ impl TransferFlow {
             Err(FlowError::Interrupted) => return Ok(cancelled(submission)),
             Err(error) => return Err(error),
         };
+        if unreadable.load(std::sync::atomic::Ordering::Relaxed) {
+            forget_scan();
+        }
         if let Some(snapshot) = &snapshot {
             for (item, _) in &mut items {
                 bind_item(snapshot, item);
@@ -1502,6 +1515,10 @@ impl TransferFlow {
                     Err(FlowError::Interrupted) => return Err(FlowError::Interrupted),
                     Err(error) => {
                         tracing::error!("{} 加入整理队列失败：{error}", display_name(&item));
+                        self.forget_transfer_scan(
+                            request.downloader.as_deref(),
+                            request.download_hash.as_deref(),
+                        );
                         let message =
                             if matches!(error, FlowError::Transfer(TransferError::Conflict(_))) {
                                 error.to_string()
