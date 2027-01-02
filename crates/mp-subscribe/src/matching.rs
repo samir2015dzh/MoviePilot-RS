@@ -287,13 +287,15 @@ impl Matcher<'_> {
 impl SubscribeChain {
     /// 预识别没有媒体身份的候选，供本轮全部订阅共用（Python `_prepare_match_torrents`）。
     ///
-    /// 每个候选最多尝试三次；单个候选识别出错只算这个候选失败，不影响其他候选。
+    /// 每个候选最多尝试三次；单个候选识别出错只算这个候选失败，不影响其他候选。数据源没连上时不计次数。
+    /// 同时返回识别结论或失败次数有变化的候选，由调用方写回缓存，次数才能跨轮累计。
     pub async fn identify_candidates(
         &self,
         groups: CandidateGroups,
         stopped: StopCheck<'_>,
-    ) -> CandidateGroups {
+    ) -> (CandidateGroups, Vec<DownloadContext>) {
         let mut processed = CandidateGroups::with_capacity(groups.len());
+        let mut changed = Vec::new();
         for (domain, contexts) in groups {
             if stopped() {
                 break;
@@ -303,27 +305,32 @@ impl SubscribeChain {
                 if stopped() {
                     break;
                 }
-                self.identify_candidate(&mut context).await;
+                if self.identify_candidate(&mut context).await {
+                    changed.push(context.clone());
+                }
                 kept.push(context);
             }
             processed.push((domain, kept));
         }
-        processed
+        (processed, changed)
     }
 
-    async fn identify_candidate(&self, context: &mut DownloadContext) {
+    /// 重新识别一个候选，返回结论或失败次数是否有变化。
+    async fn identify_candidate(&self, context: &mut DownloadContext) -> bool {
         if media_identity(context).is_some() {
-            return;
+            return false;
         }
         let (Some(torrent), Some(meta)) = (&context.torrent, &mut context.meta) else {
-            return;
+            return false;
         };
         let title = torrent.title().unwrap_or_default();
         if context.media_recognize_fail_count >= RECOGNIZE_LIMIT {
             tracing::debug!("种子 {title} 已达到最大识别失败次数(3次)，跳过识别");
-            return;
+            return false;
         }
-        let found = self.media.recognize_by_meta(meta, None, None).await;
+        let (found, offline) =
+            mp_media::outage::watch(async { self.media.recognize_by_meta(meta, None, None).await })
+                .await;
         let found = found.unwrap_or_else(|error| {
             tracing::warn!("种子 {title} 媒体识别出错：{}", redact(&error));
             None
@@ -332,6 +339,9 @@ impl SubscribeChain {
             set_recognized(context, media);
             context.media_recognize_fail_count = 0;
             tracing::debug!("种子 {title} 重新识别成功");
+        } else if offline {
+            tracing::debug!("种子 {title} 识别时数据源没有响应，不计失败次数");
+            return false;
         } else {
             context.media_recognize_fail_count += 1;
             tracing::debug!(
@@ -339,6 +349,7 @@ impl SubscribeChain {
                 context.media_recognize_fail_count
             );
         }
+        true
     }
 
     /// 按订阅指定的分类覆盖识别结果的二级分类（Python `apply_subscription_classification`）。

@@ -639,8 +639,8 @@ define_settings! {
     TMDB_API_DOMAIN => tmdb_api_domain: String = s("api.themoviedb.org");
     #[doc = "TMDB元数据语言"]
     TMDB_LOCALE => tmdb_locale: String = s("zh");
-    #[doc = "TMDB空结果缓存独立过期时间（秒），故障期间产生的空响应快速过期，故障自愈后可自然恢复"]
-    EMPTY_RESULT_CACHE_TTL => empty_result_cache_ttl: i64 = 1800;
+    #[doc = "TMDB空结果缓存独立过期时间（秒），需长于 RSS 订阅刷新间隔以免每轮刷新都重新确认同一批未命中，同时让故障期间产生的空响应在数小时内自然恢复"]
+    EMPTY_RESULT_CACHE_TTL => empty_result_cache_ttl: i64 = 7200;
     #[doc = "刮削使用TMDB原始语种图片"]
     TMDB_SCRAP_ORIGINAL_IMAGE => tmdb_scrap_original_image: bool = false;
     #[doc = "TMDB 接口访问密钥"]

@@ -527,10 +527,9 @@ fn constants_match() {
     let config = TmdbCacheConfig::from_settings(&settings);
     assert_eq!(json!(config.ttl.as_secs()), constants["tmdb_cache_ttl"]);
     assert_eq!(json!(config.maxsize), constants["tmdb_cache_maxsize"]);
-    assert_eq!(
-        json!(config.empty_ttl.as_secs()),
-        constants["empty_result_cache_ttl"]
-    );
+    // 官方 691689243 之后默认两小时，契约按改之前的 30 分钟导出。
+    assert_eq!(constants["empty_result_cache_ttl"], 1800);
+    assert_eq!(config.empty_ttl.as_secs(), 7200);
     assert_eq!(json!(config.locale), constants["tmdb_locale"]);
     assert_eq!(
         json!(settings.tmdb_image_domain),

@@ -150,6 +150,8 @@ pub struct Sites {
     pub clock: Arc<TestClock>,
     pub visits: Mutex<Vec<(i64, Timestamp)>>,
     pub behaviour: Mutex<HashMap<i64, Visit>>,
+    /// 写回缓存的重新识别结论：标题、是否识别出来与失败次数。
+    pub remembered: Mutex<Vec<(String, bool, i64)>>,
 }
 
 impl Sites {
@@ -267,6 +269,23 @@ impl RefreshSites for Sites {
                 .collect())
         })
     }
+
+    fn remember<'a>(
+        &'a self,
+        contexts: &'a [DownloadContext],
+        _kind: CacheKind,
+    ) -> BoxFuture<'a, Result<usize, String>> {
+        let seen = contexts.iter().map(|context| {
+            let title = context.torrent.as_ref().and_then(TorrentInfo::title);
+            (
+                title.unwrap_or_default(),
+                context.candidate_recognized,
+                context.media_recognize_fail_count,
+            )
+        });
+        self.remembered.lock().unwrap().extend(seen);
+        Box::pin(async { Ok(contexts.len()) })
+    }
 }
 
 /// 内存里的排程快照。
@@ -366,6 +385,7 @@ impl Stage {
             clock: Arc::clone(&clock),
             visits: Mutex::default(),
             behaviour: Mutex::default(),
+            remembered: Mutex::default(),
         });
         let store = Arc::new(Store::default());
         let service = RefreshService {
@@ -373,6 +393,8 @@ impl Stage {
                 chain,
                 activity: ActivityService::new(pool.clone(), Arc::new(FixedClock)),
                 shared: MatchShared::default(),
+                sites: sites.clone(),
+                kind: CacheKind::Spider,
             },
             sites: sites.clone(),
             store: store.clone(),

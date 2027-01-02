@@ -2,7 +2,7 @@
 //!
 //! 键为 `[类型][TMDB_LOCALE]{TMDB 标识或名称}-{年份}-{起始季}`（`None` 写成 `None`），值为
 //! `{id, type, year, title, poster_path, backdrop_path}`；确认未命中写 `{"id": 0}`，存活
-//! `EMPTY_RESULT_CACHE_TTL` 秒；网络失败（结果为 `None`）不写。元数据为电视剧而结果是电影时视为冲突：
+//! `EMPTY_RESULT_CACHE_TTL` 秒，放在单独的区域，不占有效结果的容量；同一键只会在其中一处。网络失败（结果为 `None`）不写。元数据为电视剧而结果是电影时视为冲突：
 //! 读取时丢弃该条目，写入时拒绝。
 //!
 //! 持久化：只保存未过期的有效条目（`id` 为真）及其过期时刻（Unix 秒），格式为 JSON
@@ -58,6 +58,9 @@ impl TmdbCacheConfig {
     }
 }
 
+/// 未命中区域的容量是有效结果的几倍：一轮刷新的未命中很多，共用容量会把有效结果挤出去（官方 691689243）。
+const NEGATIVE_CAPACITY_FACTOR: usize = 4;
+
 /// 管理界面条目（`list_items`）。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CacheItem {
@@ -81,7 +84,10 @@ pub struct CacheItem {
 #[derive(Debug)]
 pub struct TmdbCache {
     config: TmdbCacheConfig,
+    /// 有效结果
     cache: TlruCache<Map<String, Value>>,
+    /// 未命中，不写文件
+    negative: TlruCache<Map<String, Value>>,
     expires_at: Mutex<HashMap<String, f64>>,
     dirty: AtomicBool,
     lock: Mutex<()>,
@@ -162,6 +168,7 @@ impl TmdbCache {
     pub fn new(config: TmdbCacheConfig) -> Self {
         let cache = Self {
             cache: TlruCache::new(config.maxsize),
+            negative: TlruCache::new(config.maxsize.saturating_mul(NEGATIVE_CAPACITY_FACTOR)),
             config,
             expires_at: Mutex::new(HashMap::new()),
             dirty: AtomicBool::new(false),
@@ -262,19 +269,24 @@ impl TmdbCache {
         }
     }
 
-    fn set_entry(&self, key: &str, value: Map<String, Value>, ttl: Duration) {
-        let positive = truthy(value.get("id"));
-        let had_positive = !positive
-            && self
-                .cache
-                .get(key)
-                .is_some_and(|previous| truthy(previous.get("id")));
+    /// 写入有效结果，并清除同键的未命中。
+    fn set_entry(&self, key: &str, value: Map<String, Value>) {
+        let ttl = self.config.ttl;
         self.cache.set(key, value, ttl);
+        self.negative.remove(key);
         self.expires()
             .insert(key.to_owned(), now_seconds() + ttl.as_secs_f64());
-        if positive || had_positive {
+        self.dirty.store(true, Ordering::SeqCst);
+    }
+
+    /// 写入未命中，并让同键的有效结果失效。
+    fn set_negative(&self, key: &str) {
+        self.cache.remove(key);
+        if self.expires().remove(key).is_some() {
             self.dirty.store(true, Ordering::SeqCst);
         }
+        let miss = json_map(json!({"id": 0}));
+        self.negative.set(key, miss, self.config.empty_ttl);
     }
 
     /// 读取有效缓存（`get`）；没有或冲突时为空对象，冲突条目被删除。
@@ -287,7 +299,7 @@ impl TmdbCache {
             self.dirty.store(true, Ordering::SeqCst);
         }
         let Some(data) = data.filter(|data| !data.is_empty()) else {
-            return Map::new();
+            return self.negative.get(&key).unwrap_or_default();
         };
         if is_type_conflicted(meta, data.get("type"), data.get("id")) {
             tracing::warn!("识别缓存类型与元数据冲突，已丢弃并重新识别：{key}");
@@ -307,7 +319,7 @@ impl TmdbCache {
         };
         let _guard = self.guard();
         if info.is_empty() {
-            self.set_entry(&key, json_map(json!({"id": 0})), self.config.empty_ttl);
+            self.set_negative(&key);
             return;
         }
         if is_type_conflicted(meta, info.get("media_type"), info.get("id")) {
@@ -330,14 +342,7 @@ impl TmdbCache {
         if year_mismatched(meta, info, &year) {
             // 名称识别按名称建键，年份不符的映射会污染该名称在该年份下的整季识别；但既然已有识别结果，也不能让
             // 旧的未命中记录继续挡住后续识别。
-            if self
-                .cache
-                .get(&key)
-                .is_some_and(|old| !truthy(old.get("id")))
-            {
-                self.cache.remove(&key);
-                self.expires().remove(&key);
-            }
+            self.negative.remove(&key);
             tracing::warn!("识别结果年份与元数据不符，不写入识别缓存：{key}");
             return;
         }
@@ -350,15 +355,16 @@ impl TmdbCache {
             "poster_path": get("poster_path"),
             "backdrop_path": get("backdrop_path"),
         });
-        self.set_entry(&key, json_map(value), self.config.ttl);
+        self.set_entry(&key, json_map(value));
     }
 
-    /// 未过期条目（键与值，按最近使用顺序）。
+    /// 未过期条目（键与值，有效结果在前，各自按最近使用顺序）。
     #[must_use]
     pub fn entries(&self) -> Vec<(String, Map<String, Value>)> {
         self.cache
             .items()
             .into_iter()
+            .chain(self.negative.items())
             .map(|(key, value, _)| (key, value))
             .collect()
     }
@@ -390,13 +396,14 @@ impl TmdbCache {
     pub fn delete(&self, key: &str) -> Map<String, Value> {
         let deleted = {
             let _guard = self.guard();
+            let missed = self.negative.remove(key);
             let deleted = self.cache.get(key).filter(|data| !data.is_empty());
             if deleted.is_some() {
                 self.cache.remove(key);
                 self.expires().remove(key);
                 self.dirty.store(true, Ordering::SeqCst);
             }
-            deleted
+            deleted.or(missed)
         };
         let successor = self.persist();
         if let Some(next) = successor.as_ref() {
@@ -415,7 +422,7 @@ impl TmdbCache {
         match self.cache.get(key).filter(|data| !data.is_empty()) {
             Some(mut data) => {
                 data.insert("title".into(), Value::String(title.to_owned()));
-                self.set_entry(key, data.clone(), self.config.ttl);
+                self.set_entry(key, data.clone());
                 data
             }
             None => Map::new(),
@@ -427,6 +434,7 @@ impl TmdbCache {
         {
             let _guard = self.guard();
             self.cache.clear();
+            self.negative.clear();
             self.expires().clear();
             self.dirty.store(true, Ordering::SeqCst);
         }

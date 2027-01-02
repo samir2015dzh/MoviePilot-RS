@@ -205,6 +205,9 @@ impl SubscriptionMedia for Port {
             episode_group,
             false
         ]));
+        if self.0.field("offline") == true {
+            mp_media::outage::note();
+        }
         let key = self.0.contract["by_title"][meta.name()].clone();
         let found = self
             .0

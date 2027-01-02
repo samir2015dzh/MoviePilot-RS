@@ -706,6 +706,55 @@ async fn concurrent_refresh_of_one_site_is_deferred() {
     assert!(world.http.requests.lock().unwrap().len() > sent);
 }
 
+/// 匹配阶段重新识别的结论写回缓存：只改标题与副标题没变的条目，下一次刷新保留。
+#[tokio::test]
+async fn recognition_results_are_written_back() {
+    let contract = contract();
+    let scenario = scenario(&contract, "spider");
+    let db = TestDb::create("rss_remember").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let dir = TempDir::new("remember");
+    let world = World::new(&pool, &contract, scenario).await;
+    world.reply(&scenario["steps"][0]);
+    let table = Arc::new(Table::new(scenario["media"].clone()));
+    let chain = world.chain(scenario, &dir, table);
+    let found = chain.refresh(None, &[], None).await.unwrap();
+    let contexts = &found[0].contexts;
+    let unknown = contexts.iter().find(|c| !c.candidate_recognized).unwrap();
+    let known = contexts.iter().find(|c| c.candidate_recognized).unwrap();
+    let kind = CacheKind::Spider;
+    let mut failed = unknown.clone();
+    failed.media_recognize_fail_count = 3;
+    let saved = chain
+        .remember_recognition(std::slice::from_ref(&failed), kind)
+        .await;
+    assert_eq!(saved, Ok(1));
+    // 没有变化时不重写文件。
+    let saved = chain
+        .remember_recognition(std::slice::from_ref(&failed), kind)
+        .await;
+    assert_eq!(saved, Ok(0));
+    // 期间换了标题的资源不沿用旧结论。
+    let mut renamed = known.clone();
+    renamed.media_recognize_fail_count = 3;
+    renamed
+        .torrent
+        .as_mut()
+        .unwrap()
+        .set("title", json!("Other.2026"));
+    assert_eq!(chain.remember_recognition(&[renamed], kind).await, Ok(0));
+    world.reply(&scenario["steps"][0]);
+    let again = chain.refresh(None, &[], None).await.unwrap();
+    let count = |title: Option<String>| {
+        let mut items = again[0].contexts.iter();
+        let same = items.find(|c| c.torrent.as_ref().unwrap().title() == title);
+        same.unwrap().media_recognize_fail_count
+    };
+    assert_eq!(count(unknown.torrent.as_ref().unwrap().title()), 3);
+    assert_eq!(count(known.torrent.as_ref().unwrap().title()), 0);
+}
+
 #[tokio::test]
 async fn cache_file_round_trips_and_tolerates_foreign_content() {
     let contract = contract();

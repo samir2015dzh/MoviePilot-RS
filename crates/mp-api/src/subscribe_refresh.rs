@@ -5,7 +5,7 @@ use std::sync::Arc;
 use mp_auth::service::AuthService;
 use mp_runtime::scheduler::SchedulerConfig;
 use mp_subscribe::round::ActivityService;
-use mp_subscribe_refresh::{MatchRound, RefreshService};
+use mp_subscribe_refresh::{MatchRound, RefreshService, RefreshSites};
 
 use crate::AppState;
 use crate::response::ApiError;
@@ -22,15 +22,20 @@ impl AppState {
         let chain = self.subscribe_chain_with_library(service).await?;
         let torrents = self.torrents_chain(service);
         let timezone = SchedulerConfig::from_settings(&service.settings()).timezone;
+        let kind = torrents.current_kind();
+        let store = Arc::new(torrents.cache.clone());
+        let sites: Arc<dyn RefreshSites> = Arc::new(torrents);
         Ok(RefreshService {
             round: MatchRound {
                 chain,
                 activity: ActivityService::new(service.pool().clone(), Arc::clone(&runtime.clock)),
                 shared: runtime.matching,
+                sites: Arc::clone(&sites),
+                kind,
             },
-            kind: torrents.current_kind(),
-            store: Arc::new(torrents.cache.clone()),
-            sites: Arc::new(torrents),
+            kind,
+            store,
+            sites,
             clock: runtime.clock,
             timezone,
         })

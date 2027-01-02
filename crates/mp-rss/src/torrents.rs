@@ -3,6 +3,8 @@
 //! 缓存是 `TEMP_PATH/torrents` 下的 JSON 文件，键与 Python 相同；Python 的 pickle 内容读不出来时记日志并当作空缓存。
 //! 网络请求与媒体识别期间不持有缓存锁，只在读取与合并时短暂持锁。
 
+mod recognition;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Instant;

@@ -177,6 +177,41 @@ async fn paused_or_deleted_subscriptions_are_skipped() {
     }
 }
 
+/// 匹配前重新识别的结论与失败次数写回缓存，满三次的不再识别；数据源没响应时不计次数。
+#[tokio::test]
+async fn recognition_attempts_are_remembered() {
+    let contract = contract("match.json");
+    let stage = Stage::new("refresh_recognition", &contract).await;
+    let raw = |fails: i64| {
+        let unknown = |title: &str| {
+            json!({"torrent": {"site": 1, "site_name": "甲站", "title": title},
+                   "media": null, "fails": fails, "source": null})
+        };
+        json!([[
+            "a.example",
+            [episode(1), unknown("剧甲 S01E02"), unknown("无名剧 S01E03")]
+        ]])
+    };
+    let run = async |fails: i64, offline: bool| {
+        let mut case = scenario();
+        case["offline"] = json!(offline);
+        stage.begin(&case).await;
+        let batch = MatchBatch {
+            candidates: groups(&raw(fails), &contract["media"]),
+            source: "automatic",
+            ..MatchBatch::default()
+        };
+        let round = &stage.service.round;
+        Box::pin(round.run(batch, &stage.host())).await.unwrap();
+        std::mem::take(&mut *stage.sites.remembered.lock().unwrap())
+    };
+    let found = ("剧甲 S01E02".to_owned(), true, 0);
+    let missed = |count| ("无名剧 S01E03".to_owned(), false, count);
+    assert_eq!(run(1, false).await, [found.clone(), missed(2)]);
+    assert_eq!(run(1, true).await, [found]);
+    assert!(run(3, false).await.is_empty());
+}
+
 /// 媒体库查询失败时缺集未知：不下载、不完成，订阅保持原样；恢复后正常下载。
 #[tokio::test]
 async fn unknown_missing_episodes_never_download() {
