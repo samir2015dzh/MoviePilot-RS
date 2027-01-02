@@ -358,7 +358,7 @@ impl QbApi {
     /// `_request`：发送一次请求并按状态码抛错。
     async fn request(&self, call: &Call) -> Result<Response, Failure> {
         let base = self.base_url().await.map_err(Failure::Other)?;
-        let url = pyurl::urljoin_path(&base, &format!("api/v2/{}/{}", call.namespace, call.name))
+        let url = pyurl::urljoin(&base, &format!("api/v2/{}/{}", call.namespace, call.name))
             .map_err(|e| Failure::Other(e.0))?;
         let session = self.session();
         let mut headers = self.options.extra_headers.clone();

@@ -146,14 +146,27 @@ impl RecognitionChain {
     /// 按启用的来源（`SEARCH_SOURCE`）聚合别名与 TMDB 标准字段，并重新归类（`async_supplement_media_info`）。
     ///
     /// 来源查询失败时只少了这一来源的补充，不影响主识别结果。
-    pub async fn supplement_media_info(&self, mut media: MediaInfo) -> MediaInfo {
+    pub async fn supplement_media_info(&self, media: MediaInfo) -> MediaInfo {
         let sources = configured_sources(self.search_source());
+        self.supplement_from(media, sources.as_deref()).await
+    }
+
+    /// 为其他来源的影视补上 TMDB 标识与标准字段，不改变原来的身份（`supplement_tmdb_info`）。
+    ///
+    /// 已经是 TMDB 来源的原样返回：要补的字段识别时都有了，不再多查一次。
+    pub async fn supplement_tmdb_info(&self, media: MediaInfo) -> MediaInfo {
+        if media.media_source() == Some(TMDB) {
+            return media;
+        }
+        self.supplement_from(media, Some(&[TMDB.to_owned()])).await
+    }
+
+    /// 按 `sources` 补充；`None` 为全部来源。
+    async fn supplement_from(&self, mut media: MediaInfo, sources: Option<&[String]>) -> MediaInfo {
         let video = matches!(media.media_type(), Some(MediaType::Movie | MediaType::Tv));
         let mut found = Vec::new();
         for (source, module) in [(TMDB, "TheMovieDbModule"), (DOUBAN, "DoubanModule")] {
-            let enabled = sources
-                .as_ref()
-                .is_none_or(|sources| sources.iter().any(|name| name == source));
+            let enabled = sources.is_none_or(|sources| sources.iter().any(|name| name == source));
             if !video || !enabled {
                 continue;
             }

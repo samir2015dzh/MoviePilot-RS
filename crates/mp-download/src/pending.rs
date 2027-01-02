@@ -11,8 +11,8 @@
 //!
 //! # 与 Python 的有意差异
 //!
-//! - 不使用 Python 的进程内兜底缓存（`_FALLBACK_PENDING_RECORDS`，写库失败时暂存待确认记录）：#56 写库失败
-//!   只记错误日志，本模块只读写数据库；查询失败按没有记录处理。
+//! - 写库失败的待确认记录留在内存里，读取前先补写（[`crate::unsaved`]），不像 Python 那样把两处的记录合并返回；
+//!   查询失败按没有记录处理。
 //! - 转正结算写库失败返回错误（Python 抛出异常，同样中断本轮核对，已处理的记录保持已处理）。
 
 use std::collections::BTreeSet;
@@ -179,12 +179,15 @@ impl DownloadSubmitter {
         subscription_id: Option<i64>,
     ) -> Vec<DownloadPendingSnapshot> {
         let fetched = match self.pool.acquire().await {
-            Ok(mut conn) => match (target_keys, subscription_id) {
-                (Some(keys), _) => repo::list_by_target_keys(&mut conn, keys).await,
-                (None, Some(id)) => repo::list_by_subscription_id(&mut conn, id).await,
-                (None, None) => repo::list_all(&mut conn).await,
+            Ok(mut conn) => {
+                crate::unsaved::flush(&mut conn).await;
+                match (target_keys, subscription_id) {
+                    (Some(keys), _) => repo::list_by_target_keys(&mut conn, keys).await,
+                    (None, Some(id)) => repo::list_by_subscription_id(&mut conn, id).await,
+                    (None, None) => repo::list_all(&mut conn).await,
+                }
+                .map_err(|e| e.to_string())
             }
-            .map_err(|e| e.to_string()),
             Err(e) => Err(e.to_string()),
         };
         let fetched = fetched.unwrap_or_else(|error| {
@@ -211,6 +214,7 @@ impl DownloadSubmitter {
         if target_key.is_empty() {
             return 0;
         }
+        crate::unsaved::forget(&target_key);
         let deleted = match self.pool.acquire().await {
             Ok(mut conn) => repo::delete_by_target_key(&mut conn, &target_key)
                 .await

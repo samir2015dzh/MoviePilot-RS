@@ -11,9 +11,10 @@ use std::sync::Arc;
 
 use mp_meta::{MediaType, MetaInfo, ParseOptions, ParseOptionsInput};
 use mp_recognize::{
-    ChainFlavor, ChainHandle, MediaInfo, MetaRequest, RecognitionChain, RecognizeRequest,
+    ChainFlavor, ChainHandle, IdentityConverter, MediaInfo, MediaMappingPort, MetaRequest,
+    RecognitionChain, RecognizeRequest,
 };
-use serde_json::Value;
+use serde_json::{Map, Value};
 use sqlx::PgPool;
 
 /// 装箱的 `Send` 异步结果。
@@ -114,6 +115,25 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
     ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
         let _ = media;
         Box::pin(async { Ok(None) })
+    }
+
+    /// `MediaChain().supplement_tmdb_info(mediainfo)`：为其他来源的影视补上 TMDB 标识与标准字段；默认原样返回。
+    fn supplement_tmdb_info(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async { media })
+    }
+
+    /// `MediaChain().convert_media_identity(target_source=TMDB, …)`：把其他来源的身份转换为 TMDB 详情；`mapping`
+    /// 为共享关系，没有时只按名称与外部标识匹配。默认无法转换。
+    fn convert_to_tmdb<'a>(
+        &'a self,
+        mapping: Option<Arc<dyn MediaMappingPort>>,
+        media_source: &'a str,
+        media_id: &'a str,
+        mtype: Option<MediaType>,
+        season: Option<i64>,
+    ) -> BoxFuture<'a, Option<Map<String, Value>>> {
+        let _ = (mapping, media_source, media_id, mtype, season);
+        Box::pin(async { None })
     }
 }
 
@@ -288,6 +308,25 @@ impl MediaRecognizer for ChainRecognizer {
                     .supplement_media_info(media.clone())
                     .await,
             ))
+        })
+    }
+
+    fn supplement_tmdb_info(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async move { self.chain.current().supplement_tmdb_info(media).await })
+    }
+
+    fn convert_to_tmdb<'a>(
+        &'a self,
+        mapping: Option<Arc<dyn MediaMappingPort>>,
+        media_source: &'a str,
+        media_id: &'a str,
+        mtype: Option<MediaType>,
+        season: Option<i64>,
+    ) -> BoxFuture<'a, Option<Map<String, Value>>> {
+        Box::pin(async move {
+            IdentityConverter::new(self.chain.clone(), mapping)
+                .convert_to_tmdb(media_source, media_id, mtype, season)
+                .await
         })
     }
 

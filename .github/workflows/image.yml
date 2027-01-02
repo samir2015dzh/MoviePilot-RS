@@ -11,11 +11,11 @@ on:
       - .dockerignore
       - .github/workflows/image.yml
       - Cargo.lock
+      - Cargo.toml
       - rust-toolchain.toml
-      - crates/moviepilot/src/main.rs
-      - crates/moviepilot/src/restart.rs
-      - crates/moviepilot/src/signals.rs
-      - crates/mp-sitebridge/helper/**
+      # 主流程在镜像里走一遍，只改订阅、整理这类代码的也要跑到
+      - crates/**
+      - '!crates/*/tests/**'
 
 permissions:
   contents: read
@@ -30,19 +30,39 @@ env:
   FRONTEND_REF: 0153ff12d191a697eda4f2f8cf2188f841e835d8
 
 jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runners: ${{ steps.runners.outputs.runners }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # PR 只改代码时在 amd64 上走主流程就够；改到镜像、依赖或浏览器助手时两个架构都构建
+      - id: runners
+        run: |
+          amd64='{"arch":"amd64","runner":"ubuntu-24.04"}'
+          arm64='{"arch":"arm64","runner":"ubuntu-24.04-arm"}'
+          runners="[$amd64,$arm64]"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            docker .dockerignore .github/workflows/image.yml Cargo.lock rust-toolchain.toml crates/mp-sitebridge/helper; then
+            runners="[$amd64]"
+          fi
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
   image:
     name: image (${{ matrix.arch }})
+    needs: plan
     runs-on: ${{ matrix.runner }}
     # 没有缓存时要完整编译 release 版的主程序
     timeout-minutes: 90
     strategy:
       matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          # 用原生的 arm64 运行器，不经 QEMU 编译
-          - arch: arm64
-            runner: ubuntu-24.04-arm
+        # arm64 用原生的运行器，不经 QEMU 编译
+        include: ${{ fromJSON(needs.plan.outputs.runners) }}
     env:
       PUBLISH: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     steps:

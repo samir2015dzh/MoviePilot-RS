@@ -2,8 +2,7 @@
 //! `convert_download_identity_to_tmdb` 及其季号、核验与外链回填规则）。
 //!
 //! 跨来源投影本身（`MediaChain.convert_media_identity`：共享映射、豆瓣详情名称匹配、IMDb 外部标识匹配与
-//! 插件转换事件）经 [`IdentityConverter::convert_media_identity`] 注入；Rust 尚未移植投影实现时由宿主返回
-//! `Ok(None)`，转换不生效、保留原身份（与 Python 投影失败时相同）。
+//! 插件转换事件）经 [`IdentityConverter::convert_media_identity`] 注入；无法投影时保留原身份。
 
 use mp_meta::{MediaType, MetaInfo};
 use mp_recognize::MediaInfo;

@@ -275,6 +275,26 @@ pub fn urljoin(base: &str, url: &str) -> Result<String, UrlError> {
     ))
 }
 
+/// 使用 `;params` 的协议（`uses_params`）。
+const USES_PARAMS: [&str; 16] = [
+    "", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
+    "sip", "sips", "mms", "sftp", "tel",
+];
+
+/// `urlparse(url)`：`urlsplit` 之后再从路径最后一段拆出 `;params`（没有时为空串）。
+pub fn urlparse(url: &str) -> Result<(SplitUrl, String), UrlError> {
+    let mut parts = urlsplit_raw(url)?;
+    let mut params = String::new();
+    if USES_PARAMS.contains(&parts.scheme.as_deref().unwrap_or("")) {
+        let last = parts.path.rfind('/').unwrap_or(0);
+        if let Some(at) = parts.path[last..].find(';') {
+            params.push_str(&parts.path[last + at + 1..]);
+            parts.path.truncate(last + at);
+        }
+    }
+    Ok((parts, params))
+}
+
 /// 网络位置的拆分视图（`NetlocResultMixins`）。
 #[derive(Debug, Clone, Copy)]
 pub struct Netloc<'a>(pub &'a str);
@@ -493,6 +513,20 @@ mod tests {
         for (base, rel, want) in cases {
             assert_eq!(urljoin(base, rel).unwrap(), want, "{base} + {rel}");
         }
+    }
+
+    #[test]
+    fn params_belong_to_the_last_segment() {
+        for (url, path, params) in [
+            ("http://a/b;x/c;p;q?y#z", "/b;x/c", "p;q"),
+            ("http://a/b;x/c", "/b;x/c", ""),
+            ("magnet:x;y", "x;y", ""),
+            ("b;y", "b", "y"),
+        ] {
+            let (parts, found) = urlparse(url).unwrap();
+            assert_eq!((parts.path.as_str(), found.as_str()), (path, params));
+        }
+        assert!(urlparse("http://[::1/x").is_err());
     }
 
     #[test]

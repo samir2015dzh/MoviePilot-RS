@@ -208,6 +208,28 @@ pub async fn inspect_takeover(conn: &mut PgConnection) -> Result<Takeover, DbErr
     classify(&inspect(conn).await?)
 }
 
+/// 启动时是否会改动一个已有库的结构：第一次从官方版接管，或有还没执行的迁移。空库不算。
+///
+/// # Errors
+///
+/// 同 [`inspect_takeover`]。
+pub async fn needs_migration(pool: &PgPool) -> Result<bool, DbError> {
+    let mut conn = pool.acquire().await?;
+    match inspect_takeover(&mut conn).await? {
+        Takeover::FreshInstall => Ok(false),
+        Takeover::Adopted => Ok(true),
+        Takeover::AlreadyManaged => {
+            let applied: Vec<i64> =
+                sqlx::query_scalar("SELECT version FROM _sqlx_migrations WHERE success")
+                    .fetch_all(&mut *conn)
+                    .await?;
+            Ok(MIGRATOR
+                .iter()
+                .any(|migration| !applied.contains(&migration.version)))
+        }
+    }
+}
+
 /// 结构基线（官方版）定义的业务表名，按基线中的顺序；不含 `alembic_version` 和 0002 补建的表。
 #[must_use]
 pub fn baseline_tables() -> Vec<&'static str> {

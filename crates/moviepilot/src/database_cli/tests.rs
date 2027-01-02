@@ -21,6 +21,10 @@ impl Sandbox {
     }
 
     fn settings(&self, database: &str) -> Settings {
+        self.settings_with(database, true)
+    }
+
+    fn settings_with(&self, database: &str, backup_on_upgrade: bool) -> Settings {
         let env = Environment::new([(
             "CONFIG_DIR".to_owned(),
             self.0.join("config").display().to_string(),
@@ -38,6 +42,8 @@ impl Sandbox {
         database.clone_into(&mut values.db_postgresql_database);
         PASSWORD.clone_into(&mut values.db_postgresql_password);
         values.config_dir = Some(self.0.join("config").display().to_string());
+        values.db_backup_enable = true;
+        values.db_backup_on_upgrade = backup_on_upgrade;
         values.db_backup_path = Some(self.0.join("backup").display().to_string());
         Settings::from_values(env, values)
     }
@@ -193,5 +199,41 @@ async fn failures_name_the_operation() {
     assert_eq!(
         std::fs::read_dir(sandbox.0.join("backup")).unwrap().count(),
         1
+    );
+}
+
+/// 只有会改动已有库的结构时才备份；关掉选项就不备份；备份建不成时不能继续升级。
+#[tokio::test(flavor = "multi_thread")]
+async fn upgrades_are_backed_up_first() {
+    let sandbox = Sandbox::new("upgrade");
+    let db = TestDb::create("upgrade").await;
+    let pool = db.pool().await;
+    let settings = sandbox.settings(db.name());
+    let backups = || std::fs::read_dir(sandbox.0.join("backup")).map_or(0, Iterator::count);
+    let before_upgrade = crate::upgrade_backup::before_upgrade;
+
+    before_upgrade(&settings, &pool).await.unwrap();
+    mp_db::prepare_database(&pool).await.unwrap();
+    before_upgrade(&settings, &pool).await.unwrap();
+    assert_eq!(backups(), 0);
+
+    sqlx::query(
+        "DELETE FROM _sqlx_migrations WHERE version = (SELECT max(version) FROM _sqlx_migrations)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let disabled = sandbox.settings_with(db.name(), false);
+    before_upgrade(&disabled, &pool).await.unwrap();
+    assert_eq!(backups(), 0);
+    before_upgrade(&settings, &pool).await.unwrap();
+    assert!(backups() > 0);
+
+    std::fs::remove_dir_all(sandbox.0.join("backup")).unwrap();
+    std::fs::write(sandbox.0.join("backup"), "不是目录").unwrap();
+    let error = before_upgrade(&settings, &pool).await.unwrap_err();
+    assert!(
+        error.to_string().contains("DB_BACKUP_ON_UPGRADE"),
+        "{error}"
     );
 }

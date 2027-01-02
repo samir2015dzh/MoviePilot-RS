@@ -30,6 +30,13 @@ pub enum DbError {
     #[error("数据库迁移失败：{0}")]
     Migrate(#[from] MigrateError),
 
+    /// 升级结构前的自动备份没有做成，不继续升级。
+    #[error(
+        "升级数据库结构前的备份失败，没有改动数据库：{0}。排除原因后再启动；\
+         不需要备份时把 DB_BACKUP_ON_UPGRADE 设为 false"
+    )]
+    Backup(String),
+
     /// Alembic revision 不是结构基线（更旧或更新）。
     #[error(
         "数据库的 Alembic revision 为 {found}，不是 Rust 版的结构基线 {baseline}，拒绝启动。\

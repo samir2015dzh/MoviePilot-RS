@@ -28,6 +28,7 @@ mod subscribe_events;
 mod subscribe_refresh;
 mod subscribe_search;
 mod transfer_runtime;
+mod upgrade_backup;
 
 #[cfg(test)]
 mod acceptance;
@@ -352,6 +353,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 数据库：连接并从 Python 版接管结构版本（或全新安装），完成后才就绪；失败则退出。
     let prepared = async {
         let db = mp_db::connect(&settings).await?;
+        upgrade_backup::before_upgrade(&settings, &db).await?;
         mp_db::prepare_database(&db).await?;
         // 官方版的渠道设置另存一处，读取通知渠道之前先折算过来。
         if let Some(count) = mp_message::channel_settings::import(&db).await? {

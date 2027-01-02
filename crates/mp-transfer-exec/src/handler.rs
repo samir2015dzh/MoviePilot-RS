@@ -15,18 +15,26 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
-use std::sync::LazyLock;
 
-use mp_meta::{MetaInfo, ParseOptions, parse_metainfo_path};
+use identity::{
+    IdentityError, assert_file_identity, assert_storage_identity, inherit_shared_local_identity,
+};
+use mp_meta::{ParseOptions, parse_metainfo_path};
 use mp_storage::{FileItem, LocalStorage, StorageError, pathutil};
 use serde_json::{Map, Value, json};
+use versions::{
+    can_skip_for_se, fast_path_stem, same_title, same_version_candidate, single_episode_key,
+    variant_key,
+};
 
-use crate::error::ExecError;
 use crate::identity::overwrite_paths;
 use crate::model::{Observation, ObservationState, StepResult};
 use crate::plan::{PlanItem, PlanView};
 use crate::runner::{RunError, RunResult, StepFailure, StepRunner};
 use crate::transferinfo::{TransferInfo, fileitem_from_json, item_json, opt_item_json};
+
+mod identity;
+mod versions;
 
 const LOCAL: &str = "local";
 /// 覆盖时先把新文件写到暂存位置的步骤。
@@ -69,36 +77,6 @@ impl std::fmt::Debug for HandlerEnv<'_> {
     }
 }
 
-/// 身份核对失败。
-#[derive(Debug, Clone)]
-enum IdentityError {
-    /// `TransferExecutionConflictError`。
-    Conflict(String),
-    /// `StorageQueryError` 等无法确认的情形。
-    Query(String),
-}
-
-impl IdentityError {
-    fn message(&self) -> &str {
-        match self {
-            Self::Conflict(m) | Self::Query(m) => m,
-        }
-    }
-
-    fn into_run(self) -> RunError {
-        match self {
-            Self::Conflict(m) => RunError::Exec(ExecError::conflict(m)),
-            Self::Query(m) => RunError::Runtime(m),
-        }
-    }
-}
-
-impl From<IdentityError> for StepFailure {
-    fn from(error: IdentityError) -> Self {
-        Self::new(error.message())
-    }
-}
-
 fn path_text(path: &Path) -> String {
     String::from_utf8_lossy(path.as_os_str().as_bytes()).into_owned()
 }
@@ -134,136 +112,6 @@ fn num_eq(left: Num, right: Num) -> bool {
 
 fn truthy(text: Option<&String>) -> Option<&str> {
     text.map(String::as_str).filter(|s| !s.is_empty())
-}
-
-/// `__assert_file_identity`。
-fn assert_file_identity(
-    expected: &FileItem,
-    current: Option<&FileItem>,
-) -> Result<(), IdentityError> {
-    let path = item_path(expected);
-    let Some(current) = current else {
-        return Err(IdentityError::Conflict(format!(
-            "文件 {path} 已不可见，保留源文件和旧备份"
-        )));
-    };
-    let (Some(expected_size), Some(current_size)) = (expected.size, current.size) else {
-        return Err(IdentityError::Query(format!(
-            "文件 {path} 缺少 size 身份凭据，需人工复核"
-        )));
-    };
-    if expected_size != current_size {
-        return Err(IdentityError::Conflict(format!(
-            "文件 {path} 的 size 已变化，禁止清理"
-        )));
-    }
-    if expected.kind != current.kind {
-        return Err(IdentityError::Conflict(format!(
-            "文件 {path} 的类型已变化，禁止清理"
-        )));
-    }
-    if let Some(expected_id) = truthy(expected.fileid.as_ref()) {
-        let Some(current_id) = truthy(current.fileid.as_ref()) else {
-            return Err(IdentityError::Query(format!(
-                "文件 {path} 缺少 fileid 身份凭据，需人工复核"
-            )));
-        };
-        if expected_id != current_id {
-            return Err(IdentityError::Conflict(format!(
-                "文件 {path} 已被替换，禁止清理"
-            )));
-        }
-    }
-    if expected.storage.as_deref() == Some(LOCAL) {
-        assert_local_file_version(expected, current)?;
-    }
-    Ok(())
-}
-
-/// `__assert_local_file_version`（不做 FUSE 兼容）。
-fn assert_local_file_version(expected: &FileItem, current: &FileItem) -> Result<(), IdentityError> {
-    let path = item_path(expected);
-    let (expected_time, current_time) = if expected.modify_time_ns.is_some() {
-        (
-            expected.modify_time_ns.map(Num::Int),
-            current.modify_time_ns.map(Num::Int),
-        )
-    } else {
-        (
-            expected.modify_time.map(Num::Float),
-            current.modify_time.map(Num::Float),
-        )
-    };
-    let (Some(expected_time), Some(current_time)) = (expected_time, current_time) else {
-        return Err(IdentityError::Query(format!(
-            "文件 {path} 缺少修改时间身份凭据，需人工复核"
-        )));
-    };
-    if !num_eq(expected_time, current_time) {
-        return Err(IdentityError::Conflict(format!(
-            "文件 {path} 的修改时间已变化，禁止清理"
-        )));
-    }
-    let Some(expected_change) = expected.change_time_ns else {
-        return Ok(());
-    };
-    if expected.path != current.path {
-        return Ok(());
-    }
-    let Some(current_change) = current.change_time_ns else {
-        return Err(IdentityError::Query(format!(
-            "文件 {path} 缺少状态时间身份凭据，需人工复核"
-        )));
-    };
-    if expected_change == current_change {
-        return Ok(());
-    }
-    Err(IdentityError::Conflict(format!(
-        "文件 {path} 的状态时间已变化，禁止清理"
-    )))
-}
-
-/// `__assert_storage_identity`（只有本地存储，按存储标识直接比较）。
-fn assert_storage_identity(
-    expected: &FileItem,
-    current: Option<&FileItem>,
-) -> Result<(), IdentityError> {
-    if let Some(current) = current
-        && (current.path != expected.path || current.storage != expected.storage)
-    {
-        return Err(IdentityError::Conflict(format!(
-            "文件 {} 的存储身份已变化，禁止清理",
-            item_path(expected)
-        )));
-    }
-    Ok(())
-}
-
-/// `__inherit_shared_local_identity`。
-fn inherit_shared_local_identity(
-    expected: &FileItem,
-    receipt: Option<&FileItem>,
-) -> Result<FileItem, IdentityError> {
-    let Some(receipt) = receipt else {
-        return Ok(expected.clone());
-    };
-    if expected.storage.as_deref() != Some(LOCAL)
-        || receipt.storage.as_deref() != Some(LOCAL)
-        || truthy(expected.fileid.as_ref()).is_none()
-        || expected.fileid != receipt.fileid
-    {
-        return Ok(expected.clone());
-    }
-    assert_file_identity(expected, Some(receipt))?;
-    if expected.change_time_ns.is_some() && receipt.change_time_ns.is_none() {
-        return Err(IdentityError::Query(format!(
-            "文件 {} 缺少状态时间身份凭据，需人工复核",
-            item_path(receipt)
-        )));
-    }
-    let mut inherited = expected.clone();
-    inherited.change_time_ns = receipt.change_time_ns;
-    Ok(inherited)
 }
 
 fn result(pairs: Value) -> StepResult {
@@ -1951,125 +1799,6 @@ fn preview_result(plan: &PlanView, fileitem: &FileItem, target_path: &Path) -> T
     }
 }
 
-/// `normalize_content_variant_key`。
-fn variant_key(value: Option<&str>) -> String {
-    value.unwrap_or_default().trim().to_lowercase()
-}
-
-fn single_episode_key(meta: &MetaInfo) -> Option<(i64, i64)> {
-    match (
-        meta.begin_season,
-        meta.begin_episode,
-        meta.end_season,
-        meta.end_episode,
-    ) {
-        (Some(season), Some(episode), None, None) => Some((season, episode)),
-        _ => None,
-    }
-}
-
-/// `_EXPLICIT_SINGLE_SE_RE`（`re.IGNORECASE | re.ASCII`）：只做 ASCII 大小写折叠，`\s`、`\d` 限 ASCII。
-static EXPLICIT_SINGLE_SE_RE: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
-    fancy_regex::Regex::new(
-        r"(?:^|[ \t\n\r\x0b\x0c.\-_\[【(（])[Ss]([0-9]{1,3})[Ee]([0-9]{1,4})(?![ \t\n\r\x0b\x0c]*-?[ \t\n\r\x0b\x0c]*[Ee][0-9])(?=$|[ \t\n\r\x0b\x0c.\-_\]】)）])",
-    )
-    .expect("固定正则")
-});
-
-/// `_fast_path_stem`。
-fn fast_path_stem(path: &str) -> String {
-    let start = path.rfind(['/', '\\']).map_or(0, |i| i + 1);
-    let name = &path[start..];
-    if let Some(dot) = name.rfind('.')
-        && dot > 0
-        && !name[..dot].chars().all(|c| c == '.')
-    {
-        return name[..dot].to_owned();
-    }
-    name.to_owned()
-}
-
-/// `_can_skip_version_candidate_for_se`。
-fn can_skip_for_se(target: (i64, i64), stem: &str) -> bool {
-    if stem.contains("{[") {
-        return false;
-    }
-    let Ok(Some(first)) = EXPLICIT_SINGLE_SE_RE.captures(stem) else {
-        return false;
-    };
-    let end = first.get(0).map_or(0, |m| m.end());
-    if matches!(
-        EXPLICIT_SINGLE_SE_RE.captures_from_pos(stem, end),
-        Ok(Some(_))
-    ) {
-        return false;
-    }
-    let number = |i: usize| first.get(i).and_then(|m| m.as_str().parse::<i64>().ok());
-    number(1) != Some(target.0) || number(2) != Some(target.1)
-}
-
-/// 同目录的两个文件是不是同一部作品：文件名里的片名一致，或者所在目录就是这部作品的专属目录。
-///
-/// 多部电影平铺在一个目录时季集都为空，只比季集会把别的电影当成旧版本删掉。
-fn same_title(target: &Path, candidate: &Path, options: &ParseOptions) -> bool {
-    let parse =
-        |name: &OsStr| mp_meta::parse_metainfo(&name.to_string_lossy(), None, None, options);
-    let file = |path: &Path| parse(&pathutil::name(path.as_os_str()));
-    let (target_meta, candidate_meta) = (file(target), file(candidate));
-    if titles(&target_meta).next().is_none() || share_title(&target_meta, &candidate_meta) {
-        return !years_differ(&target_meta, &candidate_meta);
-    }
-    let dedicated = target
-        .ancestors()
-        .skip(1)
-        .take(2)
-        .filter_map(Path::file_name)
-        .any(|name| share_title(&target_meta, &parse(name)));
-    dedicated && !years_differ(&target_meta, &candidate_meta)
-}
-
-fn titles(meta: &MetaInfo) -> impl Iterator<Item = String> {
-    [&meta.cn_name, &meta.en_name]
-        .into_iter()
-        .flatten()
-        .map(|name| name.trim().to_lowercase())
-        .filter(|name| !name.is_empty())
-}
-
-fn share_title(left: &MetaInfo, right: &MetaInfo) -> bool {
-    titles(left).any(|name| titles(right).any(|other| other == name))
-}
-
-/// 两边都写明了年份且不同（同名翻拍）。
-fn years_differ(left: &MetaInfo, right: &MetaInfo) -> bool {
-    let year = |meta: &MetaInfo| meta.year.clone().filter(|year| !year.is_empty());
-    matches!((year(left), year(right)), (Some(a), Some(b)) if a != b)
-}
-
-/// `_is_same_version_candidate`。
-fn same_version_candidate(
-    target: &MetaInfo,
-    candidate: &MetaInfo,
-    source_variant: Option<&str>,
-) -> bool {
-    if candidate.season() != target.season() || candidate.episode() != target.episode() {
-        return false;
-    }
-    if let (Some(target_part), Some(candidate_part)) = (
-        target.part.as_deref().filter(|p| !p.is_empty()),
-        candidate.part.as_deref().filter(|p| !p.is_empty()),
-    ) && target_part != candidate_part
-    {
-        return false;
-    }
-    let expected = variant_key(
-        source_variant
-            .filter(|v| !v.is_empty())
-            .or(target.content_variant.as_deref()),
-    );
-    variant_key(candidate.content_variant.as_deref()) == expected
-}
-
 /// 本地落地结果（`__get_targetitem`：跟随链接读取大小与修改时间，不含文件标识）。
 async fn local_target_item(storage: &str, path: &Path) -> std::io::Result<FileItem> {
     let probe = path.to_path_buf();
@@ -2158,36 +1887,4 @@ where
     O: AsyncFn() -> Observation,
 {
     runner.run(phase, kind, payload, execute, observe).await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// “保留最新”只替换同一部作品的旧版本，平铺目录里的其他电影不能动。
-    #[test]
-    fn only_versions_of_the_same_title_are_replaced() {
-        let options = ParseOptions::from_input(mp_meta::ParseOptionsInput {
-            media_exts: Some(vec![".mkv".to_owned()]),
-            ..mp_meta::ParseOptionsInput::default()
-        });
-        let same = |target: &str, candidate: &str| {
-            same_title(Path::new(target), Path::new(candidate), &options)
-        };
-        let target = "/library/movies/Inception (2010) - 2160p.mkv";
-        assert!(same(target, "/library/movies/Inception (2010) - 1080p.mkv"));
-        assert!(!same(
-            target,
-            "/library/movies/Interstellar (2014) - 1080p.mkv"
-        ));
-        assert!(!same(
-            "/library/movies/Dune (2021) - 2160p.mkv",
-            "/library/movies/Dune (1984) - 1080p.mkv"
-        ));
-        // 专属目录里命名方式不同的旧版本仍算同一部。
-        assert!(same(
-            "/library/movies/Inception (2010)/Inception (2010) - 2160p.mkv",
-            "/library/movies/Inception (2010)/movie.1080p.mkv"
-        ));
-    }
 }

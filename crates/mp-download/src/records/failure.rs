@@ -18,10 +18,10 @@ use mp_core::pyjson::truncate_chars;
 use mp_history::clock::{add_seconds, local_text_at};
 use mp_history::download_failure::DownloadFailureWrite;
 use mp_history::py::{py_float, py_text};
+use mp_torrent::pyurl;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
-use super::pyurl::{first_query_value, urlparse};
 use super::{
     EpisodeSelection, RecordMedia, RecordMeta, RecordTorrent, build_media_key, format_ranges,
     is_subscribe_source, sorted_json_sha256, subscribe_json_id,
@@ -162,16 +162,18 @@ pub fn torrent_resource_key(torrent: Option<&RecordTorrent>) -> String {
             .captures(url)
             .and_then(|captures| captures.get(2))
             .map_or(url, |rest| rest.as_str());
-        let Some(parsed) = urlparse(url) else {
+        let Ok((parsed, _)) = pyurl::urlparse(url) else {
             continue;
         };
+        let netloc = parsed.netloc.unwrap_or_default();
+        let query = parsed.query.unwrap_or_default();
         for name in ["id", "torrentid", "torrent_id", "tid", "hash"] {
-            if let Some(value) = first_query_value(&parsed.query, name) {
-                return format!("{}:{name}={value}", parsed.netloc);
+            if let Some(value) = pyurl::query_values(&query, name).first() {
+                return format!("{netloc}:{name}={value}");
             }
         }
-        if !parsed.netloc.is_empty() && !parsed.path.is_empty() {
-            return format!("{}{}", parsed.netloc, parsed.path);
+        if !netloc.is_empty() && !parsed.path.is_empty() {
+            return format!("{netloc}{}", parsed.path);
         }
     }
     let title = torrent.title.as_deref().unwrap_or_default();
