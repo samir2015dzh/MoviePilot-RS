@@ -271,11 +271,11 @@ fn access(spec: &RouteSpec) -> Option<Access> {
         let (method, path) = entry.split_once(' ').unwrap_or_default();
         path == spec.path && method == spec.method.as_str()
     };
-    if ADMINISTRATION.iter().any(|entry| same(&entry)) {
+    if ADMINISTRATION.iter().any(|entry| same(entry)) {
         return Some(Access::Administrator);
     }
     let mut operations = OPERATIONS.iter();
-    let found = operations.find(|(_, routes)| routes.iter().any(|entry| same(&entry)));
+    let found = operations.find(|(_, routes)| routes.iter().any(|entry| same(entry)));
     found.map(|(names, _)| Access::Operations(names))
 }
 
