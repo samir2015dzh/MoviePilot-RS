@@ -26,7 +26,7 @@ const FIRST_RUN_MINUTES: i64 = 5;
 pub const MAX_INTERVAL_MINUTES: i64 = 10 * 366 * 24 * 60;
 /// 触发定时任务重建的配置键（Python `Scheduler.CONFIG_WATCH` 中本版已用到的部分；`MediaServers` 要先重建
 /// 服务器实例，见 [`crate::mediaserver`]）。
-const CONFIG_WATCH: [&str; 27] = [
+const CONFIG_WATCH: [&str; 29] = [
     "DEV",
     "TZ",
     "COOKIECLOUD_INTERVAL",
@@ -48,6 +48,8 @@ const CONFIG_WATCH: [&str; 27] = [
     "DATA_CLEANUP_TRANSFER_HISTORY_DAYS",
     "DATA_CLEANUP_DOWNLOAD_FAILURE_DAYS",
     "DATA_CLEANUP_SUBSCRIBE_HISTORY_DAYS",
+    "DATA_CLEANUP_SUBSCRIBE_ACTIVITY_EMPTY_DAYS",
+    "DATA_CLEANUP_SUBSCRIBE_ACTIVITY_DAYS",
     "DATA_CLEANUP_OUTBOX_COMPLETED_DAYS",
     "DATA_CLEANUP_OUTBOX_DEAD_DAYS",
     "DB_BACKUP_ENABLE",

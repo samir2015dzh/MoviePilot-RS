@@ -599,6 +599,10 @@ define_settings! {
     DATA_CLEANUP_DOWNLOAD_FAILURE_DAYS => data_cleanup_download_failure_days: i64 = 7;
     #[doc = "订阅完成历史保留天数，0为不清理"]
     DATA_CLEANUP_SUBSCRIBE_HISTORY_DAYS => data_cleanup_subscribe_history_days: i64 = 1095;
+    #[doc = "空跑订阅轮次保留天数，0为不清理"]
+    DATA_CLEANUP_SUBSCRIBE_ACTIVITY_EMPTY_DAYS => data_cleanup_subscribe_activity_empty_days: i64 = 14;
+    #[doc = "其他终态订阅轮次保留天数，0为不清理"]
+    DATA_CLEANUP_SUBSCRIBE_ACTIVITY_DAYS => data_cleanup_subscribe_activity_days: i64 = 90;
     #[doc = "Outbox 已完成记录保留天数，0为不清理"]
     DATA_CLEANUP_OUTBOX_COMPLETED_DAYS => data_cleanup_outbox_completed_days: i64 = 30;
     #[doc = "Outbox 死信记录保留天数，0为不清理"]

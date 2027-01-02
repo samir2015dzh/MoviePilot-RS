@@ -1,6 +1,6 @@
 //! 历史数据分批清理（Python `app/application/maintenance.py` 的 `DataCleanupService` 与 `app/db/maintenance.py`）。
 //!
-//! 13 个清理项按固定顺序执行，每项循环删除一批直到没有满足条件的记录，每批一个事务。只删除：
+//! 15 个清理项按固定顺序执行，每项循环删除一批直到没有满足条件的记录，每批一个事务。只删除：
 //!
 //! | 清理项 | 条件 |
 //! | --- | --- |
@@ -16,6 +16,7 @@
 //! | `subscriptionsearchtask` | 终态且 `updated_at` 早于截止时间；排队、运行、等待中的不动 |
 //! | `subscriptionsearchbatch` | 终态、早于截止时间且没有剩余子任务 |
 //! | `outbox_completed`、`outbox_dead` | 状态分别为已完成、死信，且早于截止时间；待处理、处理中的不动 |
+//! | `subscribeactivity_empty`、`subscribeactivity_terminal` | 订阅搜索与刷新的轮次，结束时间早于截止时间：前者是没有新资源的空跑，后者是其他已结束的；排队中的搜索还要用的不动（官方 b169895e3）。保留天数为 0 时不出现在报告里 |
 //!
 //! 待确认下载（`downloadpending`）、待整理任务（`transferpending` 等）、订阅、站点、用户与配置表都不在范围内。
 //!
@@ -51,6 +52,10 @@ pub struct CleanupPolicy {
     pub download_failure_days: i64,
     /// 订阅完成历史保留天数。
     pub subscribe_history_days: i64,
+    /// 空跑订阅轮次保留天数。
+    pub subscribe_activity_empty_days: i64,
+    /// 其他已结束订阅轮次保留天数。
+    pub subscribe_activity_days: i64,
     /// 已完成 Outbox 消息与订阅搜索记录保留天数。
     pub outbox_completed_days: i64,
     /// Outbox 死信保留天数。
@@ -69,6 +74,10 @@ impl CleanupPolicy {
             transfer_history_days: settings.data_cleanup_transfer_history_days.max(0),
             download_failure_days: settings.data_cleanup_download_failure_days.max(0),
             subscribe_history_days: settings.data_cleanup_subscribe_history_days.max(0),
+            subscribe_activity_empty_days: settings
+                .data_cleanup_subscribe_activity_empty_days
+                .max(0),
+            subscribe_activity_days: settings.data_cleanup_subscribe_activity_days.max(0),
             outbox_completed_days: settings.data_cleanup_outbox_completed_days.max(0),
             outbox_dead_days: settings.data_cleanup_outbox_dead_days.max(0),
         }
@@ -116,6 +125,8 @@ enum Target {
     SubscriptionSearchBatch,
     OutboxCompleted,
     OutboxDead,
+    SubscribeActivityEmpty,
+    SubscribeActivityTerminal,
 }
 
 struct Plan {
@@ -310,13 +321,7 @@ fn plans(
 ) -> Result<Vec<Plan>, CleanupError> {
     let day = |days: i64| Ok(civil_text(minus(local, days)?)[..10].to_owned());
     let second = |days: i64| Ok(civil_text(minus(local, days)?));
-    let utc = |days: i64| {
-        // UTC 没有时差变化，一天就是 24 小时；先按日历检查范围。
-        minus(now.to_zoned_datetime(TimeZone::UTC).into(), days)?;
-        now.checked_sub(SignedDuration::from_hours(24 * days))
-            .map(utc_isoformat)
-            .map_err(|_| CleanupError::OutOfRange(days))
-    };
+    let utc = |days: i64| utc_cutoff(now, days);
     let parent = || "follow-parent-history".to_owned();
     let items = [
         (
@@ -407,7 +412,47 @@ fn plans(
             cutoff,
             retention_required: target != Target::SubscribeActivityOrphans,
         })
+        .chain(round_plans(policy, now)?)
         .collect())
+}
+
+/// 订阅搜索与刷新轮次的清理；保留天数为 0 的不列出来。
+fn round_plans(policy: &CleanupPolicy, now: Timestamp) -> Result<Vec<Plan>, CleanupError> {
+    let rounds = [
+        (
+            "subscribeactivity_empty",
+            Target::SubscribeActivityEmpty,
+            policy.subscribe_activity_empty_days,
+        ),
+        (
+            "subscribeactivity_terminal",
+            Target::SubscribeActivityTerminal,
+            policy.subscribe_activity_days,
+        ),
+    ];
+    let rounds = rounds.into_iter().filter(|(_, _, days)| *days > 0);
+    rounds
+        .map(|(name, target, retention_days)| {
+            // 轮次的结束时间有的带毫秒、有的只到秒，截止时间取整到秒。
+            let cutoff = utc_cutoff(now, retention_days)?[..19].to_owned();
+            Ok(Plan {
+                name,
+                target,
+                retention_days,
+                cutoff,
+                retention_required: true,
+            })
+        })
+        .collect()
+}
+
+/// UTC 的截止时间。
+fn utc_cutoff(now: Timestamp, days: i64) -> Result<String, CleanupError> {
+    // UTC 没有时差变化，一天就是 24 小时；先按日历检查范围。
+    minus(now.to_zoned_datetime(TimeZone::UTC).into(), days)?;
+    now.checked_sub(SignedDuration::from_hours(24 * days))
+        .map(utc_isoformat)
+        .map_err(|_| CleanupError::OutOfRange(days))
 }
 
 /// 减去天数；结果早于公元 1 年（Python `datetime` 的下限）时失败，不能退回到任何会多删的截止时间。
@@ -449,6 +494,14 @@ async fn delete_batch(
             "DELETE FROM {table} t WHERE t.id IN (SELECT t.id FROM {table} t WHERE {condition} \
              ORDER BY {order} LIMIT $2) AND {condition}"
         )
+    };
+    let finished_rounds = |status: &str| {
+        let condition = format!(
+            "{status} AND t.kind IN ('search', 'refresh') AND t.finished_at < $1 AND NOT EXISTS \
+             (SELECT 1 FROM subscriptionsearchtask c WHERE c.task_id = t.event_id \
+             AND c.state NOT IN ('completed', 'failed', 'cancelled', 'skipped'))"
+        );
+        dated("subscribeactivity", &condition, "t.finished_at, t.id")
     };
     let sql = match target {
         Target::Message => dated("message", "t.reg_time < $1", "t.reg_time, t.id"),
@@ -511,6 +564,10 @@ async fn delete_batch(
             "t.status = 'dead' AND t.next_retry_at < $1",
             "t.id",
         ),
+        Target::SubscribeActivityEmpty => finished_rounds("t.status = 'empty'"),
+        Target::SubscribeActivityTerminal => {
+            finished_rounds("t.status IN ('completed', 'cancelled', 'not_submitted', 'failed')")
+        }
     };
     sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(cutoff)

@@ -767,17 +767,14 @@ impl TorrentsChain {
         Ok((torrents, fact))
     }
 
-    /// `_refresh_site_cache`：读取最新快照，清理本站的无效资源；调用方持有缓存锁。
+    /// `_refresh_site_cache`：读取最新快照与本站的有效资源；调用方持有缓存锁。
     async fn site_snapshot(
         &self,
         domain: &str,
         kind: CacheKind,
     ) -> Result<(TorrentSnapshot, Vec<DownloadContext>), String> {
-        let mut snapshot = self.torrents(kind).await?;
-        let mut contexts = snapshot
-            .get_mut(domain)
-            .map(std::mem::take)
-            .unwrap_or_default();
+        let snapshot = self.torrents(kind).await?;
+        let mut contexts = snapshot.get(domain).cloned().unwrap_or_default();
         contexts.retain(|context| {
             context
                 .torrent
@@ -878,8 +875,11 @@ impl TorrentsChain {
             .len()
             .saturating_sub(self.settings.torrent_cache_size);
         contexts.drain(..extra);
-        snapshot.insert(domain, contexts.clone());
-        self.save(snapshot, kind).await?;
+        // 内容没变就不写：文件装着所有站点的资源，每次都要整份重写（官方 561f3c532 同样处理）。
+        if snapshot.get(domain) != Some(&contexts) {
+            snapshot.insert(domain, contexts.clone());
+            self.save(snapshot, kind).await?;
+        }
         Ok(contexts)
     }
 

@@ -165,3 +165,40 @@ async fn new_files_never_replace_existing_ones() {
     assert_eq!(std::fs::read_to_string(&taken).unwrap(), "new");
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+/// 同一个文件系统优先写时复制，文件名接近长度上限时也一样；不支持时退回普通复制。
+#[tokio::test(flavor = "multi_thread")]
+async fn copies_within_one_filesystem_try_to_clone_first() {
+    let root = std::env::temp_dir().join(format!("mp-clone-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let library = root.join("library");
+    std::fs::create_dir_all(&library).unwrap();
+    let source = root.join("source.mkv");
+    std::fs::write(&source, "movie").unwrap();
+    for supported in [true, false] {
+        let clones = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = Arc::clone(&clones);
+        let storage = direct_storage(LocalHooks {
+            reflink: Arc::new(move |from, to| {
+                counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                if !supported {
+                    return Err("不支持".to_owned());
+                }
+                let copied = std::fs::copy(from, to);
+                copied.map(|_| ()).map_err(|e| e.to_string())
+            }),
+            ..LocalHooks::default()
+        });
+        let name = format!("{supported}-{}.mkv", "a".repeat(240));
+        let item = storage.get_item(&source).await.unwrap().unwrap();
+        assert!(storage.copy(&item, &library, name.as_ref(), None).await);
+        assert_eq!(clones.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(std::fs::read(library.join(&name)).unwrap(), b"movie");
+    }
+    assert_eq!(
+        std::fs::read_dir(&library).unwrap().count(),
+        2,
+        "不留临时文件"
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
