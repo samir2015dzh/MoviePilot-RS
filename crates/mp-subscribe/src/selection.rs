@@ -176,10 +176,15 @@ impl SubscribeChain {
             return Ok(None);
         }
         let defaults = self.defaults().await?;
-        let sites: BTreeSet<i64> = subscribes
-            .iter()
-            .flat_map(|subscribe| defaults.subscription_sites(subscribe))
-            .collect();
+        let mut sites = BTreeSet::new();
+        for subscribe in &subscribes {
+            let scope = defaults.subscription_sites(subscribe);
+            // 有一条不限站点就要刷新全部站点，不能被其他订阅指定的站点缩小范围。
+            if scope.is_empty() {
+                return Ok(Some(Vec::new()));
+            }
+            sites.extend(scope);
+        }
         Ok(Some(sites.into_iter().collect()))
     }
 }

@@ -203,6 +203,9 @@ pub fn normalize_torrent_state(state: Option<&Value>) -> &'static str {
 }
 
 /// `_content_relative_paths`：文件名换算为相对任务内容路径的路径；缺路径或不在内容路径下为 `None`。
+///
+/// 平铺种子由 qBittorrent 按种子名建任务目录，文件名却可能不带这个目录：内容路径就在保存目录下一级时，改按内容路径拼接。
+/// 同一任务的文件名只按一种方式解释。
 #[must_use]
 pub fn content_relative_paths(
     names: &[String],
@@ -220,13 +223,23 @@ pub fn content_relative_paths(
     };
     let root = content_path.replace('\\', "/");
     let base = save_path.replace('\\', "/");
-    names
-        .iter()
-        .map(|name| {
-            let name = name.replace('\\', "/");
-            posix_join_relative(&base, name.trim_start_matches('/'), &root)
-        })
-        .collect()
+    let relative_to = |anchor: &str| -> Option<Vec<String>> {
+        names
+            .iter()
+            .map(|name| {
+                let name = name.replace('\\', "/");
+                posix_join_relative(anchor, name.trim_start_matches('/'), &root)
+            })
+            .collect()
+    };
+    relative_to(&base).or_else(|| {
+        let root = posix_normalize(&root);
+        let (parent, _) = root.rsplit_once('/')?;
+        let parent = if parent.is_empty() { "/" } else { parent };
+        (parent == posix_normalize(&base))
+            .then(|| relative_to(&root))
+            .flatten()
+    })
 }
 
 fn opt_string(value: Option<&Value>) -> Option<String> {
@@ -863,6 +876,39 @@ impl QbittorrentModule {
                 );
                 server.reconnect().await;
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::content_relative_paths;
+
+    /// 官方版 `test_flat_torrent_names_map_onto_created_content_dir` 的例子：平铺季包的文件名可能不带任务目录。
+    #[test]
+    fn flat_names_map_onto_the_created_directory() {
+        let paths = |names: &[&str], save: &str, content: &str| {
+            let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
+            content_relative_paths(&names, Some(save), Some(content))
+        };
+        let (save, content) = ("/downloads", "/downloads/Show.S01");
+        let flat = Some(vec!["E05.mkv".to_owned(), "E06.mkv".to_owned()]);
+        for names in [
+            ["Show.S01/E05.mkv", "Show.S01/E06.mkv"],
+            ["E05.mkv", "E06.mkv"],
+            ["/E05.mkv", "/E06.mkv"],
+        ] {
+            assert_eq!(paths(&names, save, content), flat, "{names:?}");
+            assert_eq!(paths(&names, "/downloads/", "/downloads/Show.S01/"), flat);
+        }
+        // 种子里有与任务同名的目录时，全部文件仍按同一种方式换算。
+        assert_eq!(
+            paths(&["E05.mkv", "Show.S01/E06.mkv"], save, content),
+            Some(vec!["E05.mkv".to_owned(), "Show.S01/E06.mkv".to_owned()])
+        );
+        // 内容路径还在更深的临时目录里、或不在保存目录下：不猜。
+        for content in ["/downloads/temp/Show.S01", "/elsewhere/Show.S01"] {
+            assert_eq!(paths(&["E05.mkv"], save, content), None, "{content}");
         }
     }
 }

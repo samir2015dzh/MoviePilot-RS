@@ -359,13 +359,13 @@ impl SiteAdapter for HdWingAdapter {
                 return Ok(AdapterSearch::default());
             }
             let context = access.spider_context(site, &spider);
-            let (html, detail) = access.fetch_page(&mut spider, &context).await?;
-            let html = if html.is_empty() {
-                html
-            } else {
-                Self::inject(access, site, &context, html).await
-            };
-            SiteAccess::parse_page(spider, html, detail).await
+            let mut page = access
+                .fetch_page(&mut spider, &context, &rate_config(site))
+                .await?;
+            if !page.html.is_empty() {
+                page.html = Self::inject(access, site, &context, page.html).await;
+            }
+            SiteAccess::parse_page(spider, page).await
         })
     }
 }

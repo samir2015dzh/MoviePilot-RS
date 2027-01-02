@@ -387,6 +387,33 @@ async fn only_active_subscriptions_are_listed() {
     let ids = |found: Vec<SubscriptionSnapshot>| found.iter().map(|s| s.id).collect::<Vec<_>>();
     assert_eq!(ids(chain.searchable(None).await.unwrap()), [1]);
     assert!(chain.searchable(Some("电影")).await.unwrap().is_empty());
+    // 订阅各自指定站点时取并集；只要有一条不限站点，就刷新全部站点。
+    let scope = async |first: Value, second: Value| {
+        sqlx::query("DELETE FROM subscribe WHERE id > 1")
+            .execute(&stage.pool)
+            .await
+            .unwrap();
+        sqlx::query("UPDATE subscribe SET sites = $1")
+            .bind(first)
+            .execute(&stage.pool)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO subscribe (id, name, type, state, sites) OVERRIDING SYSTEM VALUE \
+             VALUES (2, '第二条', '电视剧', 'R', $1)",
+        )
+        .bind(second)
+        .execute(&stage.pool)
+        .await
+        .unwrap();
+        chain.subscribed_sites(None).await.unwrap()
+    };
+    assert_eq!(
+        scope(json!([3, 1]), json!([2, 3])).await,
+        Some(vec![1, 2, 3])
+    );
+    assert_eq!(scope(json!([3, 1]), json!([])).await, Some(Vec::new()));
+    assert_eq!(scope(Value::Null, json!([2])).await, Some(Vec::new()));
     for state in ["N", "S"] {
         sqlx::query("UPDATE subscribe SET state = $1")
             .bind(state)
