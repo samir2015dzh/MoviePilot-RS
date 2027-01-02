@@ -289,6 +289,33 @@ async fn client_round_trips_through_subcommand() {
     fs_proxy.close().await;
 }
 
+/// 复制没结束时，查询照常返回。
+#[tokio::test]
+async fn queries_do_not_wait_for_a_running_copy() {
+    let temp = TempRoot::new("parallel");
+    let source = temp.0.join("source");
+    // 从管道复制：没有写入方就一直等着。
+    let made = Command::new("mkfifo").arg(&source).status().unwrap();
+    assert!(made.success());
+    let fs_proxy = Arc::new(proxy(BIN, &["fsworker"], 30.0));
+    let copying = tokio::spawn({
+        let (fs_proxy, source) = (Arc::clone(&fs_proxy), source.clone());
+        let target = temp.0.join("target");
+        async move { fs_proxy.copy(&source, &target, None, None, None).await }
+    });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let query = fs_proxy.exists(&source);
+    let found = tokio::time::timeout(Duration::from_secs(10), query).await;
+    assert_eq!(found.expect("查询被复制挡住"), Ok(true));
+    assert!(!copying.is_finished());
+    let path = source.clone();
+    let write = tokio::task::spawn_blocking(move || fs::write(path, b"data"));
+    copying.await.unwrap().unwrap();
+    write.await.unwrap().unwrap();
+    assert_eq!(fs::read(temp.0.join("target")).unwrap(), b"data");
+    fs_proxy.close().await;
+}
+
 #[tokio::test]
 async fn unresponsive_worker_times_out_and_is_replaced() {
     // `sleep` 读不到请求也不回应，模拟卡死的挂载。

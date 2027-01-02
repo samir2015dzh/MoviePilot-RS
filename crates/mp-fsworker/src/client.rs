@@ -2,7 +2,7 @@
 //!
 //! 常驻子进程（`moviepilot fsworker`）执行文件系统调用；请求-响应严格串行。读取响应超时即
 //! 强杀子进程并返回 [`FsError::Timeout`]（`ETIMEDOUT`），下一次请求自动重启子进程。复制按
-//! “两次进度之间的间隔”判定挂死。代理关闭（`FS_PROXY_ENABLED=false`）时在进程内直接执行。
+//! “两次进度之间的间隔”判定挂死，在另一个子进程里进行，期间其他调用照常执行。代理关闭（`FS_PROXY_ENABLED=false`）时在进程内直接执行。
 
 use std::ffi::{OsStr, OsString};
 use std::os::unix::ffi::OsStrExt;
@@ -166,6 +166,8 @@ pub struct FsProxy {
     args: Vec<OsString>,
     settings: SettingsProvider,
     worker: Mutex<Option<Worker>>,
+    /// 专门复制文件的子进程：复制大文件要很久，查询不必等它。
+    copier: Mutex<Option<Worker>>,
 }
 
 impl std::fmt::Debug for FsProxy {
@@ -260,6 +262,7 @@ impl FsProxy {
             args,
             settings,
             worker: Mutex::new(None),
+            copier: Mutex::new(None),
         }
     }
 
@@ -398,7 +401,7 @@ impl FsProxy {
         if !settings.enabled {
             return direct_copy(src, dst, progress, cancel, chunk_size).await;
         }
-        let mut slot = self.worker.lock().await;
+        let mut slot = self.copier.lock().await;
         // 取出来用：中途被放弃时子进程随之结束，不会留下没读的回应给下一个请求。
         let mut guard = slot.take();
         let request = request_line("copy", payload);
@@ -461,6 +464,7 @@ impl FsProxy {
     /// 关闭子进程。
     pub async fn close(&self) {
         shutdown(&mut *self.worker.lock().await).await;
+        shutdown(&mut *self.copier.lock().await).await;
     }
 
     async fn call(&self, op: &str, payload: Vec<(&str, PyValue)>) -> Result<PyValue, FsError> {

@@ -140,13 +140,18 @@ fn mode_of(path: &Path) -> u32 {
 fn field_catalog_matches_python() {
     let doc = contract("fields.json");
     let fields = doc["fields"].as_array().unwrap();
-    assert_eq!(fields.len(), FIELDS.len(), "字段数量");
+    // 官方 v3.3.6 加的清理天数，基线里还没有。
+    let added =
+        |spec: &&mp_config::FieldSpec| !spec.name.starts_with("DATA_CLEANUP_SUBSCRIBE_ACTIVITY_");
+    let known: Vec<_> = FIELDS.iter().filter(added).collect();
+    assert_eq!(FIELDS.len() - known.len(), 2);
+    assert_eq!(fields.len(), known.len(), "字段数量");
     assert_eq!(
         usize::try_from(doc["meta"]["count"].as_u64().unwrap()).unwrap(),
-        FIELDS.len()
+        known.len()
     );
     let defaults = SettingValues::defaults(&test_env(Vec::<(String, String)>::new()));
-    for (expected_field, spec) in fields.iter().zip(FIELDS) {
+    for (expected_field, spec) in fields.iter().zip(known) {
         let name = expected_field["name"].as_str().unwrap();
         assert_eq!(spec.name, name, "字段顺序");
         assert_eq!(

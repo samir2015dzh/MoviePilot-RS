@@ -161,14 +161,12 @@ pub fn default_reflink() -> ReflinkFn {
     Arc::new(reflink_copy)
 }
 
-/// `SystemUtils.reflink`：克隆到同目录隐藏暂存名 `.{name}.{token}.mp`，成功后移到目标。
+/// `SystemUtils.reflink`：克隆到同目录隐藏暂存名 `.{token}.mp`，成功后移到目标。
+///
+/// 暂存名不带目标文件名：目标可能已经接近文件名长度上限，再加前后缀就建不出来（官方 3cdb63862）。
 pub fn reflink(src: &Path, dest: &Path, token: &str, clone: &ReflinkFn) -> SysResult {
-    let mut tmp_name = b".".to_vec();
-    tmp_name.extend_from_slice(pathutil::name(dest.as_os_str()).as_bytes());
-    tmp_name.push(b'.');
-    tmp_name.extend_from_slice(token.as_bytes());
-    tmp_name.extend_from_slice(b".mp");
-    let tmp = pathutil::with_name(dest.as_os_str(), OsStr::from_bytes(&tmp_name))
+    let tmp_name = format!(".{token}.mp");
+    let tmp = pathutil::with_name(dest.as_os_str(), OsStr::new(&tmp_name))
         .ok_or_else(|| format!("{} has an empty name", dest.display()))?;
     let cleanup = |tmp: &Path| {
         if exists(tmp) {

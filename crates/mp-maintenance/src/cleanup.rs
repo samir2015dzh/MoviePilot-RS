@@ -1,6 +1,6 @@
 //! 历史数据分批清理（Python `app/application/maintenance.py` 的 `DataCleanupService` 与 `app/db/maintenance.py`）。
 //!
-//! 13 个清理项按固定顺序执行，每项循环删除一批直到没有满足条件的记录，每批一个事务。只删除：
+//! 15 个清理项按固定顺序执行，每项循环删除一批直到没有满足条件的记录，每批一个事务。只删除：
 //!
 //! | 清理项 | 条件 |
 //! | --- | --- |
@@ -16,6 +16,7 @@
 //! | `subscriptionsearchtask` | 终态且 `updated_at` 早于截止时间；排队、运行、等待中的不动 |
 //! | `subscriptionsearchbatch` | 终态、早于截止时间且没有剩余子任务 |
 //! | `outbox_completed`、`outbox_dead` | 状态分别为已完成、死信，且早于截止时间；待处理、处理中的不动 |
+//! | `subscribeactivity_empty`、`subscribeactivity_terminal` | 订阅搜索与刷新的轮次，结束时间早于截止时间：前者是没有新资源的空跑，后者是其他已结束的；排队中的搜索还要用的不动（官方 b169895e3）。保留天数为 0 时不出现在报告里 |
 //!
 //! 待确认下载（`downloadpending`）、待整理任务（`transferpending` 等）、订阅、站点、用户与配置表都不在范围内。
 //!
@@ -51,6 +52,10 @@ pub struct CleanupPolicy {
     pub download_failure_days: i64,
     /// 订阅完成历史保留天数。
     pub subscribe_history_days: i64,
+    /// 空跑订阅轮次保留天数。
+    pub subscribe_activity_empty_days: i64,
+    /// 其他已结束订阅轮次保留天数。
+    pub subscribe_activity_days: i64,
     /// 已完成 Outbox 消息与订阅搜索记录保留天数。
     pub outbox_completed_days: i64,
     /// Outbox 死信保留天数。
@@ -69,6 +74,10 @@ impl CleanupPolicy {
             transfer_history_days: settings.data_cleanup_transfer_history_days.max(0),
             download_failure_days: settings.data_cleanup_download_failure_days.max(0),
             subscribe_history_days: settings.data_cleanup_subscribe_history_days.max(0),
+            subscribe_activity_empty_days: settings
+                .data_cleanup_subscribe_activity_empty_days
+                .max(0),
+            subscribe_activity_days: settings.data_cleanup_subscribe_activity_days.max(0),
             outbox_completed_days: settings.data_cleanup_outbox_completed_days.max(0),
             outbox_dead_days: settings.data_cleanup_outbox_dead_days.max(0),
         }
@@ -116,6 +125,8 @@ enum Target {
     SubscriptionSearchBatch,
     OutboxCompleted,
     OutboxDead,
+    SubscribeActivityEmpty,
+    SubscribeActivityTerminal,
 }
 
 struct Plan {
@@ -398,8 +409,26 @@ fn plans(
             utc(policy.outbox_dead_days)?,
         ),
     ];
+    // 轮次的结束时间有的带毫秒、有的只到秒，截止时间取整到秒。
+    let whole = |days: i64| utc(days).map(|text| text[..19].to_owned());
+    let rounds = [
+        (
+            "subscribeactivity_empty",
+            Target::SubscribeActivityEmpty,
+            policy.subscribe_activity_empty_days,
+            whole(policy.subscribe_activity_empty_days)?,
+        ),
+        (
+            "subscribeactivity_terminal",
+            Target::SubscribeActivityTerminal,
+            policy.subscribe_activity_days,
+            whole(policy.subscribe_activity_days)?,
+        ),
+    ];
+    let rounds = rounds.into_iter().filter(|(_, _, days, _)| *days > 0);
     Ok(items
         .into_iter()
+        .chain(rounds)
         .map(|(name, target, retention_days, cutoff)| Plan {
             name,
             target,
@@ -449,6 +478,14 @@ async fn delete_batch(
             "DELETE FROM {table} t WHERE t.id IN (SELECT t.id FROM {table} t WHERE {condition} \
              ORDER BY {order} LIMIT $2) AND {condition}"
         )
+    };
+    let finished_rounds = |status: &str| {
+        let condition = format!(
+            "{status} AND t.kind IN ('search', 'refresh') AND t.finished_at < $1 AND NOT EXISTS \
+             (SELECT 1 FROM subscriptionsearchtask c WHERE c.task_id = t.event_id \
+             AND c.state NOT IN ('completed', 'failed', 'cancelled', 'skipped'))"
+        );
+        dated("subscribeactivity", &condition, "t.finished_at, t.id")
     };
     let sql = match target {
         Target::Message => dated("message", "t.reg_time < $1", "t.reg_time, t.id"),
@@ -511,6 +548,10 @@ async fn delete_batch(
             "t.status = 'dead' AND t.next_retry_at < $1",
             "t.id",
         ),
+        Target::SubscribeActivityEmpty => finished_rounds("t.status = 'empty'"),
+        Target::SubscribeActivityTerminal => {
+            finished_rounds("t.status IN ('completed', 'cancelled', 'not_submitted', 'failed')")
+        }
     };
     sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(cutoff)

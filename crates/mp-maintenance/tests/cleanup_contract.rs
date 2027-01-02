@@ -78,6 +78,15 @@ fn policy(enabled: bool, days: &Value) -> CleanupPolicy {
         ("CONFIG_DIR".to_owned(), config_dir.display().to_string()),
         ("MOVIEPILOT_SECRETS_DIR".to_owned(), "false".to_owned()),
         ("DATA_CLEANUP_ENABLE".to_owned(), enabled.to_string()),
+        // 基线没有订阅轮次的清理，另有测试。
+        (
+            "DATA_CLEANUP_SUBSCRIBE_ACTIVITY_EMPTY_DAYS".to_owned(),
+            "0".to_owned(),
+        ),
+        (
+            "DATA_CLEANUP_SUBSCRIBE_ACTIVITY_DAYS".to_owned(),
+            "0".to_owned(),
+        ),
     ];
     for (name, value) in days.as_object().unwrap() {
         let name = format!("DATA_CLEANUP_{}_DAYS", name.to_uppercase());
@@ -276,4 +285,96 @@ async fn concurrent_runs_and_refreshed_rows_are_protected() {
             "{table} {id} 应保留"
         );
     }
+}
+
+/// 订阅轮次：空跑与其他已结束的各按自己的天数清理；没结束的、其他种类的、排队任务还要用的都保留。
+#[tokio::test(flavor = "multi_thread")]
+async fn finished_subscribe_rounds_are_reclaimed() {
+    let db = TestDb::create("cleanuprounds").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    execute(
+        &pool,
+        "INSERT INTO subscribehistory (name, type, date, activity_key) \
+         VALUES ('片名', '电影', '2026-12-30 00:00:00', 'k')",
+    )
+    .await;
+    let rows = [
+        (
+            "old-empty",
+            "search",
+            "empty",
+            Some("2026-12-10T00:00:00.123+00:00"),
+        ),
+        (
+            "new-empty",
+            "refresh",
+            "empty",
+            Some("2026-12-25T00:00:00+00:00"),
+        ),
+        (
+            "old-failed",
+            "refresh",
+            "failed",
+            Some("2026-09-01T00:00:00+00:00"),
+        ),
+        (
+            "new-failed",
+            "refresh",
+            "failed",
+            Some("2026-12-10T00:00:00+00:00"),
+        ),
+        ("running", "search", "running", None),
+        (
+            "queued",
+            "search",
+            "failed",
+            Some("2026-09-01T00:00:00+00:00"),
+        ),
+        (
+            "created",
+            "lifecycle",
+            "completed",
+            Some("2026-01-01T00:00:00+00:00"),
+        ),
+    ];
+    for (id, kind, status, finished) in rows {
+        sqlx::query(
+            "INSERT INTO subscribeactivity (event_id, activity_key, kind, source, status, \
+             started_at, finished_at, counts, details, tracking) \
+             VALUES ($1, 'k', $2, 'auto', $3, '2026-01-01T00:00:00+00:00', $4, '{}', '{}', '{}')",
+        )
+        .bind(id)
+        .bind(kind)
+        .bind(status)
+        .bind(finished)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    execute(
+        &pool,
+        "INSERT INTO subscriptionsearchtask (task_id, batch_id, subscription_id, source, priority, \
+         position, state, phase, attempt_count, cancel_requested, created_at, updated_at) \
+         VALUES ('queued', 'b', 1, 'manual', 1, 1, 'queued', 'queued', 0, 0, '2026', '2026')",
+    )
+    .await;
+    let policy = CleanupPolicy {
+        enabled: true,
+        subscribe_activity_empty_days: 14,
+        subscribe_activity_days: 90,
+        ..CleanupPolicy::default()
+    };
+    let service =
+        DataCleanupService::with_timezone(pool.clone(), StopSignal::default(), TimeZone::UTC);
+    let now: Timestamp = "2026-12-31T00:00:00Z".parse().unwrap();
+    let report = service.execute(&policy, now, Some(1), None).await.unwrap();
+    assert_eq!(report["total_deleted"], json!(2), "{report}");
+    let kept: Vec<String> =
+        sqlx::query_scalar("SELECT event_id FROM subscribeactivity ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let expected = ["new-empty", "new-failed", "running", "queued", "created"];
+    assert_eq!(kept, expected);
 }

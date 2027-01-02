@@ -809,6 +809,46 @@ async fn recognition_results_are_written_back() {
     assert_eq!(count(known.torrent.as_ref().unwrap().title()), 0);
 }
 
+/// 站点首页没有变化时不重写缓存文件；有变化时写入。
+#[tokio::test]
+async fn unchanged_resources_are_not_written_again() {
+    let contract = contract();
+    let scenario = scenario(&contract, "spider");
+    let db = TestDb::create("rss_unchanged").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let dir = TempDir::new("unchanged");
+    let world = World::new(&pool, &contract, scenario).await;
+    let table = Arc::new(Table::new(scenario["media"].clone()));
+    let chain = world.chain(scenario, &dir, table);
+    let newest = || {
+        let mut pending = vec![dir.0.clone()];
+        let mut times = Vec::new();
+        while let Some(path) = pending.pop() {
+            for entry in std::fs::read_dir(path).unwrap().flatten() {
+                let meta = entry.metadata().unwrap();
+                if meta.is_dir() {
+                    pending.push(entry.path());
+                } else {
+                    times.push(meta.modified().unwrap());
+                }
+            }
+        }
+        times.into_iter().max()
+    };
+    let refresh = async |step: usize| {
+        world.reply(&scenario["steps"][step]);
+        chain.refresh(None, &[], None).await.unwrap();
+        newest()
+    };
+    let first = refresh(0).await;
+    assert!(first.is_some());
+    let contexts = chain.torrents(CacheKind::Spider).await.unwrap();
+    assert_eq!(refresh(0).await, first);
+    assert_eq!(chain.torrents(CacheKind::Spider).await.unwrap(), contexts);
+    assert_ne!(refresh(1).await, first);
+}
+
 #[tokio::test]
 async fn cache_file_round_trips_and_tolerates_foreign_content() {
     let contract = contract();
