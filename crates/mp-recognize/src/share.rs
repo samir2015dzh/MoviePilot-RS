@@ -233,6 +233,33 @@ fn extract_year(meta: Option<&MetaInfo>, media: Option<&MediaInfo>) -> Option<St
     (!year.is_empty()).then_some(year)
 }
 
+/// 识别结果的年份是否与资源标的年份一致，电视剧也可以与所在季的年份一致；有一边没有年份时算一致（官方 1ddc9d38e）。
+///
+/// 按年份找不到时会放宽到同名的其他年份，这种结果不能写进按关键字与年份索引的共享识别。
+fn same_year(meta: &MetaInfo, media: &MediaInfo) -> bool {
+    let year = |text: &str| {
+        mp_config::py_strip(text)
+            .chars()
+            .take(4)
+            .collect::<String>()
+    };
+    let expected = year(meta.year.as_deref().unwrap_or_default());
+    let text = |value: Option<&Value>| value.filter(|v| truthy(Some(v))).map(py_str);
+    let actual = year(&text(media.year()).unwrap_or_default());
+    if expected.is_empty() || actual.is_empty() || expected == actual {
+        return true;
+    }
+    let season = meta
+        .begin_season
+        .or_else(|| media.get("season").and_then(Value::as_i64));
+    let season = season.filter(|_| media.media_type() == Some(mp_meta::MediaType::Tv));
+    season.is_some_and(|season| {
+        let years = media.get("season_years");
+        let found = years.and_then(|years| years.get(season.to_string()));
+        text(found).is_some_and(|text| year(&text) == expected)
+    })
+}
+
 /// `AttributeError: 'list' object has no attribute 'get'`。
 fn attribute_error(value: &Value) -> RecognizeError {
     RecognizeError {
@@ -359,6 +386,10 @@ impl ShareClient {
             Some((source, id)) => (Value::String(source), id),
             None => return None,
         };
+        if !same_year(meta, media) {
+            tracing::warn!("识别结果的年份与资源不符，不上报到共享识别：{keyword}");
+            return None;
+        }
         let title = media
             .title()
             .filter(|t| truthy(Some(t)))

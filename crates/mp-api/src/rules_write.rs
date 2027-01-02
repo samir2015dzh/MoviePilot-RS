@@ -323,8 +323,10 @@ fn numeric_range(field: &str, value: Option<&str>) -> Result<Option<String>, Str
 fn seeders(value: Option<&str>) -> Result<Option<String>, String> {
     match trimmed(value) {
         None => Ok(None),
-        Some(value) if mp_transfer_manual::py::isdigit(value) => Ok(Some(value.to_owned())),
-        Some(_) => Err("seeders 必须是非负整数".to_owned()),
+        Some(value) => match mp_filter::parse_seeders(value) {
+            Ok(_) => Ok(Some(value.to_owned())),
+            Err(error) => Err(format!("seeders 格式无效: {error}")),
+        },
     }
 }
 

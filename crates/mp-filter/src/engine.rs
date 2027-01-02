@@ -58,7 +58,7 @@ enum TraceEvent {
     IncludeMissing { includes: Vec<String> },
     ExcludeMatched { exclude: String },
     SizeMismatch { size_range: String },
-    SeedersMismatch { seeders: i64 },
+    SeedersMismatch { rule: String, below: bool },
     DownloadFactorMismatch { download_factor: f64 },
     PublishTimeBelow { min_minutes: f64 },
     PublishTimeRangeMismatch { min_minutes: f64, max_minutes: f64 },
@@ -157,9 +157,10 @@ impl FilterTrace {
                 "种子 {site} - {title} 大小 {} 不在范围 {size_range}MB",
                 format_filesize(torrent.size)
             ),
-            TraceEvent::SeedersMismatch { seeders } => {
+            TraceEvent::SeedersMismatch { rule, below } => {
+                let direction = if *below { "低于" } else { "高于" };
                 format!(
-                    "种子 {site} - {title} 做种人数 {} 小于 {seeders}",
+                    "种子 {site} - {title} 做种人数 {} {direction}规则 {rule}",
                     torrent.seeders
                 )
             }
@@ -402,13 +403,16 @@ fn match_numeric_conditions(
         }
         return Ok(false);
     }
-    if let Some(seeders) = rule.seeders
-        && torrent.seeders < seeders
-    {
-        if let Some(trace) = trace.as_mut() {
-            trace.push(torrent, TraceEvent::SeedersMismatch { seeders });
+    if let Some(seeders) = &rule.seeders {
+        let (minimum, maximum) = parse_seeders(seeders)?;
+        let below = torrent.seeders < minimum;
+        if below || maximum.is_some_and(|maximum| torrent.seeders > maximum) {
+            if let Some(trace) = trace.as_mut() {
+                let rule = seeders.clone();
+                trace.push(torrent, TraceEvent::SeedersMismatch { rule, below });
+            }
+            return Ok(false);
         }
-        return Ok(false);
     }
     if let Some(download_factor) = rule.download_factor
         && torrent.downloadvolumefactor != Some(download_factor)
@@ -500,7 +504,7 @@ pub(crate) enum SizeRange {
     Unknown,
 }
 
-/// 解析 MiB 大小范围字符串（`a-b`、`>a`、`<a`）。
+/// 解析 MiB 大小范围字符串（`a`、`a-b`、`>a`、`<a`）。
 pub(crate) fn parse_size_range(size_range: &str) -> FilterResult<SizeRange> {
     let size_range = size_range.trim();
     if let Some((left, right)) = size_range.split_once('-') {
@@ -519,7 +523,40 @@ pub(crate) fn parse_size_range(size_range: &str) -> FilterResult<SizeRange> {
             parse_f64(value.trim(), "大小范围")? * SIZE_UNIT,
         ));
     }
+    if size_range.splitn(2, '.').all(is_digits) {
+        return Ok(SizeRange::Gte(
+            parse_f64(size_range, "大小范围")? * SIZE_UNIT,
+        ));
+    }
     Ok(SizeRange::Unknown)
+}
+
+fn is_digits(value: &str) -> bool {
+    !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// 解析做种人数规则：最少人数，或含两端的范围 `a-b`（官方 MoviePilot-Rust 46e8b61）。
+///
+/// # Errors
+///
+/// 不是非负整数，或范围的起点大于终点。
+pub fn parse_seeders(value: &str) -> FilterResult<(i64, Option<i64>)> {
+    let bound = |text: &str| {
+        let text = text.trim();
+        if !is_digits(text) {
+            return Err(FilterError::new("做种人数须为非负整数下限或闭区间"));
+        }
+        text.parse::<i64>()
+            .map_err(|_| FilterError::new("做种人数超出范围"))
+    };
+    let Some((left, right)) = value.split_once('-') else {
+        return Ok((bound(value)?, None));
+    };
+    let (minimum, maximum) = (bound(left)?, bound(right)?);
+    if minimum > maximum {
+        return Err(FilterError::new("做种人数范围起点不能大于终点"));
+    }
+    Ok((minimum, Some(maximum)))
 }
 
 fn parse_publish_time(publish_time: &str) -> FilterResult<Vec<f64>> {
@@ -567,7 +604,7 @@ pub fn compile_rule_pattern(pattern: &str) -> FilterResult<FancyRegex> {
     FancyRegex::new(&format!("(?i){pattern}")).map_err(|error| FilterError::new(error.to_string()))
 }
 
-/// 检查大小范围的写法；返回是否是认识的写法（`a-b`、`>a`、`<a`），不认识的写法匹配时一律不通过。
+/// 检查大小范围的写法；返回是否是认识的写法（`a`、`a-b`、`>a`、`<a`），不认识的写法匹配时一律不通过。
 ///
 /// # Errors
 ///
@@ -754,5 +791,110 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    fn kept(spec: RuleSpec, torrents: &[TorrentSnapshot]) -> crate::FilterResult<Vec<usize>> {
+        let matcher = RuleMatcher::new(HashMap::from([("RULE".to_string(), spec)]));
+        let groups = [FilterGroup::new("g", "RULE").unwrap()];
+        let output = filter_torrents(
+            &groups,
+            torrents,
+            &matcher,
+            &MediaSnapshot::none(),
+            &ParseOptions::empty(),
+            false,
+        )?;
+        Ok(output
+            .matches
+            .into_iter()
+            .map(|found| found.index)
+            .collect())
+    }
+
+    #[test]
+    fn seeders_accept_a_minimum_or_a_closed_range() {
+        let counted = |seeders: i64| TorrentSnapshot {
+            title: Some("Movie".to_owned()),
+            seeders,
+            ..TorrentSnapshot::default()
+        };
+        let torrents = [0, 1, 5, 10, 11].map(counted);
+        let kept = |rule: &str| {
+            let spec = RuleSpec {
+                seeders: Some(rule.to_owned()),
+                ..RuleSpec::default()
+            };
+            kept(spec, &torrents)
+        };
+        assert_eq!(kept("5").unwrap(), [2, 3, 4]);
+        assert_eq!(kept(" 1 - 10 ").unwrap(), [1, 2, 3]);
+        assert_eq!(kept("0-0").unwrap(), [0]);
+        for wrong in ["10-1", "-5", "5-", "a", "1-2-3", "1.5"] {
+            assert!(kept(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn a_single_size_is_the_lower_bound() {
+        let sized = |mib: f64| TorrentSnapshot {
+            title: Some("Movie".to_owned()),
+            size: mib * 1024.0 * 1024.0,
+            ..TorrentSnapshot::default()
+        };
+        let torrents = [499.0, 500.0, 501.0].map(sized);
+        for (rule, expected) in [("500", vec![1, 2]), (" 500.5 ", vec![2]), ("5e2", vec![])] {
+            let spec = RuleSpec {
+                size_range: Some(rule.to_owned()),
+                ..RuleSpec::default()
+            };
+            assert_eq!(kept(spec, &torrents).unwrap(), expected, "{rule}");
+        }
+    }
+
+    #[test]
+    fn builtin_rules_tell_resolution_and_dynamic_range_apart() {
+        let cases = [
+            ("4K", "Movie.2026.2160p.BluRay", true),
+            ("4K", "Movie 2026 4K WEB-DL", true),
+            ("4K", "Movie.2026.3840x2160.HEVC", true),
+            ("4K", "Movie.2026.1080p.4K.Remaster.BluRay", false),
+            ("4K", "Movie.2026.1080p.14K", false),
+            ("4K", "Movie.2026.UHD.BluRay.2160p.1080p.Extras", true),
+            ("UHD", "Movie.2026.UHD.BluRay.2160p", true),
+            ("UHD", "Movie.2026.1080p.UHD.BluRay.x265", false),
+            ("UHD", "Movie.2026.Ultra HD", true),
+            ("DOLBY", "Movie.2026.2160p.DV.HDR10", true),
+            ("DOLBY", "Movie.2026[DV]", true),
+            ("DOLBY", "Movie.2026.DVD", false),
+            ("HDR", "Movie.2026.2160p.HLG", true),
+            ("HDR", "Movie.2026-HDR-GRP", true),
+            ("HDR", "Movie.2026.HDRip", false),
+            ("3D", "Movie.2026.3D.1080p", true),
+            ("3D", "Movie.2026.1080p.Half-SBS", true),
+            ("3D", "某某 3D动画 2026", false),
+            ("3D", "Movie.2026.S3D2", false),
+        ];
+        let matcher = RuleMatcher::new(crate::builtin_rule_set().clone());
+        for (rule, title, expected) in cases {
+            let torrent = TorrentSnapshot {
+                title: Some(title.to_owned()),
+                extra_fields: HashMap::from([("title".to_owned(), vec![title.to_owned()])]),
+                ..TorrentSnapshot::default()
+            };
+            let groups = [FilterGroup::new("g", rule).unwrap()];
+            let output = filter_torrents(
+                &groups,
+                &[torrent],
+                &matcher,
+                &MediaSnapshot::none(),
+                &ParseOptions::empty(),
+                false,
+            );
+            assert_eq!(
+                !output.unwrap().matches.is_empty(),
+                expected,
+                "{rule} {title}"
+            );
+        }
     }
 }

@@ -125,10 +125,10 @@ pub struct RuleSpec {
     /// 正则排除列表（任一项命中即拒绝）。
     #[serde(default)]
     pub excludes: Vec<String>,
-    /// 单集/资源大小范围（单位 MiB，格式 `a-b`、`>a`、`<a`）。
+    /// 单集/资源大小范围（单位 MiB，格式 `a`、`a-b`、`>a`、`<a`，都含边界；单个数值为下限）。
     pub size_range: Option<String>,
-    /// 最小做种人数阈值。
-    pub seeders: Option<i64>,
+    /// 做种人数：最少人数，或含两端的范围 `a-b`。
+    pub seeders: Option<String>,
     /// 下载流量倍率（严格相等，如 `0.0` 表示免费、`0.5` 表示 50%）。
     pub download_factor: Option<f64>,
     /// 发布时长规则（单位分钟，单值 `min` 或区间 `min-max`）。

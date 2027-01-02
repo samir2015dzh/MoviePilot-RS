@@ -25,10 +25,6 @@ fn fancy(pattern: &str) -> FancyRegex {
     FancyRegex::new(pattern).unwrap_or_else(|_| unreachable!())
 }
 
-static DISC: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"(?i)(?:disc|disk|dvd|cd)[\s._-]*0*(\d{1,3})"));
-static SEASON_DISC: LazyLock<Regex> =
-    LazyLock::new(|| regex(r"(?i)(?:^|[^A-Za-z0-9])S\d{1,3}D0*(\d{1,3})(?:[^A-Za-z0-9]|$)"));
 static SPECIAL_EXTRA: LazyLock<Regex> = LazyLock::new(|| {
     regex(
         r"(?i)(?:^|[\s_.\-\[【(])(NC(?:OP|ED)|NCOP|NCED|OP|ED|MENU|PV|CM|TRAILER|TV\s*SPOT|SP|OVA|OAD|EVENT|IV|INTERVIEW|LOGO|PRODUCER\s*LOGO|BEHIND\s*THE\s*SCENES|FEATURETTE)(?:\d*|[\s_.\-\]】)]|$)",
@@ -49,15 +45,16 @@ static JA_SUB: LazyLock<FancyRegex> = LazyLock::new(|| {
         r"(?i)([.\[(\s](ja-jp|jap|ja|jpn|(jap|ja|jpn)[-_&]?eng|eng[-_&]?(jap|ja|jpn))[.\])\s])|日本語|日語",
     )
 });
-static ENG_SUB: LazyLock<FancyRegex> = LazyLock::new(|| fancy(r"(?i)[.\[(\s]eng[.\])\s]"));
+// `en` 是常见单词，只认扩展名前面以点分隔的那一段（官方 2f493ad9b）。
+static ENG_SUB: LazyLock<FancyRegex> =
+    LazyLock::new(|| fancy(r"(?i)[.\[(\s]eng[.\])\s]|\.(?:en|english)\.[^.]+$"));
 
 const IMAGE_SUFFIXES: &[&str] = &[".jpg", ".jpeg", ".png", ".webp"];
 
-/// `__normalize_disc_folder_name`：`Disc1`、`disk 02`、`DVD-3`、`CD_004` 统一为 `Disc N`。
+/// `normalize_disc_folder_name`：`Disc1`、`disk 02`、`DVD-3`、`CD_004`、`S01D02` 统一为 `Disc N`。
 #[must_use]
 pub fn normalize_disc_folder_name(value: Option<&str>) -> Option<String> {
-    let value = value.filter(|v| !v.is_empty())?;
-    let number: u32 = DISC.captures(value)?[1].parse().ok()?;
+    let number = mp_meta::disc_number(value?)?;
     Some(format!("Disc {number}"))
 }
 
@@ -117,14 +114,7 @@ fn tv_bluray_dir_path(rendered: &str, item: &FileItem, meta: &MetaInfo) -> Strin
             .filter(|n| !n.is_empty())
             .or_else(|| item.path_str().map(pypath::name))
             .unwrap_or_default();
-        disc = normalize_disc_folder_name(Some(&source_name))
-            .or_else(|| {
-                SEASON_DISC
-                    .captures(&source_name)
-                    .and_then(|c| c[1].parse::<u32>().ok())
-                    .map(|n| format!("Disc {n}"))
-            })
-            .or(Some(source_name));
+        disc = normalize_disc_folder_name(Some(&source_name)).or(Some(source_name));
     }
     let disc = disc
         .filter(|d| !d.is_empty())

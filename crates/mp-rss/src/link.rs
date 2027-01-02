@@ -452,8 +452,8 @@ fn expiration_text(text: &str) -> String {
     out.to_lowercase()
 }
 
-/// `html.unescape`：只展开过期文案里可能出现的字符，其余实体保留（不影响完整匹配的结论）。
-fn unescape(text: &str) -> String {
+/// `html.unescape`：只展开过期文案与副标题里常见的字符，其余实体保留。
+pub(crate) fn unescape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(at) = rest.find('&') {
@@ -473,6 +473,12 @@ fn unescape(text: &str) -> String {
                 "nbsp" | "ensp" | "emsp" | "thinsp" | "Tab" | "NewLine" => ' ',
                 "comma" => ',',
                 "excl" => '!',
+                "amp" => '&',
+                "lt" => '<',
+                "gt" => '>',
+                "quot" => '"',
+                "apos" => '\'',
+                "middot" => '·',
                 _ => return None,
             })
         };

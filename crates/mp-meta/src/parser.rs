@@ -13,7 +13,7 @@ use crate::model::{MetaInfo, is_all_chinese};
 use crate::options::ParseOptions;
 use crate::patterns::{
     ANIME_BRACKET_RE, ANIME_DASH_EPISODE_RE, ANIME_SQUARE_BRACKET_RE,
-    AUXILIARY_CN_STEM_FULLMATCH_RE, PARENT_LATIN_TITLE_RE, SEASON_EPISODE_CN_RE,
+    AUXILIARY_CN_STEM_FULLMATCH_RE, DISC_FOLDER_RE, PARENT_LATIN_TITLE_RE, SEASON_EPISODE_CN_RE,
     VIDEO_SEASON_EPISODE_RE,
 };
 use crate::subtitle::refine_subtitle_period_episode;
@@ -82,21 +82,33 @@ pub fn parse_metainfo_path(
         .unwrap_or_default();
 
     let mut file_meta = build_meta_info(file_name, None, &words, options, true);
-    if should_use_parent_title_for_file_stem(stem, parent_name, &file_meta) {
+    let parents =
+        [parent_name, root_name].map(|name| build_meta_info(name, None, &words, options, true));
+    // 多碟原盘的“Disc 1”目录自己认不出剧集，上级认得出时名称与季都用上级的（官方 0550826ab）。
+    let disc_of_series = file_meta.media_type == MediaType::Unknown
+        && !file_meta.isfile
+        && disc_number(file_name).is_some()
+        && parents.iter().any(|meta| meta.media_type == MediaType::Tv);
+    if disc_of_series || should_use_parent_title_for_file_stem(stem, parent_name, &file_meta) {
         clear_parsed_title_for_parent_merge(&mut file_meta);
     }
-
-    let dir_meta = build_meta_info(parent_name, None, &words, options, true);
-    if file_meta.media_type == MediaType::Tv || dir_meta.media_type != MediaType::Tv {
-        file_meta.merge(&dir_meta);
-    }
-
-    let root_meta = build_meta_info(root_name, None, &words, options, true);
-    if file_meta.media_type == MediaType::Tv || root_meta.media_type != MediaType::Tv {
-        file_meta.merge(&root_meta);
+    for parent in &parents {
+        if disc_of_series
+            || file_meta.media_type == MediaType::Tv
+            || parent.media_type != MediaType::Tv
+        {
+            file_meta.merge(parent);
+        }
     }
 
     file_meta
+}
+
+/// 盘片目录名里的盘号：`Disc1`、`disk 02`、`DVD-3`、`CD_004`、`S01D02`。
+#[must_use]
+pub fn disc_number(name: &str) -> Option<u32> {
+    let found = DISC_FOLDER_RE.captures(name)?;
+    found.get(1).or_else(|| found.get(2))?.as_str().parse().ok()
 }
 
 /// 判断纯中文辅助文件名（如 `双语字幕.ass`）是否应清空文件名片名、交由含拉丁片名的父目录提供。

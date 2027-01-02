@@ -11,7 +11,7 @@ use std::future::Future;
 use std::pin::Pin;
 
 use mp_meta::MediaType;
-use mp_naming::{DirectoryHelper, Namer, TargetError, TargetRequest, pypath};
+use mp_naming::{DirectoryHelper, Namer, TargetError, TargetPlan, TargetRequest, pypath};
 use mp_recognize::MediaInfo;
 use mp_storage::fileitem::{FileItem, LOCAL};
 use mp_storage::local::LocalStorage;
@@ -357,6 +357,10 @@ async fn module_plan(
             TargetError::Rejected(message) => TransferError::Rejected(message),
             TargetError::Rename(error) => TransferError::invalid(error.to_string()),
         })?;
+    if directory.is_none() && plan.skip_reason.is_none() {
+        let requested = task.target_path.as_deref().unwrap_or_default();
+        reject_repeated_levels(requested, &plan, frozen.is_dir())?;
+    }
     let preview = task.is_preview();
     let (items, skip_reason) = if frozen.is_dir() {
         let items = if preview {
@@ -397,6 +401,32 @@ async fn module_plan(
     checkpoint.preview = preview;
     checkpoint.skip_reason = skip_reason;
     Ok(checkpoint)
+}
+
+/// 显式指定的目标路径末尾已经是命名模板要建的那几层目录时拒绝，否则会再套一层剧名和季（官方 1d14d7f17）。
+fn reject_repeated_levels(
+    requested: &str,
+    plan: &TargetPlan,
+    source_is_directory: bool,
+) -> TransferResult<()> {
+    let segments = |path: &str| -> Vec<String> {
+        let parts = path.split('/').filter(|part| !part.is_empty());
+        parts.map(str::to_owned).collect()
+    };
+    let (requested_parts, root) = (segments(requested), segments(&plan.root_target_path));
+    let target = segments(&plan.final_target_path);
+    let Some(rendered) = target.strip_prefix(root.as_slice()) else {
+        return Ok(());
+    };
+    let levels = rendered.len() - usize::from(!source_is_directory && !rendered.is_empty());
+    let repeated = (1..=levels.min(requested_parts.len()))
+        .any(|depth| requested_parts[requested_parts.len() - depth..] == rendered[..depth]);
+    if repeated {
+        return Err(TransferError::Rejected(format!(
+            "目标路径已包含重命名模板的目录层级：{requested}；请指定媒体库根目录，或将目标路径设为自动匹配后重新整理"
+        )));
+    }
+    Ok(())
 }
 
 /// 目录配置优先于显式目标路径；两者都没有时业务拒绝。

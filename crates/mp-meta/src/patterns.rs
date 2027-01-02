@@ -293,6 +293,13 @@ pub(crate) static ANIME_PREPARE_CUT_RE: LazyLock<Regex> = LazyLock::new(|| {
 pub(crate) static AUXILIARY_CN_STEM_FULLMATCH_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(双语|字幕|特效|内封|外挂|官译|简体|繁体|繁中|简中|中英|简英|多语|国英|台粤|音轨|评论|国配|台配|粤语|韩语|日语|杜比|全景声|无损|中字|国语|原声)+$").unwrap()
 });
+/// 盘片目录名；盘号在第 1 或第 2 组。
+pub(crate) static DISC_FOLDER_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?:^|[^A-Za-z0-9])(?:(?:disc|disk|dvd|cd)[\s._-]*0*(\d{1,3})|S\d{1,3}D0*(\d{1,3}))(?:[^A-Za-z0-9]|$)",
+    )
+    .unwrap()
+});
 pub(crate) static PARENT_LATIN_TITLE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[A-Za-z]{2,}").unwrap());
 pub(crate) static SEASON_EPISODE_CN_RE: LazyLock<Regex> =

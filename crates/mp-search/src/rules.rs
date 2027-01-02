@@ -71,7 +71,8 @@ pub fn custom_rule(rule: &Value) -> (String, RuleSpec) {
         includes: list(field(rule, "include")),
         excludes: list(field(rule, "exclude")),
         size_range: text("size_range"),
-        seeders: text("seeders").and_then(|text| py_strip(&text).parse().ok()),
+        // 写错的人数不限制。
+        seeders: text("seeders").filter(|text| mp_filter::parse_seeders(text).is_ok()),
         publish_time: text("publish_time"),
         ..RuleSpec::default()
     };

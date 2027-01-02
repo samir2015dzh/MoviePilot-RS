@@ -152,6 +152,14 @@ fn check_addresses(addresses: &[IpAddr], ranges: &[String]) -> Result<(), Reason
     }
 }
 
+/// 没有取到图片的原因。
+enum Failure {
+    /// 连不上或读取中断
+    Network,
+    /// 站点拒绝、内容不合要求或目标不被允许
+    Refused,
+}
+
 /// 允许访问的一跳：只能连接到这些地址。
 struct Hop {
     target: Target,
@@ -424,7 +432,18 @@ impl ImageProxy {
             timeout: TIMEOUT,
             scope,
         };
-        let response = self.request(config, &hop, &options).await?;
+        let response = match self.request(config, &hop, &options).await {
+            Ok(response) => response,
+            // 要求直连的图片连不上时，改走系统代理再试一次（官方 ba2f222f9）；内网地址不交给代理。
+            Err(Failure::Network) if proxy == Some(false) && !direct => {
+                let system = Options {
+                    proxy: Some(config.proxy.clone()?),
+                    ..options
+                };
+                self.request(config, &hop, &system).await.ok()?
+            }
+            Err(_) => return None,
+        };
         verified(response).await
     }
 
@@ -444,7 +463,7 @@ impl ImageProxy {
             target: mirror,
             addresses,
         };
-        let response = self.request(config, &mirror, &options).await?;
+        let response = self.request(config, &mirror, &options).await.ok()?;
         verified(response).await
     }
 
@@ -454,18 +473,22 @@ impl ImageProxy {
         config: &ImageConfig,
         first: &Hop,
         options: &Options,
-    ) -> Option<TransportResponse> {
+    ) -> Result<TransportResponse, Failure> {
+        let mut failure = Failure::Refused;
         for _ in 0..ATTEMPTS {
-            match self.follow(config, first, options).await {
-                Ok(Some(response)) if response.status == 200 => return Some(response),
-                Ok(Some(response)) if matches!(response.status, 408 | 500 | 502 | 503 | 504) => {}
+            failure = match self.follow(config, first, options).await {
+                Ok(Some(response)) if response.status == 200 => return Ok(response),
+                Ok(Some(response)) if matches!(response.status, 408 | 500 | 502 | 503 | 504) => {
+                    Failure::Refused
+                }
                 Err(TransportError::Network(kind)) => {
                     tracing::debug!("图片请求失败：{}，{kind:?}", first.target.origin());
+                    Failure::Network
                 }
-                Ok(_) | Err(_) => return None,
+                Ok(_) | Err(_) => return Err(Failure::Refused),
             }
         }
-        None
+        Err(failure)
     }
 
     /// 逐跳检查并跟随重定向；目标不被允许或次数超限时为 `None`。
