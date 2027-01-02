@@ -1138,6 +1138,7 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 同步媒体库时读不到某部剧的分集，保留上次同步的季集，不再清空；
   - Fanart 请求失败的结果只缓存 5 分钟；
   - 整理历史按时间倒序时，同一秒的记录再按编号倒序，翻页不重复不遗漏。
+  - 删除“目标已有同名文件、拒绝覆盖”的失败记录时，勾选了删除媒体库文件也保留目标：那是整理前就有的文件（`mp-history/tests/media_delete.rs`）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 
