@@ -851,7 +851,7 @@ async fn retrying_by_history_keeps_a_file_that_was_already_there() {
     let kept = || std::fs::read(&target).is_ok_and(|content| content == b"already here");
     assert!(kept(), "{response}");
 
-    // 两条成功记录指向同一路径（洗版覆盖）：按旧的那条重新整理，同样不能删掉后来的文件。
+    // 两条成功记录指向同一路径（洗版覆盖）：按旧的那条重新整理到别处，同样不能删掉后来的文件。
     for sql in [
         "DELETE FROM transferpending",
         "UPDATE transferhistory SET status = true, transfer_task_id = NULL, failure_stage = NULL, \
@@ -866,8 +866,10 @@ async fn retrying_by_history_keeps_a_file_that_was_already_there() {
         .fetch_one(&harness.pool)
         .await
         .unwrap();
-    let response = harness.request(&retry(old)).await;
-    assert_eq!(response["status"], 200, "{response}");
+    let mut request = retry(old);
+    request["body"]["target_path"] = json!(format!("{ROOT}/elsewhere"));
+    let response = harness.request(&request).await;
+    assert_eq!(response["json"]["success"], true, "{response}");
     assert!(kept(), "{response}");
 }
 
