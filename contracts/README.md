@@ -1126,6 +1126,13 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 通知同时发给管理员和用户、而用户就是管理员时只发一次（`message/units.json` 的 `routes`）；
   - 多一个接口 `DELETE /transfer/queue/all`（停止整个整理队列，登记在 `mp_api::routes::BEYOND_CONTRACT`，不进接口文档与 `docs/api-coverage.json`），`GET /transfer/queue/page` 多返回 `pending_total`（数据库里等待恢复、还没载入队列的任务数）；
   - 删除整理队列里的单个任务时，还在等待的真正撤下并删除持久登记，不再只从列表里去掉（`transfer_queue_http.rs`、`mp-transfer-flow/tests/flow_e2e.rs`）。
+- 官方版 v3.3.1、v3.3.11–v3.4.2 移植过来的行为（对应测试里逐处写明，契约文件不改）：
+  - 订阅刷新时认不出的资源，失败次数与重新识别的结论写回资源缓存，满三次后不再重复识别（`mp-subscribe-refresh/tests/refresh/safety.rs`、`mp-rss/tests/flows.rs`）；
+  - `EMPTY_RESULT_CACHE_TTL` 默认由 30 分钟改为 2 小时，TMDB 识别的未命中另放一处，不占有效结果的容量（`config/fields.json`、`config/load_cases.json`、`recognition/scenarios.json` 的 `empty_result_cache_ttl`）；
+  - 只要有一条订阅没有限定站点就刷新全部站点，不再只刷新其他订阅限定的那几个；
+  - 平铺种子的文件路径按任务目录换算，只选中部分文件时不再整轮不整理；
+  - 补取详情页后重新套用过滤规则；
+  - et8、PTT、我堡、莫妮卡、观众、U2、UBits、UHDBits、GPW、DICMusic、JPopsuki 等站按现在的页面取 RSS 地址（`rss/link.json`、`rss/flows.json` 的 `pttime`、`ourbits`、`monika`、`audiences`）。
 
 - 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
   - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；
@@ -1144,6 +1151,10 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - 复制出来的文件与源文件大小不同时放弃；覆盖式移动在确认新文件写到磁盘之后才删源文件和旧文件（`mp-storage/tests/partials.rs`、`mp-transfer-exec/tests/settlement_effects.rs`）；
   - 连接不上 TMDB、豆瓣（含限流与服务端故障）时，整理任务留到稍后重试，不写失败记录、不计失败次数；原来当作查无此片，失败几次后停掉自动整理；
   - 本轮有文件没能登记（目录读不出来、入队失败、被停止）时，种子不打“已整理”，由下一轮扫描补上。
+  - 搜索与刷新首页拿到 401、403、5xx 或人机验证页、又没有解析出种子时算失败，不再当作“搜过了、没有结果”；返回 429 时按 `Retry-After`（一分钟到一小时，缺省五分钟）暂停访问该站（`search/` 的 `forbidden_page`、`server_error_page`，`rss/flows.json` 的 `forbidden`、`rate_limited`）；
+  - 读取用户数据、取 RSS 与签到遵守站点的访问频率设置：RSS 额度要等一分钟以上时这一轮不取；用户数据与签到最多等一分钟，之后照常访问。读取用户数据途中遇到 429 时整次放弃（`site_userdata/` 的 `*_http_429`）；
+  - 连接不上 TMDB、豆瓣时，订阅候选的识别失败不计次数；
+  - 删掉种子里一集的源文件、其余视频还在磁盘上时，保留下载任务，只把这一集设为不下载（`mp-download/src/source_deleted.rs`、`mp-api/tests/download_transfer.rs`）。
 
 `FlareSolverr` 与验证码识别契约（同上；不需要数据库，不启动浏览器、不访问网络）：
 

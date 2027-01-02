@@ -449,6 +449,7 @@ impl SiteAccess {
     }
 
     /// 站点返回 429 时按它要求的时长暂停后续访问，并返回说明；其他响应为 `None`。
+    #[must_use]
     pub fn throttled(
         &self,
         site: &SiteRateConfig,
@@ -526,7 +527,7 @@ impl SiteAccess {
             .await
             .ok();
         let status = response.as_ref().map(|r| r.status);
-        let throttled = response.as_ref().and_then(|r| self.throttled(&rate, r));
+        let throttled = response.as_ref().and_then(|r| self.throttled(rate, r));
         if let Some(message) = throttled {
             return Err(SearchFailure {
                 status,
