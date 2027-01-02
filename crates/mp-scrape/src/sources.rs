@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use indexmap::IndexMap;
 use mp_media::TmdbApi;
+use mp_media::artwork::CandidateFilter;
 use mp_media::douban::DoubanModule;
 use mp_media::text::{py_str, truthy};
 use mp_media::{FanartClient, FanartMedia};
@@ -79,12 +80,13 @@ pub trait DoubanPhotos: Send + Sync {
 
 /// Fanart 端口。
 pub trait FanartSource: Send + Sync {
-    /// `metadata_img`：媒体或指定季的图片清单；`episode` 非空时为 `None`。
+    /// `metadata_img`：媒体或指定季的图片清单，媒体级的海报与背景图先按 `filter` 筛选；`episode` 非空时为 `None`。
     fn metadata_img<'a>(
         &'a self,
         media: &'a MediaInfo,
         season: Option<i64>,
         episode: Option<i64>,
+        filter: CandidateFilter,
     ) -> BoxFuture<'a, Option<ImageMap>>;
 
     /// `obtain_images`：回填缺失的海报、背景图与标志；没有图片时为 `false`（Python 返回 `None`）。
@@ -256,10 +258,11 @@ impl FanartSource for FanartClient {
         media: &'a MediaInfo,
         season: Option<i64>,
         episode: Option<i64>,
+        filter: CandidateFilter,
     ) -> BoxFuture<'a, Option<ImageMap>> {
         Box::pin(async move {
             let query = fanart_media(media);
-            FanartClient::metadata_img(self, &query, season, episode).await
+            FanartClient::metadata_img(self, &query, season, episode, filter).await
         })
     }
 
@@ -428,20 +431,20 @@ impl TmdbScraper {
         Ok(url.map(|url| (name, url)))
     }
 
-    /// `__ensure_main_images`：主海报或背景图缺失时从 TMDB images 接口按评分回填。
+    /// `__ensure_main_images`：主海报或背景图缺失时从 TMDB images 接口按评分回填，返回查到的图片。
     async fn ensure_main_images(
         &self,
         settings: &ScrapeSettings,
         media: &mut MediaInfo,
-    ) -> Result<(), PyError> {
+    ) -> Result<Map<String, Value>, PyError> {
         let Some(tmdb_id) = present(media.get("tmdb_id"))
             .filter(|v| truthy(Some(v)))
             .cloned()
         else {
-            return Ok(());
+            return Ok(Map::new());
         };
         if truthy(media.get("poster_path")) && truthy(media.get("backdrop_path")) {
-            return Ok(());
+            return Ok(Map::new());
         }
         let original = media
             .get("original_language")
@@ -456,9 +459,6 @@ impl TmdbScraper {
                 original.as_deref(),
             )
             .await;
-        if info.is_empty() {
-            return Ok(());
-        }
         for (field, key) in [("poster_path", "posters"), ("backdrop_path", "backdrops")] {
             if truthy(media.get(field)) {
                 continue;
@@ -468,7 +468,7 @@ impl TmdbScraper {
                 media.set(field, url.map_or(Value::Null, Value::String));
             }
         }
-        Ok(())
+        Ok(info)
     }
 
     /// `get_metadata_img`：主媒体图片（媒体信息中 `*_path` 的 http 地址，主图缺失时先回填）、季海报或单集截图。
@@ -527,7 +527,20 @@ impl TmdbScraper {
             }
             return Ok(images);
         }
-        self.ensure_main_images(settings, media).await?;
+        self.main_images(settings, media, language, &mut Vec::new())
+            .await
+    }
+
+    /// 主媒体的图片；查到的候选图清单追加到 `candidates`。
+    async fn main_images(
+        &self,
+        settings: &ScrapeSettings,
+        media: &mut MediaInfo,
+        language: Option<&str>,
+        candidates: &mut Vec<Map<String, Value>>,
+    ) -> Result<ImageMap, PyError> {
+        let mut images = ImageMap::new();
+        candidates.push(self.ensure_main_images(settings, media).await?);
         for (name, value) in media.fields() {
             if let Value::String(url) = value
                 && name.ends_with("_path")
@@ -546,7 +559,11 @@ impl TmdbScraper {
                 .source
                 .info(language, media.media_type(), tmdb_id)
                 .await;
-            for (name, value) in info.unwrap_or_default() {
+            let info = info.unwrap_or_default();
+            if let Some(Value::Object(listed)) = info.get("images") {
+                candidates.push(listed.clone());
+            }
+            for (name, value) in info {
                 if !name.ends_with("_path") || value.is_null() {
                     continue;
                 }
@@ -563,6 +580,148 @@ impl TmdbScraper {
         }
         Ok(images)
     }
+
+    /// 按偏好取主媒体的图片：`preferred` 里的类型只用 TMDB 自己的图，不用展示时补进来的其他来源；再在已经查到的
+    /// 候选里按 `filter` 挑海报与背景图，没有符合的保留原来的（官方 1eab25af3）。不改动 `media`。
+    async fn preferred_images(
+        &self,
+        settings: &ScrapeSettings,
+        media: &MediaInfo,
+        preferred: &[String],
+        filter: CandidateFilter,
+    ) -> Result<ImageMap, PyError> {
+        let mut media = media.clone();
+        let mut candidates = Vec::new();
+        let detail = own_detail(&media).cloned();
+        if !preferred.is_empty() {
+            self.restore_own_images(settings, &mut media, detail, preferred, &mut candidates)
+                .await?;
+        } else if let Some(Value::Object(listed)) =
+            detail.as_ref().and_then(|detail| detail.get("images"))
+        {
+            candidates.push(listed.clone());
+        }
+        let language = Self::image_language(settings, &media).map(str::to_owned);
+        let defaults = self
+            .main_images(settings, &mut media, language.as_deref(), &mut candidates)
+            .await?;
+        if filter.is_default() {
+            return Ok(defaults);
+        }
+        let original = language.filter(|_| settings.tmdb_scrap_original_image);
+        let locale = original
+            .clone()
+            .unwrap_or_else(|| preferred_locale(settings));
+        let mut images = ImageMap::new();
+        for (mut name, mut url) in defaults {
+            let kind = crate::layout::path_stem(&name);
+            let listed: Vec<&Map<String, Value>> = candidates
+                .iter()
+                .filter_map(|group| group.get(&format!("{kind}s"))?.as_array())
+                .flatten()
+                .filter_map(Value::as_object)
+                .filter(|image| truthy(image.get("file_path")))
+                .filter(|image| {
+                    let language = image.get("iso_639_1").and_then(Value::as_str);
+                    let Some(original) = &original else {
+                        return true;
+                    };
+                    language.is_none_or(|language| language.is_empty() || language == original)
+                })
+                .collect();
+            let found = filter.pick(&kind, &listed);
+            let found = Value::Array(found.into_iter().cloned().map(Value::Object).collect());
+            let wanted = if kind == "poster" {
+                Some(locale.as_str())
+            } else {
+                original.as_deref()
+            };
+            if let Some(path) = pick_best_tmdb_image_item(Some(&found), wanted)
+                .and_then(|image| image.get("file_path"))
+                && let Some(better) = tmdb_image_url(&settings.tmdb_image_domain, Some(path))?
+            {
+                name = format!("{kind}{}", suffix_of(&better));
+                url = better;
+            }
+            images.insert(name, url);
+        }
+        Ok(images)
+    }
+
+    /// 把 `preferred` 里的类型换回 TMDB 自己的图（`_scraping_image_source`）。
+    async fn restore_own_images(
+        &self,
+        settings: &ScrapeSettings,
+        media: &mut MediaInfo,
+        detail: Option<Map<String, Value>>,
+        preferred: &[String],
+        candidates: &mut Vec<Map<String, Value>>,
+    ) -> Result<(), PyError> {
+        let tmdb_id = present(media.get("tmdb_id"))
+            .filter(|id| truthy(Some(id)))
+            .cloned();
+        let detail = match (detail, &tmdb_id) {
+            (Some(detail), _) => detail,
+            (None, Some(id)) if !settings.tmdb_scrap_original_image => self
+                .source
+                .info(None, media.media_type(), id)
+                .await
+                .unwrap_or_default(),
+            _ => Map::new(),
+        };
+        let wants = |kind: &str| preferred.iter().any(|item| item == kind);
+        for kind in ["poster", "backdrop", "logo"] {
+            if wants(kind) {
+                let field = format!("{kind}_path");
+                let path = present(detail.get(&field)).filter(|path| truthy(Some(path)));
+                let url = tmdb_image_url(&settings.tmdb_image_domain, path)?;
+                media.set(&field, url.map_or(Value::Null, Value::String));
+            }
+        }
+        if let Some(listed @ Value::Object(images)) = detail.get("images")
+            && !images.is_empty()
+        {
+            process_tmdb_images(settings, media, listed)?;
+            candidates.push(images.clone());
+        }
+        if wants("logo")
+            && !truthy(media.get("logo_path"))
+            && let Some(id) = &tmdb_id
+        {
+            let original = media.get("original_language").and_then(Value::as_str);
+            let images = self
+                .source
+                .images(
+                    Some(settings.tmdb_locale.as_str()),
+                    media.media_type() == Some(MediaType::Movie),
+                    id,
+                    original,
+                )
+                .await;
+            if !images.is_empty() {
+                process_tmdb_images(settings, media, &Value::Object(images.clone()))?;
+                candidates.push(images);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// 媒体信息里保存的 TMDB 详情，标识与类型都对得上才用：同号的电影和电视剧不能互相拿图。
+fn own_detail(media: &MediaInfo) -> Option<&Map<String, Value>> {
+    let kind = media.media_type()?;
+    let detail = media.tmdb_info().filter(|detail| !detail.is_empty())?;
+    let agent = if kind == MediaType::Movie {
+        "movie"
+    } else {
+        "tv"
+    };
+    let same_kind = detail
+        .get("media_type")
+        .and_then(Value::as_str)
+        .is_some_and(|given| given == kind.as_str() || given == agent);
+    let id = |value: Option<&Value>| present(value).map(py_str);
+    (same_kind && id(detail.get("id")) == id(media.get("tmdb_id"))).then_some(detail)
 }
 
 // ----------------------------------------------------------------------------------- 图片回填
@@ -866,7 +1025,9 @@ impl MetadataModules {
     ) -> Result<Option<ImageMap>, PyError> {
         match index {
             0 => match &self.fanart {
-                Some(fanart) => Ok(fanart.metadata_img(media, season, episode).await),
+                Some(fanart) => Ok(fanart
+                    .metadata_img(media, season, episode, CandidateFilter::default())
+                    .await),
                 None => Ok(None),
             },
             1 => match &self.tmdb {
@@ -915,6 +1076,9 @@ impl MetadataModules {
                 }
             }
         }
+        if settings.artwork.affects_selection() {
+            return self.preferred_img(settings, media, season, episode).await;
+        }
         let mut merged = ImageMap::new();
         for (index, name) in NAMES.iter().enumerate() {
             match self
@@ -931,6 +1095,55 @@ impl MetadataModules {
             }
         }
         (!merged.is_empty()).then_some(merged)
+    }
+
+    /// 按图片偏好取清单：各来源先按偏好挑自己的候选，再用首选来源的图替换同一类的。
+    async fn preferred_img(
+        &self,
+        settings: &ScrapeSettings,
+        media: &mut MediaInfo,
+        season: Option<i64>,
+        episode: Option<i64>,
+    ) -> Option<ImageMap> {
+        let artwork = &settings.artwork;
+        let main = season.is_none() && episode.is_none();
+        let target = match (season, episode) {
+            (_, Some(_)) => "episode",
+            (Some(_), None) => "season",
+            _ if media.media_type() == Some(MediaType::Movie) => "movie",
+            _ => "tv",
+        };
+        let filter = if main {
+            artwork.filter
+        } else {
+            CandidateFilter::default()
+        };
+        let mut providers = Vec::new();
+        if let Some(fanart) = &self.fanart
+            && let Some(images) = fanart.metadata_img(media, season, episode, filter).await
+        {
+            providers.push(("fanart", images));
+        }
+        if let Some(tmdb) = &self.tmdb
+            && settings.scrape_source(media) == "themoviedb"
+        {
+            let images = if main {
+                let preferred = artwork.kinds_from("themoviedb", target);
+                tmdb.preferred_images(settings, media, &preferred, filter)
+                    .await
+            } else {
+                tmdb.metadata_img(settings, media, season, episode).await
+            };
+            match images {
+                Ok(images) => providers.push(("themoviedb", images)),
+                Err(err) => log_module_error("TheMovieDbModule", "metadata_img", &err),
+            }
+        }
+        if let Ok(Some(images)) = self.module_img(2, settings, media, season, episode).await {
+            providers.push(("douban", images));
+        }
+        let images = artwork.select(providers, target, season);
+        (!images.is_empty()).then_some(images)
     }
 
     /// `obtain_images`：Fanart、TMDB、豆瓣依次回填同一份媒体信息；所有模块都没有结果时为 `false`。

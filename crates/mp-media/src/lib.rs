@@ -55,6 +55,7 @@
 //!   （如中文，豆瓣没有这样的条目）签名按编码后的路径计算，与 Python 不同。
 //! - **discover / trending**：Python 仓的 `tmdbv3api/objs` 中已没有这两个模块（只剩过期的字节码），未移植。
 
+pub mod artwork;
 pub mod cache;
 pub mod douban;
 pub mod fanart;

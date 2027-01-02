@@ -63,7 +63,12 @@ pub(crate) fn is_builtin_rule(id: &str) -> bool {
 }
 
 /// 按设置合同校验并规范化一项系统配置（`validate_setting_value` 加 `dump_python(mode="json", exclude_unset=True)`）。
+///
+/// 图片偏好是官方 v3.4.2 新增的，契约里没有，单独校验。
 pub(crate) fn setting_value(key: &str, value: &Value) -> Result<Value, String> {
+    if key == crate::scraping::SCRAPING_ARTWORK_KEY {
+        return mp_scrape::preferences::normalized(value);
+    }
     let entry = &document()["settings"][key];
     let title = entry["title"]
         .as_str()
@@ -904,6 +909,26 @@ mod tests {
             assert_eq!(&saved[name.as_str()], policy, "{name}");
         }
         assert!(setting_value("ScrapingSwitchs", &json!({"movie_nfo": "sometimes"})).is_err());
+    }
+
+    /// 图片偏好不在契约里，按自己的规则校验；多余的字段和取值照样拒绝。
+    #[test]
+    fn artwork_preferences_are_checked() {
+        let value = json!({"names": {"movie_poster": ["poster", "folder", "poster"]}});
+        let saved = setting_value("ScrapingArtwork", &value);
+        assert_eq!(
+            saved,
+            Ok(json!({"names": {"movie_poster": ["poster", "folder"]}}))
+        );
+        for value in [
+            json!({"names": {"movie_poster": ["../poster"]}}),
+            json!({"names": {"movie_poster": []}}),
+            json!({"sources": {"movie_poster": "douban"}}),
+            json!({"preferences": {"poster_resolution": "8k"}}),
+            json!({"unknown": {}}),
+        ] {
+            assert!(setting_value("ScrapingArtwork", &value).is_err(), "{value}");
+        }
     }
 
     /// 校验失败的提示不带提交的值。

@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use mp_core::pyjson::dumps_default;
 use mp_media::cache::{TlruCache, seconds};
-use mp_media::fanart::{FanartClient, FanartConfig, FanartMedia};
+use mp_media::fanart::{FanartClient, FanartConfig, FanartMedia, Purpose};
 use mp_media::tmdb::client::{MediaPath, ResponseCache, TmdbClient, TmdbConfig};
 use mp_media::tmdb::plan::{media_type_of, media_type_value};
 use mp_media::tmdb::{MatchMeta, MatchRequest, TmdbApi, TmdbError};
@@ -406,7 +406,9 @@ async fn run_fanart(client: &FanartClient, call: &Value) -> Value {
             })
         }
         "obtain" => {
-            let result = client.fanart_images(&media, i(call, "season")).await;
+            let result = client
+                .fanart_images(&media, i(call, "season"), Purpose::Display)
+                .await;
             let (images, languages) = match result {
                 Some(result) => (
                     Value::Object(

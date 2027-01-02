@@ -2,8 +2,8 @@
 //!
 //! 电影用 TMDB 标识查询 `movies` 端点；剧集优先 TVDB 标识，缺失时用 TMDB 标识并附带
 //! `source=tmdb`。响应按（类型, 标识, 来源, API Key 指纹）缓存元数据缓存期，空图集同样缓存。
-//! 普通图片按语言偏好（界面语言、`FANART_LANG`、`zh`、`en`）与点赞数挑选，季图片按季号取服务端
-//! 首次给出的同名资源，特别篇为 `season-specials-*`。
+//! 普通图片按语言偏好与点赞数挑选：页面展示先看界面语言再看 `FANART_LANG`，刮削反过来，都没有时用 `zh`、`en`。
+//! 季图片按季号取服务端首次给出的同名资源，特别篇为 `season-specials-*`。
 
 use std::fmt::Write as _;
 use std::sync::{Arc, OnceLock, PoisonError, RwLock};
@@ -15,6 +15,7 @@ use mp_meta::MediaType;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+use crate::artwork::CandidateFilter;
 use crate::cache::{TlruCache, seconds};
 use crate::text::{Record, parse_py_int, py_str, py_strip, truthy};
 
@@ -118,6 +119,15 @@ pub struct FanartImages {
     pub languages: IndexMap<String, String>,
 }
 
+/// 图片拿去做什么，决定怎么挑。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Purpose {
+    /// 页面展示
+    Display,
+    /// 刮削成文件
+    Scrape(CandidateFilter),
+}
+
 /// 查询参数（Python `__fanart_query` 的三元组）。
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Query {
@@ -182,7 +192,7 @@ impl FanartClient {
     /// `async_obtain_images`：查询图片并回填缺失的海报、背景图与标志；没有图片时返回 `false`
     /// （Python 返回 `None`），已有字段不覆盖。
     pub async fn obtain_images(&self, media: &mut FanartMedia) -> bool {
-        let Some(images) = self.fanart_images(media, None).await else {
+        let Some(images) = self.fanart_images(media, None, Purpose::Display).await else {
             return false;
         };
         for (name, url) in &images.images {
@@ -205,17 +215,18 @@ impl FanartClient {
         true
     }
 
-    /// `metadata_img`：媒体级或指定季的图片清单；分集图片不支持，`episode` 非空时返回 `None`。
+    /// `metadata_img`：媒体级或指定季的图片清单，媒体级的海报与背景图先按 `filter` 筛选；分集图片不支持，`episode` 非空时返回 `None`。
     pub async fn metadata_img(
         &self,
         media: &FanartMedia,
         season: Option<i64>,
         episode: Option<i64>,
+        filter: CandidateFilter,
     ) -> Option<IndexMap<String, String>> {
         if episode.is_some() {
             return None;
         }
-        self.fanart_images(media, season)
+        self.fanart_images(media, season, Purpose::Scrape(filter))
             .await
             .map(|images| images.images)
     }
@@ -225,11 +236,12 @@ impl FanartClient {
         &self,
         media: &FanartMedia,
         season: Option<i64>,
+        purpose: Purpose,
     ) -> Option<FanartImages> {
         let config = self.config();
         let query = fanart_query(&config, media)?;
         let result = self.request(&config, &query).await;
-        let images = extract_images(&config, &result, season);
+        let images = extract_images(&config, &result, season, purpose);
         if images.is_none() {
             tracing::warn!(
                 "没有获取到 {} 的fanart图片数据",
@@ -399,27 +411,26 @@ fn likes(image: &Record) -> i64 {
 }
 
 /// `__pick_best_image`：按语言偏好取第一个有图片的语言，再按点赞数从高到低；都没有时在全部图片中选。
-fn pick_best_image<'a>(config: &FanartConfig, images: &[&'a Record]) -> Option<&'a Record> {
-    let mut preferred: Vec<String> = Vec::new();
+fn pick_best_image<'a>(
+    config: &FanartConfig,
+    images: &[&'a Record],
+    purpose: Purpose,
+) -> Option<&'a Record> {
     let current = py_strip(CURRENT_LOCALE.split('-').next().unwrap_or("")).to_lowercase();
-    if !current.is_empty() {
-        preferred.push(current);
-    }
-    for lang in config
+    let configured = config
         .lang
         .split(',')
         .map(py_strip)
         .filter(|lang| !lang.is_empty())
-    {
-        if !preferred.iter().any(|item| item == lang) {
-            preferred.push(lang.to_owned());
-        }
-    }
-    for fallback in ["zh", "en"] {
-        if !preferred.iter().any(|item| item == fallback) {
-            preferred.push(fallback.to_owned());
-        }
-    }
+        .map(str::to_owned);
+    let mut preferred: Vec<String> = configured.collect();
+    // 刮削听用户配置的语言顺序（官方 1eab25af3），页面展示以界面语言为先。
+    let place = match purpose {
+        Purpose::Display => 0,
+        Purpose::Scrape(_) => preferred.len(),
+    };
+    preferred.insert(place, current);
+    preferred.extend(["zh".to_owned(), "en".to_owned()]);
     let best = |candidates: Vec<&'a Record>| {
         let mut candidates = candidates;
         candidates.sort_by_key(|image| std::cmp::Reverse(likes(image)));
@@ -443,6 +454,7 @@ fn extract_images(
     config: &FanartConfig,
     result: &Record,
     season: Option<i64>,
+    purpose: Purpose,
 ) -> Option<FanartImages> {
     if result.is_empty() || result.get("status").and_then(Value::as_str) == Some("error") {
         return None;
@@ -491,7 +503,19 @@ fn extract_images(
             if season.is_some() {
                 continue;
             }
-            let Some(image) = pick_best_image(config, &objects) else {
+            let mut objects = objects;
+            if let Purpose::Scrape(filter) = purpose {
+                let kind = if image_name == "fanart" {
+                    "backdrop"
+                } else {
+                    &image_name
+                };
+                let found = filter.pick(kind, &objects);
+                if !found.is_empty() {
+                    objects = found;
+                }
+            }
+            let Some(image) = pick_best_image(config, &objects, purpose) else {
                 continue;
             };
             if let Some(url) = image_url(image) {

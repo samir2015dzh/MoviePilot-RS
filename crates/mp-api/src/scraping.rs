@@ -4,7 +4,8 @@ use std::sync::Arc;
 
 use mp_auth::service::AuthService;
 use mp_scrape::{
-    HttpImageFetcher, LocalScrapeStorage, ScrapeDeps, ScrapeSettings, ScrapingChain, ScrapingConfig,
+    ArtworkPreferences, HttpImageFetcher, LocalScrapeStorage, ScrapeDeps, ScrapeSettings,
+    ScrapingChain, ScrapingConfig,
 };
 use mp_transfer_flow::scrape::event_from_payload;
 use serde_json::Value;
@@ -16,6 +17,9 @@ use crate::routes::system::system_config;
 
 /// 刮削开关。
 const SCRAPING_SWITCHES_KEY: &str = "ScrapingSwitchs";
+
+/// 图片偏好：来源、命名、季图片位置与分辨率（官方 v3.4.2）。
+pub(crate) const SCRAPING_ARTWORK_KEY: &str = "ScrapingArtwork";
 
 /// 按当前配置组成刮削链；目录占用与停机状态全进程共用。
 ///
@@ -34,7 +38,12 @@ pub async fn chain(
     let policies =
         ScrapingConfig::from_value(Some(&switches)).map_err(|error| ApiError::internal(&error))?;
     let settings = service.settings().clone();
-    let scrape_settings = ScrapeSettings::from_settings(&settings);
+    let mut scrape_settings = ScrapeSettings::from_settings(&settings);
+    let artwork = system_config(service, SCRAPING_ARTWORK_KEY).await?;
+    scrape_settings.artwork = ArtworkPreferences::parse(&artwork).unwrap_or_else(|error| {
+        tracing::error!("图片偏好无效，按默认规则刮削：{error}");
+        ArtworkPreferences::default()
+    });
     let deps = ScrapeDeps {
         storage: Arc::new(LocalScrapeStorage::new(state.storage(service))),
         modules: sources.modules,

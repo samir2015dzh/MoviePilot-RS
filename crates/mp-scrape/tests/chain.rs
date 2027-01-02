@@ -807,3 +807,75 @@ async fn replay_chain_scenarios() {
     assert_eq!(calls as u64, meta["calls"].as_u64().unwrap());
     assert_eq!(requests as u64, meta["requests"].as_u64().unwrap());
 }
+
+/// 按图片偏好刮削，返回 `path` 下的图片（相对路径）。
+async fn scrape_with_artwork(
+    label: &str,
+    scenario: &str,
+    path: &str,
+    artwork: Value,
+) -> Vec<String> {
+    let manual = Manual::new(label, scenario).await;
+    let artwork = mp_scrape::ArtworkPreferences::parse(&artwork).unwrap();
+    let base = Arc::clone(&manual.context.deps.settings);
+    let deps = ScrapeDeps {
+        settings: Arc::new(move || ScrapeSettings {
+            artwork: artwork.clone(),
+            ..base()
+        }),
+        ..manual.context.deps.clone()
+    };
+    let chain = ScrapingChain::new(deps, ScrapingConfig::from_value(None).unwrap());
+    let outcome = chain.scrape_metadata(manual.request(path).await).await;
+    assert!(outcome.unwrap().success);
+    tree::tree(&manual.context.root)
+        .iter()
+        .filter_map(|entry| entry["path"].as_str())
+        .filter(|path| {
+            Path::new(path)
+                .extension()
+                .is_some_and(|ext| ext == "jpg" || ext == "png")
+        })
+        .map(|found| found.replace(&format!("{path}/"), ""))
+        .collect()
+}
+
+/// 指定了文件名的类型只写这些名字，不再写别名；没指定的照旧。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn artwork_names_replace_the_defaults() {
+    let artwork = json!({
+        "names": {
+            "movie_poster": ["folder", "video-poster"],
+            "movie_backdrop": ["fanart"],
+        },
+    });
+    let scenario = "movie_dir_recursive_with_fanart";
+    let path = "movies/Fight Club (1999)";
+    let images = scrape_with_artwork("names", scenario, path, artwork).await;
+    assert_eq!(
+        images,
+        [
+            "Fight.Club.1999.1080p-poster.jpg",
+            "banner.jpg",
+            "clearart.png",
+            "disc.png",
+            "fanart.jpg",
+            "folder.jpg",
+            "landscape.jpg",
+            "logo.png",
+            "thumb.jpg",
+        ]
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn season_images_follow_the_chosen_places() {
+    let path = "Season 1/poster.jpg".to_owned();
+    for (place, in_season, in_root) in [("season", true, false), ("root", false, true)] {
+        let artwork = json!({"season_locations": {"season_poster": [place]}});
+        let images = scrape_with_artwork(place, "tv_root_full", SHOW, artwork).await;
+        assert_eq!(images.contains(&path), in_season, "{images:?}");
+        let root = "season01-poster.jpg".to_owned();
+        assert_eq!(images.contains(&root), in_root, "{images:?}");
+    }
+}

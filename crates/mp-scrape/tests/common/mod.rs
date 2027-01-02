@@ -67,6 +67,7 @@ pub fn settings(overrides: &[(&str, &Value)]) -> ScrapeSettings {
         scrap_4k_background: true,
         video_extensions: Vec::new(),
         season_zero_names: Vec::new(),
+        artwork: mp_scrape::ArtworkPreferences::default(),
     };
     for (key, value) in overrides {
         match *key {

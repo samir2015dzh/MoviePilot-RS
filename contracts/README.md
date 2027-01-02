@@ -1145,7 +1145,9 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
   - RSS 条目从描述里取副标题与标签；下载种子途中站点下发的 Cookie，后续同源请求会带上；
   - 要求直连的图片连不上时，改走系统代理再试一次（内网地址除外）；
   - 手动整理指定的目标目录已经含有媒体目录名时拒绝执行，不再套出两层同名目录；
-  - 订阅活动写明资源被哪个优先级规则组排除（「未命中优先级规则组「…」」）并附逐档结论 `priority_levels`；洗版没达到升级条件时写明具体原因。原来一律是「不符合优先级过滤规则」（`mp-filter/src/engine.rs`、`mp-subscribe-refresh/tests/`）。
+  - 订阅活动写明资源被哪个优先级规则组排除（「未命中优先级规则组「…」」）并附逐档结论 `priority_levels`；洗版没达到升级条件时写明具体原因。原来一律是「不符合优先级过滤规则」（`mp-filter/src/engine.rs`、`mp-subscribe-refresh/tests/`）；
+  - `GET /subscribe/page` 在服务端筛选、排序、分页订阅列表，每页最多 200 条（`mp-api/src/routes/subscribe.rs`，不在 openapi 快照里）；原来的整表接口不变；
+  - 刮削图片偏好 `ScrapingArtwork`：指定图片的首选来源、文件名、季图片的保存位置，以及海报和背景图的分辨率、有无文字（`mp-scrape/src/preferences.rs`、`mp-scrape/tests/artwork.rs`）。没有设置时与原来完全一样；它不在设置合同的 210 项里，只能用 `/system/setting/ScrapingArtwork` 读写。
 
 - 本仓发现原版有问题、有意改掉的行为（对应测试里逐处写明，契约文件不改）：
   - qBittorrent 已经收下任务、只是没读到内容布局时，按默认布局继续并返回任务哈希，不再当作添加失败（`download_submit/module.json` 的 `*/layout_error`、`*/pending_layout_error`；原来下一轮会再下载一份）；
