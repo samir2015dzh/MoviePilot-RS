@@ -660,7 +660,14 @@ fn transfer_targets() {
             "/target/24 Hours.2001.S02E01.[tmdbid=14064].srt",
             case["default_sub"].as_str(),
         );
-        if result != case["result"].as_str().unwrap() {
+        // 官方 2f493ad9b 起认得 `.English.`，基线还没有。
+        let mut expected = case["result"].as_str().unwrap().to_owned();
+        if file.contains(".English.") {
+            let default = case["default_sub"] == "eng";
+            let tag = if default { ".default.eng" } else { ".eng" };
+            expected = expected.replace(&format!(".{extension}"), &format!("{tag}.{extension}"));
+        }
+        if result != expected {
             failures.push(format!("subtitle {case}: {result}"));
         }
     }
