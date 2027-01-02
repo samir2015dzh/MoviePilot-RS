@@ -161,32 +161,39 @@ pub async fn site_link(
             hide(if render { &reason } else { NEEDS_SOLVER })
         })?
     } else {
-        let mut request = options.request(access, &recipe.url);
+        let send = async |request: SiteRequest| match access.http().send(request).await {
+            Ok(response) if response.status == 200 => Ok(response.text),
+            Ok(response) => Err(format!(
+                "获取 {url} RSS链接失败，错误码：{}，错误原因：{}",
+                response.status, response.reason
+            )),
+            Err(HttpError::NoResponse) => Err(format!("获取RSS链接失败：无法连接 {url} ")),
+            Err(error) => Err(hide(&error.to_string())),
+        };
+        let open = || SiteRequest {
+            headers: vec![("Cookie".to_owned(), cookie.to_owned())],
+            ..options.request(access, &recipe.url)
+        };
         if recipe.get {
-            request.headers = vec![("Cookie".to_owned(), cookie.to_owned())];
+            Some(send(open()).await?)
         } else {
-            request.post = true;
-            request.cookie = Some(cookie.to_owned());
-            request.body = SiteBody::Form(
-                recipe
-                    .params
-                    .iter()
-                    .map(|(name, value)| ((*name).to_owned(), value.to_string()))
-                    .collect(),
-            );
-        }
-        match access.http().send(request).await {
-            Ok(response) if response.status == 200 => Some(response.text),
-            Ok(response) => {
-                return Err(format!(
-                    "获取 {url} RSS链接失败，错误码：{}，错误原因：{}",
-                    response.status, response.reason
-                ));
+            let mut form: Vec<(String, String)> = recipe
+                .params
+                .iter()
+                .map(|(name, value)| ((*name).to_owned(), value.to_string()))
+                .collect();
+            if let Some(token) = recipe.token {
+                let value = link::extract_token(&send(open()).await?, token)
+                    .ok_or_else(|| format!("获取RSS链接失败：{url}"))?;
+                form.push((token.field.to_owned(), value));
             }
-            Err(HttpError::NoResponse) => {
-                return Err(format!("获取RSS链接失败：无法连接 {url} "));
-            }
-            Err(error) => return Err(hide(&error.to_string())),
+            let request = SiteRequest {
+                post: true,
+                cookie: Some(cookie.to_owned()),
+                body: SiteBody::Form(form),
+                ..options.request(access, &recipe.url)
+            };
+            Some(send(request).await?)
         }
     };
     html.filter(|html| !html.is_empty())
