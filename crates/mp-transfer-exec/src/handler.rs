@@ -464,6 +464,7 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
             assert_storage_identity(&fileitem, current.as_ref())?;
             if let Some(current) = &current {
                 assert_file_identity(&fileitem, Some(current))?;
+                this.ensure_written(target_file).await?;
                 if !this.env.storage.delete(current).await {
                     return Err(StepFailure::new(format!(
                         "{} 源文件删除失败",
@@ -586,6 +587,9 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
             if let Some(retained) = retained_item {
                 let now = this.strict(retained.as_path()).await.map_err(query)?;
                 assert_file_identity(retained, now.as_ref())?;
+            }
+            if let Some(Guard::Replacement { path, .. }) = guard {
+                this.ensure_written(path).await?;
             }
             if let Some(current) = &current
                 && !this.env.storage.delete(current).await
@@ -1372,6 +1376,20 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
 impl Ops<'_> {
     async fn strict(&self, path: &Path) -> Result<Option<FileItem>, StorageError> {
         self.env.storage.get_item_strict(path).await
+    }
+
+    /// 删除源文件或旧目标之前，先确认新目标已经写到磁盘，否则此时断电两份都没了。
+    async fn ensure_written(&self, target: &Path) -> Result<(), StepFailure> {
+        self.env
+            .storage
+            .ensure_written(target)
+            .await
+            .map_err(|error| {
+                StepFailure::new(format!(
+                    "无法确认 {} 已写入磁盘，保留源文件：{error}",
+                    path_text(target)
+                ))
+            })
     }
 
     async fn check_guard(&self, guard: Option<&Guard>) -> Result<(), IdentityError> {

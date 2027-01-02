@@ -8,10 +8,12 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use common::{TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec};
+use common::{
+    TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec, storage_with,
+};
 use mp_history::retry::FailedRetryCache;
 use mp_meta::{MediaType, MetaInfo, ParseOptions, ParseOptionsInput, parse_metainfo_path};
 use mp_monitor::{TransferIntake, TransferSubmission};
@@ -36,6 +38,9 @@ const MB: u64 = 1024 * 1024;
 /// 按识别名返回固定电影。
 struct MovieRecognizer;
 
+/// 数据源是否已恢复（只有 `an_unreachable_source_defers_the_task` 使用）。
+static RECOVERED: AtomicBool = AtomicBool::new(false);
+
 impl FlowRecognizer for MovieRecognizer {
     fn recognize_by_meta<'a>(
         &'a self,
@@ -56,6 +61,17 @@ impl FlowRecognizer for MovieRecognizer {
             "Intake" => media_from_spec(&json!({
                 "type": "电影", "title": "Intake", "year": "2023", "tmdb_id": 553,
                 "media_source": "themoviedb", "media_id": "553", "category": "外语电影"})),
+            // 数据源第一次连不上，之后恢复。
+            "Flaky" if !RECOVERED.swap(true, Ordering::SeqCst) => {
+                return Box::pin(async {
+                    mp_media::outage::note();
+                    None
+                });
+            }
+            "Flaky" => media_from_spec(&json!({
+                "type": "电影", "title": "Flaky", "year": "2019", "tmdb_id": 554,
+                "media_source": "themoviedb", "media_id": "554", "category": "外语电影"})),
+            "Panic" => panic!("识别时程序异常"),
             _ => None,
         };
         Box::pin(async move { media })
@@ -151,12 +167,22 @@ fn flow_with(
     rules: FileRules,
     env: Arc<dyn FlowEnvSource>,
 ) -> Arc<TransferFlow> {
+    flow_on(local_storage(), pool, owner, rules, env)
+}
+
+fn flow_on(
+    storage: mp_storage::LocalStorage,
+    pool: &PgPool,
+    owner: &str,
+    rules: FileRules,
+    env: Arc<dyn FlowEnvSource>,
+) -> Arc<TransferFlow> {
     let (_manual, history_clock) = clock();
     Arc::new(TransferFlow::new(FlowDeps {
         pool: pool.clone(),
         clock: history_clock,
         owner_id: owner.into(),
-        storage: local_storage(),
+        storage,
         rules: rules.into(),
         recognizer: Arc::new(MovieRecognizer),
         env,
@@ -711,6 +737,213 @@ async fn retrying_a_refused_overwrite_keeps_the_existing_file() {
             "{retry}"
         );
     }
+}
+
+/// 洗版前后两条记录指向同一路径：重新整理旧的那条，不能删掉后来覆盖上去的文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn redoing_an_overwritten_record_keeps_the_newer_file() {
+    let temp = TempDir::new("mp-transfer-flow-superseded-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("superseded_redo").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-s");
+    let source = temp.0.join("downloads/Movie.2026.1080p.mkv");
+    let target = temp
+        .0
+        .join("library/电影/Movie (2026)/Movie (2026) - 1080p.mkv");
+    let task = "UPDATE transferhistory SET transfer_task_id = NULL, \
+         transfer_settlement_revision = NULL WHERE transfer_task_id IS NOT NULL";
+    for durable in [true, false] {
+        sqlx::query("DELETE FROM transferhistory")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let _ = std::fs::remove_dir_all(temp.0.join("library"));
+        let item = local_storage().get_item(&source).await.unwrap().unwrap();
+        let mut request = TransferRequest::new(item);
+        request.background = false;
+        assert!(
+            flow.do_transfer(request.clone(), None)
+                .await
+                .unwrap()
+                .success
+        );
+        if !durable {
+            sqlx::query(task).execute(&pool).await.unwrap();
+        }
+        let old: i32 = sqlx::query_scalar(
+            "INSERT INTO transferhistory (src, src_storage, dest, dest_storage, dest_fileitem, status, \
+             mode, date, auto_paused) SELECT '/downloads/newer.mkv', 'local', dest, dest_storage, \
+             dest_fileitem, true, mode, '2099-01-01 00:00:00', false FROM transferhistory \
+             RETURNING id - 1",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        std::fs::remove_file(&target).unwrap();
+        std::fs::write(&target, "newer").unwrap();
+        let identity = RedoIdentity {
+            source: "themoviedb".into(),
+            media_id: "560".into(),
+            mtype: Some(MediaType::Movie),
+        };
+        let result = flow.redo(old.into(), Some(identity), false).await.unwrap();
+        assert_eq!(result, (true, String::new()), "{durable}");
+        assert!(
+            std::fs::read(&target).is_ok_and(|content| content == b"newer"),
+            "{durable}"
+        );
+    }
+}
+
+/// 某个文件触发程序异常：这个文件的租约释放、留待重试，队列继续处理后面的文件。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_panicking_task_does_not_stop_the_queue() {
+    let temp = TempDir::new("mp-transfer-flow-panic-");
+    let root = temp.root();
+    let mut files = tree();
+    files.push(json!({"path": "downloads/Panic.2020.1080p.mkv", "size": 2 * MB}));
+    build_sized_tree(&temp.0, &files, 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("queue_panic").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-p");
+    flow.start(1);
+    assert!(submit(&flow, item(&temp, "Panic.2020.1080p.mkv").await).await);
+    assert!(submit(&flow, item(&temp, "Movie.2026.1080p.mkv").await).await);
+    let idle = wait_until_idle(&flow).await;
+    let jobs = flow.queue_list(0).len();
+    let rows: Vec<(String, Option<String>, Option<String>)> =
+        sqlx::query_as("SELECT src_path, lease_token, last_error FROM transferpending")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    flow.close().await;
+    assert!(idle, "{rows:?}");
+    assert_eq!(
+        library_files(&root),
+        ["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"]
+    );
+    assert_eq!(jobs, 0);
+    let [(path, lease, error)] = &rows[..] else {
+        panic!("{rows:?}");
+    };
+    assert!(path.ends_with("Panic.2020.1080p.mkv"));
+    assert_eq!(*lease, None);
+    assert!(
+        error
+            .as_deref()
+            .is_some_and(|e| e.contains("识别时程序异常"))
+    );
+}
+
+/// 数据源连不上：不写失败记录、不计失败次数，登记保留；恢复后再处理同一登记就能入库。真的查无此片仍记失败。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_unreachable_source_defers_the_task() {
+    let temp = TempDir::new("mp-transfer-flow-offline-");
+    let root = temp.root();
+    let files = [
+        json!({"path": "downloads/Flaky.2019.1080p.mkv", "size": 2 * MB}),
+        json!({"path": "downloads/Nothing.2018.1080p.mkv", "size": 2 * MB}),
+    ];
+    build_sized_tree(&temp.0, &files, 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("source_offline").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-o");
+    let run = async |name: &str| {
+        let mut request = TransferRequest::new(item(&temp, name).await);
+        request.background = false;
+        let result = flow.do_transfer(request, None).await.unwrap();
+        (result.success, result.payload.to_string())
+    };
+    let (success, message) = run("Flaky.2019.1080p.mkv").await;
+    assert!(
+        !success && message.contains("连接不上媒体数据源"),
+        "{message}"
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferhistory").await,
+        0
+    );
+    let (lease, error): (Option<String>, Option<String>) =
+        sqlx::query_as("SELECT lease_token, last_error FROM transferpending")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(lease, None);
+    assert!(error.is_some_and(|e| e.contains("连接不上媒体数据源")));
+
+    // 本进程要过几分钟才再试；新启动的流程立即回放。
+    let restarted = self::flow(&pool, &root, &temp.0.join("config"), "owner-n");
+    restarted.start(1);
+    let settled = wait_until_settled(&pool, 1).await;
+    restarted.close().await;
+    settled.unwrap();
+    assert_eq!(
+        library_files(&root),
+        ["<root>/library/电影/Flaky (2019)/Flaky (2019) - 1080p.mkv"]
+    );
+    let failed = "SELECT count(*) FROM transferhistory WHERE NOT status";
+    assert_eq!(count(&pool, failed).await, 0);
+    assert!(!run("Nothing.2018.1080p.mkv").await.0);
+    assert_eq!(count(&pool, failed).await, 1);
+}
+
+/// 本轮有文件没登记成功（目录读不出来、入队失败）时丢掉扫描记录，种子因此不会打上“已整理”；全部登记时保留。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn incomplete_scans_leave_the_torrent_for_the_next_round() {
+    let temp = TempDir::new("mp-transfer-flow-scan-");
+    let root = temp.root();
+    let config = temp.0.join("config");
+    std::fs::create_dir_all(&config).unwrap();
+    for name in [
+        "downloads/Pack/Movie.2026.1080p.mkv",
+        "downloads/Pack/Extra/Other.2025.1080p.mkv",
+    ] {
+        build_sized_tree(
+            &temp.0,
+            &[json!({"path": name, "size": 2 * MB})],
+            1_767_225_600.0,
+        );
+    }
+    let (_db, pool) = fresh_db("incomplete_scan").await;
+    // 剩余正常的磁盘操作次数，用完后的那一次失败。
+    let left = Arc::new(AtomicUsize::new(usize::MAX));
+    let calls = Arc::clone(&left);
+    let storage = storage_with(Arc::new(move || mp_fsworker::FsProxySettings {
+        enabled: calls.fetch_sub(1, Ordering::SeqCst) == 0,
+        ..mp_fsworker::FsProxySettings::default()
+    }));
+    let env = Env {
+        root: root.clone(),
+        settings: settings(&config),
+    };
+    let flow = flow_on(storage, &pool, "owner-c", env.rules(), Arc::new(env));
+    let pack = item(&temp, "Pack").await;
+    let scan = async |fail_after: usize| {
+        flow.set_transfer_scan_size(Some("qb".into()), "hash".into(), Some(1.0));
+        let mut request = TransferRequest::new(pack.clone());
+        request.downloader = Some("qb".into());
+        request.download_hash = Some("hash".into());
+        left.store(fail_after, Ordering::SeqCst);
+        flow.do_transfer(request, None).await.unwrap();
+        left.store(usize::MAX, Ordering::SeqCst);
+        flow.transfer_scan_sizes().len()
+    };
+    // 队列还没启动，入队失败。
+    assert_eq!(scan(usize::MAX).await, 0);
+    flow.start(1);
+    // 前两次操作核对根目录；之后五次列出根目录与子目录，任何一次失败都是扫描不完整。
+    let mut forgotten = Vec::new();
+    for fail_after in 2..=6 {
+        forgotten.push(scan(fail_after).await);
+    }
+    let complete = scan(usize::MAX).await;
+    let idle = wait_until_idle(&flow).await;
+    flow.close().await;
+    assert!(idle);
+    assert_eq!((forgotten, complete), (vec![0; 5], 1));
+    assert_eq!(library_files(&root).len(), 2);
 }
 
 /// 停在 worker 刚取走 `Movie` 的时刻，`Other` 在队列里等待。

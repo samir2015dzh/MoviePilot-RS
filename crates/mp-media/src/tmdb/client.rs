@@ -243,6 +243,7 @@ impl TmdbClient {
                 break snapshot;
             }
             if rate_limit_retried {
+                crate::outage::note();
                 return Err(TmdbError::Api(RATE_LIMITED.to_owned()));
             }
             tracing::warn!("达到请求频率限制，将在 {wait} 秒后重试...");
@@ -285,8 +286,10 @@ impl TmdbClient {
             response = self.request_once(url).await;
         }
         let Some(response) = response else {
+            crate::outage::note();
             return Err(TmdbError::Connection(CONNECTION_FAILED.to_owned()));
         };
+        crate::outage::note_status(response.status().as_u16());
         let snapshot = snapshot_response(&response)?;
         self.cache.put(&cache_key, &snapshot);
         Ok(snapshot)

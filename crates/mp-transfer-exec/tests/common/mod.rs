@@ -111,7 +111,7 @@ pub fn local_storage() -> LocalStorage {
 
 /// 计划执行环境的持有者（本地存储、默认识别选项与 Python 默认扩展名）。
 pub struct Fixture {
-    storage: LocalStorage,
+    pub storage: LocalStorage,
     parse_options: ParseOptions,
     subtitle: Vec<String>,
     audio: Vec<String>,

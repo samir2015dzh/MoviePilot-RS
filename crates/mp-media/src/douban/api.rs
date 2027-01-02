@@ -641,8 +641,13 @@ impl DoubanApi {
         response: Result<mp_http::Response, mp_http::HttpError>,
     ) -> Result<Option<Shared>, DoubanError> {
         let value = match response {
-            Ok(response) => handle_response(Some(response.status().as_u16()), response.bytes())?,
+            Ok(response) => {
+                let status = response.status().as_u16();
+                crate::outage::note_status(status);
+                handle_response(Some(status), response.bytes())?
+            }
             Err(err) => {
+                crate::outage::note();
                 tracing::debug!("豆瓣请求失败：{err}");
                 None
             }

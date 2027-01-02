@@ -5,6 +5,9 @@ use mp_transfer::error::TransferError;
 
 use crate::format::FormatError;
 
+/// 媒体数据源连不上时的说明。
+pub const SOURCE_OFFLINE_MESSAGE: &str = "连接不上媒体数据源，稍后自动重试，不计入失败次数";
+
 /// 工作流错误。
 #[derive(Debug, thiserror::Error)]
 pub enum FlowError {
@@ -23,6 +26,9 @@ pub enum FlowError {
     /// 数据库错误。
     #[error("数据库错误：{0}")]
     Db(#[from] sqlx::Error),
+    /// 媒体数据源连不上，任务留待稍后重试。
+    #[error("{}", SOURCE_OFFLINE_MESSAGE)]
+    SourceOffline,
     /// 其他运行期错误。
     #[error("{0}")]
     Runtime(String),

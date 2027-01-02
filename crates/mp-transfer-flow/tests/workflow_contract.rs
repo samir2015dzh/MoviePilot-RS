@@ -210,6 +210,7 @@ async fn workflow_matches_python() {
                 media_exts: env.media.clone(),
                 subtitle_exts: env.subtitle.clone(),
                 audio_exts: env.audio.clone(),
+                unfinished_exts: Vec::new(),
             }
             .into(),
             recognizer: recognizer.clone(),

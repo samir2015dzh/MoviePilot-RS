@@ -70,6 +70,53 @@ async fn moves_fall_back_to_copy_only_across_devices() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
+fn direct_storage(hooks: LocalHooks) -> LocalStorage {
+    LocalStorage::new(
+        Arc::new(FsProxy::new(
+            PathBuf::from("/nonexistent"),
+            Vec::new(),
+            Arc::new(|| FsProxySettings {
+                enabled: false,
+                ..FsProxySettings::default()
+            }),
+        )),
+        Arc::new(LocalSettings::default),
+        ProgressStore::new(),
+        TransferStops::new(),
+    )
+    .with_hooks(hooks)
+}
+
+/// 复制出来的大小与源文件不一致（读到一半就结束、源文件还在变化）时放弃，不把残缺文件放进媒体库。
+#[tokio::test(flavor = "multi_thread")]
+async fn incomplete_copies_are_rejected() {
+    let root = std::env::temp_dir().join(format!("mp-short-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    // procfs 文件报告的大小是 0，读出来却有内容。
+    let source = PathBuf::from("/proc/version");
+    let storage = direct_storage(LocalHooks::default());
+    let item = storage.get_item(&source).await.unwrap().unwrap();
+    assert!(!storage.copy(&item, &root, "a".as_ref(), None).await);
+    assert!(!storage.r#move(&item, &root, "b".as_ref()).await);
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(), 0);
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// 目标写到磁盘失败时报错；文件系统不支持同步时放行。
+#[tokio::test(flavor = "multi_thread")]
+async fn sync_failures_are_reported() {
+    // EIO、ENOSPC、EINVAL、ENOSYS、EOPNOTSUPP
+    for (code, confirmed) in [(5, false), (28, false), (22, true), (38, true), (95, true)] {
+        let storage = direct_storage(LocalHooks {
+            sync: Arc::new(move |_| Err(std::io::Error::from_raw_os_error(code))),
+            ..LocalHooks::default()
+        });
+        let result = storage.ensure_written("/tmp".as_ref()).await;
+        assert_eq!(result.is_ok(), confirmed, "{code}");
+    }
+}
+
 /// 目标位置中途出现了别的文件：不覆盖的复制与移动都失败，两边的文件都原样保留。
 #[tokio::test(flavor = "multi_thread")]
 async fn new_files_never_replace_existing_ones() {

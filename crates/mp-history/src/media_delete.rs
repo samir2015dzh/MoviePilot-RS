@@ -18,12 +18,27 @@ pub struct StorageFailure(pub String);
 /// 媒体类型目录名（`MediaType` 的值）。
 const MEDIA_TYPE_FOLDERS: [&str; 4] = ["电影", "电视剧", "系列", "未知"];
 
+/// 没有另行配置时视为还没下完的文件后缀（`DOWNLOAD_TMPEXT` 的默认值）。
+const UNFINISHED_EXTS: [&str; 2] = [".!qb", ".part"];
+
+/// 整理过程中的中间文件：正在拷贝的、等待替换的与被替换前的备份。
+fn is_work_file(item: &FileItem) -> bool {
+    let name = item.name.as_ref().map(|name| name.to_string_lossy());
+    name.is_some_and(|name| {
+        name.ends_with(mp_storage::local::PARTIAL_SUFFIX)
+            || [".mp-stage-", ".mp-backup-", "mp-stage-", "mp-backup-"]
+                .iter()
+                .any(|prefix| name.starts_with(prefix))
+    })
+}
+
 /// 一次删除使用的存储与目录配置。
 pub struct MediaFileDeleter<'a> {
     storage: &'a LocalStorage,
     records: &'a [StorageRecord],
     directories: &'a DirectoryHelper,
     media_exts: &'a [String],
+    kept_exts: Vec<String>,
 }
 
 impl std::fmt::Debug for MediaFileDeleter<'_> {
@@ -54,7 +69,16 @@ impl<'a> MediaFileDeleter<'a> {
             records,
             directories,
             media_exts,
+            kept_exts: UNFINISHED_EXTS.map(str::to_owned).to_vec(),
         }
+    }
+
+    /// 另外保护这些后缀（含点，大小写不限）的文件：目录里还有它们时，不当成没有媒体的空目录清理。
+    #[must_use]
+    pub fn keeping(mut self, exts: &[String]) -> Self {
+        self.kept_exts
+            .extend(exts.iter().map(|ext| ext.to_lowercase()));
+        self
     }
 
     fn supports(&self, storage: Option<&str>) -> bool {
@@ -132,6 +156,7 @@ impl<'a> MediaFileDeleter<'a> {
         }
     }
 
+    /// 有意差异：Python 只认媒体后缀，还没下完的文件与整理中间文件不算，移动一集后会把整个目录连同它们删掉。
     async fn any_file(&self, item: &FileItem) -> Result<bool, StorageFailure> {
         let children = self.list(item).await?;
         if children.is_empty() {
@@ -142,14 +167,13 @@ impl<'a> MediaFileDeleter<'a> {
         }
         for child in children {
             if child.kind.as_deref() == Some("file") {
-                if let Some(ext) = child
-                    .extension
-                    .as_ref()
-                    .map(|e| e.to_string_lossy().to_string())
-                    .filter(|e| !e.is_empty())
-                    && self
-                        .media_exts
-                        .contains(&format!(".{}", ext.to_lowercase()))
+                let ext = child.extension.as_ref().map(|e| e.to_string_lossy());
+                let ext = ext.filter(|e| !e.is_empty());
+                let ext = ext.map(|e| format!(".{}", e.to_lowercase()));
+                if is_work_file(&child)
+                    || ext.is_some_and(|ext| {
+                        self.media_exts.contains(&ext) || self.kept_exts.contains(&ext)
+                    })
                 {
                     return Ok(true);
                 }

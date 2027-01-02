@@ -193,6 +193,7 @@ impl World {
                 media_exts: media,
                 subtitle_exts: subtitle,
                 audio_exts: audio,
+                unfinished_exts: Vec::new(),
             }
             .into(),
             recognizer: Arc::new(NameRecognizer {

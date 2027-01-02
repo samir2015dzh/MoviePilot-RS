@@ -86,6 +86,8 @@ pub struct FileRules {
     pub subtitle_exts: Vec<String>,
     /// 音轨扩展名。
     pub audio_exts: Vec<String>,
+    /// 还没下完的文件的扩展名（`DOWNLOAD_TMPEXT`）。
+    pub unfinished_exts: Vec<String>,
 }
 
 /// 可替换的扩展名配置：整理每次取当前值，配置变更后整份换掉。
@@ -120,6 +122,7 @@ impl FileRules {
             media_exts: lower(&settings.rmt_mediaext),
             subtitle_exts: lower(&settings.rmt_subext),
             audio_exts: lower(&settings.rmt_audioext),
+            unfinished_exts: lower(&settings.download_tmpext),
         }
     }
 

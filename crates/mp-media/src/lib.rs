@@ -58,6 +58,7 @@
 pub mod cache;
 pub mod douban;
 pub mod fanart;
+pub mod outage;
 pub mod text;
 pub mod tmdb;
 pub mod zh;

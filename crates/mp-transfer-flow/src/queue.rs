@@ -9,10 +9,13 @@
 //! （只能发停止信号）。停止整个队列（[`TransferFlow::clear_queue`]）时世代加一，正在扫描、入队或回放的批次
 //! 发现世代变化后中止。
 
+use std::any::Any;
 use std::collections::{HashMap, VecDeque};
+use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use futures_util::FutureExt as _;
 use mp_transfer::error::TransferError;
 use mp_transfer::planner::build_planning_input;
 use mp_transfer::replay::{LegacyReplay, RecoveryRuntime, ReplaySink, TransferReplayer};
@@ -514,7 +517,7 @@ impl TransferFlow {
     }
 
     /// 处理一个队列项（`__start_transfer` 的循环体）。
-    async fn process(&self, mut task: FlowTask) {
+    async fn process(&self, task: &mut FlowTask) {
         if let Err(error) = self
             .leases
             .claim_for_execution(&mut task.task, None, |t| build_planning_input(t, None))
@@ -530,7 +533,7 @@ impl TransferFlow {
                 self.wake_recovery();
             }
             self.jobs.remove_task(&task.task.fileitem, false);
-            self.finish_batch_task(&task);
+            self.finish_batch_task(task);
             self.finish_queue_item(&task.task);
             return;
         }
@@ -542,13 +545,13 @@ impl TransferFlow {
                     .release_task(&task.task, Some(&error.to_string()))
                     .await;
                 self.jobs.remove_task(&task.task.fileitem, false);
-                self.finish_batch_task(&task);
+                self.finish_batch_task(task);
                 self.finish_queue_item(&task.task);
                 return;
             }
         };
         tracing::info!("正在整理 {} ...", display_name(&task.task.fileitem));
-        let (status, message, _, _, _) = Box::pin(self.run_one(&env, &mut task)).await;
+        let (status, message, _, _, _) = Box::pin(self.run_one(&env, task)).await;
         if status {
             tracing::info!("{} 整理完成", display_name(&task.task.fileitem));
         } else {
@@ -557,9 +560,32 @@ impl TransferFlow {
         self.finish_queue_item(&task.task);
     }
 
+    /// 处理途中程序异常（panic）后的收口：释放租约并暂缓恢复，其余任务照常处理，稍后由恢复调度再试这一个。
+    async fn recover_from_panic(&self, task: &FlowTask, panic: &(dyn Any + Send)) {
+        let reason = panic
+            .downcast_ref::<&str>()
+            .copied()
+            .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
+            .unwrap_or("未知原因");
+        tracing::error!(
+            "整理 {} 时程序异常，稍后重试，其余文件继续整理：{reason}",
+            display_name(&task.task.fileitem)
+        );
+        if let Some(task_id) = task.task.admission_task_id() {
+            self.leases.postpone(task_id);
+        }
+        self.leases
+            .release_task(&task.task, Some(&format!("整理时程序异常：{reason}")))
+            .await;
+        self.jobs.finish_execution(&task.task.fileitem);
+        self.jobs.remove_task(&task.task.fileitem, false);
+        self.finish_batch_task(task);
+        self.finish_queue_item(&task.task);
+    }
+
     /// `__start_transfer`：领取并处理队列项，直到通道关闭。
     async fn worker_loop(&self) {
-        while let Some(task) = self.next_task().await {
+        while let Some(mut task) = self.next_task().await {
             if self.queue.closing.load(Ordering::SeqCst) || self.stopped.load(Ordering::SeqCst) {
                 // 关闭时不再领取：释放租约、保留持久登记，下次启动由恢复调度重新入队。
                 self.leases.release_task(&task.task, None).await;
@@ -567,7 +593,11 @@ impl TransferFlow {
                 self.finish_queue_item(&task.task);
                 continue;
             }
-            Box::pin(self.process(task)).await;
+            // 一个文件触发的程序异常不能让 worker 退出，否则之后的任务一直排队却没人处理。
+            let work = AssertUnwindSafe(Box::pin(self.process(&mut task))).catch_unwind();
+            if let Err(panic) = work.await {
+                self.recover_from_panic(&task, panic.as_ref()).await;
+            }
         }
     }
 
