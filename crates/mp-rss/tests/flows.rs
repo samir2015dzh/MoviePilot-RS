@@ -836,17 +836,20 @@ async fn unchanged_resources_are_not_written_again() {
         }
         times.into_iter().max()
     };
-    let refresh = async |step: usize| {
-        world.reply(&scenario["steps"][step]);
+    let step = &scenario["steps"][0];
+    let changed =
+        serde_json::from_str(&step.to_string().replace("Movie.One", "Movie.Two")).unwrap();
+    let refresh = async |step: &Value| {
+        world.reply(step);
         chain.refresh(None, &[], None).await.unwrap();
         newest()
     };
-    let first = refresh(0).await;
+    let first = refresh(step).await;
     assert!(first.is_some());
     let contexts = chain.torrents(CacheKind::Spider).await.unwrap();
-    assert_eq!(refresh(0).await, first);
+    assert_eq!(refresh(step).await, first);
     assert_eq!(chain.torrents(CacheKind::Spider).await.unwrap(), contexts);
-    assert_ne!(refresh(1).await, first);
+    assert_ne!(refresh(&changed).await, first);
 }
 
 #[tokio::test]
