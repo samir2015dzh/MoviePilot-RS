@@ -40,6 +40,7 @@ pub mod metadata;
 pub mod missing;
 pub mod model;
 pub mod outbox;
+pub mod page;
 pub mod policy;
 pub mod priority;
 pub mod progress;

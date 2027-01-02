@@ -135,7 +135,10 @@ const OPERATIONS: &[(&[&str], &[&str])] = &[
     (&["storage.settings"], &["GET /storage/directories"]),
     (&["storage.mkdir"], &["POST /storage/mkdir"]),
     (&["storage.rename"], &["POST /storage/rename"]),
-    (&["subscription.list"], &["GET /subscribe/"]),
+    (
+        &["subscription.list"],
+        &["GET /subscribe/", "GET /subscribe/page"],
+    ),
     (&["subscription.add"], &["POST /subscribe/"]),
     (&["subscription.update"], &["PUT /subscribe/"]),
     (
