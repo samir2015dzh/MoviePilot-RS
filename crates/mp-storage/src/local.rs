@@ -632,10 +632,7 @@ impl LocalStorage {
     /// 同盘时尝试写时复制克隆并同步时间戳与目标目录的默认权限（Python `_try_reflink_copy`）。
     async fn try_reflink_copy(&self, src: &Path, dest: &Path) -> bool {
         // `dest` 是还没创建的临时文件，由所在目录判断是不是同一个文件系统。
-        let (source, directory) = (
-            src.to_path_buf(),
-            PathBuf::from(pathutil::parent(dest.as_os_str())),
-        );
+        let (source, directory) = (src.to_path_buf(), pathutil::parent(dest.as_os_str()));
         if !blocking(move || system::is_same_disk(&source, &directory)).await {
             return false;
         }
