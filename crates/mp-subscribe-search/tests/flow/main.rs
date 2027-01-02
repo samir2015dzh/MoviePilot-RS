@@ -6,6 +6,7 @@
 //!
 //! 时刻由可推进的时钟给出，不依赖真实等待。需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 
+#[allow(dead_code)]
 #[path = "../../../mp-subscribe/tests/chain_support/mod.rs"]
 mod chain_support;
 #[path = "../../../mp-subscribe-queue/tests/common/mod.rs"]
