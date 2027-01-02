@@ -700,6 +700,12 @@ impl Harness {
             .unwrap();
         pool.close().await;
     }
+
+    /// 给 alice 开通搜索与订阅；她原来的权限值不是布尔真值，不算开通。
+    async fn grant_search_and_subscribe(&self) {
+        let sql = "UPDATE \"user\" SET permissions = '{\"search\": true, \"subscribe\": true}' WHERE name = 'alice'";
+        self.execute(sql).await;
+    }
 }
 
 /// 启用一个合成插件，让响应模型校验覆盖到有内容的表单、数据页与仪表盘。
@@ -917,12 +923,28 @@ fn has_pg() -> bool {
     true
 }
 
+/// 普通用户能登录也不能用的接口：要有管理权限，或只给超级管理员（`mp_api` 的 `access.rs`）。
+const MANAGED: &[&str] = &[
+    "/history/transfer",
+    "/site/auth",
+    "/site/category/",
+    "/site/domain/",
+    "/site/statistic",
+    "/site/test/",
+    "/system/moduletest/",
+    "/system/nettest",
+    "/system/ruletest",
+    "/transfer/name",
+    "/transfer/queue",
+];
+
 #[tokio::test]
 async fn responses_match_openapi_and_guards_hold() {
     if !has_pg() {
         return;
     }
     let h = Harness::new("ro_contract").await;
+    h.grant_search_and_subscribe().await;
     // 单站接口在空库里回 404；放一个合成站点（主键 1），让响应模型校验覆盖到它们。
     h.execute(
         "INSERT INTO site (name, domain, url, pri, public, is_active) \
@@ -1010,15 +1032,14 @@ async fn responses_match_openapi_and_guards_hold() {
         // 普通用户。
         let user = h.get(&with_token, Some(&h.alice)).await;
         let expected = match spec.guard {
-            Guard::Superuser
-            | Guard::Administrator
-            | Guard::LocalSuperuser
-            | Guard::ManageUser
-            | Guard::DownloadViewer => StatusCode::FORBIDDEN,
+            Guard::Superuser | Guard::Administrator | Guard::LocalSuperuser | Guard::ManageUser => {
+                StatusCode::FORBIDDEN
+            }
             // 网页登录令牌不能访问 MCP。
             Guard::ApiToken | Guard::Mcp => StatusCode::UNAUTHORIZED,
-            // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
-            _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,
+            _ if MANAGED.iter().any(|prefix| spec.path.starts_with(prefix)) => {
+                StatusCode::FORBIDDEN
+            }
             _ => without_server.unwrap_or(StatusCode::OK),
         };
         if user.status != expected {
@@ -1167,6 +1188,7 @@ async fn envelope_pagination_and_errors() {
         return;
     }
     let h = Harness::new("ro_behaviour").await;
+    h.grant_search_and_subscribe().await;
     let admin = Some(h.admin.as_str());
 
     // 用户列表：普通列表语义，`X-Total-Count` 为数据库总数，窗口在库里取。

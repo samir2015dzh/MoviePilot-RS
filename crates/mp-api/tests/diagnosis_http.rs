@@ -214,8 +214,11 @@ async fn access_follows_python() {
             assert!(matches!(status, 401 | 403), "{uri} {token:?} {status}");
         }
     }
-    assert_eq!(h.get("/system/nettest/targets", "user").await.0, 200);
-    assert_eq!(h.get("/system/nettest", "user").await.0, 200);
+    // 网络测试会让服务器访问外部地址，只给超级管理员（官方新版相同）。
+    for (user, expected) in [("user", 403), ("admin", 200)] {
+        assert_eq!(h.get("/system/nettest/targets", user).await.0, expected);
+        assert_eq!(h.get("/system/nettest", user).await.0, expected);
+    }
     // 自检含路径与日志，只给超级管理员。
     let (status, body) = h.get("/system/doctor?deep=true", "user").await;
     assert_eq!(status, 403, "{body}");
@@ -225,7 +228,7 @@ async fn access_follows_python() {
 #[tokio::test]
 async fn nettest_accepts_only_catalogued_targets() {
     let h = Harness::new("diag_nettest").await;
-    let (_, body) = h.get("/system/nettest/targets", "user").await;
+    let (_, body) = h.get("/system/nettest/targets", "admin").await;
     let targets = body["data"].as_array().unwrap().clone();
     assert!(targets.iter().any(|item| item["id"] == "tmdb_api"));
     for target in &targets {
@@ -239,7 +242,7 @@ async fn nettest_accepts_only_catalogued_targets() {
     // 没有启用的通知渠道不列出。
     assert!(!targets.iter().any(|item| item["id"] == "telegram_api"));
     let (_, page) = h
-        .get("/system/nettest/targets?page=2&count=1", "user")
+        .get("/system/nettest/targets?page=2&count=1", "admin")
         .await;
     assert_eq!(page["data"], json!([targets[1]]));
 
@@ -254,7 +257,7 @@ async fn nettest_accepts_only_catalogued_targets() {
         "?url=https://api.github.com/user",
         "?target_id=x&url=https://api.github.com",
     ] {
-        let (status, body) = h.get(&format!("/system/nettest{query}"), "user").await;
+        let (status, body) = h.get(&format!("/system/nettest{query}"), "admin").await;
         assert_eq!(status, 200);
         for key in ["success", "message", "data"] {
             assert_eq!(body[key], missing[key], "{query}：{body}");
@@ -264,7 +267,7 @@ async fn nettest_accepts_only_catalogued_targets() {
 
     *h.wire.status.lock().unwrap() = Some(200);
     let uri = "/system/nettest?target_id=tmdb_api&include=x";
-    let (_, body) = h.get(uri, "user").await;
+    let (_, body) = h.get(uri, "admin").await;
     assert_eq!(
         (&body["success"], &body["message"]),
         (&json!(true), &json!(""))
@@ -274,7 +277,7 @@ async fn nettest_accepts_only_catalogued_targets() {
     assert!(urls.len() == 1 && urls[0].contains("api_key="), "{urls:?}");
     *h.wire.status.lock().unwrap() = None;
     let (_, body) = h
-        .get("/system/nettest?url=https://api.github.com", "user")
+        .get("/system/nettest?url=https://api.github.com", "admin")
         .await;
     assert_eq!(body["message"], "GitHub API无法连接");
     assert!(body["data"]["time"].is_u64(), "{body}");

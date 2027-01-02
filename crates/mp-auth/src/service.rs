@@ -47,6 +47,9 @@ pub enum LoginError {
     /// 用户名、密码或验证码不正确（含用户不存在、已停用、非网页账号）。
     #[error("{PASSWORD_INVALID_CREDENTIALS_MESSAGE}")]
     Invalid,
+    /// 排队等待核对密码的请求太多。
+    #[error("登录请求过多，请稍后再试")]
+    Busy,
     /// 数据库错误。
     #[error(transparent)]
     Db(#[from] sqlx::Error),
@@ -115,12 +118,16 @@ impl std::fmt::Debug for AuthService {
 /// 同时核对密码的上限。bcrypt 每次要占满一个核约 0.2 秒，不限制的话一批登录请求就能拖住整个服务。
 static PASSWORD_CHECKS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
 
-/// 在阻塞线程核对密码；`hashed` 为空时用假哈希走完同样的计算，结果恒为假。
-async fn check_password(password: &str, hashed: Option<String>) -> bool {
+/// 正在核对与排队等待的总数上限，再多就直接拒绝。
+static PASSWORD_QUEUE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(32);
+
+/// 在阻塞线程核对密码；`hashed` 为空时用假哈希走完同样的计算，结果恒为假。排队的太多时为 `None`。
+async fn check_password(password: &str, hashed: Option<String>) -> Option<bool> {
     static ABSENT: OnceLock<String> = OnceLock::new();
+    let _place = PASSWORD_QUEUE.try_acquire().ok()?;
     let password = password.to_owned();
     let _permit = PASSWORD_CHECKS.acquire().await;
-    tokio::task::spawn_blocking(move || {
+    let checked = tokio::task::spawn_blocking(move || {
         if let Some(hashed) = hashed {
             return password::verify_password(&password, &hashed);
         }
@@ -128,8 +135,8 @@ async fn check_password(password: &str, hashed: Option<String>) -> bool {
         let _ = password::verify_password(&password, absent);
         false
     })
-    .await
-    .unwrap_or(false)
+    .await;
+    Some(checked.unwrap_or(false))
 }
 
 impl AuthService {
@@ -436,6 +443,7 @@ impl AuthService {
                 .unwrap_or_else(|| "None".to_owned())
         });
         let matched = check_password(password, hashed).await;
+        let matched = matched.ok_or(LoginError::Busy)?;
         let user = user.filter(|_| matched).ok_or(LoginError::Invalid)?;
         if user.is_otp {
             let Some(code) = mfa_code.filter(|c| !c.is_empty()) else {
@@ -496,7 +504,10 @@ impl AuthService {
         };
         let hashed = user.hashed_password.filter(|hash| !hash.is_empty());
         match hashed {
-            Some(hashed) if user.is_active => Ok(check_password(password, Some(hashed)).await),
+            Some(hashed) if user.is_active => {
+                let matched = check_password(password, Some(hashed)).await;
+                Ok(matched.unwrap_or(false))
+            }
             _ => Ok(false),
         }
     }

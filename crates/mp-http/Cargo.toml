@@ -24,6 +24,7 @@ tracing = "0.1.44"
 
 [dev-dependencies]
 axum = "0.8.9"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }

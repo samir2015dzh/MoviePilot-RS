@@ -346,6 +346,11 @@ fn expected_reply(expected: &Value) -> Value {
 async fn replies_match_python() {
     let contract = contract();
     let harness = Harness::new("config_write_http").await;
+    // 读取内置规则要有搜索或订阅权限。
+    sqlx::query("UPDATE \"user\" SET permissions = '{\"search\": true}' WHERE name = 'user'")
+        .execute(&harness.pool)
+        .await
+        .unwrap();
     let mut failures = Vec::new();
     let mut count = 0;
     for scenario in contract["scenarios"].as_array().unwrap() {
@@ -706,4 +711,61 @@ async fn only_superusers_can_write() {
     }
     assert_eq!((harness.env_file(), harness.config().await), before);
     assert!(harness.events.lock().unwrap().is_empty());
+}
+
+/// 网页账号只能用开通的功能；没开通的接口在鉴权之后就被拒绝。
+#[tokio::test]
+async fn web_accounts_are_limited_to_their_features() {
+    let harness = Harness::new("config_write_access").await;
+    let status = async |permissions: Value, method: &str, path: &str, body: Value| {
+        sqlx::query("UPDATE \"user\" SET permissions = CAST($1 AS json) WHERE name = 'user'")
+            .bind(permissions.to_string())
+            .execute(&harness.pool)
+            .await
+            .unwrap();
+        let mut request = json!({"method": method, "path": path, "user": "user"});
+        if !body.is_null() {
+            request["body"] = body;
+        }
+        let (status, reply) = harness.send(&request).await;
+        let refused = status == StatusCode::FORBIDDEN;
+        if refused {
+            assert_eq!(reply["message"], "用户权限不足", "{path}");
+        }
+        !refused
+    };
+    // (权限, 方法, 路径, 放行)
+    let cases = [
+        (json!({}), "GET", "/subscribe/", false),
+        (json!({"subscribe": true}), "GET", "/subscribe/", true),
+        (json!({"search": true}), "GET", "/subscribe/", false),
+        (json!({"search": true}), "GET", "/site/rss", false),
+        (json!({"subscribe": true}), "GET", "/site/rss", true),
+        (json!({"subscribe": true}), "GET", "/site/", false),
+        (json!({"manage": true}), "GET", "/site/", true),
+        (
+            json!({"manage": true}),
+            "GET",
+            "/system/nettest/targets",
+            false,
+        ),
+        (json!({"manage": true}), "GET", "/site/auth", false),
+        (json!({"search": true}), "GET", "/transfer/queue", false),
+    ];
+    for (permissions, method, path, allowed) in cases {
+        let found = status(permissions.clone(), method, path, Value::Null).await;
+        assert_eq!(found, allowed, "{permissions} {path}");
+    }
+    // 电影与电视剧订阅分开授权。
+    for (kind, allowed) in [("电影", true), ("电视剧", false)] {
+        let body = json!({"name": "片名", "type": kind});
+        let movies = json!({"subscribe": true, "features": {"subscribe.tv": false}});
+        let found = status(movies, "PUT", "/subscribe/", body).await;
+        assert_eq!(found, allowed, "{kind}");
+    }
+    // 超级管理员不受影响。
+    let (found, _) = harness
+        .call("GET", "/system/nettest/targets", Value::Null)
+        .await;
+    assert_eq!(found, StatusCode::OK);
 }

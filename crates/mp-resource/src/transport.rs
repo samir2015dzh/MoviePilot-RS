@@ -7,7 +7,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::time::Duration;
 
-use mp_http::{ClientOptions, ErrorKind, HttpClient, HttpError, Method, RequestOptions};
+use mp_http::{ClientOptions, ErrorKind, HttpClient, HttpError, Method, RequestOptions, Verify};
 
 /// 装箱的 `Send` future。
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -122,6 +122,8 @@ fn client(request: &ResourceRequest) -> HttpClient {
         ),
         proxy: request.proxy.clone(),
         timeout: Some(request.timeout),
+        // 资源包是会被执行的程序文件，必须核对对方的证书。
+        verify: Verify::System,
         ..ClientOptions::default()
     })
 }

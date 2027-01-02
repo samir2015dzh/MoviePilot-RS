@@ -13,6 +13,7 @@
 //!
 //! 与 Python 的差异：
 //! - 启用状态与认证头先于读取请求体检查（Python 先解析 JSON，语法错误先报 422），未通过时不缓冲正文；
+//! - 没有设置认证头时，最多保存 20 个用户 KEY、共 256 MiB，超过时为 507（Python 没有上限）；
 //! - 请求体压缩前后都不超过 64 MiB，超过时为 413（Python 没有上限）；密文本身的上限同为 50 MiB。
 
 use std::borrow::Cow;
@@ -244,7 +245,26 @@ async fn update(
     body: Body,
 ) -> Result<Response, ApiError> {
     let (encrypted, uuid) = parse_body(&headers, body, cookie_data).await??;
-    let dir = state.auth()?.settings().cookie_path();
+    let (dir, open) = {
+        let service = state.auth()?;
+        let settings = service.settings();
+        let header = settings.cookiecloud_auth_header.as_deref();
+        let open = header.is_none_or(|value| mp_config::py_strip(value).is_empty());
+        (settings.cookie_path(), open)
+    };
+    if open
+        && !store::has_room(&dir, &uuid, &encrypted)
+            .await
+            .map_err(|e| ApiError::internal(&e))?
+    {
+        tracing::warn!(
+            "本地 CookieCloud 没有设置认证头，保存的数据已到上限，拒绝新的上传；设置 COOKIECLOUD_AUTH_HEADER 后不再限制"
+        );
+        return Err(ApiError::new(
+            StatusCode::INSUFFICIENT_STORAGE,
+            "保存的数据已到上限，请在设定里填写 CookieCloud 认证头",
+        ));
+    }
     let same = store::save(&dir, &uuid, &encrypted)
         .await
         .map_err(|e| ApiError::internal(&e))?;

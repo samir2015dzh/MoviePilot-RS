@@ -35,6 +35,9 @@ pub enum HttpError {
     /// 重定向超过上限
     #[error("重定向次数超过 {0} 次")]
     TooManyRedirects(usize),
+    /// 响应正文超过上限
+    #[error("响应超过 {} MB，已停止接收", .0 / 1024 / 1024)]
+    TooLarge(usize),
     /// 底层传输错误
     #[error("{0}")]
     Transport(#[source] reqwest::Error),
