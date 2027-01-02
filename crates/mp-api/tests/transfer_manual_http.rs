@@ -839,17 +839,36 @@ async fn retrying_by_history_keeps_a_file_that_was_already_there() {
         .fetch_one(&harness.pool)
         .await
         .unwrap();
-    let retry = json!({
-        "method": "POST", "path": "/transfer/manual", "user": "manager",
-        "body": {"logid": id, "media_source": "themoviedb", "media_id": "550",
-                 "transfer_type": "copy"},
-    });
-    let response = harness.request(&retry).await;
+    let retry = |id: i32| {
+        json!({
+            "method": "POST", "path": "/transfer/manual", "user": "manager",
+            "body": {"logid": id, "media_source": "themoviedb", "media_id": "550",
+                     "transfer_type": "copy"},
+        })
+    };
+    let response = harness.request(&retry(id)).await;
     assert_eq!(response["status"], 200, "{response}");
-    assert!(
-        std::fs::read(&target).is_ok_and(|content| content == b"already here"),
-        "{response}"
-    );
+    let kept = || std::fs::read(&target).is_ok_and(|content| content == b"already here");
+    assert!(kept(), "{response}");
+
+    // 两条成功记录指向同一路径（洗版覆盖）：按旧的那条重新整理，同样不能删掉后来的文件。
+    for sql in [
+        "DELETE FROM transferpending",
+        "UPDATE transferhistory SET status = true, transfer_task_id = NULL, failure_stage = NULL, \
+         errmsg = NULL, date = '2020-01-01 00:00:00'",
+        "INSERT INTO transferhistory (src, src_storage, dest, dest_storage, dest_fileitem, mode, \
+         status, auto_paused, date) SELECT '/downloads/newer.mkv', 'local', dest, dest_storage, \
+         dest_fileitem, mode, true, false, '2020-01-02 00:00:00' FROM transferhistory LIMIT 1",
+    ] {
+        execute(&harness.pool, sql.into()).await;
+    }
+    let old: i32 = sqlx::query_scalar("SELECT min(id) FROM transferhistory")
+        .fetch_one(&harness.pool)
+        .await
+        .unwrap();
+    let response = harness.request(&retry(old)).await;
+    assert_eq!(response["status"], 200, "{response}");
+    assert!(kept(), "{response}");
 }
 
 /// 多选历史重整时，每条记录用自己的季集、下载任务与成败状态，不再要求全部相同。
