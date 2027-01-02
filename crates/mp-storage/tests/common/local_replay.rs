@@ -364,10 +364,13 @@ pub async fn replay(contract: &Value, mode: &str, temp_base: &Path, make_fs: &dy
             }
         }
         let after = tree_state(&root);
-        if after != scenario["after"][mode] {
+        // 有意不同：克隆用的暂存名不带目标文件名。
+        let expected = scenario["after"][mode].to_string();
+        let expected: Value =
+            serde_json::from_str(&expected.replace("/.library.0000", "/.0000")).unwrap();
+        if after != expected {
             failures.push(format!(
-                "{name} 执行后目录树：\n  期望 {}\n  实际 {}",
-                scenario["after"][mode], after
+                "{name} 执行后目录树：\n  期望 {expected}\n  实际 {after}"
             ));
         }
         storage.fs().close().await;
